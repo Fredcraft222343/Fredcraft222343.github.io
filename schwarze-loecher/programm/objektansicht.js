@@ -149,7 +149,9 @@ void main() {
     acc = nacc;
   }
 
-  vec3 bg = textureCube(uEnv, normalize(uToWorld * vel)).rgb * escaped;
+  vec3 envColor = textureCube(uEnv, normalize(uToWorld * vel)).rgb;
+  // With no luminous disk, lift the surrounding background slightly so the shadow is distinguishable.
+  vec3 bg = max(envColor, vec3(0.018, 0.025, 0.044) * (1.0 - uDisk)) * escaped;
   gl_FragColor = vec4(col + (1.0 - alpha) * bg, 1.0);
   gl_FragColor = linearToOutputTexel(gl_FragColor);
 }`;
@@ -198,11 +200,12 @@ function renderEnv(renderer, scene, camera, camPos, now) {
   });
   before.forEach((fn) => fn(e.size));
   const autoClear = renderer.autoClear;
-  renderer.autoClear = true;
-  e.cam.update(renderer, scene);
-  renderer.autoClear = autoClear;
-  after.forEach((fn) => fn());
-  hidden.forEach((h) => { h.object.visible = true; });
+  try { renderer.autoClear = true; e.cam.update(renderer, scene); }
+  finally {
+    renderer.autoClear = autoClear;
+    hidden.forEach((h) => { h.object.visible = true; });
+    after.forEach((fn) => fn());
+  }
 
   e.pos.copy(camPos);
   e.dirty = false;
@@ -362,7 +365,7 @@ function createBlackHole(THREE, options = {}) {
 }
 return createBlackHole};
 
-const BH3={st:0,dop:true,disk:true,full:false,o:null,lt:-1,px:matchMedia("(pointer: coarse)").matches?384:512,src:"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",wait:[],rendering:false};
+const BH3={st:0,dop:true,disk:true,full:false,o:null,px:matchMedia("(pointer: coarse)").matches?384:512,src:"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",wait:[],rendering:false};
 function bhParams(o){const n=o.name||"";
 if(o.t=="qso")return{disk:true,temperature:9000,brightness:1.5,glow:.8,speed:.5,state:"Extrem helle, heiße Scheibe – deshalb leuchtet ein Quasar heller als seine ganze Galaxie."};
 if(/^Gaia/.test(n))return{disk:false,temperature:3600,brightness:1,glow:0,speed:1,state:"Ruhend: Es frisst gerade kein Gas, darum gibt es keine leuchtende Scheibe. Sichtbar ist nur, wie es das Licht der Sterne dahinter verbiegt."};
@@ -372,12 +375,11 @@ if(o.mass>1e5)return{disk:true,temperature:4800,brightness:1,glow:.5,speed:.6,st
 return{disk:true,temperature:3400,brightness:1,glow:.4,speed:1,state:"Es zieht Gas von seinem Begleitstern ab – daraus besteht die leuchtende Scheibe."}}
 function loadJS(u){return new Promise((ok,no)=>{const s=document.createElement("script"),tm=setTimeout(()=>{s.remove();no(new Error("Zeitüberschreitung"))},6500);s.src=u;s.onload=()=>{clearTimeout(tm);ok()};s.onerror=()=>{clearTimeout(tm);s.remove();no(new Error("Bibliothek nicht verfügbar"))};document.head.appendChild(s)})}
 function bh3Load(){if(BH3.st)return;BH3.st=1;
-try{const t=document.createElement("canvas");if(!(t.getContext("webgl")||t.getContext("experimental-webgl")))throw 0}catch(e){BH3.st=-1;bh3Done();return}
 (window.THREE?Promise.resolve():loadJS(BH3.src)).then(bh3Init).catch(()=>{BH3.st=-1;bh3Done()})}
 function bh3Done(){const w=BH3.wait;BH3.wait=[];w.forEach(f=>f())}
 function bh3Init(){try{
 const createBlackHole=BH3LIB();
-const R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true,powerPreference:"high-performance"});
+const R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:false,powerPreference:"default"});
 R.setPixelRatio(1);R.setSize(BH3.px,BH3.px,false);R.domElement.style.touchAction="none";
 const sc=new THREE.Scene();sc.background=new THREE.Color(0);
 const cam=new THREE.PerspectiveCamera(56,1,.05,40000);cam.position.set(0,0,30);cam.lookAt(0,0,0);
@@ -409,26 +411,18 @@ void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);gl_P
 fragmentShader:`varying vec3 vC;varying float vA;void main(){vec2 p=gl_PointCoord*2.0-1.0;float a=exp(-dot(p,p)*4.0)*vA;if(a<0.004)discard;gl_FragColor=vec4(vC,a);}`,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
 stars.frustumCulled=false;sc.add(stars);
 const bh=createBlackHole(THREE,{size:1,influence:28,quality:matchMedia("(pointer: coarse)").matches?"low":"medium",envSize:512,diskOuter:13,
-onBeforeEnvRender:s=>{pxR.value=s/2},onAfterEnvRender:()=>{pxR.value=BH3.full?BH3.fpx:BH3.px*.94}});
+onBeforeEnvRender:s=>{pxR.value=s/2},onAfterEnvRender:()=>{pxR.value=BH3.fpx||BH3.px*.94}});
 sc.add(bh.object);
-const tc=document.createElement("canvas");tc.width=tc.height=BH3.px;
-Object.assign(BH3,{R,sc,cam,bh,sky,stars,tc,tx:tc.getContext("2d"),st:2});
+Object.assign(BH3,{R,sc,cam,bh,sky,stars,st:2});
 }catch(e){console.warn(e);BH3.st=-1}bh3Done()}
 function bh3Orient(o,full){const v=o.v||[1,0,0],dir=new THREE.Vector3(v[0],v[2],-v[1]).normalize(),zL=dir.clone().negate(),up=Math.abs(zL.y)<.95?new THREE.Vector3(0,1,0):new THREE.Vector3(1,0,0),yL=up.addScaledVector(zL,-up.dot(zL)).normalize(),xL=new THREE.Vector3().crossVectors(yL,zL);
 BH3.bh.object.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xL,yL,zL)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),.16));
 const a=full?10*D:0,d=full?34:30;BH3.cam.up.set(0,1,0);BH3.cam.position.copy(zL).multiplyScalar(Math.cos(a)*d).addScaledVector(yL,Math.sin(a)*d);BH3.cam.lookAt(0,0,0);BH3.bh.invalidateEnvironment()}
 function bh3Set(o){const p=bhParams(o);BH3.o=o;BH3.bh.set({temperature:p.temperature,brightness:p.brightness,glow:p.glow,speed:p.speed,doppler:BH3.dop,disk:p.disk&&BH3.disk})}
-// Nahansicht am Himmel: Bild des Raytracers in die 2D-Karte zeichnen. false = noch nicht bereit
-function bh3Inline(o,s,t){if(BH3.st!=2||BH3.full||s<20||!BH3.tx)return false;try{
-const hs=s*2.58;
-if(BH3.lt!=t||BH3.o!==o){if(BH3.o!==o){bh3Set(o);bh3Orient(o,false)}BH3.lt=t;BH3.bh.update(BH3.R,BH3.sc,BH3.cam,t);BH3.R.render(BH3.sc,BH3.cam);
-const x=BH3.tx,P=BH3.px;x.globalCompositeOperation="copy";x.drawImage(BH3.R.domElement,0,0,P,P);x.globalCompositeOperation="destination-in";
-const gr=x.createRadialGradient(P/2,P/2,P*.28,P/2,P/2,P/2);gr.addColorStop(0,"#000");gr.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=gr;x.fillRect(0,0,P,P);x.globalCompositeOperation="source-over"}
-cx.drawImage(BH3.tc,-hs,-hs,hs*2,hs*2);return true}catch(e){BH3.st=-1;return false}}
 // Vollbild: frei drehbar und zoombar
 const b3El=document.createElement("div");b3El.id="bh3";b3El.hidden=true;
-b3El.setAttribute("role","dialog");b3El.setAttribute("aria-labelledby","b3n");
-b3El.innerHTML='<div class="b3h"><div class="kind" id="b3k"></div><h2 id="b3n"></h2><p id="b3d"></p></div><button type="button" class="x" id="b3x" aria-label="Schließen">×</button><div class="b3controls" role="group" aria-label="Kamera"><button type="button" data-cam="left" aria-label="Nach links drehen">←</button><button type="button" data-cam="up" aria-label="Blickwinkel anheben">↑</button><button type="button" data-cam="in" aria-label="Hineinzoomen">+</button><button type="button" data-cam="right" aria-label="Nach rechts drehen">→</button><button type="button" data-cam="down" aria-label="Blickwinkel absenken">↓</button><button type="button" data-cam="out" aria-label="Herauszoomen">−</button><button type="button" data-cam="reset" style="grid-column:span 3;font-size:13px">Kamera zurücksetzen</button></div><div class="b3f"><p id="b3s"></p><div class="b3t"><button type="button" data-k="dop" aria-pressed="true">Doppler</button><button type="button" data-k="disk" aria-pressed="true">Scheibe</button><button type="button" id="bhRay" aria-pressed="false">3D-WebGL</button></div><p class="b3i" id="bhMode" role="status"></p></div>';
+b3El.setAttribute("role","dialog");b3El.setAttribute("aria-modal","true");b3El.setAttribute("aria-labelledby","b3n");
+b3El.innerHTML='<div class="b3h"><div class="kind" id="b3k"></div><h2 id="b3n"></h2><p id="b3d"></p></div><button type="button" class="x" id="b3x" aria-label="Schließen">×</button><div class="b3f"><div class="b3controls" role="group" aria-label="Kamera"><button type="button" data-cam="left" aria-label="Nach links drehen">←</button><button type="button" data-cam="up" aria-label="Blickwinkel anheben">↑</button><button type="button" data-cam="in" aria-label="Hineinzoomen">+</button><button type="button" data-cam="right" aria-label="Nach rechts drehen">→</button><button type="button" data-cam="down" aria-label="Blickwinkel absenken">↓</button><button type="button" data-cam="out" aria-label="Herauszoomen">−</button><button type="button" data-cam="reset">Kamera zurücksetzen</button></div><div class="b3copy"><p id="b3s"></p><div class="b3t"><button type="button" data-k="dop" aria-pressed="true">Doppler</button><button type="button" data-k="disk" aria-pressed="true">Scheibe</button><button type="button" id="bhRay" aria-pressed="false">3D-WebGL</button></div><p class="b3i" id="bhMode" role="status"></p></div></div>';
 document.body.appendChild(b3El);
 const bhGet=id=>document.getElementById(id);
 const BF={canvas:null,raf:0},BC={yaw:0,pitch:.30,zoom:1,ptr:new Map(),pair:0};
@@ -444,13 +438,12 @@ function bhInputClear(){BC.ptr.clear();BC.pair=0}
 function bhDistance(){const [a,b]=BC.ptr.values();return a&&b?Math.hypot(a[0]-b[0],a[1]-b[1]):0}
 function bhInputLayer(el){
  if(el.dataset.bhInput)return;el.dataset.bhInput="1";
- el.addEventListener("pointerdown",e=>{if(e.button!==0||BC.ptr.size>=2)return;el.setPointerCapture(e.pointerId);BC.ptr.set(e.pointerId,[e.clientX,e.clientY]);BC.pair=bhDistance()});
+ el.addEventListener("pointerdown",e=>{if(e.button!==0||BC.ptr.size>=2)return;try{el.setPointerCapture(e.pointerId)}catch{}BC.ptr.set(e.pointerId,[e.clientX,e.clientY]);BC.pair=bhDistance()});
  el.addEventListener("pointermove",e=>{const a=BC.ptr.get(e.pointerId);if(!a)return;const x=e.clientX,y=e.clientY;BC.ptr.set(e.pointerId,[x,y]);
  if(BC.ptr.size===2){const n=bhDistance();if(n>10&&BC.pair>10)bhZoom(bhClamp(n/BC.pair,.8,1.25));BC.pair=n;return}
  const speed=4.2/Math.max(260,Math.min(el.clientWidth||innerWidth,el.clientHeight||innerHeight));
  bhMove(bhClamp(x-a[0],-50,50)*speed,bhClamp(y-a[1],-50,50)*speed)});
- el.addEventListener("pointerup",e=>{if(BC.ptr.delete(e.pointerId))BC.pair=bhDistance()});
- for(const type of ["pointercancel","lostpointercapture"])el.addEventListener(type,e=>{if(BC.ptr.has(e.pointerId))bhInputClear()});
+ for(const type of ["pointerup","pointercancel","lostpointercapture"])el.addEventListener(type,e=>{if(BC.ptr.delete(e.pointerId))BC.pair=bhDistance()});
  el.addEventListener("wheel",e=>{if(!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();
  const sign=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;
  bhZoom(Math.exp(bhClamp(-e.deltaY*sign,-115,115)*.00165))},{passive:false});
@@ -469,13 +462,13 @@ function bhFallbackOpen(o){
  }
  c.className="b3fallback";c.setAttribute("aria-label","Schematische, drehbare Darstellung eines Schwarzen Lochs");b3El.prepend(c);BF.canvas=c;bhInputLayer(c);
 const stars=Array.from({length:260},(_,i)=>{const r=seeded(i+19);return[r(),r(),.4+r()*1.1,.15+r()*.6]});const disk=bhParams(o).disk;
-function render(now){if(!BH3.full||BF.canvas!==c)return;const w=innerWidth,h=innerHeight,dp=Math.min(devicePixelRatio||1,1.5);if(c.width!==Math.round(w*dp)||c.height!==Math.round(h*dp)){c.width=Math.round(w*dp);c.height=Math.round(h*dp)}g.setTransform(dp,0,0,dp,0,0);g.fillStyle="#02040a";g.fillRect(0,0,w,h);for(const [x,y,r,a] of stars){g.fillStyle=`rgba(210,225,255,${a})`;g.beginPath();const sx=((x+BC.yaw*.19)%1+1)%1,sy=((y+BC.pitch*.14)%1+1)%1;g.arc(sx*w,sy*h,r,0,Math.PI*2);g.fill()}g.save();g.translate(w/2,h*(h<500?.42:.43));g.rotate(Math.sin(BC.yaw)*.50-.18);const R=Math.max(12,Math.min(w,h)*.14*BC.zoom),tilt=Math.max(.06,Math.abs(Math.sin(BC.pitch))),gl=g.createRadialGradient(0,0,R*.9,0,0,R*3.8);gl.addColorStop(0,"rgba(255,105,42,.20)");gl.addColorStop(1,"rgba(255,105,42,0)");if(disk&&BH3.disk){g.fillStyle=gl;g.fillRect(-R*4,-R*4,R*8,R*8);const half=front=>{for(let i=18;i>=0;i--){const a=R*(1.28+i*.125),b=a*tilt,grad=g.createLinearGradient(-a,0,a,0);grad.addColorStop(0,BH3.dop?`rgba(255,211,139,${.65-i*.02})`:`rgba(255,165,80,${.48-i*.018})`);grad.addColorStop(1,BH3.dop?`rgba(200,64,29,${.34-i*.012})`:`rgba(255,165,80,${.48-i*.018})`);g.strokeStyle=grad;g.lineWidth=Math.max(1,R*.085);g.beginPath();g.ellipse(0,0,a,b,0,front?0:Math.PI,front?Math.PI:Math.PI*2);g.stroke()}};half(false);g.strokeStyle="rgba(255,172,92,.75)";g.lineWidth=R*.09;g.beginPath();g.ellipse(0,-R*.23,R*1.38,R*1.08,0,Math.PI,2*Math.PI);g.stroke();g.fillStyle="#000";g.beginPath();g.arc(0,0,R,0,Math.PI*2);g.fill();g.strokeStyle="#ffdcb0";g.lineWidth=Math.max(1,R*.025);g.stroke();half(true);if(!REDUCED.matches){const t=now/1000;for(let i=0;i<100;i++){const a=t*(.65+i%7*.03)+i*2.39996+BC.yaw*(.7+(i%6)*.045),r=R*(1.35+(i%18)*.11);if(Math.sin(a)<0)continue;g.fillStyle=`rgba(255,218,156,${.15+.22*(i%4)/3})`;g.beginPath();g.arc(Math.cos(a)*r,Math.sin(a)*r*tilt,Math.max(.7,R*.012),0,Math.PI*2);g.fill()}}}else{g.fillStyle="#000";g.beginPath();g.arc(0,0,R,0,Math.PI*2);g.fill();g.strokeStyle="rgba(170,195,240,.30)";g.lineWidth=1.5;g.stroke();}g.restore();BF.raf=requestAnimationFrame(render)}
+function render(now){if(!BH3.full||BF.canvas!==c)return;const w=innerWidth,h=innerHeight,dp=Math.min(devicePixelRatio||1,1.5);if(c.width!==Math.round(w*dp)||c.height!==Math.round(h*dp)){c.width=Math.round(w*dp);c.height=Math.round(h*dp)}g.setTransform(dp,0,0,dp,0,0);g.fillStyle="#02040a";g.fillRect(0,0,w,h);for(const [x,y,r,a] of stars){g.fillStyle=`rgba(210,225,255,${a})`;g.beginPath();const sx=((x+BC.yaw*.19)%1+1)%1,sy=((y+BC.pitch*.14)%1+1)%1;g.arc(sx*w,sy*h,r,0,Math.PI*2);g.fill()}g.save();g.translate(w/2,h*(h<500?.42:.43));g.rotate(Math.sin(BC.yaw)*.50-.18);const R=Math.max(12,Math.min(w,h)*.14*BC.zoom),tilt=Math.max(.06,Math.abs(Math.sin(BC.pitch))),gl=g.createRadialGradient(0,0,R*.9,0,0,R*3.8);gl.addColorStop(0,"rgba(255,105,42,.20)");gl.addColorStop(1,"rgba(255,105,42,0)");if(disk&&BH3.disk){g.fillStyle=gl;g.fillRect(-R*4,-R*4,R*8,R*8);const half=front=>{for(let i=18;i>=0;i--){const a=R*(1.28+i*.125),b=a*tilt,grad=g.createLinearGradient(-a,0,a,0);grad.addColorStop(0,BH3.dop?`rgba(255,211,139,${.65-i*.02})`:`rgba(255,165,80,${.48-i*.018})`);grad.addColorStop(1,BH3.dop?`rgba(200,64,29,${.34-i*.012})`:`rgba(255,165,80,${.48-i*.018})`);g.strokeStyle=grad;g.lineWidth=Math.max(1,R*.085);g.beginPath();g.ellipse(0,0,a,b,0,front?0:Math.PI,front?Math.PI:Math.PI*2);g.stroke()}};half(false);g.strokeStyle="rgba(255,172,92,.75)";g.lineWidth=R*.09;g.beginPath();g.ellipse(0,-R*.23,R*1.38,R*1.08,0,Math.PI,2*Math.PI);g.stroke();g.fillStyle="#000";g.beginPath();g.arc(0,0,R,0,Math.PI*2);g.fill();g.strokeStyle="#ffdcb0";g.lineWidth=Math.max(1,R*.025);g.stroke();half(true);if(!REDUCED.matches){const t=now/1000;for(let i=0;i<100;i++){const a=t*(.65+i%7*.03)+i*2.39996+BC.yaw*(.7+(i%6)*.045),r=R*(1.35+(i%18)*.11);if(Math.sin(a)<0)continue;g.fillStyle=`rgba(255,218,156,${.15+.22*(i%4)/3})`;g.beginPath();g.arc(Math.cos(a)*r,Math.sin(a)*r*tilt,Math.max(.7,R*.012),0,Math.PI*2);g.fill()}}}else{g.fillStyle="#000";g.beginPath();g.arc(0,0,R,0,Math.PI*2);g.fill();g.strokeStyle="#b9d1ff";g.lineWidth=Math.max(1.7,R*.033);g.stroke();const halo=g.createRadialGradient(0,0,R,0,0,R*1.95);halo.addColorStop(0,"rgba(134,177,255,.30)");halo.addColorStop(1,"rgba(134,177,255,0)");g.fillStyle=halo;g.beginPath();g.arc(0,0,R*1.95,0,7);g.fill();}g.restore();BF.raf=requestAnimationFrame(render)}
 
 render(performance.now());
 }
 function bh3Open(o){
  BH3.restoreFocus=document.activeElement;BH3.token=(BH3.token||0)+1;BH3.o=o;BH3.full=true;BH3.pending=false;
- b3El.hidden=false;bhReset();bhInputClear();
+ b3El.hidden=false;BH3.disk=BH3.dop=true;bhReset();bhInputClear();
  const p=bhParams(o),qso=o.t==="qso";
  bhGet("b3k").textContent=qso?"Zentrum des Quasars":o.mass>1e5?"Supermassereiches Schwarzes Loch":"Stellares Schwarzes Loch";
  bhGet("b3n").textContent=o.name;
@@ -483,7 +476,8 @@ function bh3Open(o){
  bhGet("b3s").textContent=p.state;
  bhGet("bhRay").setAttribute("aria-pressed","false");
  bhGet("bhRay").disabled=BH3.st===-1;
- bhSay("Schematisches Modell · Ziehen zum Drehen, zwei Finger oder +/− zum Zoomen.");
+ for(const b of b3El.querySelectorAll("[data-k]")){b.disabled=!p.disk;b.setAttribute("aria-pressed",String(p.disk&&BH3[b.dataset.k]))}
+ bhSay("Schematisches Modell · Ziehen zum Drehen, zwei Finger oder +/− zum Zoomen."+(p.disk?"":" Der helle Rand markiert den Schatten, keine Gasscheibe."));
  bhFallbackOpen(o);bhGet("b3x").focus({preventScroll:true});
 }
 function bh3Size(){const R=BH3.R;R.setPixelRatio(BH3.fdpr);R.setSize(innerWidth,innerHeight,false);BH3.cam.aspect=innerWidth/innerHeight;BH3.cam.updateProjectionMatrix();BH3.fpx=innerHeight*BH3.fdpr*.5/Math.tan(BH3.cam.fov*Math.PI/360)}
@@ -502,11 +496,11 @@ function bh3Loop(now){
  try{bhRender(now);BH3.raf=requestAnimationFrame(bh3Loop)}catch(e){bhUse2D("3D-Darstellung abgebrochen. Schematisches Modell bleibt aktiv.",true)}
 }
 function bhUnplug(){
- BH3.rendering=false;BH3.pending=false;cancelAnimationFrame(BH3.raf);
+ BH3.rendering=false;BH3.pending=false;bhGet("bhRay").removeAttribute("aria-busy");cancelAnimationFrame(BH3.raf);
  if(BH3.R)BH3.R.domElement.remove();
  if(BH3.sky){BH3.sky.visible=false;BH3.sky.position.set(0,0,0);BH3.stars.position.set(0,0,0);
  BH3.cam.fov=56;BH3.cam.aspect=1;BH3.cam.updateProjectionMatrix();
- BH3.R.setPixelRatio(1);BH3.R.setSize(BH3.px,BH3.px,false);BH3.bh.invalidateEnvironment();BH3.lt=-1}
+ BH3.R.setPixelRatio(1);BH3.R.setSize(BH3.px,BH3.px,false);BH3.bh.invalidateEnvironment()}
 }
 function bhUse2D(reason,failed=false){
  const o=BH3.o;try{bhUnplug()}catch(e){}
@@ -519,10 +513,10 @@ function bhToggleRay(){
  if(BH3.rendering){bhUse2D("Schematisches Modell · Ziehen zum Drehen, zwei Finger oder +/− zum Zoomen.");return}
  if(BH3.pending||!BH3.full)return;
  const token=BH3.token,o=BH3.o;
- BH3.pending=true;bhSay("3D wird geladen. Das schematische Modell bleibt solange bedienbar.");
+ BH3.pending=true;bhGet("bhRay").setAttribute("aria-busy","true");bhSay("3D wird geladen. Das schematische Modell bleibt solange bedienbar.");
  const ready=()=>{
    if(!BH3.full||BH3.token!==token)return;
-   BH3.pending=false;
+   BH3.pending=false;bhGet("bhRay").removeAttribute("aria-busy");
    if(BH3.st!==2){bhUse2D("WebGL ist hier nicht verfügbar. Das schematische Modell bleibt aktiv.",true);return}
    try{
     const R=BH3.R,c=R.domElement;BH3.fdpr=Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.15:1.5);
@@ -544,13 +538,18 @@ function bhToggleRay(){
 function bh3Close(){
  if(!BH3.full)return;BH3.full=false;BH3.token++;b3El.hidden=true;
  try{bhUnplug()}catch(e){BH3.st=-1}
- bhFallbackClose();bhInputClear();BH3.o=null;BH3.lt=-1;
+ bhFallbackClose();bhInputClear();BH3.o=null;
  BH3.restoreFocus?.focus?.({preventScroll:true});
 }
 bhGet("b3x").onclick=bh3Close;bhGet("bhRay").onclick=bhToggleRay;
 b3El.querySelectorAll("[data-cam]").forEach(b=>b.onclick=()=>bhAction(b.dataset.cam));
 const BH_KEYS={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down","+":"in","=":"in","-":"out",Home:"reset","0":"reset"};
 addEventListener("keydown",e=>{if(!BH3.full||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==="Tab"){
+   const buttons=[...b3El.querySelectorAll("button:not(:disabled)")],first=buttons[0],last=buttons.at(-1),cur=document.activeElement;
+   if(!b3El.contains(cur)||e.shiftKey&&cur===first||!e.shiftKey&&cur===last){e.preventDefault();(e.shiftKey?last:first)?.focus()}
+   return;
+ }
  const k=BH_KEYS[e.key];if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();bh3Close();return}
  if(k){e.preventDefault();e.stopImmediatePropagation();bhAction(k)}
 },true);

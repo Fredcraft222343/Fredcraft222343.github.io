@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sternhimmel live – Planetarium</title>
 <!-- Lokale Systemschriften: die Sternkarte funktioniert auch ohne Netzwerk. -->
-<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css">
+<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=bh2">
 </head>
 <body>
 <canvas id="sky" aria-label="Interaktiver Sternhimmel"></canvas>
@@ -154,7 +154,7 @@
   <h2 id="legendTitle" tabindex="-1">Legende der Sternkarte</h2>
   <h3>Objekte</h3><ul class="lg-list"><li><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="7" cy="10" r="2" fill="#c6d9ff"/><circle cx="16" cy="10" r="4" fill="#ffe4ab"/></svg>Stern (hellere Sterne größer)</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="12" cy="10" r="6" fill="#ffe9a8"/></svg>Sonne</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="7" cy="10" r="4" fill="#df9975"/><circle cx="17" cy="10" r="4" fill="#dddfe6"/></svg>Planeten und Mond</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><ellipse cx="12" cy="10" rx="10" ry="3" fill="none" stroke="#ff8a4c" transform="rotate(-16 12 10)"/><circle cx="12" cy="10" r="5" fill="#080b15" stroke="#ff8a4c" stroke-width="1.5"/></svg>Schwarzes Loch</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M4 10H20M12 2V18" stroke="#5fe0ff" stroke-width="1.5"/><circle cx="12" cy="10" r="2" fill="#fff"/></svg>Quasar</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="12" cy="10" r="7" fill="none" stroke="#8ceaff" stroke-width="1.5" stroke-dasharray="4 3"/></svg>Ausgewähltes Objekt</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M4 10h14m-5-5 5 5-5 5" fill="none" stroke="#d8e6ff" stroke-width="1.8"/></svg>Auswahl liegt außerhalb des Bildes</li></ul>
   <h3>Linien und Flächen</h3><ul class="lg-list"><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22" stroke="#809ee3" stroke-width="2" /></svg>Sternbildlinien (Abstände optional)</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22" stroke="#899bce" stroke-width="2" stroke-dasharray="3 4"/></svg>Sternbildgrenzen</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22" stroke="#64c9ff" stroke-width="2" /></svg>Himmelsgradnetz (RA/Dek.)</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22" stroke="#8de4ad" stroke-width="2" /></svg>Horizontgradnetz (Höhe/Azimut)</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22" stroke="#9fb6da" stroke-width="2" /><rect x="2" y="12" width="20" height="5" fill="#050914"/></svg>Horizont und dunkler Boden</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M3 16L21 4" stroke="#a9b6e0" stroke-width="9" stroke-opacity=".18"/><path d="M4 15L20 5" stroke="#cad8ff" stroke-width="2" stroke-dasharray="1 3"/></svg>Band der Milchstraße</li></ul>
-  <p class="nt">Linien und Gradnetze kannst du unter <button type="button" class="chip" data-go="p-layers">Ebenen</button> ein- und ausblenden. Schwarze Löcher und Quasare sind im Atlas markiert, nicht mit bloßem Auge sichtbar.</p>
+  <p class="nt">Linien und Gradnetze kannst du unter <button type="button" class="chip" data-go="p-layers">Ebenen</button> ein- und ausblenden. Schwarze Löcher und Quasare sind im Atlas markiert, nicht mit bloßem Auge sichtbar. Ein gestrichelter Ring markiert ein Schwarzes Loch unter dem Horizont, wenn die Bodenebene eingeblendet ist.</p>
   <button type="button" class="chip" data-go="p-wissen">Mehr im Weltraumwissen</button>
 </section>
 <nav class="bar">
@@ -262,6 +262,6 @@
 <script src="./sternkarte/fakten/sternbild-katalog.js"></script>
 <script src="./sternkarte/design/bildpfade.js"></script>
 <script src="./sternkarte/design/3d-modelle/satellit-geometrie.js"></script>
-<script src="./gemeinsam/programm/app.js"></script>
+<script src="./gemeinsam/programm/app.js?v=bh2"></script>
 </body>
 </html>
