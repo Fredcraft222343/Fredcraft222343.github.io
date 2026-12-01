@@ -373,6 +373,62 @@ if(n=="Sagittarius A*")return{disk:true,temperature:4300,brightness:.75,glow:.5,
 if(n=="A0620-00")return{disk:true,temperature:3000,brightness:.6,glow:.3,speed:1,state:"Ruhige Phase: Die Scheibe aus Gas des Begleitsterns ist nur schwach."};
 if(o.mass>1e5)return{disk:true,temperature:4800,brightness:1,glow:.5,speed:.6,state:"Gas umkreist das Loch in einer heißen Scheibe, bevor es hineinstürzt."};
 return{disk:true,temperature:3400,brightness:1,glow:.4,speed:1,state:"Es zieht Gas von seinem Begleitstern ab – daraus besteht die leuchtende Scheibe."}}
+// Schematische Ansicht: Schatten, nach vorne und hinten getrennte Scheibe und angedeutete Lichtablenkung.
+// Dieselbe Darstellung wird in der Karte und in der drehbaren Nahansicht verwendet.
+function drawBHVisual(g,o,R,pitch,roll,t,disk=true,doppler=true){
+ const p=bhParams(o),lit=disk&&p.disk;
+ const flat=Math.max(.07,Math.min(.96,Math.abs(Math.sin(pitch))));
+ const clip=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const strength=clip(.43+.38*p.brightness,.48,.96);
+ const oval=(x,y,a,b,start=0,end=Math.PI*2)=>{g.beginPath();g.ellipse(x,y,a,b,0,start,end)};
+ g.save();g.rotate(roll);
+ const halo=g.createRadialGradient(0,0,R*.77,0,0,R*(lit?3.14:1.75));
+ halo.addColorStop(0,lit?`rgba(255,111,43,${strength*.35})`:"rgba(126,169,244,.25)");
+ halo.addColorStop(.35,lit?`rgba(234,67,24,${strength*.18})`:"rgba(88,135,222,.10)");
+ halo.addColorStop(1,"rgba(0,0,0,0)");
+ g.fillStyle=halo;oval(0,0,R*3.2,R*3.2);g.fill();
+ const diskArc=(front)=>{
+  for(let i=12;i>=0;i--){
+   const q=i/12,a=R*(1.14+q*1.50),b=a*flat*.84;
+   const shade=(1-q)*.74+.08,alpha=shade*strength*(front?1:.73);
+   const shift=doppler?.68:1,grad=g.createLinearGradient(-a,0,a,0);
+   grad.addColorStop(0,`rgba(255,190,103,${alpha})`);
+   grad.addColorStop(.22,`rgba(255,${Math.round(214-q*125)},${Math.round(142-q*109)},${alpha*.86})`);
+   grad.addColorStop(.68,`rgba(255,112,43,${alpha*shift*.83})`);
+   grad.addColorStop(1,`rgba(255,170,82,${alpha*shift})`);
+   g.strokeStyle=grad;g.lineWidth=Math.max(.7,R*(.085+q*.07));
+   oval(0,0,a,b,front?0:Math.PI,front?Math.PI:Math.PI*2);g.stroke();
+  }
+ };
+ if(lit){
+  diskArc(false);
+  const lens=g.createLinearGradient(-R*1.58,0,R*1.58,0);
+  lens.addColorStop(0,`rgba(255,106,38,${strength*.22})`);
+  lens.addColorStop(.33,`rgba(255,185,99,${strength*.88})`);
+  lens.addColorStop(.58,`rgba(255,230,174,${strength})`);
+  lens.addColorStop(1,`rgba(245,91,36,${strength*.32})`);
+  for(let i=0;i<5;i++){
+   const k=i/4;g.strokeStyle=lens;g.globalAlpha*=.78;g.lineWidth=Math.max(.8,R*(.048+k*.05));
+   oval(0,-R*(.04+k*.06),R*(1.08+k*.39),R*(1.04+k*.36)*(1-flat*.32),Math.PI*1.03,Math.PI*1.97);g.stroke();
+   g.globalAlpha/=.78;
+  }
+ }
+ g.fillStyle="#020309";oval(0,0,R,R);g.fill();
+ g.strokeStyle=lit?`rgba(255,189,113,${strength*.42})`:"rgba(173,205,255,.82)";
+ g.lineWidth=Math.max(.9,R*.028);oval(0,0,R*1.013,R*1.013);g.stroke();
+ if(lit){
+  diskArc(true);
+  if(R>=16){
+   for(let i=0;i<34;i++){
+    const a=(t*(.33+i%5*.08)*p.speed+i*2.39996)%Math.PI;
+    const r=R*(1.23+(i%13)*.092),x=Math.cos(a)*r,y=Math.sin(a)*r*flat*.84;
+    g.fillStyle=`rgba(255,222,155,${(.11+i%4*.07)*strength})`;
+    oval(x,y,Math.max(.5,R*.015),Math.max(.38,R*.009));g.fill();
+   }
+  }
+ }
+ g.restore();
+}
 function loadJS(u){return new Promise((ok,no)=>{const s=document.createElement("script"),tm=setTimeout(()=>{s.remove();no(new Error("Zeitüberschreitung"))},6500);s.src=u;s.onload=()=>{clearTimeout(tm);ok()};s.onerror=()=>{clearTimeout(tm);s.remove();no(new Error("Bibliothek nicht verfügbar"))};document.head.appendChild(s)})}
 function bh3Load(){if(BH3.st)return;BH3.st=1;
 (window.THREE?Promise.resolve():loadJS(BH3.src)).then(bh3Init).catch(()=>{BH3.st=-1;bh3Done()})}
@@ -461,8 +517,17 @@ function bhFallbackOpen(o){
    bhSay("Statische Darstellung: Diese Ansicht unterstützt kein Canvas.");return;
  }
  c.className="b3fallback";c.setAttribute("aria-label","Schematische, drehbare Darstellung eines Schwarzen Lochs");b3El.prepend(c);BF.canvas=c;bhInputLayer(c);
-const stars=Array.from({length:260},(_,i)=>{const r=seeded(i+19);return[r(),r(),.4+r()*1.1,.15+r()*.6]});const disk=bhParams(o).disk;
-function render(now){if(!BH3.full||BF.canvas!==c)return;const w=innerWidth,h=innerHeight,dp=Math.min(devicePixelRatio||1,1.5);if(c.width!==Math.round(w*dp)||c.height!==Math.round(h*dp)){c.width=Math.round(w*dp);c.height=Math.round(h*dp)}g.setTransform(dp,0,0,dp,0,0);g.fillStyle="#02040a";g.fillRect(0,0,w,h);for(const [x,y,r,a] of stars){g.fillStyle=`rgba(210,225,255,${a})`;g.beginPath();const sx=((x+BC.yaw*.19)%1+1)%1,sy=((y+BC.pitch*.14)%1+1)%1;g.arc(sx*w,sy*h,r,0,Math.PI*2);g.fill()}g.save();g.translate(w/2,h*(h<500?.42:.43));g.rotate(Math.sin(BC.yaw)*.50-.18);const R=Math.max(12,Math.min(w,h)*.14*BC.zoom),tilt=Math.max(.06,Math.abs(Math.sin(BC.pitch))),gl=g.createRadialGradient(0,0,R*.9,0,0,R*3.8);gl.addColorStop(0,"rgba(255,105,42,.20)");gl.addColorStop(1,"rgba(255,105,42,0)");if(disk&&BH3.disk){g.fillStyle=gl;g.fillRect(-R*4,-R*4,R*8,R*8);const half=front=>{for(let i=18;i>=0;i--){const a=R*(1.28+i*.125),b=a*tilt,grad=g.createLinearGradient(-a,0,a,0);grad.addColorStop(0,BH3.dop?`rgba(255,211,139,${.65-i*.02})`:`rgba(255,165,80,${.48-i*.018})`);grad.addColorStop(1,BH3.dop?`rgba(200,64,29,${.34-i*.012})`:`rgba(255,165,80,${.48-i*.018})`);g.strokeStyle=grad;g.lineWidth=Math.max(1,R*.085);g.beginPath();g.ellipse(0,0,a,b,0,front?0:Math.PI,front?Math.PI:Math.PI*2);g.stroke()}};half(false);g.strokeStyle="rgba(255,172,92,.75)";g.lineWidth=R*.09;g.beginPath();g.ellipse(0,-R*.23,R*1.38,R*1.08,0,Math.PI,2*Math.PI);g.stroke();g.fillStyle="#000";g.beginPath();g.arc(0,0,R,0,Math.PI*2);g.fill();g.strokeStyle="#ffdcb0";g.lineWidth=Math.max(1,R*.025);g.stroke();half(true);if(!REDUCED.matches){const t=now/1000;for(let i=0;i<100;i++){const a=t*(.65+i%7*.03)+i*2.39996+BC.yaw*(.7+(i%6)*.045),r=R*(1.35+(i%18)*.11);if(Math.sin(a)<0)continue;g.fillStyle=`rgba(255,218,156,${.15+.22*(i%4)/3})`;g.beginPath();g.arc(Math.cos(a)*r,Math.sin(a)*r*tilt,Math.max(.7,R*.012),0,Math.PI*2);g.fill()}}}else{g.fillStyle="#000";g.beginPath();g.arc(0,0,R,0,Math.PI*2);g.fill();g.strokeStyle="#b9d1ff";g.lineWidth=Math.max(1.7,R*.033);g.stroke();const halo=g.createRadialGradient(0,0,R,0,0,R*1.95);halo.addColorStop(0,"rgba(134,177,255,.30)");halo.addColorStop(1,"rgba(134,177,255,0)");g.fillStyle=halo;g.beginPath();g.arc(0,0,R*1.95,0,7);g.fill();}g.restore();BF.raf=requestAnimationFrame(render)}
+const stars=Array.from({length:260},(_,i)=>{const r=seeded(i+19);return[r(),r(),.4+r()*1.1,.15+r()*.6]});
+function render(now){
+ if(!BH3.full||BF.canvas!==c)return;
+ const w=innerWidth,h=innerHeight,dp=Math.min(devicePixelRatio||1,1.5);
+ if(c.width!==Math.round(w*dp)||c.height!==Math.round(h*dp)){c.width=Math.round(w*dp);c.height=Math.round(h*dp)}
+ g.setTransform(dp,0,0,dp,0,0);g.fillStyle="#02040a";g.fillRect(0,0,w,h);
+ for(const [x,y,r,a] of stars){g.fillStyle=`rgba(210,225,255,${a})`;g.beginPath();const sx=((x+BC.yaw*.19)%1+1)%1,sy=((y+BC.pitch*.14)%1+1)%1;g.arc(sx*w,sy*h,r,0,Math.PI*2);g.fill()}
+ g.save();g.translate(w/2,h*(h<500?.42:.43));
+ drawBHVisual(g,o,Math.max(12,Math.min(w,h)*.155*BC.zoom),BC.pitch,Math.sin(BC.yaw)*.50-.18,REDUCED.matches?0:now/1000,BH3.disk,BH3.dop);
+ g.restore();BF.raf=requestAnimationFrame(render);
+}
 
 render(performance.now());
 }
