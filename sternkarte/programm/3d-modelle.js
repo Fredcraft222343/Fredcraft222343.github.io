@@ -2,7 +2,8 @@
 const MODEL=$("modelView"),MC=$("modelCanvas"),MG=MC.getContext("2d");
 const MS={mode:"orbit",yaw:0,pitch:.42,zoom:1,paused:REDUCED.matches,raf:0,time:0,last:0,pointers:new Map(),dirty:true,sun:true};
 const rawSun=new Image(),rawEarth=new Image();
-let sunData=null,earthData=null,modelBack=null,modelSunCache={key:"",layer:null};
+let sunTexture=null,earthData=null,modelBack=null;
+const modelSunCaches=new Map();
 const MCL=(v,a,b)=>Math.max(a,Math.min(b,v));
 const sunCrop={x:.508,y:.487,rx:.323,ry:.423};
 const modelDir="./sternkarte/design/3d-modelle/";
@@ -10,7 +11,26 @@ function readModelImage(im){
  const c=document.createElement("canvas"),scale=Math.min(1,768/im.naturalWidth);c.width=Math.round(im.naturalWidth*scale);c.height=Math.round(im.naturalHeight*scale);
  const p=c.getContext("2d",{willReadFrequently:true});p.drawImage(im,0,0,c.width,c.height);return p.getImageData(0,0,c.width,c.height);
 }
-rawSun.onload=()=>{try{sunData=readModelImage(rawSun)}catch(e){}MS.dirty=true};
+// Aus der frontal aufgenommenen Vorlage entsteht eine einzige Textur in Längen-/Breitengraden.
+function projectSunTexture(im){
+ const w=768,h=384,d=new Uint8ClampedArray(w*h*3);
+ for(let j=0;j<h;j++){
+  const lat=(.5-(j+.5)/h)*Math.PI,C=Math.cos(lat),Y=Math.sin(lat);
+  for(let i=0;i<w;i++){
+   const lon=((i+.5)/w-.5)*Math.PI*2,X=C*Math.sin(lon),Z=C*Math.cos(lon),off=(j*w+i)*3;
+   const f=.5+.22*Math.sin(52*X+Math.cos(29*Y)*2)*Math.cos(47*Y+Math.sin(23*Z)*2)+.18*Math.sin(13*X+19*Y-11*Z);
+   let r=245+10*f,g=77+126*f,b=5+49*f;
+   if(Z>0){
+    const u=MCL(Math.round((sunCrop.x+X*sunCrop.rx)*(im.width-1)),0,im.width-1),v=MCL(Math.round((sunCrop.y-Y*sunCrop.ry)*(im.height-1)),0,im.height-1);
+    const k=(v*im.width+u)*4,t=MCL(Z*5,0,1),blend=t*t*(3-2*t);
+    r+=(im.data[k]-r)*blend;g+=(im.data[k+1]-g)*blend;b+=(im.data[k+2]-b)*blend;
+   }
+   d[off]=r;d[off+1]=g;d[off+2]=b;
+  }
+ }
+ return {w,h,d};
+}
+rawSun.onload=()=>{try{sunTexture=projectSunTexture(readModelImage(rawSun))}catch(e){}MS.dirty=true};
 rawEarth.onload=()=>{try{earthData=readModelImage(rawEarth)}catch(e){}MS.dirty=true};
 rawSun.src=modelDir+"sonne-vorlage.jpg";
 rawEarth.src=SKY_IMAGES.tex["erde.jpg"];
@@ -18,16 +38,19 @@ try{MS.sun=localStorage.getItem("model-sun-face")!=="0"}catch(e){}
 function modelCorona(g,x,y,r){
  const d=g.createRadialGradient(x,y,r*.76,x,y,r*1.56);d.addColorStop(0,"#ffdf65");d.addColorStop(.33,"#ff9b36b0");d.addColorStop(.66,"#ff471f30");d.addColorStop(1,"#ff3a0000");g.fillStyle=d;g.beginPath();g.arc(x,y,r*1.56,0,2*Math.PI);g.fill();
 }
-function modelReferenceSun(x,y,r){
- if(!MS.sun||!rawSun.complete||!rawSun.naturalWidth)return false;
- const a=sunCrop,w=rawSun.naturalWidth,h=rawSun.naturalHeight;
- cx.save();modelCorona(cx,x,y,r);cx.beginPath();cx.arc(x,y,r,0,2*Math.PI);cx.clip();cx.drawImage(rawSun,(a.x-a.rx)*w,(a.y-a.ry)*h,2*a.rx*w,2*a.ry*h,x-r,y-r,2*r,2*r);cx.restore();return true;
+function modelReferenceSun(x,y,r,yaw,pitch){
+ if(!MS.sun||!sunTexture)return false;
+ const size=r<40?96:r<72?144:224;
+ cx.save();modelCorona(cx,x,y,r);cx.drawImage(modelPixels("sun",size,yaw,pitch),x-r,y-r,2*r,2*r);cx.restore();return true;
 }
 function mrotate(v,a,b){const x=v[0]*Math.cos(a)+v[2]*Math.sin(a),z=v[2]*Math.cos(a)-v[0]*Math.sin(a);return [x,v[1]*Math.cos(b)-z*Math.sin(b),v[1]*Math.sin(b)+z*Math.cos(b)]}
 function modelPixels(kind,size,yaw,pitch){
- const im=kind==="sun"?sunData:earthData,cache=kind==="sun"?modelSunCache:(modelBack||(modelBack={key:"",layer:null}));
- const key=[kind,size,Math.round(yaw*80),Math.round(pitch*80),im?1:0].join("|");if(cache.key===key&&cache.layer)return cache.layer;
- const c=cache.layer||document.createElement("canvas");c.width=size;c.height=size;
+ const isSun=kind==="sun",im=isSun?null:earthData,texture=isSun?sunTexture:null;
+ let cache;
+ if(isSun){cache=modelSunCaches.get(size);if(!cache){cache={key:"",layer:null};modelSunCaches.set(size,cache)}}
+ else cache=modelBack||(modelBack={key:"",layer:null});
+ const key=[kind,size,Math.round(yaw*45),Math.round(pitch*45),im||texture?1:0].join("|");if(cache.key===key&&cache.layer)return cache.layer;
+ const c=cache.layer||document.createElement("canvas");if(c.width!==size||c.height!==size){c.width=size;c.height=size}
  const g=c.getContext("2d"),buf=g.createImageData(size,size),data=buf.data;
  const ca=Math.cos(yaw),sa=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),R=size/2;
  const pick=(u,v)=>{const a=MCL(Math.round(u*(im.width-1)),0,im.width-1),b=MCL(Math.round(v*(im.height-1)),0,im.height-1);return (b*im.width+a)*4};
@@ -36,10 +59,15 @@ function modelPixels(kind,size,yaw,pitch){
   const z=Math.sqrt(zz),yp=y*cp+z*sp,zp=z*cp-y*sp,X=x*ca-zp*sa,Y=yp,Z=zp*ca+x*sa,off=(j*size+i)*4;
   let r,g0,b;
   if(kind==="sun"){
-    const f=.5+.22*Math.sin(52*X+Math.cos(29*Y)*2)*Math.cos(47*Y+Math.sin(23*Z)*2)+.18*Math.sin(13*X+19*Y-11*Z);
-    r=245+10*f;g0=77+126*f;b=5+49*f;
-    if(im&&Z>0){const k=pick(sunCrop.x+X*sunCrop.rx,sunCrop.y-Y*sunCrop.ry),mix=MCL(Z*7,0,1);r+=(im.data[k]-r)*mix;g0+=(im.data[k+1]-g0)*mix;b+=(im.data[k+2]-b)*mix}
-    const lit=.8+.2*z;r*=lit;g0*=lit;b*=lit;
+    if(texture){
+     const u=((Math.atan2(X,Z)/(2*Math.PI)+.5)%1+1)%1,v=.5-Math.asin(MCL(Y,-1,1))/Math.PI;
+     const k=(Math.min(texture.h-1,Math.floor(v*texture.h))*texture.w+Math.floor(u*texture.w))*3;
+     r=texture.d[k];g0=texture.d[k+1];b=texture.d[k+2];
+    }else{
+     const f=.5+.22*Math.sin(52*X+Math.cos(29*Y)*2)*Math.cos(47*Y+Math.sin(23*Z)*2)+.18*Math.sin(13*X+19*Y-11*Z);
+     r=245+10*f;g0=77+126*f;b=5+49*f;
+    }
+    const lit=.87+.13*z;r*=lit;g0*=lit;b*=lit;
   }else{
     if(im){const u=((Math.atan2(X,Z)/(2*Math.PI)+.5)%1+1)%1,v=.5-Math.asin(MCL(Y,-1,1))/Math.PI,k=pick(u,v);r=im.data[k];g0=im.data[k+1];b=im.data[k+2]}
     else {const land=Math.sin(6*X+7*Y)+Math.cos(9*Y+2*Z)>1;r=land?83:26;g0=land?135:82;b=land?80:150}
