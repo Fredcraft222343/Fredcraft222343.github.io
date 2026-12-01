@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "designs": [
+    {
+      "id": "tuerkis-kupfer",
+      "body": "mars",
+      "title": "Demo: Türkis und Kupfer",
+      "image": "mars-demo.png",
+      "default": false
+    }
+  ]
+}
