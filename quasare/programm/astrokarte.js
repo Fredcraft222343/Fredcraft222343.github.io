@@ -53,8 +53,8 @@ function toMap(){if(!mapEl.hidden)return;camClear();unfocus(false);sysZ=sysZt=1;
 function fromMap(){closeMap();camClear();SUN.v=sunPos(st.simT);select(SUN);st.fov=st.tfov=2.2;setup();const a=altaz(SUN.v);st.alt=Math.max(-85,Math.min(89.5,a[0]));st.az=a[1];sysZ=.5;sysZt=18}
 document.getElementById("mapReset").onclick=()=>{mv.yaw=0;mv.pitch=1;mv.zoom=1;mv.vy=mv.vp=0};
 document.getElementById("mapTop").onclick=()=>{mv.pitch=Math.PI/2-.001;mv.vy=mv.vp=0;mv.auto=false};
-function renderMlist(){setup();const l=OBJ.filter(o=>o.t=="qso").sort((a,b)=>a.dist-b.dist);document.getElementById("mlist").replaceChildren(...l.map(o=>{const b=document.createElement("button"),n=document.createElement("span"),m=document.createElement("small"),d=document.createElement("span"),vis=altaz(o.v)[0]>=0;
-d.className="dot";d.style.background=vis?"var(--qs)":"transparent";d.style.border="1.5px solid var(--qs)";n.append(d,o.name);m.textContent=`z ${nf(o.z,2)} · ${fly(o.dist)}`;b.append(n,m);b.onclick=()=>{closeMap();select(o)};return b}))}
+function renderMlist(){setup();for(const [kind,id] of [["qso","mlist"],["bh","mbhlist"]]){const l=OBJ.filter(o=>o.t===kind).sort((a,b)=>a.dist-b.dist);document.getElementById(id).replaceChildren(...l.map(o=>{const b=document.createElement("button"),n=document.createElement("span"),m=document.createElement("small"),d=document.createElement("span"),vis=altaz(o.v)[0]>=0;
+d.className="dot";d.style.background=vis?col(o):"transparent";d.style.border="1.5px solid "+col(o);n.append(d,o.name);m.textContent=kind==="qso"?`z ${nf(o.z,2)} · ${fly(o.dist)}`:`${fly(o.dist)} · ${vis?"über":"unter"} dem Horizont`;b.append(n,m);b.onclick=()=>{closeMap();select(o)};return b}))}}
 function openMap(){closePanels();mapEl.hidden=false;mv.auto=!REDUCED.matches;drawMap(0);renderMlist()}
 function closeMap(){mapEl.hidden=true}
 document.getElementById("openMap").onclick=openMap;document.getElementById("home").onclick=()=>{closeMap();closeSize();closeGal();closeCon();closePanels();vel=[0,0];openSolar()};document.getElementById("closeMap").onclick=closeMap;

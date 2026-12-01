@@ -1,9 +1,9 @@
 Objekt,Direkte Quelle (wenn zugeordnet),Katalog-Abfrage (Prüfpfad)
 Sagittarius A*,https://doi.org/10.3847/2041-8213/ac6674,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Sgr%20A%2A
 M87*,https://doi.org/10.3847/2041-8213/ab0ec7,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=M%2087
-Cygnus X-1,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Cygnus%20X-1
+Cygnus X-1,https://doi.org/10.1126/science.abb3363,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Cygnus%20X-1
 V404 Cygni,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=V404%20Cygni
-A0620-00,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=A0620-00
+A0620-00,https://doi.org/10.1088/0004-637X/710/2/1127,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=A0620-00
 Gaia BH1,https://www.esa.int/articles/about-us/directorates/science/gaia/gaia-discovers-a-new-family-of-black-holes,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Gaia%20BH1
 Gaia BH2,https://doi.org/10.1093/mnras/stad799,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Gaia%20BH2
 Gaia BH3,https://www.esa.int/articles/about-us/directorates/science/gaia/sleeping-giant-surprises-gaia-scientists,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Gaia%20BH3

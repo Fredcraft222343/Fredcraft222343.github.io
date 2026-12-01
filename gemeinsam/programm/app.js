@@ -58,9 +58,9 @@ const STARS=[
 const BHS=[
 ["Sagittarius A*",17.761,-29.008,27000,4.3e6,"Zentrum der Milchstraße","Das supermassereiche Schwarze Loch im Herzen unserer Galaxis. 2022 vom Event Horizon Telescope abgebildet."],
 ["M87*",12.5137,12.391,53.5e6,6.5e9,"Galaxie Messier 87 (Jungfrau)","Das erste je fotografierte Schwarze Loch (EHT, 2019). Schleudert einen 5000 Lichtjahre langen Jet ins All."],
-["Cygnus X-1",19.9727,35.2016,7300,15,"Schwan, Doppelsystem mit Überriesen","Die erste allgemein anerkannte Schwarzes-Loch-Entdeckung (1971), eine helle Röntgenquelle."],
+["Cygnus X-1",19.9727,35.2016,7240,21.2,"Schwan, Doppelsystem mit Überriesen","Die erste allgemein anerkannte Schwarzes-Loch-Entdeckung (1971), eine helle Röntgenquelle."],
 ["V404 Cygni",20.401,33.867,7800,9,"Schwan, Röntgendoppelstern","Brach 2015 spektakulär aus und war kurzzeitig die hellste Röntgenquelle am Himmel."],
-["A0620-00",6.379,-.346,4700,5.9,"Einhorn (V616 Mon)","Eines der erdnächsten bekannten Schwarzen Löcher in einem Röntgendoppelsystem."],
+["A0620-00",6.379,-.346,3460,6.61,"Einhorn (V616 Mon)","Eines der erdnächsten bekannten Schwarzen Löcher in einem Röntgendoppelsystem."],
 ["Gaia BH1",17.478,-.581,1560,9.3,"Schlangenträger","Das erdnächste bekannte Schwarze Loch (2022). Es ist »ruhend« und verrät sich nur durch die Bahn seines Begleitsterns."],
 ["Gaia BH2",13.838,-59.239,3800,8.9,"Zentaur","Ruhendes Schwarzes Loch mit einem Roten Riesen als Begleiter, Umlaufzeit 1277 Tage."],
 ["Gaia BH3",19.655,14.932,1926,33,"Adler","Das massereichste stellare Schwarze Loch der Milchstraße (2024), entdeckt in Gaia-Daten."],
@@ -114,9 +114,9 @@ const SYS={
 "Eta Carinae":{b:[["Eta Carinae B",15.4,2023,.9,20,"≈ 30–80 Sonnenmassen","s","#9db4ff"]]},
 "Beteigeuze":{b:[["Siwarha (α Ori B)",8.8,2170,0,1.5,"Masse unsicher (≈ 1–3 Sonnenmassen) · noch nicht bestätigt","s","#fff1d6"]]},
 "Sagittarius A*":{b:[["S55",890,4675,.72,6,"B-Stern","s","#aec3ff"],["S2",1035,5881,.884,6,"B-Stern, ≈ 14 Sonnenmassen · rast bis 2,5 % Lichtgeschwindigkeit","s","#aec3ff"],["S38",1166,7013,.82,4,"Stern","s","#d4ddff"]]},
-"Cygnus X-1":{b:[["HDE 226868",.22,5.6,0,22.9,"≈ 29 Sonnenmassen · Blauer Überriese","s","#9db4ff"]]},
+"Cygnus X-1":{b:[["HDE 226868",.244,5.6,.019,22.3,"≈ 40,6 Sonnenmassen · Blauer Überriese","s","#9db4ff"]]},
 "V404 Cygni":{b:[["V404 Cyg B",.145,6.47,0,6,"≈ 0,7 Sonnenmassen · K-Unterriese","s","#ffcf96"]]},
-"A0620-00":{b:[["V616 Mon B",.017,.323,0,.6,"≈ 0,34 Sonnenmassen · K-Zwerg","s","#ffcf96"]]},
+"A0620-00":{b:[["V616 Mon B",.017,.323,0,.6,"≈ 0,40 Sonnenmassen · K-Zwerg","s","#ffcf96"]]},
 "Gaia BH1":{b:[["Gaia BH1 Stern",1.4,185.6,.43,.99,"≈ 0,93 Sonnenmassen · sonnenähnlich","s","#fff1d6"]]},
 "Gaia BH2":{b:[["Gaia BH2 Stern",4.96,1277,.52,8.55,"≈ 1,2 Sonnenmassen · Roter Riese","s","#ffb27a"]]},
 "Gaia BH3":{b:[["Gaia BH3 Stern",16.55,4226,.73,4.94,"≈ 0,76 Sonnenmassen · metallarmer Riese","s","#ffd2a1"]]},
@@ -1740,8 +1740,8 @@ function toMap(){if(!mapEl.hidden)return;camClear();unfocus(false);sysZ=sysZt=1;
 function fromMap(){closeMap();camClear();SUN.v=sunPos(st.simT);select(SUN);st.fov=st.tfov=2.2;setup();const a=altaz(SUN.v);st.alt=Math.max(-85,Math.min(89.5,a[0]));st.az=a[1];sysZ=.5;sysZt=18}
 document.getElementById("mapReset").onclick=()=>{mv.yaw=0;mv.pitch=1;mv.zoom=1;mv.vy=mv.vp=0};
 document.getElementById("mapTop").onclick=()=>{mv.pitch=Math.PI/2-.001;mv.vy=mv.vp=0;mv.auto=false};
-function renderMlist(){setup();const l=OBJ.filter(o=>o.t=="qso").sort((a,b)=>a.dist-b.dist);document.getElementById("mlist").replaceChildren(...l.map(o=>{const b=document.createElement("button"),n=document.createElement("span"),m=document.createElement("small"),d=document.createElement("span"),vis=altaz(o.v)[0]>=0;
-d.className="dot";d.style.background=vis?"var(--qs)":"transparent";d.style.border="1.5px solid var(--qs)";n.append(d,o.name);m.textContent=`z ${nf(o.z,2)} · ${fly(o.dist)}`;b.append(n,m);b.onclick=()=>{closeMap();select(o)};return b}))}
+function renderMlist(){setup();for(const [kind,id] of [["qso","mlist"],["bh","mbhlist"]]){const l=OBJ.filter(o=>o.t===kind).sort((a,b)=>a.dist-b.dist);document.getElementById(id).replaceChildren(...l.map(o=>{const b=document.createElement("button"),n=document.createElement("span"),m=document.createElement("small"),d=document.createElement("span"),vis=altaz(o.v)[0]>=0;
+d.className="dot";d.style.background=vis?col(o):"transparent";d.style.border="1.5px solid "+col(o);n.append(d,o.name);m.textContent=kind==="qso"?`z ${nf(o.z,2)} · ${fly(o.dist)}`:`${fly(o.dist)} · ${vis?"über":"unter"} dem Horizont`;b.append(n,m);b.onclick=()=>{closeMap();select(o)};return b}))}}
 function openMap(){closePanels();mapEl.hidden=false;mv.auto=!REDUCED.matches;drawMap(0);renderMlist()}
 function closeMap(){mapEl.hidden=true}
 document.getElementById("openMap").onclick=openMap;document.getElementById("home").onclick=()=>{closeMap();closeSize();closeGal();closeCon();closePanels();vel=[0,0];openSolar()};document.getElementById("closeMap").onclick=closeMap;
