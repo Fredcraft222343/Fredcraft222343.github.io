@@ -370,7 +370,10 @@ cx.fillStyle=c;cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill()}
 else{const s=5+(REDUCED.matches?0:1.0*Math.sin(tw*2+o.ra));cx.strokeStyle=c;cx.lineWidth=1.4;cx.beginPath();cx.moveTo(p[0]-s-3,p[1]);cx.lineTo(p[0]+s+3,p[1]);cx.moveTo(p[0],p[1]-s-3);cx.lineTo(p[0],p[1]+s+3);cx.stroke();cx.fillStyle="#fff";cx.beginPath();cx.arc(p[0],p[1],2.2,0,7);cx.fill()}}
 if(st.sel){const q=ap(M,st.sel.v);st.sel.q=q;st.sel.p=pj(q)}
 if(!sysFull){drawSkyBodies(day);drawGround();holeMarks.forEach(drawBlackHoleMarker)}
-const cl=Math.max(0,Math.min(1,(12-st.fov)/9));if(st.sel&&cl>0&&(SYS[st.sel.name]||st.sel.p)){if(SYS[st.sel.name])drawSys(st.sel,st.track?[CX,CY]:(st.sel.p||[CX,CY]),cl,tw);else if(st.sel.t!=="skybody")closeup(st.sel,st.sel.p,cl*Math.min(W,H)*.24*Math.min(3,sysZ),tw)}
+const cl=Math.max(0,Math.min(1,(12-st.fov)/9));if(st.sel&&cl>0&&(SYS[st.sel.name]||st.sel.p)){if(SYS[st.sel.name])drawSys(st.sel,st.track?[CX,CY]:(st.sel.p||[CX,CY]),cl,tw);else if(st.sel.t!=="skybody"){
+  const s=cl*Math.min(W,H)*.24*Math.min(3,sysZ);
+  closeup(st.sel,st.sel.p,st.sel.t==="bh"?Math.max(s,bhOverviewRadius(W,H)/.42):s,tw);
+}}
 if(st.lay.labels&&!sysFull){cx.font="500 12px system-ui,sans-serif";cx.textBaseline="middle";cx.textAlign="left";const lim=st.fov>60?1:1.7+Math.log2(95/st.fov)*1.4,placed=[];
 const order=hits.slice().sort((a,b)=>(b===st.sel)-(a===st.sel)||(b.t==="bh")-(a.t==="bh")||(a.mag??1)-(b.mag??1));
 for(const o of order){const big=o===st.sel;if(big&&st.fov<12&&o.t!=="skybody")continue;if(st.hl&&!big){if(o.dim)continue}else{if(!big&&o.t==="star"&&o.mag>lim)continue;if(!big&&(o.t==="qso"||o.t==="bh"&&st.hl!=="bh")&&st.fov>45)continue}const under=altaz(o.v)[0]<0&&st.lay.ground;if(st.real&&under&&!big)continue;
@@ -791,6 +794,7 @@ if(o.mass>1e5)return{disk:true,temperature:4800,brightness:1,glow:.5,speed:.6,st
 return{disk:true,temperature:3400,brightness:1,glow:.4,speed:1,state:"Es zieht Gas von seinem Begleitstern ab – daraus besteht die leuchtende Scheibe."}}
 // Schematische Ansicht: Schatten, nach vorne und hinten getrennte Scheibe und angedeutete Lichtablenkung.
 // Dieselbe Darstellung wird in der Karte und in der drehbaren Nahansicht verwendet.
+function bhOverviewRadius(w,h){return Math.max(22,Math.min(34,Math.min(w,h)*.068))}
 function drawBHVisual(g,o,R,pitch,roll,t,disk=true,doppler=true){
  const p=bhParams(o),lit=disk&&p.disk;
  const flat=Math.max(.07,Math.min(.96,Math.abs(Math.sin(pitch))));
@@ -1367,7 +1371,7 @@ const solarSkin=o===SUN?designSkin("Sonne"):null;
 // In der kompakten Übersicht ist die Sonne bewusst vergrößert, damit das Referenzbild erkennbar ist.
 const faceFloor=o===SUN&&!focus&&MS.sun&&!solarSkin?9+compactMix*(Math.max(24,Math.min(46,Math.min(W,H)*.069))-9):9;
 const rc=Math.max(faceFloor,cR(o)*ppa);
-const bhRadius=o.t==="bh"&&!focus?Math.max(rc,Math.max(19,Math.min(34,Math.min(avW,H)*.068))):rc;
+const bhRadius=o.t==="bh"&&!focus?Math.max(rc,bhOverviewRadius(avW,H)):rc;
 if(!focus&&cl>.5)centralInfoHit=[x,y,Math.max(17,bhRadius),o];
 const pidx=b=>b[8]?S.b.findIndex(z=>z[0]==b[8]):-1;
 const POS=S.b.map((b,i)=>{const q=bodyQ(S,i);return{bx:x+q[0]*ppa,by:y+q[1]*ppa,depth:q[2],br:Math.max(b[6]=="h"?6:b[6]=="w"?2.5:b[6]=="p"?4:2,bRAU(b)*ppa)}});

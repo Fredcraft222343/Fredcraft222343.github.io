@@ -375,6 +375,7 @@ if(o.mass>1e5)return{disk:true,temperature:4800,brightness:1,glow:.5,speed:.6,st
 return{disk:true,temperature:3400,brightness:1,glow:.4,speed:1,state:"Es zieht Gas von seinem Begleitstern ab – daraus besteht die leuchtende Scheibe."}}
 // Schematische Ansicht: Schatten, nach vorne und hinten getrennte Scheibe und angedeutete Lichtablenkung.
 // Dieselbe Darstellung wird in der Karte und in der drehbaren Nahansicht verwendet.
+function bhOverviewRadius(w,h){return Math.max(22,Math.min(34,Math.min(w,h)*.068))}
 function drawBHVisual(g,o,R,pitch,roll,t,disk=true,doppler=true){
  const p=bhParams(o),lit=disk&&p.disk;
  const flat=Math.max(.07,Math.min(.96,Math.abs(Math.sin(pitch))));

@@ -327,7 +327,7 @@ const solarSkin=o===SUN?designSkin("Sonne"):null;
 // In der kompakten Übersicht ist die Sonne bewusst vergrößert, damit das Referenzbild erkennbar ist.
 const faceFloor=o===SUN&&!focus&&MS.sun&&!solarSkin?9+compactMix*(Math.max(24,Math.min(46,Math.min(W,H)*.069))-9):9;
 const rc=Math.max(faceFloor,cR(o)*ppa);
-const bhRadius=o.t==="bh"&&!focus?Math.max(rc,Math.max(19,Math.min(34,Math.min(avW,H)*.068))):rc;
+const bhRadius=o.t==="bh"&&!focus?Math.max(rc,bhOverviewRadius(avW,H)):rc;
 if(!focus&&cl>.5)centralInfoHit=[x,y,Math.max(17,bhRadius),o];
 const pidx=b=>b[8]?S.b.findIndex(z=>z[0]==b[8]):-1;
 const POS=S.b.map((b,i)=>{const q=bodyQ(S,i);return{bx:x+q[0]*ppa,by:y+q[1]*ppa,depth:q[2],br:Math.max(b[6]=="h"?6:b[6]=="w"?2.5:b[6]=="p"?4:2,bRAU(b)*ppa)}});
