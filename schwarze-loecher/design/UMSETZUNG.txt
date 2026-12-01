@@ -1,0 +1,1 @@
+schema.dxf und schema.png enthalten einen stilisierten Schatten, eine Scheibe und einen Lichtring. Das PNG wird als Anschauung im Wissensbereich gezeigt, das DXF lässt sich z. B. in FreeCAD öffnen. Es ist kein Messbild und kein 3D-Volumenkörper. Die eigentliche drehbare Vorschau und das optionale Raytracing werden im Browser berechnet.

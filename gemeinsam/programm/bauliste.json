@@ -1,0 +1,35 @@
+{
+  "programm": [
+    "gemeinsam/programm/00-start.js",
+    "sternkarte/fakten/01-helle-sterne.js",
+    "schwarze-loecher/fakten/objekte.js",
+    "quasare/fakten/objekte.js",
+    "sternkarte/fakten/02-systeme-planeten.js",
+    "quasare/programm/kosmologie.js",
+    "sternkarte/programm/01-katalog-und-zeichnen.js",
+    "gemeinsam/programm/02-formatierung.js",
+    "schwarze-loecher/programm/objektansicht.js",
+    "sternkarte/programm/02-planetarium-eingabe.js",
+    "quasare/programm/astrokarte.js",
+    "sternkarte/programm/03-milchstrasse-sternbilder.js",
+    "sternkarte/fakten/03-sternbild-notizen.js",
+    "sternkarte/programm/04-sternbild-ansicht.js",
+    "gemeinsam/programm/05-animationsschleife.js",
+    "sternkarte/programm/05-physiklabor.js",
+    "sternkarte/programm/06-planeten-designs.js",
+    "gemeinsam/programm/musik.js",
+    "sternkarte/programm/3d-modelle.js",
+    "sternkarte/programm/guertel.js",
+    "sternkarte/fakten/planeten-steckbriefe.js",
+    "sternkarte/programm/planeten-steckbriefe.js"
+  ],
+  "wissen": [
+    "sternkarte/fakten/04-wissen-sterne.html",
+    "schwarze-loecher/fakten/wissen.html",
+    "quasare/fakten/wissen.html",
+    "sternkarte/fakten/05-wissen-pulsare.html",
+    "sternkarte/fakten/06-wissen-supernovae.html",
+    "sternkarte/fakten/07-wissen-planeten.html",
+    "sternkarte/fakten/08-wissen-galaxien.html"
+  ]
+}

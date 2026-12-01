@@ -1,0 +1,657 @@
+function showInfo(o){let kind,sub,dl=[],txt="",cmp="";const c=col(o);
+if(o.t==="skybody"){kind=o.name==="Mond"?"Mond · am Himmel":"Planet · am Himmel";sub="Geozentrische Näherung";dl=[["Entfernung zur Erde",fkm(o.au*AU_KM)],["Beleuchteter Anteil",nf(o.phase*100)+" %"]];txt="Die Position und Beleuchtungsphase sind Näherungen für die eingestellte Zeit. Abweichungen sind besonders beim Mond möglich. Die Planetensymbole sind vergrößert.";}
+else if(o.t=="star"&&o.rad==null){kind="Fixstern";sub=o.con?"Sternbild "+o.con:"";dl=[...(o.dist?[["Entfernung",fly(o.dist)],["Licht unterwegs",nf(o.dist,o.dist<10?1:0)+" Jahre"]]:[["Entfernung","nicht genau bekannt"]]),["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"],...(o.alias&&o.alias.length?[["Bezeichnung",o.alias.join(", ")]]:[])];txt="Ein Stern aus dem HYG-Sternkatalog. Seine Größe ist hier nicht hinterlegt."}
+else if(o.t=="star"){kind="Fixstern";sub="Sternbild "+o.con;const km=o.rad*696000;
+dl=[["Entfernung",fly(o.dist)],["Licht unterwegs",nf(o.dist,o.dist<10?1:0)+" Jahre"],["Radius",nf(o.rad,o.rad<10?2:0)+" × Sonne"],["Durchmesser",fkm(km*2)],["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"]];
+const orb=[["Merkurbahn",83],["Venusbahn",155],["Erdbahn",215],["Marsbahn",328],["Jupiterbahn",1118]].filter(x=>o.rad>=x[1]).pop();
+txt=orb?`An die Stelle der Sonne gesetzt, würde ${o.name} über die ${orb[0]} hinausreichen.`:o.rad>=1?`In ${o.name} hätten rund ${nf(o.rad**3)} Sonnen Platz.`:`${o.name} ist kleiner als die Sonne: ihr Durchmesser beträgt ${nf(o.rad*100)} % des Sonnendurchmessers.`;
+cmp=bars([["Sonne",1],[o.name,o.rad,c]])}
+else if(o.t=="bh"){kind=o.mass>1e5?"Supermassereiches Schwarzes Loch":"Stellares Schwarzes Loch";sub=o.where;const d=2*RS_KM*o.mass;
+dl=[["Entfernung",fly(o.dist)],["Masse",fmass(o.mass)],["Ereignishorizont-Ø",fkm(d)],["Schwarzschildradius",fkm(d/2)]];
+const ref=[["Berlin",40],["die Erde",12742],["die Sonne",1.39e6],["die Erdbahn",2*AU_KM],["die Neptunbahn",60*AU_KM]].filter(x=>d>=x[1]).pop();
+txt=o.note+" "+(ref?`Sein Ereignishorizont ist größer als ${ref[0]}.`:"Sein Ereignishorizont würde in eine Kleinstadt passen.");
+cmp=bars([["Erde",12742],["Sonne",1.39e6],[o.name,d,c]])}
+else if(o.t=="qso"){kind=["Markarian 421","3C 279","OJ 287"].includes(o.name)?"Blazar (aktiver Galaxienkern)":"Quasar";sub="Rotverschiebung z = "+nf(o.z,3);const d=2*RS_KM*o.mass;
+dl=[["Lichtlaufdistanz",fly(o.lt)],["Heutige Entfernung",fly(o.dist)],["Licht ausgesandt vor",nf(o.lt/1e9,2)+" Mrd. Jahren"],...(o.mass?[["Schwarzes Loch",fmass(o.mass)],["Ereignishorizont-Ø",fkm(d)]]:[["Schwarzes Loch","Masse nicht genau bekannt"]]),...(o.mag!=null?[["Helligkeit",nf(o.mag,1)+" mag"]]:[])];
+txt=o.note+` Das Licht, das heute ankommt, startete, als das Universum ${nf((13.8e9-o.lt)/1e9,2)} Mrd. Jahre alt war.`;
+cmp=o.mass?bars([["Sonnensystem",60*AU_KM],[o.name,d,c]]):""}
+else{kind="Stern";sub="Unser Heimatstern";dl=[["Entfernung","8,3 Lichtminuten"],["In km","149,6 Mio. km"],["Radius","696.000 km"],["Spektraltyp","G2V"],["Helligkeit","−26,7 mag"]];txt="Unser nächster Stern. Andere Sterne sind tagsüber in der Regel nicht mit bloßem Auge sichtbar; die Atlasansicht zeigt sie dennoch."}
+info.innerHTML=`<button class="x" id="ix" aria-label="Schließen">×</button><div class="head" id="ih"><i class="tog"></i><div class="kind" style="color:${c}">${esc(kind)}</div><h2>${esc(o.name)}</h2><div class="sub">${esc(sub+(dl[0]?" · "+dl[0][1]:""))}</div>${o.t=="bh"||(o.t=="qso"&&o.mass)?'<button class="b3btn" id="b3b">◉ 3D-Ansicht</button>':""}</div><div class="sd" id="sd"></div><dl>${dl.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}<dt>Jetzt am Himmel</dt><dd id="now"></dd></dl><p>${esc(txt)}</p>${cmp}${o.t==="skybody"?'<button class="chip" id="bodyOrbit" style="margin-top:14px">Im Sonnensystem ansehen</button>':sysHtml(o)}`;
+if(o.t==="skybody"){const vals=info.querySelectorAll("dl dd");vals[0].id="skyDist";vals[1].id="skyPhase";document.getElementById("bodyOrbit").onclick=()=>{select(SUN);selBody(o.i)}}delete info.dataset.h2;delete info.dataset.kd;info.dataset.sub=sub+(dl[0]?" · "+dl[0][1]:"");info.hidden=false;info.classList.add("min");info.scrollTop=0;document.getElementById("ix").onclick=deselect;{const b=document.getElementById("b3b");if(b){b.onclick=e=>{e.stopPropagation();bh3Open(o)};bh3Load()}}nowLine()}
+{let y0=null;info.addEventListener("pointerdown",e=>{if(e.target.closest("#ih")&&!e.target.closest(".b3btn"))y0=e.clientY});info.addEventListener("pointerup",e=>{if(y0===null||!e.target.closest("#ih")){y0=null;return}const dy=e.clientY-y0;y0=null;if(dy<-25)info.classList.remove("min");else if(dy>25){if(info.classList.contains("min"))deselect();else info.classList.add("min")}else info.classList.toggle("min")})}
+function nowLine(){const n=document.getElementById("now");if(!n||!st.sel)return;if(st.sel.t==="skybody"){const o=st.sel,d=document.getElementById("skyDist"),p=document.getElementById("skyPhase");if(d)d.textContent=fkm(o.au*AU_KM);if(p)p.textContent=nf(o.phase*100)+" %";const sb=info.querySelector(".sub");if(sb)sb.textContent="Geozentrische Näherung · "+fkm(o.au*AU_KM)}const[a,z]=altaz(st.sel.v);n.textContent=`${a>=0?"über":"unter"} dem Horizont · Höhe ${nf(a,1)}°, Azimut ${nf(z)}°`}
+function select(o){vel=[0,0];st.goto=null;KT=.55;ROT=-.12;ORBY=.38;orbitTarget=null;orbitInner=false;sysZ=sysZt=1;sysOff=[0,0];sysOffT=[0,0];focus=null;sysSel=null;sysBack.hidden=true;st.sel=o;st.track=true;st.tfov=o.t=="skybody"?24:o.t=="star"&&o.rad>100?3:2.2;showInfo(o);closePanels()}
+function deselect(){st.track=false;st.goto=null;vel=[0,0];st.sel=null;focus=null;sysSel=null;sysBack.hidden=true;sysZ=sysZt=1;sysOff=[0,0];sysOffT=[0,0];st.tfov=Math.max(60,st.tfov);info.hidden=true}
+
+
+/* ---------- Planeten-Texturen (prozedural) ---------- */
+const J2000=946728000000,simDays=()=>(st.simT-J2000)/864e5;
+const L0={Mond:218.32,Merkur:252.25,Venus:181.98,Erde:100.46,Mars:355.45,Jupiter:34.4,Saturn:49.94,Uranus:313.23,Neptun:304.88};
+const ROTP={Mond:27.32,Merkur:58.65,Venus:-243,Erde:.9973,Mars:1.026,Jupiter:.4135,Saturn:.444,Uranus:-.718,Neptun:.671};
+function h3(i,j,k,s){let n=Math.imul(i,374761393)+Math.imul(j,668265263)+Math.imul(k,1440662683)+Math.imul(s,2246822519);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296}
+function n3(x,y,z,s){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),fx=x-X,fy=y-Y,fz=z-Z,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),w=fz*fz*(3-2*fz),L=(a,b,t)=>a+(b-a)*t;
+return L(L(L(h3(X,Y,Z,s),h3(X+1,Y,Z,s),u),L(h3(X,Y+1,Z,s),h3(X+1,Y+1,Z,s),u),v),L(L(h3(X,Y,Z+1,s),h3(X+1,Y,Z+1,s),u),L(h3(X,Y+1,Z+1,s),h3(X+1,Y+1,Z+1,s),u),v),w)}
+function fbm(x,y,z,s,o){let a=.5,f=1,t=0,n=0;for(let i=0;i<o;i++){t+=a*n3(x*f,y*f,z*f,s+i);n+=a;a*=.5;f*=2.03}return t/n}
+const TW=384,TH=192,TEX={},PROC={},TEXL={};
+const TEXF={Merkur:"merkur",Venus:"venus",Erde:"erde",Mars:"mars",Jupiter:"jupiter",Saturn:"saturn",Uranus:"uranus",Neptun:"neptun",Mond:"mond"};
+function imgData(src,cb,fail){const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(im,0,0);cb(g.getImageData(0,0,c.width,c.height),c.width,c.height)}catch(e){fail&&fail()}};im.onerror=()=>fail&&fail();im.src=src}
+function loadTex(nm){if(TEXL[nm]||!TEXF[nm])return;TEXL[nm]=1;imgData(INLINE.tex[TEXF[nm]+".jpg"],(id,w,h)=>{const s=id.data,d=new Uint8ClampedArray(w*h*3);for(let i=0,n=w*h;i<n;i++){d[i*3]=s[i*4];d[i*3+1]=s[i*4+1];d[i*3+2]=s[i*4+2]}const T={d,w,h,cld:null};
+if(nm=="Erde")imgData(INLINE.tex["wolken.jpg"],(ci,cw,ch)=>{if(cw!==w||ch!==h)return;const a=new Uint8ClampedArray(w*h);for(let i=0;i<w*h;i++)a[i]=ci.data[i*4]*.9;T.cld=a});TEX[nm]=T})}
+let RINGC=null;imgData(INLINE.tex["ring.png"],(id)=>{RINGC=id.data;RINGC.w=id.width});
+setTimeout(()=>Object.keys(TEXF).forEach((n,i)=>setTimeout(()=>loadTex(n),i*90)),50);
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],cl01=v=>v<0?0:v>1?1:v;
+function genTex(nm){const d=new Uint8ClampedArray(TW*TH*3),cld=nm=="Erde"?new Uint8ClampedArray(TW*TH):null;let cr=null;
+if(nm=="Merkur"||nm=="Mars"||nm=="Mond"){const R=seeded(nm=="Mars"?9:5);cr=[];for(let i=0;i<(nm=="Mars"?45:140);i++){const z=R()*2-1,a=R()*7,q=Math.sqrt(1-z*z);cr.push([q*Math.cos(a),q*Math.sin(a),z,.02+R()**3*.16])}}
+for(let v=0;v<TH;v++){const lat=(.5-(v+.5)/TH)*Math.PI,cla=Math.cos(lat),sla=Math.sin(lat),al=Math.abs(lat)/D;
+for(let u=0;u<TW;u++){const lon=(u+.5)/TW*2*Math.PI-Math.PI,x=cla*Math.cos(lon),y=cla*Math.sin(lon),z=sla;let c;
+if(nm=="Erde"){const n=fbm(x*1.7+3,y*1.7,z*1.7,1,6),e=n-.555;
+if(e<0)c=mix([8,30,90],[30,95,170],cl01((n/.555)**6));else{const dry=cl01(1-Math.abs(al-24)/14)*cl01((fbm(x*3,y*3,z*3,4,3)-.35)*3);c=mix([46,105,48],[176,152,98],dry);if(e>.1)c=mix(c,[115,105,92],cl01((e-.1)*8))}
+if(al>70||(e>.18&&al>45))c=[236,242,248];
+cld[v*TW+u]=255*cl01((fbm(x*2.6,y*2.6,z*4,7,5)-.5)*3.2)*.85}
+else if(nm=="Mars"){const n=fbm(x*2,y*2,z*2,3,6);c=mix([150,60,30],[215,120,70],n);if(fbm(x*1.1,y*1.1,z*1.1,5,4)>.56)c=mix(c,[90,40,25],.55);if(al>78)c=[240,236,230]}
+else if(nm=="Merkur"||nm=="Mond"){const n=fbm(x*3,y*3,z*3,2,6);c=mix([95,92,88],[175,170,162],n)}
+else if(nm=="Venus"){const q=fbm(x*1.5,y*1.5,z*1.5,6,5),b=Math.sin(lat*7+q*5);c=mix([205,165,105],[238,210,155],b*.5+.5)}
+else if(nm=="Jupiter"){const w=fbm(x*4,y*4,z*4,11,4),b=Math.sin(lat*19+w*2.4),k=Math.sin(lat*7+w);c=mix(mix([150,100,70],[238,224,195],b*.5+.5),[205,160,115],(k*.5+.5)*.45);
+const gr=((lon-.6)/.3)**2+((lat+.39)/.12)**2;if(gr<1)c=mix(c,[190,85,55],cl01((1-gr)*2))}
+else if(nm=="Saturn"){const w=fbm(x*3,y*3,z*3,13,4),b=Math.sin(lat*15+w*1.3);c=mix([196,170,122],[230,212,168],b*.5+.5)}
+else if(nm=="Uranus"){c=mix([150,210,218],[175,228,232],Math.sin(lat*8+fbm(x*2,y*2,z*2,15,3))*.5+.5)}
+else{const w=fbm(x*3,y*3,z*3,17,4);c=mix([45,80,200],[95,135,235],Math.sin(lat*10+w*2)*.5+.5);const ds=((lon+1)/.25)**2+((lat+.35)/.1)**2;if(ds<1)c=mix(c,[25,40,120],cl01((1-ds)*2));if(fbm(x*6,y*6,z*6,19,3)>.71)c=mix(c,[235,240,255],.5)}
+if(cr){for(const k of cr){const dd=Math.acos(Math.max(-1,Math.min(1,x*k[0]+y*k[1]+z*k[2])));if(dd<k[3]*1.15){const f=dd/k[3];c=f<.85?mix(c,[c[0]*.7,c[1]*.7,c[2]*.7],.6*(1-f*.4)):mix(c,[Math.min(255,c[0]*1.3),Math.min(255,c[1]*1.3),Math.min(255,c[2]*1.3)],.7)}}}
+const o=(v*TW+u)*3;d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2]}}
+return{d,cld,w:TW,h:TH}}
+const oc=document.createElement("canvas"),ocx=oc.getContext("2d"),GEO={};
+function geo(N){if(GEO[N])return GEO[N];const n=N*N,nx=new Float32Array(n),ny=new Float32Array(n),nz=new Float32Array(n),m=new Uint8Array(n);
+for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,X=(i+.5)/N*2-1,Y=(j+.5)/N*2-1,r2=X*X+Y*Y;if(r2>1)continue;const Z=Math.sqrt(1-r2);m[k]=1;nx[k]=X;ny[k]=Y;nz[k]=Z}
+return GEO[N]={nx,ny,nz,m,img:ocx.createImageData(N,N)}}
+function subsolar(t){const v=sunPos(t),ra=Math.atan2(v[1],v[0])/D,dec=Math.asin(v[2])/D,g=(280.46061837+360.98564736629*(jd(t)-2451545))%360;return[dec,((ra-g)%360+540)%360-180]}
+const LLC=new Map(),TXN=matchMedia("(pointer: coarse)").matches?[16,24,32,48,64,96,128,160,192,240]:[16,24,32,48,64,96,128,160,200,256,320,360];
+// Längen/Breiten je Bildpunkt hängen nur von Auflösung und Neigung ab: einmal rechnen, dann wiederverwenden
+function llGrid(N,tl){const key=N*4096+Math.round(tl*80);let L=LLC.get(key);if(L)return L;if(LLC.size>40)LLC.clear();
+const G=geo(N),n=N*N,lu=new Float32Array(n),vf=new Float32Array(n),sla=new Float32Array(n),cla=new Float32Array(n),clo=new Float32Array(n),slo=new Float32Array(n),idx=[],ct=Math.cos(tl),stl=Math.sin(tl);
+for(let k=0;k<n;k++){if(!G.m[k])continue;idx.push(k);const X=G.nx[k],Y=G.ny[k],Z=G.nz[k],lo=Math.atan2(X,Y*stl+Z*ct),la=Math.asin(Math.max(-1,Math.min(1,-Y*ct+Z*stl)));
+lu[k]=lo/(2*Math.PI)+64;vf[k]=Math.min(.99999,Math.max(0,.5-la/Math.PI));sla[k]=Math.sin(la);cla[k]=Math.cos(la);clo[k]=Math.cos(lo);slo[k]=Math.sin(lo)}
+L={lu,vf,sla,cla,clo,slo,idx:Int32Array.from(idx)};LLC.set(key,L);return L}
+// Erde in echter Lage: Achse 23,4° geneigt, Drehung nach Sternzeit, Tag/Nacht nach dem Sonnenstand jetzt
+function earthGrid(N){const V=SYSV,q=a=>a.map(v=>Math.round(v*80)).join(","),key="E"+N+"|"+q(V.sx)+q(V.sy);let L=LLC.get(key);if(L)return L;if(LLC.size>40)LLC.clear();
+const G=geo(N),n=N*N,lu=new Float32Array(n),vf=new Float32Array(n),sla=new Float32Array(n),cla=new Float32Array(n),clo=new Float32Array(n),slo=new Float32Array(n),idx=[],ce=Math.cos(EPS),se=Math.sin(EPS),[a1,a2,a3]=V.sx,[b1,b2,b3]=V.sy,[c1,c2,c3]=V.sz;
+for(let k=0;k<n;k++){if(!G.m[k])continue;idx.push(k);const X=G.nx[k],Y=G.ny[k],Z=G.nz[k],wx=X*a1+Y*b1+Z*c1,wy=X*a2+Y*b2+Z*c2,wz=X*a3+Y*b3+Z*c3,ey=wy*ce-wz*se,ez=wy*se+wz*ce,
+la=Math.asin(Math.max(-1,Math.min(1,ez))),lo=Math.atan2(ey,wx);lu[k]=lo/(2*Math.PI)+64.5;vf[k]=Math.min(.99999,Math.max(0,.5-la/Math.PI));sla[k]=Math.sin(la);cla[k]=Math.cos(la);clo[k]=Math.cos(lo);slo[k]=Math.sin(lo)}
+L={lu,vf,sla,cla,clo,slo,idx:Int32Array.from(idx)};LLC.set(key,L);return L}
+function earthTrue(x,y,r){let T=TEX.Erde;if(!T){loadTex("Erde");T=PROC.Erde||(PROC.Erde=genTex("Erde"))}const TW=T.w,TH=T.h,N=TXN.find(v=>v>=r*2)||TXN[TXN.length-1],G=geo(N),px=G.img.data,LL=earthGrid(N);
+const g=((280.46061837+360.98564736629*(jd(st.simT)-2451545))%360+360)%360*D,ss=subsolar(st.simT),sd=Math.sin(ss[0]*D),cd=Math.cos(ss[0]*D),sl=g+ss[1]*D,ca=Math.cos(sl),sa=Math.sin(sl);
+const ro=(-g/(2*Math.PI))%1+1,rc=ro+((simDays()*.002)%1),d=T.d,cld=T.cld,{lu,vf,sla,cla,clo,slo,idx}=LL,nz=G.nz;if(!G.clr){G.clr=1;px.fill(0)}
+for(let j=0,n=idx.length;j<n;j++){const k=idx[j],o=k*4,tu=((lu[k]+ro)*TW|0)%TW,row=(vf[k]*TH|0)*TW,ti=(row+tu)*3;let R=d[ti],Gc=d[ti+1],B=d[ti+2];
+if(cld){const a=cld[row+(((lu[k]+rc)*TW|0)%TW)]/255;R+=(250-R)*a;Gc+=(252-Gc)*a;B+=(255-B)*a}
+const cz=sla[k]*sd+cla[k]*cd*(clo[k]*ca+slo[k]*sa),f=Math.min(1,Math.max(0,(cz+.08)/.16)),l=.06+f*(.55+.45*Math.max(0,cz))*(.8+.2*nz[k]);
+px[o]=R*l;px[o+1]=Gc*l;px[o+2]=B*l;px[o+3]=255}
+if(oc.width!==N){oc.width=N;oc.height=N}ocx.putImageData(G.img,0,0);cx.imageSmoothingEnabled=true;cx.drawImage(oc,x-r,y-r,2*r,2*r)}
+function texSphereRaw(nm,x,y,r,L3,tl,yaw){const skin=designSkin(nm);if(nm=="Erde"&&SYSV.on&&!skin)return earthTrue(x,y,r);let T=skin||TEX[nm];if(!T){loadTex(nm);T=PROC[nm]||(PROC[nm]=genTex(nm))}const TW=T.w,TH=T.h,N=TXN.find(v=>v>=r*2)||TXN[TXN.length-1],G=geo(N),px=G.img.data,LL=llGrid(N,tl);
+const[Lx,Ly,Lz]=L3,ct=Math.cos(tl),stl=Math.sin(tl),isE=nm=="Erde",ss=isE?subsolar(st.simT):null,sd=isE?Math.sin(ss[0]*D):0,cd=isE?Math.cos(ss[0]*D):0;
+const rot=isE?(ss[1]+180)*D-Math.atan2(Lx,Ly*stl+Lz*ct):simDays()/(ROTP[nm]||(nm==="Sonne"?25.4:1))*2*Math.PI-yaw,crot=rot+(isE?simDays()*.3:rot*.07+.5);
+const P2=2*Math.PI,fr=a=>{a/=P2;return a-Math.floor(a)},ro=fr(rot),rc=fr(crot),ca=Math.cos(rot-ss1(ss)),sa=Math.sin(rot-ss1(ss)),d=T.d,cld=T.cld,{lu,vf,sla,cla,clo,slo,idx}=LL,nx=G.nx,ny=G.ny,nz=G.nz;
+if(!G.clr){G.clr=1;px.fill(0)}
+for(let j=0,n=idx.length;j<n;j++){const k=idx[j],o=k*4,tu=((lu[k]+ro)*TW|0)%TW,tv=vf[k]*TH|0,row=tv*TW,ti=(row+tu)*3;
+let R=d[ti],Gc=d[ti+1],B=d[ti+2];
+if(cld){const a=cld[row+(((lu[k]+rc)*TW|0)%TW)]/255;R+=(250-R)*a;Gc+=(252-Gc)*a;B+=(255-B)*a}
+let l;if(isE){const cz=sla[k]*sd-cla[k]*cd*(clo[k]*ca-slo[k]*sa),f=Math.min(1,Math.max(0,(cz+.08)/.16));l=.06+f*(.55+.45*Math.max(0,cz))*(.8+.2*nz[k])}else{const dif=Math.max(0,nx[k]*Lx+ny[k]*Ly+nz[k]*Lz);l=nm==="Sonne"?(.72+.28*nz[k]):.07+1.05*dif*(.75+.25*nz[k])}
+px[o]=R*l;px[o+1]=Gc*l;px[o+2]=B*l;px[o+3]=255}
+if(oc.width!==N){oc.width=N;oc.height=N}ocx.putImageData(G.img,0,0);cx.imageSmoothingEnabled=true;cx.drawImage(oc,x-r,y-r,2*r,2*r)}
+const planetCache=new Map();
+function texSphere(nm,x,y,r,L3,tl,yaw){const skin=designSkin(nm);if(!skin&&!TEX[nm]&&TEXF[nm]){loadTex(nm);starBall(cx,({Erde:"#568ce8",Mars:"#d6744c",Venus:"#c4a978",Jupiter:"#bfa184",Saturn:"#d4bc8d",Uranus:"#9ddbe3",Neptun:"#5379cb",Mond:"#b8bdc8"})[nm]||"#c7b9a3",x,y,r);return}const N=TXN.find(v=>v>=r*2)||TXN[TXN.length-1],q=v=>Math.round(v*70),earth=nm==="Erde"&&SYSV.on,rot=simDays()/(ROTP[nm]||1),phase=earth?Math.round(st.simT/60000):Math.round((rot-Math.floor(rot))*180),key=[N,q(tl),q(yaw),...L3.map(q),phase,skin?.id||0,TEX[nm]?.cld?1:0,earth?SYSV.sx.map(q).join(","):0,earth?SYSV.sy.map(q).join(","):0].join("|"),old=planetCache.get(nm);if(old&&old.key===key){cx.drawImage(old.c,x-r,y-r,2*r,2*r);return}texSphereRaw(nm,x,y,r,L3,tl,yaw);const c=old?.c||document.createElement("canvas");if(c.width!==oc.width||c.height!==oc.height){c.width=oc.width;c.height=oc.height}const g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);g.drawImage(oc,0,0);planetCache.set(nm,{key,c})}
+const ss1=ss=>ss?ss[1]*D:0;
+{const pre=()=>{let i=0;const step=dl=>{while(i<TXN.length&&(!dl||dl.timeRemaining()>4)){if(TXN[i]<=128)llGrid(TXN[i],.32);i++}if(i<TXN.length)(window.requestIdleCallback||setTimeout)(step)};(window.requestIdleCallback||setTimeout)(step)};setTimeout(pre,1500)}
+
+/* ---------- Systemansicht ---------- */
+let sysZ=1,sysZt=1,sysOff=[0,0],sysOffT=[0,0],sysSel=null,focus=null,sysHits=[],arrowHit=null;
+const sysBack=document.getElementById("sysBack");
+let KT=.55,ROT=-.12,ORBY=.38,orbitEx=1,orbitDrag=true,orbitInner=false,orbitTarget=null,orbitCompact=true,compactMix=1;const AU_RE=4.26e-5,AU_RS=.00465;
+function kep(M,e){M%=2*Math.PI;let E=e>.8?Math.PI:M;for(let i=0;i<12;i++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));return E}
+function orbXY(a,e,w,E){const b=a*Math.sqrt(1-e*e),x=a*(Math.cos(E)-e),y=b*Math.sin(E),c=Math.cos(w),s=Math.sin(w);return[x*c-y*s,x*s+y*c,0]}
+function compactR(r){return r<=0?0:30*Math.asinh(r/.15)/Math.asinh(30/.15)}
+function P3(v){if(st.sel===SUN&&compactMix>.001){const r=Math.hypot(...v),f=r>1e-10?1+compactMix*(compactR(r)/r-1):1;v=[v[0]*f,v[1]*f,v[2]*f]}const ct=Math.sqrt(Math.max(0,1-KT*KT)),c=Math.cos(ORBY),s=Math.sin(ORBY),u=v[0]*c-v[1]*s,yy=v[0]*s+v[1]*c,z=v[2]*(st.sel===SUN&&!focus?orbitEx:1),w=-(yy*KT+z*ct);return[u*Math.cos(ROT)-w*Math.sin(ROT),u*Math.sin(ROT)+w*Math.cos(ROT),yy*ct-z*KT]}
+/* JPL-Näherungselemente (J2000, je Jahrhundert): a, e, I, L, ϖ, Ω */
+const EL={Merkur:[.38709927,.00000037,.20563593,.00001906,7.00497902,-.00594749,252.2503235,149472.67411175,77.45779628,.16047689,48.33076593,-.12534081],
+Venus:[.72333566,.0000039,.00677672,-.00004107,3.39467605,-.0007889,181.9790995,58517.81538729,131.60246718,.00268329,76.67984255,-.27769418],
+Erde:[1.00000261,.00000562,.01671123,-.00004392,-.00001531,-.01294668,100.46457166,35999.37244981,102.93768193,.32327364,0,0],
+Mars:[1.52371034,.00001847,.0933941,.00007882,1.84969142,-.00813131,-4.55343205,19140.30268499,-23.94362959,.44441088,49.55953891,-.29257343],
+Jupiter:[5.202887,-.00011607,.04838624,-.00013253,1.30439695,-.00183714,34.39644051,3034.74612775,14.72847983,.21252668,100.47390909,.20469106],
+Saturn:[9.53667594,-.0012506,.05386179,-.00050991,2.48599187,.00193609,49.95424423,1222.49362201,92.59887831,-.41897216,113.66242448,-.28867794],
+Uranus:[19.18916464,-.00196176,.04725744,-.00004397,.77263783,-.00242939,313.23810451,428.48202785,170.9542763,.40805281,74.01692503,.04240589],
+Neptun:[30.06992276,.00026291,.00859048,.00005105,1.77004347,.00035372,-55.12002969,218.45945325,44.96476227,-.32241464,131.78422574,-.00508664]};
+// Planetenpositionen aus den bereits eingebetteten JPL-Elementen, Erde als Bezugspunkt.
+const SKY_BODIES=SYS.Sonne.b.map((b,i)=>({b,i})).filter(({b})=>b[0]!=="Erde"&&(b[0]==="Mond"||Object.hasOwn(EL,b[0]))).map(({b,i})=>({t:"skybody",name:b[0],color:b[7],i,v:[1,0,0],au:1,phase:1,mag:b[0]==="Mond"?-12:0}));
+let skyBodiesAt=NaN;
+function updateSkyBodies(){if(Math.abs(st.simT-skyBodiesAt)<2000)return;skyBodiesAt=st.simT;const E=el3("Erde"),norm=v=>Math.hypot(...v),ce=Math.cos(23.43928*D),se=Math.sin(23.43928*D);for(const o of SKY_BODIES){const moon=o.name==="Mond",P=el3(o.name),r=moon?P:P.map((v,i)=>v-E[i]),d=norm(r)||1,hel=moon?P.map((v,i)=>v+E[i]):P;const c=hel.reduce((a,v,i)=>a+v*r[i],0)/(norm(hel)*d||1);o.au=d;o.phase=Math.max(0,Math.min(1,(1+c)/2));o.v=[r[0]/d,(r[1]*ce-r[2]*se)/d,(r[1]*se+r[2]*ce)/d]}}
+function drawSkyBodies(day){if(!st.lay.planets)return;for(const o of SKY_BODIES){if(st.real&&(altaz(o.v)[0]<0||day>.8&&o.name!=="Mond")&&o!==st.sel)continue;const p=pj(ap(M,o.v));if(!p||p[0]<-20||p[0]>W+20||p[1]<-20||p[1]>H+20)continue;o.p=p;o.dim=!!st.hl&&o!==st.sel;hits.push(o);const [x,y]=p,r=o.name==="Mond"?6:4;cx.globalAlpha=o.dim?.28:1;const g=cx.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,rgba(o.color,.45));g.addColorStop(1,rgba(o.color,0));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*3,0,Math.PI*2);cx.fill();cx.fillStyle=o.color;cx.beginPath();cx.arc(x,y,r,0,Math.PI*2);cx.fill();cx.strokeStyle="rgba(255,255,255,.45)";cx.lineWidth=1;cx.stroke();cx.globalAlpha=1}}
+function rot3(a,e,I,O,w,E){const xp=a*(Math.cos(E)-e),yp=a*Math.sqrt(1-e*e)*Math.sin(E),cw=Math.cos(w),sw=Math.sin(w),cO=Math.cos(O),sO=Math.sin(O),cI=Math.cos(I),sI=Math.sin(I);
+return[(cw*cO-sw*sO*cI)*xp+(-sw*cO-cw*sO*cI)*yp,(cw*sO+sw*cO*cI)*xp+(-sw*sO+cw*cO*cI)*yp,sw*sI*xp+cw*sI*yp]}
+function elems(n){const d=simDays();if(n=="Mond")return{a:.0025695,e:.0549,I:5.145*D,O:(125.08-.0529538*d)*D,wb:83.35+.1114*d,L:218.316+13.176396*d};
+const T=d/36525,k=EL[n];return{a:k[0]+k[1]*T,e:k[2]+k[3]*T,I:(k[4]+k[5]*T)*D,O:(k[10]+k[11]*T)*D,wb:k[8]+k[9]*T,L:k[6]+k[7]*T}}
+function el3(n,Eo){const q=elems(n),M=(((q.L-q.wb)%360)+360)%360*D,w=q.wb*D-q.O;return rot3(q.a,q.e,q.I,q.O,w,Eo!=null?Eo:kep(M,q.e))}
+const cR=o=>o.t=="sun"?AU_RS:o.t=="star"?(o.rad||1)*AU_RS:RS_KM*(o.mass||1)/AU_KM;
+const bRAU=b=>{const k=b[6];return k=="p"||k=="c"||k=="m"?(b[4]||(/Jupiter/.test(b[5])?11:1.3))*AU_RE:k=="h"?RS_KM*1.5e8/AU_KM:(b[4]||1)*AU_RS};
+const sysMode=()=>!!(st.sel&&SYS[st.sel.name]&&st.tfov<14);
+function niceLen(t){const p=10**Math.floor(Math.log10(t)),m=t/p;return(m<2?1:m<5?2:5)*p}
+function body3r(S,i,Eo){const b=S.b[i];let q;if(S===SYS.Sonne&&(EL[b[0]]||b[0]=="Mond"))q=el3(b[0],Eo);else{const w=i*2.4+1,ph=L0[b[0]]!=null?L0[b[0]]*D-w:i*2.32;q=orbXY(b[1],b[3],w,Eo!=null?Eo:kep(2*Math.PI*simDays()/b[2]+ph,b[3]))}return q}
+const parI=(S,b)=>b._pi!=null?b._pi:(b._pi=S.b.findIndex(z=>z[0]==b[8]));
+function body3(S,i,Eo){const b=S.b[i],q=body3r(S,i,Eo);if(b[8]){const p=body3(S,parI(S,b));return[q[0]+p[0],q[1]+p[1],q[2]+p[2]]}return q}
+// Bahnform (ohne Mutterkörper) zwischenspeichern: ändert sich nur über Tage
+function orbPts(S,i){const b=S.b[i],k=Math.round(simDays()/3);if(b._oc&&b._oc.k===k)return b._oc.p;const p=new Float64Array(129*3);
+for(let j=0;j<=128;j++){const q=body3r(S,i,j/128*2*Math.PI);p[j*3]=q[0];p[j*3+1]=q[1];p[j*3+2]=q[2]}b._oc={k,p};return p}
+function bodyQ(S,i){return P3(body3(S,i))}
+function seeded(n){let s=(n*7919)%233280;return()=>((s=(s*9301+49297)%233280)/233280)}
+function starBall(g,c,x,y,s){const gl=g.createRadialGradient(x,y,s*.6,x,y,s*2.2);gl.addColorStop(0,rgba(c,.55));gl.addColorStop(1,rgba(c,0));g.fillStyle=gl;g.beginPath();g.arc(x,y,s*2.2,0,7);g.fill();const q=g.createRadialGradient(x-s*.25,y-s*.25,s*.05,x,y,s);q.addColorStop(0,"#fff");q.addColorStop(.6,c);q.addColorStop(1,rgba(c,.8));g.fillStyle=q;g.beginPath();g.arc(x,y,s,0,7);g.fill()}
+function blobs(R,x,y,r,spin,n,cols,sz,latr){for(let j=0;j<n;j++){const lon=R()*7+spin,lat=(R()*2-1)*latr,cl=Math.cos(lon),s=r*sz*(.5+R());if(cl<-.1)continue;cx.fillStyle=cols[j%cols.length];cx.beginPath();cx.ellipse(x+Math.sin(lon)*r*Math.cos(lat*1.2),y+lat*r,s*Math.max(.15,cl),s*.7,0,0,7);cx.fill()}}
+function viewLight(lx,ly,yaw,dp){let x=lx,y=ly,z=.35;[x,z]=[x*Math.cos(yaw)+z*Math.sin(yaw),-x*Math.sin(yaw)+z*Math.cos(yaw)];[y,z]=[y*Math.cos(dp)+z*Math.sin(dp),-y*Math.sin(dp)+z*Math.cos(dp)];const n=Math.hypot(x,y,z)||1;return[x/n,y/n,z/n]}
+function ringHalf(x,y,r,front,tl=.32){const f=Math.max(.04,Math.abs(Math.sin(tl)));if(tl<0)front=!front;
+if(RINGC&&r>10){const n=56,W0=RINGC.w,r0=1.24,r1=2.27;for(let j=0;j<n;j++){const t=(j+.5)/n,k=(Math.min(W0-1,t*W0|0)+W0*Math.floor(RINGC.length/4/W0/2))*4,a=RINGC[k+3]/255;if(a<.04)continue;const rx=r*(r0+(r1-r0)*t);cx.strokeStyle=`rgba(${Math.min(255,RINGC[k]*1.7)|0},${Math.min(255,RINGC[k+1]*1.7)|0},${Math.min(255,RINGC[k+2]*1.7)|0},${Math.min(1,a*1.05)})`;cx.lineWidth=Math.max(1,r*(r1-r0)/n*1.2);cx.beginPath();cx.ellipse(x,y,rx,rx*f,0,front?0:Math.PI,front?Math.PI:2*Math.PI);cx.stroke()}return}
+for(let j=0;j<4;j++){cx.strokeStyle=`rgba(${230-j*15},${210-j*15},${160-j*10},${.75-j*.12})`;cx.lineWidth=Math.max(1,r*.12*Math.max(.35,f/.31));const rx=r*(1.35+j*.22);cx.beginPath();cx.ellipse(x,y,rx,rx*f,0,front?0:Math.PI,front?Math.PI:2*Math.PI);cx.stroke()}}
+/* ---------- Planeten in 3D (WebGL): echte Kugel je Bildpunkt, 2K-Karten, Licht, Atmosphäre, Ringe ---------- */
+const GLP={st:0,tx:{},S:0,cache:{}};
+const GLPF={Merkur:{t:"merkur",k:1,bump:1.3},Venus:{t:"venus",k:4,atm:[1,.82,.5],ah:.05},Erde:{t:"erde",k:2,atm:[.32,.58,1],ah:.035},Mars:{t:"mars",k:1,bump:.8,atm:[1,.62,.42],ah:.02},
+Jupiter:{t:"jupiter",k:3,atm:[1,.9,.75],ah:.012},Saturn:{t:"saturn",k:3,ring:1,atm:[1,.92,.75],ah:.01},Uranus:{t:"uranus",k:3,atm:[.6,.92,1],ah:.03},Neptun:{t:"neptun",k:3,atm:[.45,.65,1],ah:.03},Mond:{t:"mond",k:1,bump:1.6},Sonne:{t:"sonne",k:5}};
+const GLP_VS="attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
+const GLP_FS=`#extension GL_OES_standard_derivatives : enable
+precision highp float;
+uniform vec2 uO,uS,uRes;uniform mat3 uM;uniform vec3 uL,uAtm;uniform int uK;uniform float uBump,uPx,uAh,uCrot,uRing,uTime;
+uniform sampler2D tDay,tNight,tSpec,tCloud,tNorm,tRing;
+const float PI=3.14159265;
+vec3 lin(vec3 c){return pow(c,vec3(2.2));}
+vec4 ring(vec3 q){float rr=length(q.xy);if(rr<1.24||rr>2.27)return vec4(0.);vec4 c=texture2D(tRing,vec2((rr-1.24)/1.03,.5));c.rgb=lin(c.rgb)*1.6;return c;}
+void main(){
+ vec2 f=gl_FragCoord.xy/uRes;vec2 p=vec2(uO.x+f.x*uS.x,uO.y+(1.-f.y)*uS.y);
+ float r2=dot(p,p),r=sqrt(r2),fw=max(fwidth(r),1e-5);
+ vec3 col=vec3(0.);float a=0.;
+ vec3 Lb=uM*uL;
+ if(r2<1.+fw*2.){
+  float rc=min(r,.99999);vec3 n=vec3(p*(rc/max(r,1e-6)),sqrt(1.-rc*rc));
+  vec3 b=uM*n;float lat=asin(clamp(b.z,-1.,1.)),lon=atan(b.y,b.x);
+  float u1=fract(lon/(2.*PI)),u2=fract(lon/(2.*PI)+.5)-.5;float u=fwidth(u1)<=fwidth(u2)+1e-7?u1:u2;vec2 uv=vec2(u,.5-lat/PI);
+  vec3 tex=texture2D(tDay,uv).rgb,c=lin(tex);
+  float mu=n.z;vec3 n2=n;
+  if(uBump>0.){float h=dot(tex,vec3(.3,.59,.11));vec2 g=vec2(dFdx(h),-dFdy(h))*uBump*.0035/uPx;float gl=length(g);if(gl>.6)g*=.6/gl;n2=normalize(n-vec3(g,0.));}
+  float mu0g=dot(n,uL);
+  if(uK==2){
+   vec3 E=vec3(-sin(lon),cos(lon),0.),N=vec3(-sin(lat)*cos(lon),-sin(lat)*sin(lon),cos(lat));
+   mat3 Mt=mat3(uM[0][0],uM[1][0],uM[2][0],uM[0][1],uM[1][1],uM[2][1],uM[0][2],uM[1][2],uM[2][2]);
+   vec3 nm=texture2D(tNorm,uv).xyz*2.-1.;n2=normalize(n+(Mt*E)*nm.x*.28+(Mt*N)*nm.y*.28);
+   vec2 cuv=vec2(uv.x+uCrot,uv.y);float cl=texture2D(tCloud,cuv).r;cl=smoothstep(.08,.95,cl);
+   float le=dot(Lb,E),ln=dot(Lb,N);float cs=texture2D(tCloud,cuv+vec2(le/max(cos(lat),.15),-ln)*.0035).r;cs=smoothstep(.08,.95,cs);
+   float mu0=dot(n2,uL),day=smoothstep(-.12,.08,mu0g);
+   vec3 surf=c*max(mu0,0.)*(1.-.55*cs)*1.15;
+   float sp=texture2D(tSpec,uv).r;vec3 h=normalize(uL+vec3(0.,0.,1.));float sg=pow(max(dot(n,h),0.),70.)*1.1+pow(max(dot(n,h),0.),9.)*.06;surf+=vec3(1.,.95,.85)*sg*sp*(1.-cl)*step(0.,mu0g);
+   col=mix(surf,vec3(.92)*max(mu0g,0.)*1.05+vec3(.004),cl);
+   float nt=texture2D(tNight,uv).r;col+=vec3(1.,.72,.38)*pow(nt,2.)*1.1*(1.-smoothstep(-.18,.03,mu0g))*(1.-cl*.85);
+   float fr=pow(1.-mu,2.2);col=col*(1.-fr*.35*day)+uAtm*fr*.75*smoothstep(-.25,.35,mu0g);
+   col+=vec3(.9,.4,.15)*.025*fr*exp(-pow(mu0g/.05,2.));
+  }else if(uK==5){
+   float I=1.-.62*(1.-mu)-.12*(1.-mu)*(1.-mu);col=c*vec3(1.6,1.45,1.25)*I+vec3(.05,.02,0.)*I;
+  }else{
+   float mu0=dot(n2,uL);float I;
+   if(uK==1){I=mu0>0.?max(mu0,0.)*.55+mu0/(mu0+max(mu,.05))*.85:0.;I*=smoothstep(-.02,.06,mu0g)+.0;}
+   else if(uK==3){I=pow(max(mu0,0.),.8)*(.55+.45*pow(max(mu,0.),.35))*smoothstep(-.04,.12,mu0g)*1.25;}
+   else{I=pow(max(mu0,0.),.65)*(.72+.28*mu)*smoothstep(-.08,.15,mu0g)*1.15;}
+   col=c*I+c*.008;
+   if(uAh>0.){float fr=pow(1.-mu,3.);col+=lin(uAtm)*fr*.35*smoothstep(-.2,.4,mu0g);}
+  }
+  if(uRing>0.&&abs(Lb.z)>1e-4){float t=-b.z/Lb.z;if(t>0.){vec4 rg=ring(b+t*Lb);col*=1.-rg.a*.85;}}
+  a=clamp((1.-r)/fw+.5,0.,1.);
+ }
+ if(uAh>0.&&r>1.-fw){float hr=(r-1.)/uAh;float lit=smoothstep(-.35,.55,dot(vec3(p/max(r,1e-5),0.),uL));
+  float ha=exp(-max(hr,0.)*2.2)*lit*(uK==2?.85:.55)*step(r,1.+uAh*4.);vec3 hc=lin(uAtm)*ha;
+  col=col+hc*(1.-a);a=max(a,min(1.,ha*1.2));}
+ if(uRing>0.){
+  vec3 dz=uM*vec3(0.,0.,1.),b0=uM*vec3(p,0.);
+  if(abs(dz.z)>1e-4){float t=-b0.z/dz.z;vec3 q=b0+t*dz;vec4 rg=ring(q);
+   if(rg.a>0.){float zs=r2<1.?sqrt(1.-r2):-1e9;
+    if(t>zs){float side=sign(dz.z)*sign(Lb.z)>0.?1.:.3;
+     float sh=1.;float d=dot(q,Lb);if(d<0.&&length(q-d*Lb)<1.)sh=.04;
+     vec3 rc=rg.rgb*sh*(side>.5?min(1.,.35+abs(Lb.z)*4.):.22);
+     float ra=rg.a*.95;col=mix(col,rc,ra);a=a+(1.-a)*ra;}}}}
+ col=pow(max(col,0.),vec3(1./2.2));
+ gl_FragColor=vec4(col*a,a);
+}`;
+function glpInit(){GLP.st=-1;try{const c=document.createElement("canvas");c.width=c.height=GLP.S=512;
+const gl=c.getContext("webgl",{premultipliedAlpha:true,alpha:true,antialias:false,preserveDrawingBuffer:true});if(!gl||!gl.getExtension("OES_standard_derivatives"))return;
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,GLP_VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,GLP_FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw gl.getProgramInfoLog(pr);gl.useProgram(pr);
+const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const al=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+const U={};["uO","uS","uRes","uM","uL","uAtm","uK","uBump","uPx","uAh","uCrot","uRing","uTime","tDay","tNight","tSpec","tCloud","tNorm","tRing"].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+["tDay","tNight","tSpec","tCloud","tNorm","tRing"].forEach((k,i)=>gl.uniform1i(U[k],i));
+const an=gl.getExtension("EXT_texture_filter_anisotropic")||gl.getExtension("WEBKIT_EXT_texture_filter_anisotropic");
+Object.assign(GLP,{c,gl,U,an,anM:an?Math.min(8,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):0,st:1});
+c.addEventListener("webglcontextlost",e=>{e.preventDefault();GLP.st=-1})}catch(e){console.warn("Planeten-WebGL aus:",e);GLP.st=-1}}
+// Textur laden; liefert null, bis sie bereit ist
+function glpTex(key,src,mip){const T=GLP.tx[key];if(T)return T.ok?T.t:null;if(!src)return null;const gl=GLP.gl,t=gl.createTexture(),o=GLP.tx[key]={t,ok:false},im=new Image();
+im.onload=()=>{if(GLP.st!==1)return;gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
+const pot=(im.width&(im.width-1))==0&&(im.height&(im.height-1))==0;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,pot?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+if(pot&&mip){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(GLP.an)gl.texParameterf(gl.TEXTURE_2D,GLP.an.TEXTURE_MAX_ANISOTROPY_EXT,GLP.anM)}else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);o.ok=true};im.onerror=()=>{o.bad=true};im.src=src;return null}
+const T2=n=>INLINE.tex2&&INLINE.tex2[n+".jpg"];
+// Zeichnet einen Körper mit WebGL in die 2D-Karte. false = nicht möglich (dann alte Zeichnung)
+function glDraw(nm,x,y,r,L3,tl,yaw){const F=GLPF[nm];if(!F||r<3)return false;if(!GLP.st)glpInit();if(GLP.st!==1)return false;const gl=GLP.gl;
+const skin=designSkin(nm),kind=skin&&F.k===2?4:F.k;
+const day=skin?designGL(nm,skin,gl):glpTex(nm,T2(F.t),true);let nig=null,spe=null,clo=null,nor=null,rin=null;
+if(kind==2){nig=glpTex("Erde_n",T2("erde_nacht"),true);spe=glpTex("Erde_s",T2("erde_spec"),true);clo=glpTex("Erde_c",INLINE.tex["wolken.jpg"],true);nor=glpTex("Erde_nm",T2("erde_normal"),true)}
+if(F.ring)rin=glpTex("ring",INLINE.tex["ring.png"],false);
+if(!day||(kind==2&&!(nig&&spe&&clo&&nor))||(F.ring&&!rin))return false;
+const ext=F.ring?2.32:F.atm?1+F.ah*4.2:1.01;let vx=Math.max(0,x-r*ext),vy=Math.max(0,y-r*ext);const vx2=Math.min(W,x+r*ext),vy2=Math.min(H,y+r*ext),vw=vx2-vx,vh=vy2-vy;if(vw<=0||vh<=0)return true;
+let w=Math.ceil(vw*DPR),h=Math.ceil(vh*DPR);const cap=matchMedia("(pointer: coarse)").matches?1.1e6:2.4e6,q=Math.min(1,Math.sqrt(cap/(w*h)),2048/Math.max(w,h));w=Math.max(1,Math.ceil(w*q));h=Math.max(1,Math.ceil(h*q));
+const need=Math.max(w,h);if(need>GLP.S){GLP.S=Math.min(2048,Math.ceil(need/256)*256);GLP.c.width=GLP.c.height=GLP.S}const S=GLP.S;
+// Blickrichtung → Körperkoordinaten (Zeilen von M)
+let R;if(nm=="Erde"&&SYSV.on){const[sx,sy,sz]=[SYSV.sx,SYSV.sy,SYSV.sz],ce=Math.cos(EPS),se=Math.sin(EPS),g=((280.46061837+360.98564736629*(jd(st.simT)-2451545))%360)*D,an=Math.PI-g,c=Math.cos(an),s=Math.sin(an);
+const wx=[sx[0],sy[0],sz[0]],wy=[sx[1],sy[1],sz[1]],wz=[sx[2],sy[2],sz[2]],ey=wy.map((v,i)=>v*ce-wz[i]*se),ez=wy.map((v,i)=>v*se+wz[i]*ce);
+R=[wx.map((v,i)=>v*c-ey[i]*s),wx.map((v,i)=>v*s+ey[i]*c),ez];const ss=subsolar(st.simT),de=ss[0]*D,la=ss[1]*D+Math.PI,sb=[Math.cos(de)*Math.cos(la),Math.cos(de)*Math.sin(la),Math.sin(de)];
+L3=[0,1,2].map(j=>R[0][j]*sb[0]+R[1][j]*sb[1]+R[2][j]*sb[2])}
+else{const ct=Math.cos(tl),stl=Math.sin(tl);let rot=nm=="Erde"?(subsolar(st.simT)[1]+180)*D-Math.atan2(L3[0],L3[1]*stl+L3[2]*ct):simDays()/(ROTP[nm]||(nm=="Sonne"?25.4:1))*2*Math.PI-yaw;const c=Math.cos(rot),s=Math.sin(rot);
+R=[[-s,c*stl,c*ct],[c,s*stl,s*ct],[0,-ct,stl]]}
+// Liegt der Körper ganz im Bild, hängt das Ergebnis nicht von der Position ab: zwischenspeichern
+const whole=x-r*ext>=0&&y-r*ext>=0&&x+r*ext<=W&&y+r*ext<=H,qz=v=>Math.round(v*220);let key=null;
+{key=[w,h,skin?.id||0,...R[0],...R[1],...R[2],...L3].map((v,i)=>i<2?v:qz(v)).join(",")+"|"+Math.round(simDays()*.002*900)+(whole?"":"|"+[x*2,y*2,r*4].map(Math.round).join(","));const C=GLP.cache[nm];if(C&&C.key===key){cx.drawImage(C.c,vx,vy,vw,vh);return true}}
+gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);const U=GLP.U;
+gl.uniform2f(U.uO,(vx-x)/r,(vy-y)/r);gl.uniform2f(U.uS,vw/r,vh/r);gl.uniform2f(U.uRes,w,h);gl.uniform1f(U.uPx,vw/r/w);
+gl.uniformMatrix3fv(U.uM,false,new Float32Array([R[0][0],R[1][0],R[2][0],R[0][1],R[1][1],R[2][1],R[0][2],R[1][2],R[2][2]]));
+gl.uniform3f(U.uL,L3[0],L3[1],L3[2]);const at=F.atm||[0,0,0];gl.uniform3f(U.uAtm,at[0],at[1],at[2]);gl.uniform1i(U.uK,kind);gl.uniform1f(U.uBump,skin?0:F.bump||0);gl.uniform1f(U.uAh,F.atm?F.ah:0);
+gl.uniform1f(U.uCrot,(simDays()*.002)%1);gl.uniform1f(U.uRing,F.ring?1:0);
+[day,nig||day,spe||day,clo||day,nor||day,rin||day].forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)});
+gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+if(key){let C=GLP.cache[nm];if(!C)C=GLP.cache[nm]={c:document.createElement("canvas")};if(C.c.width!==w||C.c.height!==h){C.c.width=w;C.c.height=h}const g=C.c.getContext("2d");g.clearRect(0,0,w,h);g.drawImage(GLP.c,0,S-h,w,h,0,0,w,h);C.key=key;cx.drawImage(C.c,vx,vy,vw,vh)}
+else cx.drawImage(GLP.c,0,S-h,w,h,vx,vy,vw,vh);return true}
+
+function drawBody(b,i,x,y,r,t,lx0,ly0,tl=.32,yaw=0){const nm=b[0],rr=b[4],k=b[6],c=b[7],L3=viewLight(lx0,ly0,yaw,tl-.32),l2=Math.hypot(L3[0],L3[1]),lx=l2>.05?L3[0]/l2:.001,ly=l2>.05?L3[1]/l2:0;
+if(k=="h"){closeup({t:"bh"},[x,y],Math.max(6,r)/.42,t);return}
+if(k=="s"||k=="w"){starBall(cx,c,x,y,Math.max(k=="w"?2.5:3.5,r));return}
+if(L0[nm]!=null&&r>=3&&glDraw(nm,x,y,r,L3,tl,yaw))return;
+if(r<7){const g=cx.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);g.addColorStop(0,"#fff");g.addColorStop(.35,c);g.addColorStop(1,rgba(c,.55));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+if(nm=="Saturn"&&r>3){cx.strokeStyle="rgba(230,210,154,.8)";cx.lineWidth=Math.max(1,r*.25);cx.beginPath();cx.ellipse(x,y,r*2.1,r*.7,-.3,0,7);cx.stroke()}return}
+const giant=(rr||0)>=5||/Jupiter/.test(b[5]),ice=nm=="Uranus"||nm=="Neptun";
+if(L0[nm]!=null&&r>=6&&glDraw(nm,x,y,r,L3,tl,yaw))return;
+if(nm=="Saturn")ringHalf(x,y,r,false,tl);
+if(L0[nm]!=null&&r>=8){texSphere(nm,x,y,r,L3,tl,yaw);if(nm=="Erde"||nm=="Venus"||giant||ice){cx.strokeStyle=nm=="Erde"?"rgba(120,180,255,.55)":rgba(c,.4);cx.lineWidth=Math.max(1,r*.03);cx.beginPath();cx.arc(x,y,r*1.01,0,7);cx.stroke()}if(nm=="Saturn")ringHalf(x,y,r,true,tl);return}
+cx.save();cx.beginPath();cx.arc(x,y,r,0,7);cx.clip();const R=seeded(i*31+nm.length*7+3),spin=simDays()*2*Math.PI/(ROTP[nm]||1)-yaw,fill=col=>{cx.fillStyle=col;cx.fillRect(x-r,y-r,2*r,2*r)};
+if(nm=="Erde"){fill("#2563c9");blobs(R,x,y,r,spin,16,["#3f8f4a","#4f9a3e","#8a7a4a"],.24,.85);blobs(R,x,y,r,spin*1.5,20,["rgba(255,255,255,.7)"],.12,.7);
+cx.fillStyle="rgba(240,248,255,.92)";cx.beginPath();cx.ellipse(x,y-r*.96,r*.6,r*.15,0,0,7);cx.ellipse(x,y+r*.97,r*.65,r*.15,0,0,7);cx.fill()}
+else if(/Janssen/.test(nm)){fill("#2a120a");blobs(R,x,y,r,spin,30,["rgba(255,120,40,.55)","rgba(255,190,80,.5)"],.09,.9)}
+else if(giant||ice){fill(c);const n=ice?6:14;let yy=-r;for(let j=0;j<n;j++){const h=2*r/n*(.6+R()*.8);cx.fillStyle=j%2?`rgba(255,255,255,${(ice?.03:.07)+R()*.1})`:`rgba(90,50,20,${(ice?.03:.06)+R()*.14})`;cx.fillRect(x-r,y+yy,2*r,h);yy+=h}
+const spot=(lat,col,w)=>{const lon=spin*1.3+1,cl=Math.cos(lon);if(cl>0){cx.fillStyle=col;cx.beginPath();cx.ellipse(x+Math.sin(lon)*r*.9,y+lat*r,r*w*cl,r*w*.6,0,0,7);cx.fill()}};
+if(nm=="Jupiter")spot(.3,"rgba(190,80,50,.85)",.17);if(nm=="Neptun")spot(-.25,"rgba(20,30,90,.6)",.14)}
+else if(nm=="Mars"){fill("#c1502a");blobs(R,x,y,r,spin,12,["rgba(80,30,15,.45)"],.22,.8);cx.fillStyle="rgba(250,250,255,.9)";cx.beginPath();cx.ellipse(x,y-r*.95,r*.4,r*.12,0,0,7);cx.fill()}
+else if(nm=="Venus"){fill("#e8cfa0");let yy=-r;for(let j=0;j<8;j++){const h=r/4*(.6+R()*.8);cx.fillStyle=`rgba(${j%2?255:180},${j%2?240:150},${j%2?210:90},.18)`;cx.fillRect(x-r,y+yy,2*r,h);yy+=h}}
+else{fill(c);blobs(R,x,y,r,spin,26,["rgba(0,0,0,.25)","rgba(255,255,255,.12)"],.1,.9)}
+const g=cx.createLinearGradient(x+lx*r,y+ly*r,x-lx*r,y-ly*r);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(.48,"rgba(0,0,0,.12)");g.addColorStop(.72,"rgba(0,0,0,.72)");g.addColorStop(1,"rgba(0,0,0,.85)");cx.fillStyle=g;cx.fillRect(x-r,y-r,2*r,2*r);
+cx.restore();
+if(nm=="Erde"||nm=="Venus"||giant||ice){cx.strokeStyle=nm=="Erde"?"rgba(120,180,255,.6)":rgba(c,.45);cx.lineWidth=Math.max(1,r*.035);cx.beginPath();cx.arc(x,y,r*1.01,0,7);cx.stroke()}
+if(nm=="Saturn")ringHalf(x,y,r,true,tl)}
+/* Hintergrund der Systemansicht: der echte Sternenhimmel in Blickrichtung der Kamera (Ekliptik-Koordinaten) */
+let bgSys=null,mwCv=null,sysBgCanvas=document.createElement("canvas"),sysBgKey="";const SYSV={on:false};const EPS=23.4393*D;
+function bgPrep(){const n=BG.length,mwn=MW.length,X=new Float32Array(n+mwn),Y=new Float32Array(n+mwn),Z=new Float32Array(n+mwn),ce=Math.cos(EPS),se=Math.sin(EPS);
+const put=(i,v)=>{X[i]=v[0];Y[i]=v[1]*ce+v[2]*se;Z[i]=-v[1]*se+v[2]*ce};BG.forEach((b,i)=>put(i,b));MW.forEach((m,i)=>put(n+i,m));return bgSys={n,X,Y,Z}}
+function drawSysBg(cl){cx.fillStyle=`rgba(1,2,6,${Math.min(1,cl*1.15)})`;cx.fillRect(0,0,W,H);
+let e=Math.asin(Math.max(-1,Math.min(1,KT))),A=-Math.PI/2-ORBY;if(focus){e+=(focus.pitch!=null?focus.pitch:.32)-.32;A-=focus.yaw||0}
+e=Math.max(-1.5,Math.min(1.5,e));const dx=-Math.cos(e)*Math.cos(A),dy=-Math.cos(e)*Math.sin(A),dz=-Math.sin(e);
+let rx=dy,ry=-dx;const rl=Math.hypot(rx,ry)||1;rx/=rl;ry/=rl;const ux=dy*0-dz*ry,uy=dz*rx-dx*0,uz=dx*ry-dy*rx;
+const f=Math.max(W,H)*.62,cr=Math.cos(ROT),sr=Math.sin(ROT),ox=W/2,oy=H/2,ga=cx.globalAlpha;
+// Blickrichtung merken: die Erde wird damit so gezeichnet, wie sie gerade im Raum steht
+SYSV.on=true;SYSV.sx=[rx*cr-ux*sr,ry*cr-uy*sr,-uz*sr];SYSV.sy=[rx*sr+ux*cr,ry*sr+uy*cr,uz*cr];SYSV.sz=[-dx,-dy,-dz];
+if(cl<.05)return;const key=[W,H,Math.round(e*160),Math.round(A*160),Math.round(ROT*160),st.lay.mw,st.lay.star].join("|");if(sysBgKey===key){cx.globalAlpha=cl;cx.drawImage(sysBgCanvas,0,0,W,H);cx.globalAlpha=ga;return}sysBgKey=key;if(sysBgCanvas.width!==W||sysBgCanvas.height!==H){sysBgCanvas.width=W;sysBgCanvas.height=H}const bg= sysBgCanvas.getContext("2d");bg.clearRect(0,0,W,H);const B=bgSys||bgPrep(),{n,X,Y,Z}=B;
+const mw=mwCv||(mwCv=document.createElement("canvas")),mwW=Math.ceil(W/4),mwH=Math.ceil(H/4);if(mw.width!==mwW||mw.height!==mwH){mw.width=mwW;mw.height=mwH}const mx=mw.getContext("2d");mx.clearRect(0,0,mwW,mwH);mx.fillStyle="rgb(190,205,255)";const mk=Math.max(.5,f/2000);
+for(let i=n,m=n+(st.lay.mw?MW.length:0);i<m;i++){const z=X[i]*dx+Y[i]*dy+Z[i]*dz;if(z<.2)continue;const a=(X[i]*rx+Y[i]*ry)/z*f,b=(X[i]*ux+Y[i]*uy+Z[i]*uz)/z*f,px=ox+a*cr-b*sr,py=oy+a*sr+b*cr;
+if(px<-5||px>W+5||py<-5||py>H+5)continue;const q=MW[i-n][3];mx.globalAlpha=.07+.09*q;const s=(1+q*2.4)*mk;mx.fillRect(px/4,py/4,s,s)}bg.globalAlpha=1;bg.imageSmoothingEnabled=true;bg.drawImage(mw,0,0,W,H);
+let lc=null;for(let i=0;i<(st.lay.star?n:0);i++){const z=X[i]*dx+Y[i]*dy+Z[i]*dz;if(z<.2)continue;const a=(X[i]*rx+Y[i]*ry)/z*f,b=(X[i]*ux+Y[i]*uy+Z[i]*uz)/z*f,px=ox+a*cr-b*sr,py=oy+a*sr+b*cr;
+if(px<0||px>W||py<0||py>H)continue;const g=BG[i],c=g[5]||"225,232,255";if(c!==lc){bg.fillStyle="rgb("+c+")";lc=c}
+bg.globalAlpha=Math.min(1,Math.max(.16,(7-g[3])/4.5));const s=Math.max(.8,(6.9-g[3])*.5);if(s>2.4){bg.beginPath();bg.arc(px,py,s/2,0,7);bg.fill()}else bg.fillRect(px-s/2,py-s/2,s,s)}
+bg.globalAlpha=1;cx.globalAlpha=cl;cx.drawImage(sysBgCanvas,0,0,W,H);cx.globalAlpha=ga}
+function drawSys(o,p,cl,t){const S=SYS[o.name],io=!info.hidden,avW=io&&W>820?W-400:W;
+const outer=o===SUN?31:Math.max(...S.b.map(b=>b[1]*(1+b[3])),...(S.r||[]).map(r=>r[1]),cR(o)*3);
+const base=Math.min(avW*.46,H*.36)/outer;
+if(focus){const zt=Math.min(W,H)*.15/bRAU(S.b[focus.i])/base*focus.mul;sysZ*=(zt/sysZ)**ek(.08)}
+else{const k=ek(.12);sysZ*=(sysZt/sysZ)**k;sysOff=[sysOff[0]+(sysOffT[0]-sysOff[0])*k,sysOff[1]+(sysOffT[1]-sysOff[1])*k]}
+const ppa=base*sysZ*(.25+.75*cl*cl);
+if(focus){const q=bodyQ(S,focus.i,t),k=Math.min(1,(performance.now()-focus.t0)/800),e=k*k*(3-2*k);sysOff=[focus.o0[0]+(-q[0]*ppa-focus.o0[0])*e,focus.o0[1]+(-q[1]*ppa-focus.o0[1])*e]}
+const x=p[0]+sysOff[0],y=p[1]+sysOff[1],big=4*Math.max(W,H);
+drawSysBg(cl);cx.globalAlpha=cl;
+if(o===SUN)drawAsteroidBelts(x,y,ppa);
+for(const r of o===SUN?[]:(S.r||[])){const a1=r[0]*ppa,a2=r[1]*ppa;if(a2>big||a2<3)continue;cx.fillStyle="rgba(200,180,150,.09)";cx.beginPath();cx.ellipse(x,y,a2,a2*KT,ROT,0,7);cx.ellipse(x,y,a1,a1*KT,ROT,0,7);cx.fill("evenodd");
+if(a2>40){cx.font="12px Inter,sans-serif";const lx=x+a2*Math.cos(ROT)*.72,ly=y+a2*Math.sin(ROT)*.72-a2*KT*.62,tw=cx.measureText(r[2]).width;if(lx>8&&lx+tw<W-8&&ly>70&&ly<H-90){cx.fillStyle="rgba(220,205,180,.75)";cx.fillText(r[2],lx,ly)}}}
+const rc=Math.max(9,cR(o)*ppa);
+const pidx=b=>b[8]?S.b.findIndex(z=>z[0]==b[8]):-1;
+const POS=S.b.map((b,i)=>{const q=bodyQ(S,i);return{bx:x+q[0]*ppa,by:y+q[1]*ppa,depth:q[2],br:Math.max(b[6]=="h"?6:b[6]=="w"?2.5:b[6]=="p"?4:2,bRAU(b)*ppa)}});
+const gap=b=>{const pi=pidx(b);if(o===SUN&&!focus&&((compactMix>.01&&pi>=0)||(orbitInner&&b[1]>2&&pi<0)))return -1;return pi>=0?b[1]*ppa-POS[pi].br:(b[1]+(o===SUN?compactMix*(compactR(b[1])-b[1]):0))*ppa-rc};
+S.b.forEach((b,i)=>{const[nm,a,P,e]=b,w=i*2.4+1;if(gap(b)<4||a*(1-e)*ppa>big)return;const pi=pidx(b),ox=pi>=0?POS[pi].bx:x,oy=pi>=0?POS[pi].by:y;
+cx.strokeStyle=i===sysSel?"rgba(255,217,138,.85)":"rgba(150,175,230,.38)";cx.lineWidth=i===sysSel?1.6:1;cx.setLineDash(b[6]=="c"?[4,4]:[]);cx.beginPath();
+const op=orbPts(S,i),pp=b[8]?body3(S,parI(S,b)):[0,0,0];for(let k=0;k<=128;k++){const q=P3([op[k*3]+pp[0],op[k*3+1]+pp[1],op[k*3+2]+pp[2]]);k?cx.lineTo(x+q[0]*ppa,y+q[1]*ppa):cx.moveTo(x+q[0]*ppa,y+q[1]*ppa)}cx.stroke();cx.setLineDash([])});
+if(Math.hypot(x-W/2,y-H/2)-rc*2.2<Math.hypot(W,H)/2){if(o.t=="qso")closeup(o,[x,y],Math.max(14,rc),t);else if(o.t=="bh")closeup(o,[x,y],rc/.42,t);else{closeup(o,[x,y],rc,t);if(o===SUN&&rc>=10){const skin=designSkin("Sonne");if(skin){if(!glDraw("Sonne",x,y,rc,[0,0,1],.32,0))texSphere("Sonne",x,y,rc,[0,0,1],.32,0)}else if(!modelReferenceSun(x,y,rc))glDraw("Sonne",x,y,rc,[0,0,1],.32,0)}}}
+const sorted=POS.map((p,i)=>i).sort((a,b)=>POS[b].depth-POS[a].depth),labelRects=[];sorted.forEach(i=>{const b=S.b[i];if(gap(b)<4)return;const{bx,by,br}=POS[i];
+if(bx+br<-40||bx-br>W+40||by+br<-40||by-br>H+40)return;let lx=x-bx,ly=y-by;const ln=Math.hypot(lx,ly)||1;
+const fv=focus&&focus.i===i?focus:null;drawBody(b,i,bx,by,br,t,lx/ln,ly/ln,fv?fv.pitch:.32,fv?fv.yaw:0);
+if(fv&&br>14&&performance.now()-fv.t0>900){const hm=S.b.some(z=>z[8]==b[0]);cx.font="500 13px Inter,sans-serif";cx.textAlign="center";cx.fillStyle="rgba(200,212,240,.8)";cx.fillText(b[0]=="Erde"&&st.sel===SUN?"Antippen: hinunter zum Sternenhimmel":fv.tip?"Nochmal tippen: Daten":`Wischen: drehen${hm?" · Herauszoomen: "+(S.b.filter(z=>z[8]==b[0]).length>1?"Monde":"Mond"):""} · Nochmal tippen: Daten`,bx,Math.min(H-120,by+br*(b[0]=="Saturn"?1.3:1)+26));cx.textAlign="left"}
+if(o===SUN&&!focus&&b[0]=="Erde"&&!diveSt){cx.strokeStyle="rgba(95,224,255,.8)";cx.lineWidth=1.4;cx.beginPath();cx.arc(bx,by,br+5,0,7);cx.stroke()}
+if(i===sysSel&&!focus){cx.strokeStyle="#ffd98a";cx.lineWidth=1.5;cx.beginPath();cx.arc(bx,by,br+6,0,7);cx.stroke()}
+if(gap(b)>13||i===sysSel){cx.font="500 12px Inter,sans-serif";cx.fillStyle="rgba(235,240,250,.92)";const tw=cx.measureText(b[0]).width;for(const [lx,ly] of [[bx+br+5,by-br-4],[bx-tw-br-5,by+br+12],[bx+br+5,by+br+13]]){const rr=[lx,ly-12,lx+tw,ly+3];if(lx<6||lx+tw>W-6||ly<120||ly>H-58||labelRects.some(q=>rr[0]<q[2]&&rr[2]>q[0]&&rr[1]<q[3]&&rr[3]>q[1]))continue;labelRects.push(rr);cx.fillText(b[0],lx,ly);break}}
+sysHits.push([bx,by,i,br])});
+const km=110/ppa*AU_KM,useKm=km<.02*AU_KM,L=useKm?niceLen(km):niceLen(110/ppa),lp=useKm?L/AU_KM*ppa:L*ppa,sx=16,sy=H-(document.querySelector(".bar").offsetHeight||68)-32;
+if(o!==SUN||compactMix<.01){cx.strokeStyle="rgba(235,240,250,.8)";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(sx,sy);cx.lineTo(sx+lp,sy);cx.moveTo(sx,sy-4);cx.lineTo(sx,sy+4);cx.moveTo(sx+lp,sy-4);cx.lineTo(sx+lp,sy+4);cx.stroke();
+cx.fillStyle="rgba(235,240,250,.85)";cx.font="12px Inter,sans-serif";cx.fillText(useKm?nf(L)+" km":`${L<1?nf(L,4):nf(L)} AE`,sx,sy+16)}else{cx.font="11px Inter,sans-serif";cx.fillStyle="#aabbd5";cx.fillText("Kompakte Übersicht · Abstände gestaucht",sx,sy+8)}
+cx.globalAlpha=1}
+const fau=a=>(a<.1?nf(a,4):a<10?nf(a,2):nf(a))+" AE",fdi=b=>b[6]=="m"?fkm(b[1]*AU_KM):fau(b[1]);
+const fP=d=>d<2?nf(d*24,1)+" Std.":d<1000?nf(d,1)+" Tage":nf(d/365.25,d>36500?0:1)+" Jahre";
+function sysHtml(o){const S=SYS[o.name];if(!S)return o.t=="star"?`<p class="hint">Keine bekannten Planeten oder Begleitsterne.</p>`:"";
+const rings=(S.r||[]).map(r=>`${r[2]}: ${nf(r[0],1)}–${nf(r[1])} AE`).join(" · ");
+return `<h3 class="sh">${S.b.length?(S.b.some(b=>b[6]=="p"||b[6]=="c")?"Planeten und Begleiter":"Begleiter"):"Umgebung"}</h3>${S.note?`<p class="hint">${esc(S.note)}</p>`:""}<div class="list sys">${(()=>{const o=[];S.b.forEach((b,i)=>{if(!b[8]){o.push(i);S.b.forEach((m,j)=>{if(m[8]===b[0])o.push(j)})}});return o})().map(i=>{const b=S.b[i];return`<button data-i="${i}"${b[8]?' class="moon"':""}><span><span class="dot" style="background:${b[7]}"></span>${esc(b[0])}</span><small>${fdi(b)} · ${fP(b[2])}</small></button>`}).join("")}</div>${rings?`<p class="hint">${esc(rings)}</p>`:""}<p class="hint">Planet antippen öffnet die Nahansicht. Zwei Finger oder Mausrad zoomen genau dorthin, wo du zeigst; zwei Finger gemeinsam hoch oder runter neigen die Bahnebene, zwei Finger drehen sie (am Computer: Umschalt + Ziehen); ganz herauszoomen führt zurück zum Himmel. Abstände im realen Maßstab, sofern die kompakte Ansicht ausgeschaltet ist; Positionen und Drehung folgen der eingestellten Zeit – mit dem Zeitraffer im Menü siehst du sie kreisen.</p>`}
+function bodyHtml(S,b){const lm=b[1]*8.317,pl=PLD[b[0]],profile=PLANET_PROFILES[b[0]],rows=[["Art",profile?.type||KL[b[6]]],["Masse",b[5]]];
+if(S===SYS.Sonne&&(EL[b[0]]||b[0]==="Mond"))rows.push(["Bahnneigung",nf(elems(b[0]).I/D,2)+"° zur Ekliptik"]);if(profile)rows.push(...planetInfoRows(b[0]));else if(pl)rows.push(["Durchmesser",pl[0]]);else if(b[4]&&(b[6]=="s"||b[6]=="w"))rows.push(["Durchmesser","≈ "+fkm(b[4]*2*696000)]);else if(b[4]&&(S===SYS["TRAPPIST-1"]||/Janssen/.test(b[0])))rows.push(["Durchmesser",fkm(b[4]*12742)]);
+if(!profile)rows.push([b[8]?"Abstand zur "+b[8]:"Abstand",fdi(b)]);rows.push(["Lichtlaufzeit",lm<1?nf(lm*60,1)+" s":lm<60?nf(lm,1)+" Min.":lm<1440?nf(lm/60,1)+" Std.":nf(lm/1440,1)+" Tage"],["Umlaufzeit",fP(b[2])]);
+if(b[3]>.3)rows.push(["Bahnform",`stark elliptisch (e = ${nf(b[3],2)})`]);
+if(pl){if(pl[2])rows.push(["Rotationsperiode",pl[2]]);if(!profile&&pl[1])rows.push(["Monde",pl[1]]);if(!profile&&pl[3])rows.push(["Temperatur",pl[3]])}
+return `<dl>${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>${profile?planetFactsBody(b[0]):pl?`<p>${esc(pl[4])}</p>`:""}${b[0]==="Erde"?'<button type="button" class="chip" data-model="orbit">Satelliten um die Erde</button>':""}<button class="chip" id="sdBack" style="margin-top:10px">‹ Zurück zum System</button>`}
+function showStats(){info.classList.remove("min");const sd=document.getElementById("sd");if(sd){sd.classList.remove("flash");void sd.offsetWidth;sd.classList.add("flash");info.scrollTop=0}if(focus)focus.tip=1}
+function selBody(i){if(!st.sel||!SYS[st.sel.name])return;if(info.hidden)showInfo(st.sel);if(focus&&focus.i===i){showStats();return}sysSel=i;focus={i,t0:performance.now(),o0:[...sysOff],mul:1,yaw:0,pitch:.32};
+const S=SYS[st.sel.name],b=S.b[i],sd=document.getElementById("sd");
+{const sb=info.querySelector(".head .sub"),h2=info.querySelector(".head h2"),kd=info.querySelector(".head .kind");if(h2){info.dataset.h2=info.dataset.h2||h2.textContent;info.dataset.kd=info.dataset.kd||kd.textContent;h2.textContent=b[0];kd.textContent=KL[b[6]]+" · "+(b[8]||st.sel.name)}if(sb)sb.textContent=`${fdi(b)} · Umlauf ${fP(b[2])} · ${b[5]}`}
+info.querySelectorAll(".sys button").forEach(x=>x.classList.toggle("on",+x.dataset.i===i));
+if(sd){sd.innerHTML=bodyHtml(S,b);info.scrollTop=0}sysBack.hidden=false}
+function unfocus(anim){focus=null;sysSel=null;sysBack.hidden=true;info.querySelectorAll(".sys button").forEach(x=>x.classList.remove("on"));const sd=document.getElementById("sd");if(sd)sd.innerHTML="";
+const sb=info.querySelector(".head .sub");if(sb&&info.dataset.sub)sb.textContent=info.dataset.sub;const h2=info.querySelector(".head h2"),kd=info.querySelector(".head .kind");if(h2&&info.dataset.h2){h2.textContent=info.dataset.h2;kd.textContent=info.dataset.kd}delete info.dataset.h2;delete info.dataset.kd;
+if(anim){sysZt=1;sysOffT=[0,0]}else{sysZt=sysZ;sysOffT=[...sysOff]}}
+function leaveSys(){unfocus(false);sysZt=sysZ;sysOffT=[...sysOff];st.track=false;st.tfov=18}
+info.addEventListener("click",e=>{const b=e.target.closest(".sys button");if(b){selBody(+b.dataset.i);return}if(e.target.closest("#sdBack"))unfocus(true)});
+sysBack.onclick=()=>unfocus(true);
+
+/* ---------- Eingabe ---------- */
+const ptr=new Map();let down=null,pair0=null,vel=[0,0],lastMv=0;
+const CAM_THRESHOLD={mouse:4,pen:5,touch:8};
+const clampCam=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+const turnDelta=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function camStop(){vel=[0,0]}
+function camClear(){ptr.clear();down=pair0=null;camStop()}
+function readPair(){
+  const [a,b]=ptr.values();if(!b)return null;
+  const dx=b[0]-a[0],dy=b[1]-a[1];
+  return {x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,d:Math.hypot(dx,dy),a:Math.atan2(dy,dx)};
+}
+function mainCameraActive(){return !BH3.full&&[$("lab"),$("modelView"),mapEl,galEl,szEl,cvEl,tourEl].every(el=>el.hidden)}
+cv.addEventListener("pointerdown",e=>{
+  if(!mainCameraActive()||e.button!==0||ptr.size>=2)return;
+  closePanels();st.goto=null;camStop();lastMv=performance.now();
+  cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptr.size===1)down={x:e.clientX,y:e.clientY,limit:CAM_THRESHOLD[e.pointerType]??6,drag:false,multi:false};
+  else{down.multi=true;down.drag=true;pair0=readPair()}
+});
+cv.addEventListener("pointermove",e=>{
+  const old=ptr.get(e.pointerId);if(!old)return;
+  let dx=e.clientX-old[0],dy=e.clientY-old[1];
+  ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptr.size===2){
+    const p=readPair(),q=pair0;pair0=p;
+    if(!q||q.d<10||p.d<10)return;
+    const solar=sysMode()&&st.fov<12&&!focus;
+    const mx=p.x-q.x,my=p.y-q.y;
+    if(solar&&orbitDrag){
+      const twist=turnDelta(p.a-q.a);
+      if(Math.abs(twist)<.25)ROT+=twist;
+      if(Math.abs(my)>.15){orbitTarget=null;KT=clampCam(KT+my*.0035,-.98,1)}
+    }else if(mx||my){pan(mx,my)}
+    if(Math.abs(p.d-q.d)>.12)zoomBy(clampCam(p.d/q.d,.78,1.28),p.x,p.y);
+    return;
+  }
+  if(!down)return;
+  if(!down.drag){
+    dx=e.clientX-down.x;dy=e.clientY-down.y;
+    const d=Math.hypot(dx,dy);if(d<=down.limit)return;
+    const keep=(d-down.limit)/d;dx*=keep;dy*=keep;down.drag=true;
+  }
+  if(e.shiftKey&&sysMode()&&st.fov<12&&!focus){
+    camStop();orbitTarget=null;KT=clampCam(KT+dy*.004,-.98,1);ORBY+=dx*.009;return;
+  }
+  pan(dx,dy);
+  const now=performance.now(),dt=clampCam(now-lastMv,8,90);lastMv=now;
+  if(e.pointerType==="touch"&&!down.multi&&!sysMode()&&!REDUCED.matches)
+    vel=[vel[0]*.55+clampCam(dx/dt,-.7,.7)*.45,vel[1]*.55+clampCam(dy/dt,-.7,.7)*.45];
+});
+function releaseCamera(e,cancelled){
+  if(!ptr.has(e.pointerId))return;
+  ptr.delete(e.pointerId);pair0=null;
+  if(cancelled||!down||down.multi||performance.now()-lastMv>75||!down.drag)camStop();
+  if(cancelled){down=null;camClear();return}
+  if(!ptr.size){
+    const tap=down&&!down.multi&&!down.drag&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<=down.limit;
+    down=null;if(tap)pick(e.clientX,e.clientY);
+  }
+}
+cv.addEventListener("pointerup",e=>releaseCamera(e,false));
+cv.addEventListener("pointercancel",e=>releaseCamera(e,true));
+cv.addEventListener("lostpointercapture",e=>releaseCamera(e,true));
+addEventListener("blur",camClear);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)camClear()});
+cv.addEventListener("wheel",e=>{
+  if(!mainCameraActive()||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+  e.preventDefault();camStop();
+  const unit=e.deltaMode===1?16:e.deltaMode===2?Math.max(1,H):1;
+  zoomBy(Math.exp(clampCam(-e.deltaY*unit,-115,115)*.00165),e.clientX,e.clientY);
+},{passive:false});
+function pan(dx,dy){if(diveSt||ascSt)return;if(sysMode()&&st.fov<12){if(focus){focus.yaw+=dx*.009;focus.pitch=Math.max(-1.35,Math.min(1.35,focus.pitch+dy*.009));return}if(st.sel===SUN&&orbitDrag){orbitTarget=null;ORBY+=dx*.006;KT=Math.max(-.98,Math.min(.99,KT+dy*.0035));return}sysOff=[sysOff[0]+dx,sysOff[1]+dy];sysOffT=[sysOffT[0]+dx,sysOffT[1]+dy];return}
+if(st.sel)st.track=false;st.goto=null;const k=st.fov/H;st.az=(st.az-dx*k+360)%360;st.alt=Math.max(-85,Math.min(89.5,st.alt+dy*k))}
+function zoomBy(f,px,py){if(!mapEl.hidden||diveSt||ascSt)return;
+if(sysMode()){if(st.tfov>3){st.tfov=2.2;st.track=true}
+if(focus){focus.mul=Math.max(.002,Math.min(3.5,focus.mul*f));const fb=SYS[st.sel.name].b[focus.i];if(focus.mul<(SYS[st.sel.name].b.some(z=>z[8]==fb[0])?.006:.05))unfocus(false);return}
+const z0=sysZt,nz=Math.min(5e4,z0*f),fe=nz/z0;if(px!=null){const x0=CX,y0=CY;sysOffT=[(px-x0)-(px-x0-sysOffT[0])*fe,(py-y0)-(py-y0-sysOffT[1])*fe]}
+sysZt=nz;if(sysZt<.45){if(st.sel===SUN)toMap();else leaveSys()}return}
+if(!st.sel&&!diveSt&&!ascSt&&st.fov>=129.5&&f<1){zOver*=1/f;if(zOver>1.45){zOver=1;ascend()}return}zOver=1;
+const easing=f<1&&st.tfov>st.fov+.5,of=easing?st.tfov:st.fov,nv=Math.max(.8,Math.min(130,of/f));if(easing)st.tfov=nv;else st.fov=st.tfov=nv;
+if(f>1&&st.sel&&SYS[st.sel.name]&&nv<14&&st.sel.p&&Math.hypot(st.sel.p[0]-CX,st.sel.p[1]-CY)<Math.min(W,H)*.3){st.tfov=2.2;st.track=true;sysZ=sysZt=.6;return}
+const fe=of/nv;if(!easing&&px!=null&&fe!=1&&!(st.sel&&st.track))pan(-(px-CX)*(fe-1),-(py-CY)*(fe-1))}
+function pick(x,y){
+if(diveSt||ascSt)return;if(arrowHit&&Math.hypot(arrowHit[0]-x,arrowHit[1]-y)<36){st.track=true;return}
+if(sysMode()&&st.fov<12){let b=null,bd=22;for(const h of sysHits){const d=Math.hypot(h[0]-x,h[1]-y)-h[3];if(d<bd){bd=d;b=h[2]}}if(b!==null){if(st.sel===SUN&&SYS.Sonne.b[b][0]=="Erde")dive();else selBody(b);return}if(focus)unfocus(true);return}
+let best=null,bd=22;for(const o of hits){if(st.real&&altaz(o.v)[0]<0)continue;const d=Math.hypot(o.p[0]-x,o.p[1]-y)-(o.t!="star"?4:0)+(o.t=="star"&&o.mag>4?6:0)+(o.dim?10:st.hl?-6:0);if(d<bd){bd=d;best=o}}if(best)select(best);else if(st.sel)deselect();else if(st.lay.lines||st.lay.cnames){const id=conAt(x,y);if(id)openCon(id)}}
+
+/* ---------- Minikarte ---------- */
+const mm=document.getElementById("mm"),mmx=mm.getContext("2d");let mmOn=true,mmShown=null;try{mmOn=localStorage.getItem("sky-mm")!=="0"}catch(e){}
+let mmLast=0;function drawMM(){const show=mmOn&&!sysMode();if(show!==mmShown){mm.style.display=show?"block":"none";mmShown=show}if(!show)return;if(performance.now()-mmLast<100)return;mmLast=performance.now();
+const S=mm.clientWidth,dp=Math.min(devicePixelRatio||1,2);if(mm.width!==Math.round(S*dp)){mm.width=mm.height=Math.round(S*dp)}mmx.setTransform(dp,0,0,dp,0,0);
+const c=S/2,R=S/2-2,HR=R*.84,rr=a=>Math.min(R,(90-a)/90*HR),pt=(a,z)=>{const r=rr(a);return[c+r*Math.sin(z*D),c-r*Math.cos(z*D)]};
+mmx.clearRect(0,0,S,S);mmx.fillStyle="rgba(8,12,28,.9)";mmx.beginPath();mmx.arc(c,c,R,0,7);mmx.fill();
+mmx.fillStyle="rgba(26,20,12,.85)";mmx.beginPath();mmx.arc(c,c,R,0,7);mmx.arc(c,c,HR,0,7,true);mmx.fill();
+mmx.strokeStyle="rgba(130,160,210,.22)";mmx.lineWidth=1;[30,60].forEach(a=>{mmx.beginPath();mmx.arc(c,c,rr(a),0,7);mmx.stroke()});mmx.strokeStyle="rgba(130,160,210,.6)";mmx.beginPath();mmx.arc(c,c,HR,0,7);mmx.stroke();
+const hf=Math.min(170,2*Math.atan(Math.tan(st.fov*D/2)*W/H)/D),a1=Math.min(90,st.alt+st.fov/2),a2=Math.max(-12,st.alt-st.fov/2);
+mmx.fillStyle="rgba(95,224,255,.2)";mmx.strokeStyle="rgba(95,224,255,.9)";mmx.beginPath();
+if(a1>=90)mmx.arc(c,c,rr(a2),0,7);else{const s0=(st.az-hf/2-90)*D,s1=(st.az+hf/2-90)*D;mmx.arc(c,c,rr(a2),s0,s1);mmx.arc(c,c,rr(a1),s1,s0,true);mmx.closePath()}mmx.fill();mmx.stroke();
+for(const o of OBJ){if(o.t!="star"||o.mag>1.6)continue;const[a,z]=altaz(o.v);if(a<-8)continue;const p=pt(a,z);mmx.fillStyle="rgba(230,236,255,.85)";mmx.fillRect(p[0]-.8,p[1]-.8,1.6,1.6)}
+{const[a,z]=altaz(SUN.v);if(a>-12){const p=pt(a,z);mmx.fillStyle="#ffd98a";mmx.beginPath();mmx.arc(p[0],p[1],3.2,0,7);mmx.fill()}}
+if(st.sel&&st.sel!==SUN){const[a,z]=altaz(st.sel.v),p=pt(Math.max(a,-12),z);mmx.strokeStyle=col(st.sel);mmx.lineWidth=1.6;mmx.beginPath();mmx.arc(p[0],p[1],4,0,7);mmx.stroke()}
+const vp=pt(st.alt,st.az);mmx.fillStyle="#5fe0ff";mmx.beginPath();mmx.arc(vp[0],vp[1],2.6,0,7);mmx.fill();
+mmx.font="600 10px Sora,sans-serif";mmx.textAlign="center";mmx.textBaseline="middle";[["N",0],["O",90],["S",180],["W",270]].forEach(([n,z])=>{const r=(HR+R)/2;mmx.fillStyle=n=="N"?"#ffd98a":"rgba(200,210,235,.85)";mmx.fillText(n,c+r*Math.sin(z*D),c-r*Math.cos(z*D))})}
+mm.addEventListener("pointerdown",e=>{e.stopPropagation();closePanels();const r=mm.getBoundingClientRect(),c=r.width/2,HR=(c-2)*.84,x=e.clientX-r.left-c,y=e.clientY-r.top-c;
+st.az=(Math.atan2(x,-y)/D+360)%360;st.alt=Math.max(-10,Math.min(89.5,90-Math.hypot(x,y)/HR*90));vel=[0,0];if(st.sel)st.track=false});
+
+/* ---------- Panels & Menü ---------- */
+const $=id=>document.getElementById(id);
+const panels=[...document.querySelectorAll(".panel")];
+function closePanels(){panels.forEach(p=>p.hidden=true);$("legendToggle").setAttribute("aria-expanded","false");document.querySelectorAll(".bar [data-p]").forEach(b=>b.classList.remove("on"))}
+function openPanel(id){closePanels();$(id).hidden=false;if(id==="p-search"){renderQ();if(!matchMedia("(pointer: coarse)").matches)q.focus()}document.querySelector('.bar [data-p="'+(["p-search","p-legend"].includes(id)?id:"p-menu")+'"]').classList.add("on");
+if(id==="p-legend"){$("legendToggle").setAttribute("aria-expanded","true");$("legendTitle").focus({preventScroll:true})}
+if(id==="p-wissen")$("wissenTitle").focus({preventScroll:true});
+if(id==="p-planeten"){planetAtlas();$("planetProfilesTitle").focus({preventScroll:true})}
+if(id==="p-design"){designUI();$("designTitle").focus({preventScroll:true})}
+if(id=="p-time"){syncDt();setTT(st.simT-Date.now())}if(id=="p-tonight")renderTonight();if(id=="p-menu")$("mloc").textContent=locName}
+document.querySelectorAll(".bar [data-p]").forEach(b=>b.onclick=()=>{const on=b.classList.contains("on");closePanels();if(!on)openPanel(b.dataset.p)});
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)openPanel(g.dataset.go)});
+function closeLegend(){closePanels();$("legendToggle").focus({preventScroll:true})}
+$("legendClose").onclick=closeLegend;
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("p-legend").hidden){e.preventDefault();e.stopImmediatePropagation();closeLegend()}},true);
+const KIND={star:"Stern",bh:"Schwarzes Loch",qso:"Quasar",sun:"Stern"};
+const q=$("q"),qres=$("qres");let qcat="all";
+const NORM=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ß/g,"ss").replace(/[^a-z0-9*+\- ]/g," ").replace(/\s+/g," ").trim();
+const EN={Sonne:["Sun","Sol"],Merkur:["Mercury"],Erde:["Earth","Terra"],Mond:["Moon","Luna"],Neptun:["Neptune"],Saturn:[],Jupiter:[],Mars:[],Venus:[],Uranus:[]};
+function qScore(qn,keys){let best=0;for(const k of keys){const kn=NORM(k);if(!kn)continue;let sc=0;if(kn===qn)sc=100;else if(kn.startsWith(qn))sc=85;else if((" "+kn).includes(" "+qn))sc=70;else if(kn.includes(qn))sc=55;else if(qn.length>=3){let p=0;for(const ch of kn)if(ch===qn[p])p++;if(p===qn.length)sc=22}if(sc>best)best=sc}return best}
+function searchItems(){const it=[];
+for(const o of OBJ)it.push({cat:o.t=="sun"?"star":o.t,name:o.name,keys:[o.name,...(o.alias||[]),...(EN[o.name]||[]),o.con||""],sub:(o.t=="sun"?"Unser Stern":KIND[o.t]+(o.con?" · "+o.con:""))+(o.dist?" · "+fly(o.dist):""),col:col(o),pri:o.t=="star"?-(o.mag??9):5,sys:!!(SYS[o.name]&&SYS[o.name].b.length),act:()=>select(o)});
+for(const sn in SYS){const own=sn=="Sonne"?SUN:byName[sn];if(!own)continue;SYS[sn].b.forEach((b,i)=>it.push({cat:"planet",name:b[0],keys:[b[0],...(sn=="Sonne"?EN[b[0]]||[]:[])],sub:`${KL[b[6]]} · ${sn=="Sonne"?"Sonnensystem":sn}`,col:b[7],pri:sn=="Sonne"?6:2,act:()=>{select(own);setTimeout(()=>selBody(i),80)}}))}
+for(const o of SKY_BODIES)it.push({cat:"planet",name:o.name+" am Himmel",keys:[o.name+" am Himmel",o.name],sub:"Aktuelle Himmelsposition",col:o.color,pri:3,act:()=>{updateSkyBodies();select(o)}});
+if(CONSD){const seen=new Set();for(const c of CONSD.c){if(seen.has(c.id))continue;seen.add(c.id);it.push({cat:"con",name:c.n,keys:[c.n,c.la,c.id],sub:`Sternbild · ${c.la}`,col:"#ffd98a",pri:4,act:()=>openCon(c.id)})}}
+return it}
+function renderQ(){const qn=NORM(q.value);let it=searchItems().filter(x=>qcat=="all"||x.cat==qcat||(qcat=="sys"&&x.sys));let l;
+if(!qn){l=qcat=="all"?it.filter(x=>x.cat=="bh"||x.cat=="qso"||(x.cat=="star"&&x.pri>-1.3)):it;l.sort((a,b)=>b.pri-a.pri)}
+else{l=it.map(x=>[qScore(qn,x.keys),x]).filter(z=>z[0]>0).sort((a,b)=>b[0]-a[0]||b[1].pri-a[1].pri).map(z=>z[1])}
+$("qcount").textContent=qn?(l.length?`${l.length} Treffer`:"Nichts gefunden – andere Schreibweise oder Kategorie probieren."):"";
+qres.replaceChildren(...l.slice(0,50).map(x=>{const b=document.createElement("button"),n=document.createElement("span"),d=document.createElement("span"),m=document.createElement("small");
+d.className="dot";d.style.background=x.col;n.append(d,x.name);m.textContent=x.sub;b.append(n,m);b.onclick=x.act;return b}))}
+$("qcats").innerHTML=[["all","Alle"],["star","Sterne"],["planet","Planeten & Monde"],["con","Sternbilder"],["bh","Schwarze Löcher"],["qso","Quasare"],["sys","Mit Planeten"]].map(c=>`<button class="chip${c[0]=="all"?" on":""}" data-c="${c[0]}">${c[1]}</button>`).join("");
+$("qcats").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;qcat=b.dataset.c;document.querySelectorAll("#qcats .chip").forEach(x=>x.classList.toggle("on",x==b));renderQ()};
+q.oninput=renderQ;q.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=qres.querySelector("button");if(b){e.preventDefault();b.click()}}});renderQ();
+const LY=[["planets","Planeten & Mond"],["star","Sterne"],["bh","Schwarze Löcher"],["qso","Quasare"],["grid","Gradnetz Himmel"],["hgrid","Gradnetz Horizont"],["lines","Sternbildlinien"],["art","Sternbild-Bilder"],["edges","Abstände an Sternbildlinien (Lj)"],["cnames","Sternbildnamen"],["bounds","Sternbildgrenzen"],["labels","Beschriftungen"],["mw","Milchstraße"],["ground","Boden"]];
+const lay=$("layers");lay.innerHTML=LY.map(l=>`<button class="chip${st.lay[l[0]]?" on":""}" data-l="${l[0]}">${l[1]}</button>`).join("");
+lay.onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;const k=b.dataset.l;st.lay[k]=st.lay[k]?0:1;b.classList.toggle("on",!!st.lay[k]);b.setAttribute("aria-pressed",String(!!st.lay[k]));if(k==="art")artSync()};
+try{st.lay.art=localStorage.getItem("sky-art")==="1"?1:0}catch(e){}
+$("conArtMenu").onclick=()=>{st.lay.art=st.lay.art?0:1;artSync()};artSync();
+function setReal(v){st.real=v;for(const [id,on] of [["realMode",v],["atlasMode",!v]]){const b=$(id);b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))}if(v){st.lay.ground=1;document.querySelector('[data-l="ground"]').classList.add("on")}}
+$("realMode").onclick=()=>setReal(true);$("atlasMode").onclick=()=>setReal(false);$("pollution").oninput=e=>{st.pollution=+e.target.value;$("pollLabel").textContent=["Dunkler Landhimmel","Stadt","Helle Stadt","Innenstadt"][st.pollution]};
+const mmTog=$("mmTog");const mmUpd=()=>mmTog.setAttribute("aria-checked",mmOn?"true":"false");mmUpd();
+mmTog.onclick=()=>{mmOn=!mmOn;mmUpd();try{localStorage.setItem("sky-mm",mmOn?"1":"0")}catch(e){}};
+/* Hervorheben-Menü */
+const hlChips=$("hlChips"),hlCon=$("hlCon"),hlChip=$("hlChip");
+hlChips.innerHTML=`<button class="chip" data-h="">Alle</button>`+Object.entries(HL).filter(e=>e[0]!="con").map(([k,v])=>`<button class="chip" data-h="${k}">${v[0]}</button>`).join("");
+const CONS=[...new Set(OBJ.filter(o=>o.con).map(o=>o.con.replace(/ \(.*\)/,"")))].sort((a,b)=>a.localeCompare(b,"de"));
+function fillCons(){const L=CONSD?[...new Set(CONSD.c.map(c=>c.n))]:CONS;L.sort((a,b)=>a.localeCompare(b,"de"));const v=hlCon.value;hlCon.innerHTML=`<option value="">Sternbild wählen …</option>`+L.map(c=>`<option>${esc(c)}</option>`).join("");hlCon.value=v}fillCons();
+function setHL(k,con){st.hl=k||null;st.hlCon=con||"";hlChips.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x.dataset.h===(st.hl&&st.hl!="con"?st.hl:"")));
+if(st.hl!="con")hlCon.value="";const label=st.hl?(st.hl=="con"?"Sternbild "+st.hlCon:HL[st.hl][0]):"";hlChip.hidden=!st.hl;hlChip.textContent=label?label+"  ×":"";$("mhl").textContent=label||"Nur bestimmte Objekte zeigen";
+if(st.hl&&!st.sel){st.tfov=Math.max(st.fov,95);setup();const m=OBJ.filter(o=>HL[st.hl][1](o)).map(o=>ap(A,o.v)),up=m.filter(e=>e[2]>.05),use=up.length?up:m;
+let v=[0,0,0];use.forEach(e=>{v[0]+=e[0];v[1]+=e[1];v[2]+=e[2]});const n=Math.hypot(...v);if(n>1e-6){st.goto=[(Math.atan2(v[0],v[1])/D+360)%360,Math.max(up.length?5:-30,Math.min(70,Math.asin(v[2]/n)/D))]}
+if(st.hl=="con"&&CONSD){const cc=CONSD.c.find(z=>z.n===st.hlCon);if(cc){const e=ap(A,cc.pv);st.goto=[(Math.atan2(e[0],e[1])/D+360)%360,Math.max(-30,Math.min(70,Math.asin(e[2])/D))];if(e[2]<.05){st.lay.ground=0;const g=document.querySelector('[data-l="ground"]');if(g)g.classList.remove("on")}}}
+hlChip.textContent=st.hl=="con"?`${label}  ×`:`${label} · ${up.length}/${m.length} sichtbar  ×`;hlChip.title=`${up.length} von ${m.length} stehen gerade über dem Horizont`;if(!up.length)st.lay.ground=0,document.querySelector('[data-l="ground"]').classList.remove("on")}}
+hlChips.onclick=e=>{const b=e.target.closest("[data-h]");if(b)setHL(b.dataset.h)};
+hlCon.onchange=()=>{if(hlCon.value)setHL("con",hlCon.value);else setHL(null)};
+hlChip.onclick=()=>setHL(null);setHL(null);
+/* Zeit */
+const TMIN=Date.UTC(1800,0,1),TMAX=Date.UTC(2050,11,31,23,59,59);
+function setSim(t,speed=1,live=false){st.simT=Math.max(TMIN,Math.min(TMAX,t));st.speed=speed;st.live=live;timeWall=Date.now();}
+let timeWall=Date.now();
+function advanceClock(){const now=Date.now(),d=Math.max(0,now-timeWall);timeWall=now;if(st.live){st.simT=now;return}const t=st.simT+d*st.speed;st.simT=Math.max(TMIN,Math.min(TMAX,t));if(t!==st.simT){st.speed=0;syncSpeeds()}}
+const SP=[[0,"Pause"],[-3600,"−1 Std/s"],[1,"1×"],[60,"1 Min/s"],[3600,"1 Std/s"],[86400,"1 Tag/s"]];
+const spd=$("speeds");spd.innerHTML=SP.map(s=>`<button class="chip" data-s="${s[0]}">${s[1]}</button>`).join("")+`<button class="chip on" data-s="now">Jetzt · Live</button>`;
+const syncSpeeds=()=>spd.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",st.live?x.dataset.s==="now":x.dataset.s!=="now"&&+x.dataset.s===st.speed));
+spd.onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;if(b.dataset.s=="now")setSim(Date.now(),1,true);else setSim(st.simT,+b.dataset.s,false);syncSpeeds();syncDt();setTT(st.simT-Date.now())};
+const dt=$("dt");
+function syncDt(){const d=new Date(st.simT-new Date(st.simT).getTimezoneOffset()*6e4);dt.value=d.toISOString().slice(0,16)}
+dt.onchange=()=>{const t=new Date(dt.value).getTime();if(!isNaN(t)){setSim(t,0);syncSpeeds();syncDt();setTT(st.simT-Date.now())}};
+let HALF=365.25*864e5;const tt=$("tt"),ttl=$("ttl"),offOf=v=>Math.sign(v)*(Math.abs(v)/100)**3*HALF;
+const SPANS=[["Tag","1 Tag",864e5],["Jahr","1 Jahr",365.25*864e5],["25J","25 Jahre",25*365.25*864e5]];
+$("spans").innerHTML=SPANS.map((x,i)=>`<button class="chip${i==1?" on":""}" data-sp="${i}">± ${x[1]}</button>`).join("");
+$("spans").onclick=e=>{const b=e.target.closest("[data-sp]");if(!b)return;const x=SPANS[+b.dataset.sp];HALF=x[2];$("spL").textContent="− "+x[1];$("spR").textContent="+ "+x[1];$("spans").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c==b));setTT(st.simT-Date.now())};
+const dnc=$("dn"),dnx=dnc.getContext("2d");
+function drawDN(){if($("p-time").hidden)return;const w=dnc.clientWidth;if(!w)return;const dp=Math.min(devicePixelRatio||1,2),W2=Math.min(720,Math.round(w*dp)),H2=W2>>1;if(dnc.width!==W2){dnc.width=W2;dnc.height=H2}
+const T=TEX.Erde;if(!T)loadTex("Erde");const img=dnx.createImageData(W2,H2),px=img.data,ss=subsolar(st.simT),sd=Math.sin(ss[0]*D),cd=Math.cos(ss[0]*D);
+for(let y=0;y<H2;y++){const la=(.5-(y+.5)/H2)*Math.PI,sl=Math.sin(la),cl=Math.cos(la),tv=T?Math.min(T.h-1,(y/H2*T.h)|0):0;for(let x=0;x<W2;x++){const lam=(x+.5)/W2*2*Math.PI-Math.PI,cz=sl*sd+cl*cd*Math.cos(lam-ss[1]*D),f=Math.min(1,Math.max(0,(cz+.1)/.2)),o=(y*W2+x)*4;
+let r=30,g=70,b=130;if(T){const ti=(tv*T.w+Math.min(T.w-1,(x/W2*T.w)|0))*3;r=T.d[ti];g=T.d[ti+1];b=T.d[ti+2]}const k=.22+.78*f;px[o]=r*k;px[o+1]=g*k;px[o+2]=b*k+(1-f)*18;px[o+3]=255}}
+dnx.putImageData(img,0,0);const sx=(ss[1]+180)/360*W2,sy=(90-ss[0])/180*H2;dnx.fillStyle="#ffd98a";dnx.beginPath();dnx.arc(sx,sy,6*dp,0,7);dnx.fill();dnx.strokeStyle="rgba(255,217,138,.6)";dnx.lineWidth=2*dp;dnx.beginPath();dnx.arc(sx,sy,10*dp,0,7);dnx.stroke();
+const ox=(st.lon+180)/360*W2,oy=(90-st.lat)/180*H2;dnx.fillStyle="#5fe0ff";dnx.beginPath();dnx.arc(ox,oy,4.5*dp,0,7);dnx.fill();dnx.strokeStyle="#03121a";dnx.lineWidth=1.5*dp;dnx.stroke();
+dnx.font=`${12*dp}px Inter,sans-serif`;dnx.fillStyle="#fff";dnx.textBaseline="middle";dnx.textAlign=ox>W2*.75?"right":"left";dnx.fillText(locName,ox+(ox>W2*.75?-9:9)*dp,oy);dnx.textAlign="left"}
+const fOff=ms=>{const a=Math.abs(ms);if(a<6e4)return"jetzt";if(a>=365.25*864e5*2)return(ms<0?"− ":"+ ")+nf(a/(365.25*864e5),a>365.25*864e5*20?0:1)+" Jahre";const d=Math.floor(a/864e5),h=Math.floor(a%864e5/36e5),m=Math.floor(a%36e5/6e4);return(ms<0?"− ":"+ ")+(d?d+(d==1?" Tag ":" Tage "):"")+(d<10&&h?h+" Std. ":"")+(!d&&m?m+" Min.":"")};
+function setTT(ms){if(document.activeElement!==tt)tt.value=Math.max(-100,Math.min(100,Math.sign(ms)*Math.cbrt(Math.abs(ms)/HALF)*100));ttl.textContent=fOff(ms);const d=new Date(st.simT);$("ttd").textContent=d.toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"long",year:"numeric"})+", "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});drawDN()}
+tt.oninput=()=>{const o=offOf(+tt.value);setSim(Date.now()+o,0);syncSpeeds();syncDt();setTT(st.simT-Date.now())};
+/* Ort */
+const pre=$("preset"),la=$("lat"),lo=$("lon");
+pre.innerHTML=`<option value="">Ort wählen …</option>`+PLACES.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join("");
+function setLoc(a,b,name){st.lat=a;st.lon=b;la.value=a;lo.value=b;locName=name||`${nf(a,2)}°, ${nf(b,2)}°`;try{localStorage.setItem("sky-loc",JSON.stringify([a,b]))}catch(e){}}
+let locName="";const known=PLACES.find(p=>p[1]==st.lat&&p[2]==st.lon);setLoc(st.lat,st.lon,known?known[0]:"");
+pre.onchange=()=>{const p=pre.value===""?null:PLACES[+pre.value];if(p)setLoc(p[1],p[2],p[0])};
+la.onchange=lo.onchange=()=>{if(!la.value.trim()||!lo.value.trim()){la.value=st.lat;lo.value=st.lon;return}const a=+la.value,b=+lo.value;if(a>=-90&&a<=90&&b>=-180&&b<=180){pre.value="";setLoc(a,b)}else{la.value=st.lat;lo.value=st.lon}};
+/* Heute Nacht */
+function altAt(v,t){const th=lst(t)*D,ph=st.lat*D;return Math.asin(Math.max(-1,Math.min(1,v[2]*Math.sin(ph)+Math.cos(ph)*(Math.cos(th)*v[0]+Math.sin(th)*v[1]))))/D}
+function azAt(v,t){const th=lst(t)*D,ph=st.lat*D,s=Math.sin(th),c=Math.cos(th),E=-s*v[0]+c*v[1],N=-Math.sin(ph)*c*v[0]-Math.sin(ph)*s*v[1]+Math.cos(ph)*v[2];return(Math.atan2(E,N)/D+360)%360}
+const DIR=["N","NO","O","SO","S","SW","W","NW"],dirOf=z=>DIR[Math.round(z/45)%8];
+const TNOTE={"M31*":"Andromedagalaxie – mit bloßem Auge als Nebelfleck","3C 273":"hellster Quasar – ab etwa 20-cm-Teleskop","Mizar":"Doppelstern, daneben Alcor","Albireo":"farbiger Doppelstern im Fernglas","Algol":"wird alle 2,87 Tage dunkler","Polarstern":"zeigt genau nach Norden","Beteigeuze":"rötlicher Überriese","Wega":"Teil des Sommerdreiecks"};
+function renderTonight(){const t0=Date.now(),tnI=$("tnI"),tnL=$("tnL");let s=null,e=null;
+for(let m=0;m<=1440;m+=10){const t=t0+m*6e4;if(altAt(sunPos(t),t)<-12){if(s===null)s=t;e=t}else if(s!==null)break}
+if(s===null){tnI.textContent="In den nächsten 24 Stunden wird es hier nicht richtig dunkel.";tnL.replaceChildren();return}
+const hm=t=>new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+tnI.textContent=`${s<=t0+6e5?"Jetzt dunkel":"Dunkel ab "+hm(s)} bis ${hm(e)} · ${locName}. Tippen springt zur besten Uhrzeit.`;
+const mg=o=>o.mag??(o.name=="M31*"?3.4:12.9);
+const res=[];for(const o of OBJ){if(!((o.t=="star"&&o.mag<1.6)||TNOTE[o.name]))continue;let ba=-90,bt=s;for(let t=s;t<=e;t+=15*6e4){const a=altAt(o.v,t);if(a>ba){ba=a;bt=t}}if(ba>20)res.push({o,ba,bt})}
+res.sort((a,b)=>mg(a.o)-mg(b.o));
+tnL.replaceChildren(...res.slice(0,14).map(r=>{const b=document.createElement("button"),n=document.createElement("span"),d=document.createElement("span"),m=document.createElement("small");
+d.className="dot";d.style.background=col(r.o);n.append(d,r.o.name);if(TNOTE[r.o.name]){const s2=document.createElement("small");s2.className="nt";s2.textContent=TNOTE[r.o.name];n.append(document.createElement("br"),s2)}
+m.textContent=`${hm(r.bt)} · ${nf(r.ba)}° · ${dirOf(azAt(r.o.v,r.bt))}`;b.append(n,m);b.onclick=()=>{setSim(r.bt,0);syncSpeeds();setTT(r.bt-Date.now());select(r.o)};return b}))}
+/* Größenvergleich */
+const SIZES=[["Erde",6371,"#5fa8ff","p"],["Neptun",24622,"#5b7cff","p"],["Jupiter",69911,"#d8b48a","p"],["Proxima Centauri",107000,"#ffae72","s"],["Sonne",696000,"#fff1d6","s"],["Sirius",1.19e6,"#d4ddff","s"],["Wega",1.64e6,"#d4ddff","s"],["Sagittarius A*",12.7e6,"#000","h"],["Arktur",17.7e6,"#ffcf96","s"],["Aldebaran",31.3e6,"#ffcf96","s"],["Rigel",51.5e6,"#aec3ff","s"],["Deneb",141e6,"#d4ddff","s"],["Antares",473e6,"#ffae72","s"],["Beteigeuze",529e6,"#ffae72","s"],["VY Canis Majoris",988e6,"#ffae72","s"],["M87*",1.92e10,"#000","h"],["TON 618",1.2e11,"#000","h"]];
+for(const row of SIZES){const o=byName[row[0]];if(row[3]==="h"&&o?.mass)row[1]=RS_KM*o.mass}
+const SZN={"Erde":"Unser Planet.","Neptun":"Knapp 4× so breit wie die Erde.","Jupiter":"Größter Planet: 11× so breit wie die Erde.","Proxima Centauri":"Roter Zwerg, nur rund 1,5× so breit wie Jupiter.","Sonne":"109× so breit wie die Erde.","Sirius":"Hellster Stern am Nachthimmel.","Wega":"Rotiert so schnell, dass sie am Äquator abgeplattet ist.","Sagittarius A*":"Ereignishorizont des Schwarzen Lochs im Zentrum der Milchstraße – kleiner als die Merkurbahn.","Arktur":"Roter Riese, hellster Stern des Nordhimmels.","Aldebaran":"Das rote »Auge« des Stiers.","Rigel":"Blauer Überriese im Orion.","Deneb":"Einer der leuchtkräftigsten Sterne, die wir mit bloßem Auge sehen.","Antares":"An Stelle der Sonne reichte er bis zwischen Mars- und Jupiterbahn.","Beteigeuze":"An Stelle der Sonne reichte sie über die Marsbahn hinaus.","VY Canis Majoris":"Einer der größten bekannten Sterne – reichte bis über die Jupiterbahn.","M87*":"Ereignishorizont größer als die Neptunbahn.","TON 618":"Eines der größten bekannten Schwarzen Löcher: Ereignishorizont rund 1.600 AE breit."};
+const szEl=$("size"),szc=$("szc"),szx=szc.getContext("2d"),szr=$("szr"),szt=$("szt");let szCur=0,szTgt=0,szDrag=null,szVel=0,szLast=-1;
+szr.max=SIZES.length-1;
+const SZX=(()=>{const xs=[0];for(let k=1;k<SIZES.length;k++)xs.push(xs[k-1]+SIZES[k-1][1]+SIZES[k][1]*1.12);return xs})();
+function drawSize(t){const r=szc.getBoundingClientRect(),dp=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height;if(!w)return;
+if(szc.width!==Math.round(w*dp)||szc.height!==Math.round(h*dp)){szc.width=Math.round(w*dp);szc.height=Math.round(h*dp)}szx.setTransform(dp,0,0,dp,0,0);
+if(!szDrag)szCur+=(szTgt-szCur)*ek(.09);
+const n=SIZES.length,i0=Math.max(0,Math.min(n-1,Math.floor(szCur))),i1=Math.min(n-1,i0+1),f=Math.max(0,Math.min(1,szCur-i0));
+const rad=Math.exp(Math.log(SIZES[i0][1])*(1-f)+Math.log(SIZES[i1][1])*f),camx=SZX[i0]*(1-f)+SZX[i1]*f,s=Math.min(h*.3,w*.22)/rad,base=h*.8;
+szx.clearRect(0,0,w,h);szx.strokeStyle="rgba(130,160,210,.3)";szx.lineWidth=1;szx.beginPath();szx.moveTo(0,base+.5);szx.lineTo(w,base+.5);szx.stroke();
+szx.textAlign="center";szx.textBaseline="top";
+for(let k=0;k<n;k++){const[nm,km,c,ty]=SIZES[k],R=km*s,X=w/2+(SZX[k]-camx)*s;if(X+R<-10||X-R>w+10)continue;const Y=base-R;
+if(R<.7){szx.fillStyle=c=="#000"?"#ff8a4c":c;szx.fillRect(X-.7,base-1.4,1.4,1.4);continue}
+if(R>w*30){szx.fillStyle=ty=="h"?"#000":c;szx.fillRect(X-R,0,w,base);if(ty=="h"){szx.fillStyle="rgba(255,170,90,.8)";szx.fillRect(Math.max(0,X-R),0,3,base)}continue}
+if(ty=="h"){const g=szx.createRadialGradient(X,Y,R*.9,X,Y,R*1.6);g.addColorStop(0,"rgba(255,150,70,.5)");g.addColorStop(1,"rgba(255,150,70,0)");szx.fillStyle=g;szx.beginPath();szx.arc(X,Y,R*1.6,0,7);szx.fill();szx.fillStyle="#000";szx.beginPath();szx.arc(X,Y,R,0,7);szx.fill();szx.strokeStyle="rgba(255,215,160,.95)";szx.lineWidth=Math.max(1,R*.04);szx.stroke()}
+else if(ty=="s")starBall(szx,c,X,Y,R);
+else{const g=szx.createRadialGradient(X-R*.35,Y-R*.35,R*.1,X,Y,R);g.addColorStop(0,"#fff");g.addColorStop(.4,c);g.addColorStop(1,rgba(c,.6));szx.fillStyle=g;szx.beginPath();szx.arc(X,Y,R,0,7);szx.fill()}
+if((R>10||k==Math.round(szCur))&&R<w*1.2){szx.font=`${k==Math.round(szCur)?"600 14px":"500 12px"} Inter,sans-serif`;szx.fillStyle="rgba(235,240,250,.9)";szx.fillText(nm,X,base+8)}}
+szx.textAlign="left";szx.textBaseline="alphabetic";
+const ci=Math.max(0,Math.min(n-1,Math.round(szCur)));if(document.activeElement!==szr)szr.value=szCur;
+if(ci!==szLast){szLast=ci;const[nm,km]=SIZES[ci];szt.innerHTML=`<b>${esc(nm)}</b><span>Ø ${esc(fkm(km*2))} · ${esc(nf(km/6371,km<1e5?1:0))}× Erde · ${esc(nf(km/696000,km<696000?2:0))}× Sonne</span><p>${esc(SZN[nm]||"")}</p>`}}
+szc.addEventListener("pointerdown",e=>{szc.setPointerCapture(e.pointerId);szDrag={x:e.clientX,c:szCur,t:performance.now()};szVel=0});
+szc.addEventListener("pointermove",e=>{if(!szDrag)return;const w=szc.clientWidth,n=performance.now(),nc=Math.max(0,Math.min(SIZES.length-1,szDrag.c-(e.clientX-szDrag.x)/(w*.35)));szVel=szVel*.6+(nc-szCur)/Math.max(1,n-szDrag.t)*.4;szDrag.t=n;szCur=nc});
+szc.addEventListener("pointerup",()=>{if(!szDrag)return;const fresh=performance.now()-szDrag.t<90;szTgt=Math.max(0,Math.min(SIZES.length-1,Math.round(szCur+(fresh?szVel*300:0))));szDrag=null});
+szc.addEventListener("pointercancel",()=>{szDrag=null;szTgt=Math.round(szCur)});
+szr.oninput=()=>{szTgt=+szr.value};
+$("szPrev").onclick=()=>{szTgt=Math.max(0,Math.round(szTgt)-1)};$("szNext").onclick=()=>{szTgt=Math.min(SIZES.length-1,Math.round(szTgt)+1)};
+
+/* Zwei Körper vergleichen */
+let szMode="lad",CMPL=null;const cmpc=$("cmpc"),cmx=cmpc.getContext("2d"),cmpA=$("cmpA"),cmpB=$("cmpB");
+function cmpBuild(){const m=new Map(),add=(name,km,col,ty,note)=>{if(km>0&&!m.has(name))m.set(name,{name,km,col,ty,note})};
+add("Sonne",696000,"#fff1d6","s");
+for(const b of SYS.Sonne.b)if(b[4])add(b[0],b[4]*6371,b[7],"p");
+for(const[nm,km,c,ty]of SIZES){const o=byName[nm];add(nm,ty==="h"&&o?.mass?RS_KM*o.mass:km,c=="#000"?"#ff8a4c":c,ty,ty=="h"?"Ereignishorizont":"")}
+for(const o of OBJ){if(o.t=="star"&&o.rad)add(o.name,o.rad*696000,col(o),"s");else if((o.t=="bh"||o.t=="qso")&&o.mass)add(o.name,RS_KM*o.mass,"#ff8a4c","h","Ereignishorizont")}
+for(const sn in SYS)for(const b of SYS[sn].b){if(!b[4])continue;const k=b[6];add(b[0],k=="s"||k=="w"?b[4]*696000:b[4]*6371,b[7],k=="s"||k=="w"?"s":"p")}
+CMPL=m;$("cmpL").innerHTML=[...m.keys()].sort((a,b)=>a.localeCompare(b,"de")).map(n=>`<option value="${esc(n)}">`).join("")}
+function cmpFind(v){if(!CMPL)cmpBuild();if(CMPL.has(v))return CMPL.get(v);const n=NORM(v);for(const[k,x]of CMPL)if(NORM(k)===n)return x;for(const[k,x]of CMPL)if(NORM(k).startsWith(n)&&n)return x;return null}
+function drawBodyC(g,x,y,r,o){if(o.ty=="s")starBall(g,o.col,x,y,Math.max(1,r));else if(o.ty=="h"){const gl=g.createRadialGradient(x,y,r*.9,x,y,r*1.6+2);gl.addColorStop(0,"rgba(255,150,70,.5)");gl.addColorStop(1,"rgba(255,150,70,0)");g.fillStyle=gl;g.beginPath();g.arc(x,y,r*1.6+2,0,7);g.fill();g.fillStyle="#000";g.beginPath();g.arc(x,y,Math.max(1,r),0,7);g.fill();g.strokeStyle="rgba(255,215,160,.95)";g.lineWidth=Math.max(1,r*.04);g.stroke()}
+else{const gr=g.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,Math.max(1,r));gr.addColorStop(0,"#fff");gr.addColorStop(.4,o.col);gr.addColorStop(1,rgba(o.col,.6));g.fillStyle=gr;g.beginPath();g.arc(x,y,Math.max(1,r),0,7);g.fill()}}
+let cmpKey="";
+function drawCmp(){const r=cmpc.getBoundingClientRect(),dp=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height;if(!w)return;
+if(cmpc.width!==Math.round(w*dp)||cmpc.height!==Math.round(h*dp)){cmpc.width=Math.round(w*dp);cmpc.height=Math.round(h*dp);cmpKey=""}
+const A=cmpFind(cmpA.value),B=cmpFind(cmpB.value),key=(A&&A.name)+"|"+(B&&B.name)+"|"+w+"|"+h;if(key===cmpKey)return;cmpKey=key;cmx.setTransform(dp,0,0,dp,0,0);cmx.clearRect(0,0,w,h);
+if(!A||!B){$("cmpT").innerHTML=`<p>Bitte zwei Körper aus der Liste wählen – Planeten, Monde, Sterne, Schwarze Löcher oder Exoplaneten.</p>`;return}
+const base=h*.82,big=Math.max(A.km,B.km),s=Math.min(h*.72/(2*big),w*.86/(2*(A.km+B.km)));const ra=A.km*s,rb=B.km*s,gap=Math.max(16,w*.04),tot=2*ra+2*rb+gap,x0=(w-tot)/2,xa=x0+ra,xb=x0+2*ra+gap+rb;
+cmx.strokeStyle="rgba(130,160,210,.3)";cmx.beginPath();cmx.moveTo(0,base+.5);cmx.lineTo(w,base+.5);cmx.stroke();
+drawBodyC(cmx,xa,base-ra,ra,A);drawBodyC(cmx,xb,base-rb,rb,B);
+cmx.font="600 14px Inter,sans-serif";cmx.textAlign="center";cmx.textBaseline="top";cmx.fillStyle="rgba(235,240,250,.92)";cmx.fillText(A.name,xa,base+8);cmx.fillText(B.name,xb,base+8);
+const sm=ra<rb?[xa,base-ra,ra,A]:[xb,base-rb,rb,B];if(sm[2]<3){cmx.strokeStyle="#5fe0ff";cmx.lineWidth=1.5;cmx.beginPath();cmx.arc(sm[0],sm[1],8,0,7);cmx.stroke();cmx.font="12px Inter,sans-serif";cmx.fillStyle="#9becff";cmx.fillText("hier – winzig",sm[0],sm[1]-30)}
+cmx.textAlign="left";const L=A.km>=B.km?A:B,S=A.km>=B.km?B:A,q=L.km/S.km;
+$("cmpT").innerHTML=`<b>${q<1.05?"Etwa gleich groß":`${esc(L.name)} ist ${esc(nf(q,q<10?1:0))}× so breit wie ${esc(S.name)}`}</b><span>${esc(A.name)}: Ø ${esc(fkm(A.km*2))}${A.note?" ("+esc(A.note)+")":""} · ${esc(B.name)}: Ø ${esc(fkm(B.km*2))}${B.note?" ("+esc(B.note)+")":""}</span>${q>=1.05?`<p>Bei idealisierten Kugeln beträgt das Volumenverhältnis etwa ${esc(nf(q**3,q**3<10?1:0))}:1 (${esc(L.name)} zu ${esc(S.name)}).</p>`:""}`}
+cmpA.oninput=cmpB.oninput=()=>{cmpKey=""};$("cmpSw").onclick=()=>{const t=cmpA.value;cmpA.value=cmpB.value;cmpB.value=t;cmpKey=""};
+$("szTabs").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;szMode=b.dataset.m;$("szTabs").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c==b));$("ladBox").hidden=szMode!="lad";$("cmpBox").hidden=szMode!="cmp";if(szMode=="cmp"){cmpBuild();cmpKey=""}else szLast=-1};
+function openSize(){closePanels();szEl.hidden=false;szLast=-1;cmpKey=""}
+function closeSize(){szEl.hidden=true}
+$("openSize").onclick=openSize;$("closeSize").onclick=closeSize;
+/* Anleitung */
+const TOUR=[["Willkommen","Du startest im Sonnensystem – mit den echten Planetenpositionen von heute. Diese kurze Tour zeigt dir in einer Minute die Bedienung.",null],
+["Zur Erde fliegen","Tippe auf die Erde: Du fliegst hinunter und siehst den Sternenhimmel über deinem Ort, live und genau jetzt. Zoomst du im Sonnensystem ganz heraus, landest du auf der Quasarkarte; am Sternenhimmel ganz herauszoomen bringt dich zurück zur Erde.",null],
+["Umsehen und zoomen","Mit einem Finger wischen dreht den Blick – mit Schwung gleitet er weiter. Zwei Finger auseinander oder das Mausrad zoomen genau an die Stelle, auf die du zeigst.",null],
+["Objekte antippen","Tippe einen Stern, ein Schwarzes Loch (Ring) oder einen Quasar (Kreuz) an: Die Ansicht fliegt hin und unten erscheint die Infokarte. Nach oben wischen zeigt alle Details.",null],
+["Sternbilder","Tippe auf die Linien oder in das Feld eines Sternbilds: Es öffnet sich räumlich, und du kannst es drehen und sehen, wie weit seine Sterne wirklich entfernt sind.",null],
+["Planetensysteme","Sterne mit gestricheltem Ring haben Planeten oder Begleiter. Zoome weiter hinein, um die Bahnen zu sehen – ein Tipp auf einen Planeten zeigt ihn groß mit allen Daten.",null],
+["Zurück ins Sonnensystem","Dieser Knopf bringt dich von überall wieder ins Sonnensystem.","#home"],
+["Minikarte","Zeigt von oben, wohin du gerade schaust. Antippen dreht den Blick dorthin. Ein- und ausschalten kannst du sie im Menü.","#mm"],
+["Suche","Finde jedes Objekt per Name oder Kategorie.",'[data-p="p-search"]'],
+["Menü","Hier findest du Zeitreise mit Tag-/Nachtkarte, Gradnetz (unter Ebenen), Hervorheben (nur bestimmte Objekte farbig), »Heute Nacht sehenswert«, Milchstraße von außen, Größenvergleich, Ort, Ebenen und diese Anleitung.",'[data-p="p-menu"]'],
+["Astrokarte","Zeigt die Erde im Verhältnis zu den Quasaren – Richtung und Entfernung bis an den Rand des beobachtbaren Universums.","#openMap"]];
+const tourEl=$("tour"),tring=$("tring"),tcard=$("tcard");let tourI=-1;
+function tourShow(){const s=TOUR[tourI];$("tst").textContent=`Schritt ${tourI+1} von ${TOUR.length}`;$("tti").textContent=s[0];$("ttx").textContent=s[1];$("tnext").textContent=tourI==TOUR.length-1?"Los geht’s":"Weiter";
+const el=s[2]&&document.querySelector(s[2]),ok=el&&el.getClientRects().length&&getComputedStyle(el).display!="none";tourEl.classList.toggle("noring",!ok);
+if(ok){const r=el.getBoundingClientRect(),pd=6;Object.assign(tring.style,{display:"block",left:r.left-pd+"px",top:r.top-pd+"px",width:r.width+2*pd+"px",height:r.height+2*pd+"px"});
+if(r.top+r.height/2>innerHeight/2){tcard.style.top="auto";tcard.style.bottom=innerHeight-r.top+18+"px"}else{tcard.style.bottom="auto";tcard.style.top=r.bottom+18+"px"}}
+else{tring.style.display="none";tcard.style.top="auto";tcard.style.bottom="calc(env(safe-area-inset-bottom) + 96px)"}$("tnext").focus()}
+function startTour(){closePanels();closeMap();closeSize();closeGal();closeCon();tourI=0;tourEl.hidden=false;tourShow()}
+function endTour(){tourEl.hidden=true;tourI=-1;try{localStorage.setItem("sky-tour","1")}catch(e){}}
+$("tnext").onclick=()=>{tourI++;if(tourI>=TOUR.length)endTour();else tourShow()};$("tskip").onclick=endTour;$("startTour").onclick=startTour;
+// The tutorial remains available in the menu; no automatic overlay at startup.
+

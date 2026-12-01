@@ -1,0 +1,21 @@
+<section id="map" hidden>
+  <div class="mhead">
+    <div>
+      <h2>Die Erde im Netz der Quasare</h2>
+      <p>Erde im Zentrum, jedes Objekt in seiner echten Himmelsrichtung, räumlich. Abstand = heutige Entfernung, logarithmisch. Ein Finger oder zwei Finger (drehend) drehen die Karte, zwei Finger hoch und runter neigen sie, auseinander zoomen. Am Computer: Mausrad zoomt, Umschalt- oder Rechtsklick-Ziehen neigt. Antippen springt zum Objekt, ganz hineinzoomen führt zurück ins Sonnensystem. Gefüllte Punkte stehen jetzt über deinem Horizont.</p>
+    </div>
+    <button class="btn" id="closeMap">Zurück</button>
+  </div>
+  <div class="mgrid">
+    <div>
+      <div class="fig"><canvas id="mapc"></canvas></div>
+      <div class="legend"><span><span class="dot" style="background:var(--qs)"></span>Quasar / Blazar</span><span><span class="dot" style="background:var(--bh)"></span>Schwarzes Loch</span><span><span class="dot" style="border:1.5px solid var(--qs)"></span>unter dem Horizont</span></div>
+      <div class="row"><button class="chip" id="mapTop">Draufsicht</button><button class="chip" id="mapReset">Ansicht zurücksetzen</button></div>
+    </div>
+    <div>
+      <h3 style="font-size:18px">Quasare nach Entfernung</h3>
+      <div class="list" id="mlist"></div>
+      <details><summary>Wie sieht ein Quasar aus?</summary><img src="./quasare/design/schema.png" width="180" height="180" loading="lazy" alt="Schema von Quasarkern, Scheibe und Jets"><p class="nt">Schematische Illustration, nicht maßstabsgerecht.</p></details>
+    </div>
+  </div>
+</section>

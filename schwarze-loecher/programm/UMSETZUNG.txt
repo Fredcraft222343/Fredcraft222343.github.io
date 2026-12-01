@@ -1,0 +1,1 @@
+objektansicht.js enthält die Kamerasteuerung, die lokale schematische 2D-Darstellung und die optionale 3D-Lichtstrahlenberechnung. Keine externe Bibliothek ist nötig, um das schematische Modell zu bedienen. Beim expliziten Einschalten von 3D-WebGL wird three.js geladen; Fehler lassen das einfachere Modell aktiv. Der Teil wird auch für die Zentrum-Ansicht von Quasaren benutzt.

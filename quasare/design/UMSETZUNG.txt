@@ -1,0 +1,1 @@
+schema.dxf zeigt Akkretionsscheibe, Zentrum und zwei Jets als editierbare Linienzeichnung; schema.png ist dieselbe schematische Ansicht fürs Web. Maßstab und Farben sind illustrativ. Die drehbare Astrokarte zeichnet Objekte und Entfernungsringe live auf Canvas. Das eingebettete Schema ersetzt keine Aufnahme.

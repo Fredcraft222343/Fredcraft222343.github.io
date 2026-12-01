@@ -1,0 +1,141 @@
+/* Reference Sun, original satellite mesh and educational orbital demonstration. */
+const MODEL=$("modelView"),MC=$("modelCanvas"),MG=MC.getContext("2d");
+const MS={mode:"orbit",yaw:0,pitch:.42,zoom:1,paused:REDUCED.matches,raf:0,time:0,last:0,pointers:new Map(),dirty:true,sun:true};
+const rawSun=new Image(),rawEarth=new Image();
+let sunData=null,earthData=null,modelBack=null,modelSunCache={key:"",layer:null};
+const MCL=(v,a,b)=>Math.max(a,Math.min(b,v));
+const sunCrop={x:.508,y:.487,rx:.323,ry:.423};
+const modelDir="./sternkarte/design/3d-modelle/";
+function readModelImage(im){
+ const c=document.createElement("canvas"),scale=Math.min(1,768/im.naturalWidth);c.width=Math.round(im.naturalWidth*scale);c.height=Math.round(im.naturalHeight*scale);
+ const p=c.getContext("2d",{willReadFrequently:true});p.drawImage(im,0,0,c.width,c.height);return p.getImageData(0,0,c.width,c.height);
+}
+rawSun.onload=()=>{try{sunData=readModelImage(rawSun)}catch(e){}MS.dirty=true};
+rawEarth.onload=()=>{try{earthData=readModelImage(rawEarth)}catch(e){}MS.dirty=true};
+rawSun.src=modelDir+"sonne-vorlage.jpg";
+rawEarth.src=SKY_IMAGES.tex["erde.jpg"];
+try{MS.sun=localStorage.getItem("model-sun-face")!=="0"}catch(e){}
+function modelCorona(g,x,y,r){
+ const d=g.createRadialGradient(x,y,r*.76,x,y,r*1.56);d.addColorStop(0,"#ffdf65");d.addColorStop(.33,"#ff9b36b0");d.addColorStop(.66,"#ff471f30");d.addColorStop(1,"#ff3a0000");g.fillStyle=d;g.beginPath();g.arc(x,y,r*1.56,0,2*Math.PI);g.fill();
+}
+function modelReferenceSun(x,y,r){
+ if(!MS.sun||!rawSun.complete||!rawSun.naturalWidth)return false;
+ const a=sunCrop,w=rawSun.naturalWidth,h=rawSun.naturalHeight;
+ cx.save();modelCorona(cx,x,y,r);cx.beginPath();cx.arc(x,y,r,0,2*Math.PI);cx.clip();cx.drawImage(rawSun,(a.x-a.rx)*w,(a.y-a.ry)*h,2*a.rx*w,2*a.ry*h,x-r,y-r,2*r,2*r);cx.restore();return true;
+}
+function mrotate(v,a,b){const x=v[0]*Math.cos(a)+v[2]*Math.sin(a),z=v[2]*Math.cos(a)-v[0]*Math.sin(a);return [x,v[1]*Math.cos(b)-z*Math.sin(b),v[1]*Math.sin(b)+z*Math.cos(b)]}
+function modelPixels(kind,size,yaw,pitch){
+ const im=kind==="sun"?sunData:earthData,cache=kind==="sun"?modelSunCache:(modelBack||(modelBack={key:"",layer:null}));
+ const key=[kind,size,Math.round(yaw*80),Math.round(pitch*80),im?1:0].join("|");if(cache.key===key&&cache.layer)return cache.layer;
+ const c=cache.layer||document.createElement("canvas");c.width=size;c.height=size;
+ const g=c.getContext("2d"),buf=g.createImageData(size,size),data=buf.data;
+ const ca=Math.cos(yaw),sa=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),R=size/2;
+ const pick=(u,v)=>{const a=MCL(Math.round(u*(im.width-1)),0,im.width-1),b=MCL(Math.round(v*(im.height-1)),0,im.height-1);return (b*im.width+a)*4};
+ for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+  const x=(i+.5-R)/R,y=(R-j-.5)/R,zz=1-x*x-y*y;if(zz<=0)continue;
+  const z=Math.sqrt(zz),yp=y*cp+z*sp,zp=z*cp-y*sp,X=x*ca-zp*sa,Y=yp,Z=zp*ca+x*sa,off=(j*size+i)*4;
+  let r,g0,b;
+  if(kind==="sun"){
+    const f=.5+.22*Math.sin(52*X+Math.cos(29*Y)*2)*Math.cos(47*Y+Math.sin(23*Z)*2)+.18*Math.sin(13*X+19*Y-11*Z);
+    r=245+10*f;g0=77+126*f;b=5+49*f;
+    if(im&&Z>0){const k=pick(sunCrop.x+X*sunCrop.rx,sunCrop.y-Y*sunCrop.ry),mix=MCL(Z*7,0,1);r+=(im.data[k]-r)*mix;g0+=(im.data[k+1]-g0)*mix;b+=(im.data[k+2]-b)*mix}
+    const lit=.8+.2*z;r*=lit;g0*=lit;b*=lit;
+  }else{
+    if(im){const u=((Math.atan2(X,Z)/(2*Math.PI)+.5)%1+1)%1,v=.5-Math.asin(MCL(Y,-1,1))/Math.PI,k=pick(u,v);r=im.data[k];g0=im.data[k+1];b=im.data[k+2]}
+    else {const land=Math.sin(6*X+7*Y)+Math.cos(9*Y+2*Z)>1;r=land?83:26;g0=land?135:82;b=land?80:150}
+    const lit=.51+.49*Math.max(0,.34*x+.29*y+.88*z);r*=lit;g0*=lit;b*=lit;
+  }
+  data[off]=r;data[off+1]=g0;data[off+2]=b;data[off+3]=255;
+ }
+ g.putImageData(buf,0,0);cache.key=key;cache.layer=c;return c;
+}
+function modelSat(g,cx0,cy0,scale,yaw,pitch,small=false){
+ if(small){
+  g.save();g.translate(cx0,cy0);g.rotate(-yaw*.35);g.fillStyle="#a5b8ca";g.fillRect(-6,-3,12,6);g.fillStyle="#4583c1";g.fillRect(-16,-4,9,8);g.fillRect(7,-4,9,8);g.restore();return;
+ }
+ const faces=[];
+ const ca=Math.cos(yaw),sa=Math.sin(yaw),cb=Math.cos(pitch),sb=Math.sin(pitch);
+ const R=([x,y,z])=>{const X=x*ca+z*sa,Z=z*ca-x*sa;return [X,y*cb-Z*sb,y*sb+Z*cb]};
+ for(const [m,tr] of SKY_SAT_MESH.t){
+  const [a,b,c]=tr.map(R),u=b.map((p,i)=>p-a[i]),v=c.map((p,i)=>p-a[i]),normal=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+  if(normal[2]<0)continue;
+  const l=Math.hypot(...normal)||1,lit=.45+.59*Math.max(0,(-.31*normal[0]+.5*normal[1]+.81*normal[2])/l),rgb=SKY_SAT_MESH.c[m].map(n=>Math.round(MCL(n*lit,0,1)*255));
+  faces.push({z:(a[2]+b[2]+c[2])/3,rgb,p:[a,b,c].map(([x,y,z])=>{const q=8/(8-z);return [cx0+x*scale*q,cy0-y*scale*q]})});
+ }
+ faces.sort((a,b)=>a.z-b.z);
+ for(const f of faces){g.fillStyle="rgb("+f.rgb.join(",")+")";g.beginPath();g.moveTo(...f.p[0]);g.lineTo(...f.p[1]);g.lineTo(...f.p[2]);g.closePath();g.fill()}
+}
+const modelStars=Array.from({length:110},(_,i)=>{const rr=seeded(7081+i*101);return [rr(),rr(),.16+.48*rr()]});
+function modelDraw(){
+ if(!MG)return;
+ const rect=MC.getBoundingClientRect(),w=rect.width,h=rect.height,dp=Math.min(devicePixelRatio||1,1.65);
+ if(!w||!h)return;
+ if(MC.width!==Math.round(w*dp)||MC.height!==Math.round(h*dp)){MC.width=Math.round(w*dp);MC.height=Math.round(h*dp)}
+ const g=MG;g.setTransform(dp,0,0,dp,0,0);g.fillStyle="#030611";g.fillRect(0,0,w,h);
+ for(const [x,y,a] of modelStars){g.fillStyle="rgba(220,237,255,"+a+")";g.fillRect(x*w,y*h,1,1)}
+ const x=w/2,y=h*.49,B=Math.min(w,h);
+ if(MS.mode==="sat"){modelSat(g,x,y,B*.127*MS.zoom,MS.yaw+.48,MS.pitch+.16);return}
+ if(MS.mode==="sun"){
+  const r=B*.285*MS.zoom;modelCorona(g,x,y,r);
+  g.drawImage(modelPixels("sun",224,MS.yaw,MS.pitch),x-r,y-r,2*r,2*r);
+  g.lineWidth=1.6;g.strokeStyle="#ffae49aa";g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.stroke();
+  for(const [a,width,h,z] of [[.96,.28,.27,.12],[.04,.22,.11,.08],[2.62,.31,.14,-.07],[-.58,.22,.16,.13],[-2.44,.19,.085,.12]]){
+    g.beginPath();for(let i=0;i<=24;i++){const f=i/24,p=.978+h*Math.sin(f*Math.PI)**1.25,t=a+(f-.5)*width*2;
+      const v=mrotate([p*Math.cos(t),p*Math.sin(t),z+.1*Math.sin(f*Math.PI)],MS.yaw,MS.pitch);
+      if(!i)g.moveTo(x+r*v[0],y-r*v[1]);else g.lineTo(x+r*v[0],y-r*v[1])}
+    g.strokeStyle="#ff611c66";g.lineWidth=5;g.stroke();g.strokeStyle="#ffb448c0";g.lineWidth=1.2;g.stroke();
+  }return;
+ }
+ const r=B*.157*MS.zoom, q=Math.max(.2,.8-absSin(MS.pitch)*.47), orbit=[];
+ function make(j,t){const rr=r*(1.9+j*.62),p=mrotate([rr*Math.cos(t),rr*Math.sin(t)*q,rr*Math.sin(t)*Math.sqrt(1-q*q)],MS.yaw,MS.pitch+j*.43);return [x+p[0],y+p[1],p[2]]}
+ function segment(j,near){g.beginPath();for(let i=0;i<92;i++){const a=make(j,i*2*Math.PI/92),b=make(j,(i+1)*2*Math.PI/92);if((a[2]+b[2]>=0)===near){g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}}g.stroke()}
+ for(let j=0;j<3;j++){g.strokeStyle="#5c98d12e";segment(j,false);orbit.push(make(j,MS.time*(.00048-.000085*j)+j*2.15))}
+ for(let j=0;j<orbit.length;j++){const p=orbit[j];if(p[2]<0)modelSat(g,p[0],p[1],1,MS.yaw+j,0,true)}
+ const glow=g.createRadialGradient(x,y,r*.87,x,y,r*1.22);glow.addColorStop(0,"#3168b877");glow.addColorStop(1,"#6dc8ff00");
+ g.fillStyle=glow;g.beginPath();g.arc(x,y,r*1.22,0,2*Math.PI);g.fill();g.drawImage(modelPixels("earth",176,MS.yaw,MS.pitch),x-r,y-r,2*r,2*r);
+ for(let j=0;j<orbit.length;j++){g.strokeStyle="#76baff73";segment(j,true);const p=orbit[j];if(p[2]>=0)modelSat(g,p[0],p[1],1,MS.yaw+j,0,true)}
+}
+function absSin(x){return Math.abs(Math.sin(x))}
+function modelFrame(now){
+ if(MODEL.hidden)return;
+ if(!MS.last)MS.last=now;
+ if(MS.mode==="orbit"&&!MS.paused){MS.time+=Math.min(50,now-MS.last);if(now-(MS.lastDraw||0)>35)MS.dirty=true}
+ MS.last=now;
+ if(MS.dirty){MS.lastDraw=now;MS.dirty=false;modelDraw()}
+ MS.raf=requestAnimationFrame(modelFrame);
+}
+function modelSelect(mode){
+ MS.mode=mode;MS.zoom=1;MS.yaw=0;MS.pitch=mode==="sun"?0:.42;MS.dirty=true;
+ for(const el of MODEL.querySelectorAll("[data-model-tab]")){const yes=el.dataset.modelTab===mode;el.classList.toggle("on",yes);el.setAttribute("aria-pressed",String(yes))}
+ $("modelNote").textContent=mode==="orbit"?"Drei Demo-Satelliten, Größen und Bahnen nicht maßstabsgerecht. Keine Live-Positionen.":mode==="sun"?"Echte Kugelgeometrie mit dem Gesicht auf der Vorderseite. Die Rückseite ist ergänzt; es ist keine astronomische Aufnahme.":"3D-Geometrie nach eurer Vorlage: dunkler Zylinder, Metallstreben und blaue Solarzellen.";
+ $("modelPause").hidden=mode!=="orbit";
+}
+function modelPauseSync(){$("modelPause").textContent=MS.paused?"Bahn starten":"Pause";$("modelPause").setAttribute("aria-pressed",String(MS.paused))}
+function modelOpen(mode){
+ if(!MG)return;
+ MS.previous=document.activeElement;closePanels();camClear();MODEL.hidden=false;MS.last=0;MS.pointers.clear();modelSelect(mode);modelPauseSync();
+ if(!MS.raf)MS.raf=requestAnimationFrame(modelFrame);$("modelClose").focus({preventScroll:true});
+}
+function modelClose(){MODEL.hidden=true;cancelAnimationFrame(MS.raf);MS.raf=0;MS.pointers.clear();MS.previous?.focus?.({preventScroll:true})}
+function modelTurn(dx,dy){MS.yaw=(MS.yaw+dx+Math.PI*3)%(Math.PI*2)-Math.PI;MS.pitch=MCL(MS.pitch+dy,-1.47,1.47);MS.dirty=true}
+function modelZoom(z){MS.zoom=MCL(MS.zoom*z,.48,2.4);MS.dirty=true}
+function modelKey(k){if(k==="reset"){modelSelect(MS.mode);return}if(k==="left")modelTurn(-.2,0);if(k==="right")modelTurn(.2,0);if(k==="up")modelTurn(0,.16);if(k==="down")modelTurn(0,-.16);if(k==="more")modelZoom(1.2);if(k==="less")modelZoom(1/1.2)}
+function modelPinch(){const [a,b]=MS.pointers.values();return a&&b?Math.hypot(a[0]-b[0],a[1]-b[1]):0}
+MC.addEventListener("pointerdown",e=>{if(e.button!==0||MS.pointers.size>=2)return;MC.setPointerCapture(e.pointerId);MS.pointers.set(e.pointerId,[e.clientX,e.clientY])});
+MC.addEventListener("pointermove",e=>{
+ const a=MS.pointers.get(e.pointerId);if(!a)return;const d=modelPinch();
+ MS.pointers.set(e.pointerId,[e.clientX,e.clientY]);
+ if(MS.pointers.size===2){const n=modelPinch();if(d>9&&n>9)modelZoom(MCL(n/d,.8,1.25));return}
+ modelTurn(MCL(e.clientX-a[0],-55,55)*.009,MCL(e.clientY-a[1],-55,55)*.009);
+});
+for(const k of ["pointerup","pointercancel","lostpointercapture"])MC.addEventListener(k,e=>MS.pointers.delete(e.pointerId));
+MC.addEventListener("wheel",e=>{if(!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();modelZoom(Math.exp(MCL(-e.deltaY*(e.deltaMode===1?16:1),-110,110)*.00165))},{passive:false});
+addEventListener("blur",()=>MS.pointers.clear());addEventListener("resize",()=>{MS.dirty=true});
+addEventListener("keydown",e=>{if(MODEL.hidden||e.ctrlKey||e.altKey||e.metaKey)return;
+ const key={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down","+":"more","=":"more","-":"less",Home:"reset"}[e.key];if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();modelClose()}else if(key){e.preventDefault();e.stopImmediatePropagation();modelKey(key)}
+},true);
+$("modelClose").onclick=modelClose;
+$("modelPause").onclick=()=>{MS.paused=!MS.paused;modelPauseSync()};
+$("modelSunToggle").setAttribute("aria-pressed",String(MS.sun));
+$("modelSunToggle").onclick=()=>{MS.sun=!MS.sun;$("modelSunToggle").setAttribute("aria-pressed",String(MS.sun));try{localStorage.setItem("model-sun-face",MS.sun?"1":"0")}catch(e){}};
+document.addEventListener("click",e=>{const m=e.target.closest("[data-model]"),t=e.target.closest("[data-model-tab]"),k=e.target.closest("[data-model-key]");if(m)modelOpen(m.dataset.model);else if(t)modelSelect(t.dataset.modelTab);else if(k)modelKey(k.dataset.modelKey)});

@@ -1,0 +1,5 @@
+# Eigene Modelle
+- `satellit.glb`: eigene Dreiecksgeometrie nach eurer Vorlage, mit Zylinder, Metallstreben, blauen Paneelen und Materialien. Die drehbare Webansicht verwendet die dazugehörige `satellit-geometrie.js`.
+- `sonne.glb`: echte Kugelgeometrie mit frontal projiziertem Vorlagenbild. Ihr Bild bleibt als Original-JPEG unverändert; die reduzierte Rückseite des Modells ist eine Illustration, nicht fotografisch belegt. Die Webansicht zeichnet zusätzlich Korona und eine prozedurale Rückseite.
+- `modelle_bauen.py`: erzeugt beide GLBs und die Browsergeometrie deterministisch. Ausführen mit `python modelle_bauen.py`; keine Zusatzbibliotheken nötig. GLBs lassen sich z. B. in Blender importieren.
+- Die JPG-Datei enthält das vom Nutzer bereitgestellte Gesichtsmotiv. Nur öffentlich weitergeben, wenn ihr die Nutzungsrechte und gegebenenfalls die Zustimmung dazu habt. Für die normale Sonne kann man das Gesicht in der Website ausschalten. Bei einer öffentlichen Version ohne Bildrechte den Bild-/Modellinhalt nicht hochladen; es genügt nicht, nur den Schalter auszuschalten.

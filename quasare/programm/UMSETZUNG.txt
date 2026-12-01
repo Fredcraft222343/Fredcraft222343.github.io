@@ -1,0 +1,1 @@
+astrokarte.html beschreibt das Panel; astrokarte.js steuert drehbare Kamera, logarithmische Entfernungsringe, Markierungen und die Quasar-Liste. kosmologie.js berechnet aus z eine Näherung im flachen ΛCDM-Modell. Rückblickzeit und heutige Entfernung werden getrennt geführt. Das Karten-Panel wird beim Bauen in die gemeinsame index.html eingesetzt.

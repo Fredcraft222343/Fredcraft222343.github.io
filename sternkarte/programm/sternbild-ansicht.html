@@ -1,0 +1,29 @@
+<section id="conv" hidden>
+  <div class="mhead">
+    <div><h2 id="cvT">Sternbild</h2><p id="cvP"></p></div>
+    <button class="btn" id="closeCon">Zurück zum Himmel</button>
+  </div>
+  <div class="mgrid">
+    <div>
+      <div class="cfig"><canvas id="cvc" aria-label="Sternbild räumlich"></canvas><div id="cvSel" class="cvsel" hidden></div></div>
+      <div class="cv-ball-box">
+        <div id="cvBall" tabindex="0" role="group" aria-label="Steuerkugel für die Sternbildkamera" aria-describedby="cvBallHint">
+          <svg viewBox="0 0 92 92" aria-hidden="true">
+            <defs><radialGradient id="cvBallLight" cx="30%" cy="23%" r="80%"><stop stop-color="#23496a"/><stop offset="1" stop-color="#060e21"/></radialGradient></defs>
+            <circle cx="46" cy="46" r="40" fill="url(#cvBallLight)" stroke="#77abc8" stroke-width="1.5"/>
+            <path id="cvBallFar" fill="none" stroke="#6889ac" stroke-width=".75" stroke-dasharray="2 3" opacity=".58"/>
+            <path id="cvBallNear" fill="none" stroke="#a9d8fa" stroke-width="1" opacity=".85"/>
+            <path d="M46 41v10m-5-5h10" stroke="#d7efff" opacity=".45"/>
+            <circle id="cvBallEarth" cx="46" cy="46" r="4.3" fill="#79d8fa" stroke="#051e32" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <div class="cv-ball-copy"><b>Steuerkugel</b><p id="cvBallHint">Ziehen oder Pfeiltasten drücken. Der blaue Punkt markiert die Blickrichtung von der Erde.</p><span id="cvBallAngles">Drehung 0° · Neigung 0°</span></div>
+        <button type="button" class="chip" id="cvBallReset">Nullstellung</button>
+      </div>
+      <label class="f" for="cvRot">Blickwinkel</label><div class="cvrot"><button class="btn" id="cvL1" aria-label="Nach links drehen">◀</button><input type="range" id="cvRot" min="-180" max="180" step="1" value="0"><button class="btn" id="cvR1" aria-label="Nach rechts drehen">▶</button></div>
+      <div class="row"><button class="chip" id="cvEarth">Von der Erde aus</button><button class="chip" id="cvSide">Von der Seite</button><button class="chip" id="cvTop">Von oben</button><button class="chip" id="cvGrid" aria-pressed="false">Raster mit Gradzahlen</button><button type="button" class="chip on" id="cvEdgeToggle" aria-pressed="true">Linienabstände</button><button class="chip" id="cvAuto">Automatisch drehen</button></div>
+      <p class="nt">Ziehen, Pfeile oder Schieber: drehen · zwei Finger oder Mausrad: zoomen · Stern antippen: Infos · zweiten Stern antippen: Abstand zwischen beiden · Goldene Zahlen: Abstand entlang der Verbindung im Raum (Lj = Lichtjahre) · Doppeltippen ins Leere: zurück zur Ansicht von der Erde.</p>
+    </div>
+    <div><figure id="cvArtwork" hidden style="margin:0 0 12px;text-align:center"><img id="cvArtworkImage" alt="Schematische Darstellung des Sternbild-Motivs" width="160" height="160"><figcaption class="nt">Gezeichnetes Motiv, nicht maßstabsgerecht.</figcaption></figure><div class="cvfacts" id="cvF"></div><h3 style="font-size:18px;margin-top:16px">Sterne nach Entfernung</h3><div class="list" id="cvL"></div><details class="cv-pairs" id="cvPairs"><summary id="cvPairsTitle">Abstände der Verbindungslinien</summary><p class="nt">Räumliche Näherungen aus dem eingebauten Sternkatalog. Nicht mit dem Abstand eines Sterns zur Erde verwechseln.</p><ul id="cvPairList"></ul></details></div>
+  </div>
+</section>
