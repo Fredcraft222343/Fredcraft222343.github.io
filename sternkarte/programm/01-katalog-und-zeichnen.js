@@ -186,7 +186,7 @@ function drawBlackHoleMarker(o){
  cx.restore();
 }
 function frame(){
-setup();SC=(H/2)/(2*Math.tan(st.fov*D/4));const io=!info.hidden;if(!CX){CX=W/2;CY=H/2}CX+=((io&&W>820?W/2-190:W/2)-CX)*ek(.15);const mn=info.classList.contains("min");CY+=((io&&W<=820?(mn?H*.42:H*.28):H/2)-CY)*ek(.15);sysHits=[];
+setup();SC=(H/2)/(2*Math.tan((st.fov+zoomEdgeFrame(performance.now(),FDT))*D/4));const io=!info.hidden;if(!CX){CX=W/2;CY=H/2}CX+=((io&&W>820?W/2-190:W/2)-CX)*ek(.15);const mn=info.classList.contains("min");CY+=((io&&W<=820?(mn?H*.42:H*.28):H/2)-CY)*ek(.15);sysHits=[];
 const zoomK=Math.min(3.2,Math.sqrt(95/st.fov));
 SUN.v=sunPos(st.simT);sunAlt=altaz(SUN.v)[0];updateSkyBodies();const day=Math.max(0,Math.min(1,(sunAlt+12)/18)),limit=st.real?Math.max(-1.6,[6.5,5,4,3][st.pollution]-day*8):7;
 const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgb(${3+18*day},${5+48*day},${14+105*day})`);g.addColorStop(1,`rgb(${9+80*day+(st.real?st.pollution*3:0)},${14+100*day},${32+105*day})`);

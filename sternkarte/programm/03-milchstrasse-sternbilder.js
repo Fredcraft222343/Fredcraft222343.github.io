@@ -58,7 +58,7 @@ document.getElementById("openGal").onclick=openGal;document.getElementById("clos
 /* ---------- Flug zur Erde ---------- */
 let diveSt=null;
 function dive(){if(diveSt)return;const i=SYS.Sonne.b.findIndex(b=>b[0]=="Erde");if(st.sel!==SUN)select(SUN);if(!(focus&&focus.i===i)){selBody(i)}diveSt={t0:performance.now(),sw:0}}
-let ascSt=null,zOver=1;
+let ascSt=null;
 function ascend(){vel=[0,0];ascSt={t0:performance.now(),sw:0}}
 function ascStep(now){if(!ascSt)return 0;const t=now-ascSt.t0;
 if(!ascSt.sw){const a=Math.min(1,t/450);if(t>=450){ascSt.sw=now;SUN.v=sunPos(st.simT);select(SUN);st.fov=st.tfov=2.2;setup();const s0=altaz(SUN.v);st.alt=Math.max(-85,Math.min(89.5,s0[0]));st.az=s0[1];sysZ=sysZt=18;selBody(SYS.Sonne.b.findIndex(b=>b[0]=="Erde"));focus.t0=-1e9;focus.mul=40}return a}

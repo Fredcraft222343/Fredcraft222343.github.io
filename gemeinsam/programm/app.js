@@ -348,7 +348,7 @@ function drawBlackHoleMarker(o){
  cx.restore();
 }
 function frame(){
-setup();SC=(H/2)/(2*Math.tan(st.fov*D/4));const io=!info.hidden;if(!CX){CX=W/2;CY=H/2}CX+=((io&&W>820?W/2-190:W/2)-CX)*ek(.15);const mn=info.classList.contains("min");CY+=((io&&W<=820?(mn?H*.42:H*.28):H/2)-CY)*ek(.15);sysHits=[];
+setup();SC=(H/2)/(2*Math.tan((st.fov+zoomEdgeFrame(performance.now(),FDT))*D/4));const io=!info.hidden;if(!CX){CX=W/2;CY=H/2}CX+=((io&&W>820?W/2-190:W/2)-CX)*ek(.15);const mn=info.classList.contains("min");CY+=((io&&W<=820?(mn?H*.42:H*.28):H/2)-CY)*ek(.15);sysHits=[];
 const zoomK=Math.min(3.2,Math.sqrt(95/st.fov));
 SUN.v=sunPos(st.simT);sunAlt=altaz(SUN.v)[0];updateSkyBodies();const day=Math.max(0,Math.min(1,(sunAlt+12)/18)),limit=st.real?Math.max(-1.6,[6.5,5,4,3][st.pollution]-day*8):7;
 const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgb(${3+18*day},${5+48*day},${14+105*day})`);g.addColorStop(1,`rgb(${9+80*day+(st.real?st.pollution*3:0)},${14+100*day},${32+105*day})`);
@@ -1359,8 +1359,39 @@ const ptr=new Map();let down=null,pair0=null,vel=[0,0],lastMv=0;
 const CAM_THRESHOLD={mouse:4,pen:5,touch:8};
 const clampCam=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const turnDelta=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const SKY_MAX_FOV=130;
+const ZOOM_EDGE={
+ wheel:{gap:210,wait:190,force:.74,lastMin:.031},
+ pinch:{gap:420,wait:150,force:.53,lastMin:.004},
+ step:{gap:950,wait:0,force:.60,lastMin:.01}
+};
+const zoomEdge={source:null,start:0,last:0,force:0,visual:0};
+function resetZoomEdge(source){
+ if(source&&zoomEdge.source!==source)return;
+ zoomEdge.source=null;zoomEdge.force=0;zoomEdge.last=0;zoomEdge.start=0;
+}
+function edgeZoom(f,source,now=performance.now()){
+ const rule=ZOOM_EDGE[source];
+ if(!rule)return;
+ if(zoomEdge.source!==source||now-zoomEdge.last>rule.gap){
+  resetZoomEdge();zoomEdge.source=source;zoomEdge.start=now;
+ }
+ const push=-Math.log(f);zoomEdge.last=now;
+ zoomEdge.force=Math.min(rule.force,zoomEdge.force+push);
+ if(now-zoomEdge.start>=rule.wait&&zoomEdge.force>=rule.force&&push>=rule.lastMin){
+  resetZoomEdge();zoomEdge.visual=0;ascend();
+ }
+}
+function zoomEdgeFrame(now,dt){
+ if(zoomEdge.source&&(st.sel||st.tfov<SKY_MAX_FOV-.1||!mainCameraActive()||now-zoomEdge.last>ZOOM_EDGE[zoomEdge.source].gap))resetZoomEdge();
+ const target=zoomEdge.source?Math.pow(zoomEdge.force/ZOOM_EDGE[zoomEdge.source].force,.73):0;
+ if(REDUCED.matches){zoomEdge.visual=0;return 0}
+ zoomEdge.visual+=(target-zoomEdge.visual)*(1-Math.exp(-dt/(target>zoomEdge.visual?57:96)));
+ if(zoomEdge.visual<.001&&!target)zoomEdge.visual=0;
+ return zoomEdge.visual*5;
+}
 function camStop(){vel=[0,0]}
-function camClear(){ptr.clear();down=pair0=null;camStop()}
+function camClear(clearEdge=true){ptr.clear();down=pair0=null;camStop();if(clearEdge)resetZoomEdge()}
 function readPair(){
   const [a,b]=ptr.values();if(!b)return null;
   const dx=b[0]-a[0],dy=b[1]-a[1];
@@ -1371,7 +1402,7 @@ cv.addEventListener("pointerdown",e=>{
   if(!mainCameraActive()||e.button!==0||ptr.size>=2)return;
   closePanels();st.goto=null;camStop();lastMv=performance.now();
   cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);
-  if(ptr.size===1)down={x:e.clientX,y:e.clientY,limit:CAM_THRESHOLD[e.pointerType]??6,drag:false,multi:false};
+  if(ptr.size===1){resetZoomEdge();down={x:e.clientX,y:e.clientY,limit:CAM_THRESHOLD[e.pointerType]??6,drag:false,multi:false}}
   else{down.multi=true;down.drag=true;pair0=readPair()}
 });
 cv.addEventListener("pointermove",e=>{
@@ -1388,7 +1419,7 @@ cv.addEventListener("pointermove",e=>{
       if(Math.abs(twist)<.25)ROT+=twist;
       if(Math.abs(my)>.15){orbitTarget=null;KT=clampCam(KT+my*.0035,-.98,1)}
     }else if(mx||my){pan(mx,my)}
-    if(Math.abs(p.d-q.d)>.12)zoomBy(clampCam(p.d/q.d,.78,1.28),p.x,p.y);
+    if(Math.abs(p.d-q.d)>.12)zoomBy(clampCam(p.d/q.d,.78,1.28),p.x,p.y,"pinch");
     return;
   }
   if(!down)return;
@@ -1407,7 +1438,7 @@ cv.addEventListener("pointermove",e=>{
 });
 function releaseCamera(e,cancelled){
   if(!ptr.has(e.pointerId))return;
-  ptr.delete(e.pointerId);pair0=null;
+  ptr.delete(e.pointerId);pair0=null;resetZoomEdge("pinch");
   if(cancelled||!down||down.multi||performance.now()-lastMv>75||!down.drag)camStop();
   if(cancelled&&!ptr.size){camClear();return}
   if(!ptr.size){
@@ -1424,17 +1455,17 @@ cv.addEventListener("wheel",e=>{
   if(!mainCameraActive()||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
   e.preventDefault();camStop();
   const unit=e.deltaMode===1?16:e.deltaMode===2?Math.max(1,H):1;
-  zoomBy(Math.exp(clampCam(-e.deltaY*unit,-115,115)*.00165),e.clientX,e.clientY);
+  zoomBy(Math.exp(clampCam(-e.deltaY*unit,-115,115)*.00165),e.clientX,e.clientY,"wheel");
 },{passive:false});
 function pan(dx,dy){if(diveSt||ascSt)return;if(sysMode()&&st.fov<12){if(focus){focus.yaw+=dx*.009;focus.pitch=Math.max(-1.35,Math.min(1.35,focus.pitch+dy*.009));return}if(st.sel===SUN&&orbitDrag){orbitTarget=null;ORBY+=dx*.006;KT=Math.max(-.98,Math.min(.99,KT+dy*.0035));return}sysOff=[sysOff[0]+dx,sysOff[1]+dy];sysOffT=[sysOffT[0]+dx,sysOffT[1]+dy];return}
 if(st.sel)st.track=false;st.goto=null;const k=st.fov/H;st.az=(st.az-dx*k+360)%360;st.alt=Math.max(-85,Math.min(89.5,st.alt+dy*k))}
-function zoomBy(f,px,py){if(!mapEl.hidden||diveSt||ascSt)return;
+function zoomBy(f,px,py,source="step"){if(!mapEl.hidden||diveSt||ascSt)return;
 if(sysMode()){if(st.tfov>3){st.tfov=2.2;st.track=true}
 if(focus){focus.mul=Math.max(.002,Math.min(3.5,focus.mul*f));const fb=SYS[st.sel.name].b[focus.i];if(focus.mul<(SYS[st.sel.name].b.some(z=>z[8]==fb[0])?.006:.05))unfocus(false);return}
 const z0=sysZt,nz=Math.min(5e4,z0*f),fe=nz/z0;if(px!=null){const x0=CX,y0=CY;sysOffT=[(px-x0)-(px-x0-sysOffT[0])*fe,(py-y0)-(py-y0-sysOffT[1])*fe]}
 sysZt=nz;if(sysZt<.45){if(st.sel===SUN)toMap();else leaveSys()}return}
-if(!st.sel&&!diveSt&&!ascSt&&st.fov>=129.5&&f<1){zOver*=1/f;if(zOver>1.45){zOver=1;ascend()}return}zOver=1;
-const easing=f<1&&st.tfov>st.fov+.5,of=easing?st.tfov:st.fov,nv=Math.max(.8,Math.min(130,of/f));if(easing)st.tfov=nv;else st.fov=st.tfov=nv;
+if(!st.sel&&st.tfov>=SKY_MAX_FOV-.01&&st.fov>=SKY_MAX_FOV-.5&&f<1){edgeZoom(f,source);return}resetZoomEdge();
+const easing=f<1&&st.tfov>st.fov+.5,of=easing?st.tfov:st.fov,nv=Math.max(.8,Math.min(SKY_MAX_FOV,of/f));if(easing)st.tfov=nv;else st.fov=st.tfov=nv;
 if(f>1&&st.sel&&SYS[st.sel.name]&&nv<14&&st.sel.p&&Math.hypot(st.sel.p[0]-CX,st.sel.p[1]-CY)<Math.min(W,H)*.3){st.tfov=2.2;st.track=true;sysZ=sysZt=.6;return}
 const fe=of/nv;if(!easing&&px!=null&&fe!=1&&!(st.sel&&st.track))pan(-(px-CX)*(fe-1),-(py-CY)*(fe-1))}
 function pick(x,y){
@@ -1714,7 +1745,7 @@ d.className="dot";d.style.background=vis?"var(--qs)":"transparent";d.style.borde
 function openMap(){closePanels();mapEl.hidden=false;mv.auto=!REDUCED.matches;drawMap(0);renderMlist()}
 function closeMap(){mapEl.hidden=true}
 document.getElementById("openMap").onclick=openMap;document.getElementById("home").onclick=()=>{closeMap();closeSize();closeGal();closeCon();closePanels();vel=[0,0];openSolar()};document.getElementById("closeMap").onclick=closeMap;
-function returnSky(){closeMap();closeSize();closeGal();closeCon();closePanels();diveSt=ascSt=null;deselect();st.az=180;st.alt=35;st.tfov=95;camClear();zOver=1;}
+function returnSky(){closeMap();closeSize();closeGal();closeCon();closePanels();diveSt=ascSt=null;deselect();st.az=180;st.alt=35;st.tfov=95;camClear();}
 $("skyBack").onclick=returnSky;
 addEventListener("keydown",e=>{if(e.key=="Escape"&&!BH3.full){if(!$("lab").hidden){closeLab();return}if(!tourEl.hidden)endTour();else if(!cvEl.hidden)closeCon();else if(!galEl.hidden)closeGal();else if(!szEl.hidden)closeSize();else if(!mapEl.hidden)closeMap();else if(focus)unfocus(true);else if(st.sel)deselect();else closePanels()}});
 
@@ -1779,7 +1810,7 @@ document.getElementById("openGal").onclick=openGal;document.getElementById("clos
 /* ---------- Flug zur Erde ---------- */
 let diveSt=null;
 function dive(){if(diveSt)return;const i=SYS.Sonne.b.findIndex(b=>b[0]=="Erde");if(st.sel!==SUN)select(SUN);if(!(focus&&focus.i===i)){selBody(i)}diveSt={t0:performance.now(),sw:0}}
-let ascSt=null,zOver=1;
+let ascSt=null;
 function ascend(){vel=[0,0];ascSt={t0:performance.now(),sw:0}}
 function ascStep(now){if(!ascSt)return 0;const t=now-ascSt.t0;
 if(!ascSt.sw){const a=Math.min(1,t/450);if(t>=450){ascSt.sw=now;SUN.v=sunPos(st.simT);select(SUN);st.fov=st.tfov=2.2;setup();const s0=altaz(SUN.v);st.alt=Math.max(-85,Math.min(89.5,s0[0]));st.az=s0[1];sysZ=sysZt=18;selBody(SYS.Sonne.b.findIndex(b=>b[0]=="Erde"));focus.t0=-1e9;focus.mul=40}return a}
@@ -2165,7 +2196,7 @@ async function designBoot(){
 }
 designBoot();
 
-function cameraButton(f){if(!mainCameraActive())return;closePanels();camClear();zoomBy(f,CX,CY)}
+function cameraButton(f){if(!mainCameraActive())return;closePanels();camClear(false);zoomBy(f,CX,CY,"step")}
 function resetOrbitCamera(){
   camClear();KT=.55;ROT=-.12;ORBY=.38;orbitTarget=null;sysZ=sysZt=orbitInner?18:1;
   sysOff=[0,0];sysOffT=[0,0];
@@ -2177,7 +2208,7 @@ addEventListener("keydown",e=>{
   if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.("input,select,textarea,[contenteditable=true]")||!mainCameraActive()||panels.some(p=>!p.hidden))return;
   const k=e.key;
   if(k==="+"||k==="=")cameraButton(1.25);
-  else if(k==="-"||k==="−")cameraButton(.8);
+  else if(k==="-"||k==="−"){if(!e.repeat||st.tfov<SKY_MAX_FOV-.01||st.sel)cameraButton(.8)}
   else if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(k)){
     camClear();const step=e.shiftKey?12:32;
     pan(k==="ArrowLeft"?step:k==="ArrowRight"?-step:0,k==="ArrowUp"?step:k==="ArrowDown"?-step:0);

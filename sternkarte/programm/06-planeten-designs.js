@@ -104,7 +104,7 @@ async function designBoot(){
 }
 designBoot();
 
-function cameraButton(f){if(!mainCameraActive())return;closePanels();camClear();zoomBy(f,CX,CY)}
+function cameraButton(f){if(!mainCameraActive())return;closePanels();camClear(false);zoomBy(f,CX,CY,"step")}
 function resetOrbitCamera(){
   camClear();KT=.55;ROT=-.12;ORBY=.38;orbitTarget=null;sysZ=sysZt=orbitInner?18:1;
   sysOff=[0,0];sysOffT=[0,0];
@@ -116,7 +116,7 @@ addEventListener("keydown",e=>{
   if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.("input,select,textarea,[contenteditable=true]")||!mainCameraActive()||panels.some(p=>!p.hidden))return;
   const k=e.key;
   if(k==="+"||k==="=")cameraButton(1.25);
-  else if(k==="-"||k==="−")cameraButton(.8);
+  else if(k==="-"||k==="−"){if(!e.repeat||st.tfov<SKY_MAX_FOV-.01||st.sel)cameraButton(.8)}
   else if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(k)){
     camClear();const step=e.shiftKey?12:32;
     pan(k==="ArrowLeft"?step:k==="ArrowRight"?-step:0,k==="ArrowUp"?step:k==="ArrowDown"?-step:0);
