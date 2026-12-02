@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sternhimmel live – Planetarium</title>
 <!-- Lokale Systemschriften: die Sternkarte funktioniert auch ohne Netzwerk. -->
-<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=sternnahansicht1">
+<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=satellitenlive1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -58,7 +58,7 @@
 
 <aside id="info" hidden aria-label="Objektinformationen"></aside>
 <div id="viewStatus"></div>
-<div id="orbitControls" hidden role="toolbar" aria-label="Sonnensystem-Kamera"><button class="chip" id="orbitData">Objekte</button><button class="chip" id="orbitTop">Draufsicht</button><button type="button" class="chip" id="orbitReset">Kamera zurücksetzen</button><button type="button" class="chip" data-model="orbit">Satelliten</button><button type="button" class="chip" id="orbitMore" aria-controls="orbitPop" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span>Optionen</span></button><div id="orbitPop" class="ui-orbit-options" hidden><button class="chip on" id="orbitRotate" aria-pressed="true">Drehen</button><button class="chip" id="orbitTilt" aria-pressed="false">Höhe ×6</button><button class="chip" id="orbitInner">Innere Planeten</button><button class="chip on" id="orbitScale" aria-pressed="true">Kompakte Abstände</button><span class="orbitHint" id="orbitHint">Ziehen: 3D drehen · Zoom: Mausrad / zwei Finger<br>Abstände maßstäblich, Körper vergrößert.</span></div></div>
+<div id="orbitControls" hidden role="toolbar" aria-label="Sonnensystem-Kamera"><button class="chip" id="orbitData">Objekte</button><button class="chip" id="orbitTop">Draufsicht</button><button type="button" class="chip" id="orbitReset">Kamera zurücksetzen</button><button type="button" class="chip" data-model="live">Satelliten</button><button type="button" class="chip" id="orbitMore" aria-controls="orbitPop" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span>Optionen</span></button><div id="orbitPop" class="ui-orbit-options" hidden><button class="chip on" id="orbitRotate" aria-pressed="true">Drehen</button><button class="chip" id="orbitTilt" aria-pressed="false">Bahnneigungen</button><button class="chip" id="orbitInner">Innere Planeten</button><button class="chip on" id="orbitScale" aria-pressed="true">Kompakte Abstände</button><span class="orbitHint" id="orbitHint">Ziehen: 3D drehen · Zoom: Mausrad / zwei Finger<br>Abstände maßstäblich, Körper vergrößert.</span></div></div>
 <div id="sysbar" hidden role="region" aria-label="Planeten und Bewegung">
   <div class="trow">
     <button type="button" class="tb" id="tBack" aria-label="Langsamer bzw. rückwärts" title="Langsamer bzw. rückwärts"><svg class="ic" aria-hidden="true"><use href="#i-rew"/></svg></button>
@@ -89,7 +89,7 @@
     <div class="sky-music-volume"><label for="skyMusicVolume">Musiklautstärke <output id="skyMusicNumber">25 %</output></label><input id="skyMusicVolume" type="range" min="0" max="100" step="1" value="25"></div>
     <button type="button" data-go="p-layers"><span>Ansicht</span><small>Einblendungen und Einstellungen für den aktuellen Bereich</small></button>
     <button id="startTour"><span>Anleitung</span><small>Kurze Tour durch die Bedienung</small></button>
-    <button type="button" class="chip" data-model="orbit" data-view-scope="solar"><span>Satelliten und 3D-Modelle</span><small>Erdumlaufbahnen, Sonne und das Satellitenmodell</small></button>
+    <button type="button" class="chip" data-model="live" data-view-scope="solar"><span>Satelliten und 3D-Modelle</span><small>Erdumlaufbahnen, Sonne und das Satellitenmodell</small></button>
     <button data-go="p-design" data-view-scope="solar"><span>Planeten-Designs</span><small>Eigene Oberflächen für das Sonnensystem</small></button>
     <button type="button" class="viewHistoryLink" data-earth-history data-view-scope="solar"><span>Entstehung der Erde</span><small>4,56 Milliarden Jahre mit einem eigenen Zeitschieber</small></button>
     <button type="button" data-context-switch="p-menu"><span data-context-switch-title></span><small>Zeigt die passenden Themen für diese Ansicht</small></button>
@@ -154,7 +154,7 @@
     <div class="viewToggles">
       <button type="button" class="viewToggle" data-orbit-setting="orbitScale"><span></span><i class="viewSwitch" aria-hidden="true"></i></button>
       <button type="button" class="viewToggle" data-orbit-setting="orbitInner"><span>Nur innere Planeten</span><i class="viewSwitch" aria-hidden="true"></i></button>
-      <button type="button" class="viewToggle" data-orbit-setting="orbitTilt"><span>Bahnneigung ×6</span><i class="viewSwitch" aria-hidden="true"></i></button>
+      <button type="button" class="viewToggle" data-orbit-setting="orbitTilt"><span>Bahnneigungen</span><i class="viewSwitch" aria-hidden="true"></i></button>
       <button type="button" class="viewToggle" data-orbit-setting="orbitRotate"><span>Drehen statt verschieben</span><i class="viewSwitch" aria-hidden="true"></i></button>
     </div>
     <p class="nt viewFootnote">Die Schalter gelten für die Sonnensystem-Übersicht.</p>
@@ -302,6 +302,6 @@
 <script src="./sternkarte/fakten/sternbild-katalog.js?v=sternbildpass1"></script>
 <script src="./sternkarte/design/bildpfade.js"></script>
 <script src="./sternkarte/design/3d-modelle/satellit-geometrie.js"></script>
-<script src="./gemeinsam/programm/app.js?v=sternbildpass1"></script>
+<script src="./gemeinsam/programm/app.js?v=satellitenlive1"></script>
 </body>
 </html>

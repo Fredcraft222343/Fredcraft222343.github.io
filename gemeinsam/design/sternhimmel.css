@@ -491,3 +491,10 @@ body.ui-panel-open .zoomctl{visibility:hidden}
  #starDetail .star-detail-keys{grid-template-columns:repeat(3,minmax(42px,1fr))}
  #starDetail .star-detail-help{display:none}
 }
+
+#modelLiveControls p {margin:3px 0; overflow-wrap:anywhere;}
+#modelLiveControls .modelnav {align-items:center;}
+#modelLiveControls input,#modelLiveControls select,#modelLiveDetails input {min-height:44px;max-width:100%;color:#eef4ff;background:#121c34;border:1px solid #405071;border-radius:8px;padding:6px 9px;}
+#modelLiveSelect {max-width:min(100%,320px);}
+#modelLiveDetails {margin-top:8px;}
+#modelLiveDetails a {color:#bdeafa;}
