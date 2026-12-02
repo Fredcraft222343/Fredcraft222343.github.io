@@ -3566,7 +3566,7 @@ function satDraw(g,w,h,x,y,B) {
  g.drawImage(modelPixels("earth",176,MS.yaw+satHeading(SAT_START+time*1000),MS.pitch),x-r,y-r,2*r,2*r);
  drawTracks(true);
 }
-const LIVE={worker:null,rows:[],positions:null,track:null,time:0,stamp:0,kind:"",selected:null,busy:false,last:0,requestTime:0,visible:0};
+const LIVE={worker:null,rows:[],positions:null,track:null,time:0,stamp:0,kind:"",selected:null,busy:false,last:0,requestTime:0,visible:0,checkedAt:0};
 const liveSearch=$("modelLiveSearch"),liveSelect=$("modelLiveSelect"),liveStatus=$("modelLiveStatus"),liveClock=$("modelLiveClock"),liveLegend=["#77caff","#ffbf75","#cba5ff"];
 const liveTime=new Intl.DateTimeFormat("de-DE",{timeZone:"UTC",hour:"2-digit",minute:"2-digit",second:"2-digit"});
 function liveOptions(){
@@ -3589,17 +3589,24 @@ function liveSend(time=Date.now()){
  LIVE.busy=true;LIVE.last=performance.now();LIVE.requestTime=time;
  LIVE.worker.postMessage({type:"frame",time,selected:LIVE.selected});
 }
+function liveMaybeLoad(){
+ const now=Date.now();
+ if(!LIVE.worker||LIVE.kind==="import"||now-LIVE.checkedAt<7200000)return;
+ LIVE.checkedAt=now;LIVE.worker.postMessage({type:"load"});
+}
 function liveStart(){
- if(LIVE.worker)return LIVE.worker;
+ if(LIVE.worker){liveMaybeLoad();return LIVE.worker;}
  liveStatus.textContent="Öffentliche Bahndaten werden geladen …";
- try{LIVE.worker=new Worker("./sternkarte/programm/satelliten-worker.js?v=satellitenlive1")}catch{liveStatus.textContent="Dieser Browser kann den Live-Modus nicht starten.";return null}
+ try{LIVE.worker=new Worker("./sternkarte/programm/satelliten-worker.js?v=satellitenlive2")}catch{liveStatus.textContent="Dieser Browser kann den Live-Modus nicht starten.";return null}
  LIVE.worker.onmessage=({data:d})=>{
   if(d.type==="catalog"){
    LIVE.rows=d.rows;LIVE.stamp=d.timestamp;LIVE.kind=d.kind;LIVE.positions=null;LIVE.track=null;LIVE.time=0;LIVE.visible=0;LIVE.busy=false;
    if(!LIVE.rows.some(r=>r.id===LIVE.selected))LIVE.selected=null;
    const epoch=Math.max(...LIVE.rows.map(r=>r.epoch)),age=Math.max(0,Date.now()-epoch);
-   liveStatus.textContent=satWhole.format(LIVE.rows.length)+" Katalogeinträge · "+(d.kind==="import"?"importierte Datei":d.kind==="cache"?"gespeicherte Daten":"CelesTrak geladen")+
-    " · neueste Bahnepoche "+satDate.format(epoch)+" UTC"+(age>86400000?" · Daten älter als 24 h":"");
+   liveStatus.textContent=satWhole.format(LIVE.rows.length)+" Katalogeinträge · "+(d.kind==="snapshot"?
+    "Online-Abruf nicht verfügbar. Ersatzstand vom "+satDate.format(d.timestamp)+" UTC"+(Date.now()-d.timestamp>86400000?" · Vorsicht: älter als 24 h":""):
+    (d.kind==="import"?"importierte Datei":d.kind==="cache"?"gespeicherte Daten":"CelesTrak geladen")+
+    " · neueste Bahnepoche "+satDate.format(epoch)+" UTC"+(age>86400000?" · Daten älter als 24 h":""));
    liveOptions();liveDetails();if(!MODEL.hidden&&MS.mode==="live")liveSend();
   }else if(d.type==="frame"){
    LIVE.busy=false;LIVE.time=d.time;LIVE.positions=d.positions;LIVE.visible=d.visible;LIVE.track=d.selected===LIVE.selected?d.track:null;
@@ -3610,7 +3617,7 @@ function liveStart(){
   }
  };
  LIVE.worker.onerror=()=>{LIVE.busy=false;liveStatus.textContent="Die Bahnberechnung konnte nicht gestartet werden."};
- LIVE.worker.postMessage({type:"load"});return LIVE.worker;
+ liveMaybeLoad();return LIVE.worker;
 }
 liveSearch.addEventListener("input",liveOptions);
 liveSelect.addEventListener("change",()=>{LIVE.selected=liveSelect.value?Number(liveSelect.value):null;LIVE.track=null;LIVE.last=0;liveDetails();if(MS.paused)liveSend(LIVE.time||Date.now());MS.dirty=true});
@@ -3683,7 +3690,7 @@ function modelFrame(now){
  if(MODEL.hidden)return;
  if(!MS.last)MS.last=now;
  if(MS.mode==="orbit"&&!MS.paused){MS.time+=Math.min(50,now-MS.last);if(now-(MS.lastDraw||0)>35)MS.dirty=true}
- if(MS.mode==="live"&&!MS.paused&&(now-LIVE.last>950||!LIVE.time))liveSend();
+ if(MS.mode==="live"){liveMaybeLoad();if(!MS.paused&&(now-LIVE.last>950||!LIVE.time))liveSend()}
  MS.last=now;
  if(MS.dirty){MS.lastDraw=now;MS.dirty=false;modelDraw()}
  MS.raf=requestAnimationFrame(modelFrame);

@@ -301,7 +301,7 @@
   <details id="modelLiveDetails" hidden>
     <summary>Datenquelle und Genauigkeit</summary>
     <p>Die Positionen werden jede Sekunde für die aktuelle UTC-Zeit aus öffentlich verfügbaren Bahnelementen der Gruppe <a href="https://celestrak.org/NORAD/elements/index.php?FORMAT=csv" target="_blank" rel="noopener noreferrer">CelesTrak Active</a> mit SGP4 vorausberechnet, nicht gemessen. Nicht öffentliche, inaktive oder nicht katalogisierte Objekte und Weltraumschrott sind nicht vollständig erfasst. Nach Manövern können Positionen abweichen.</p>
-    <p>Der Katalog wird erst beim Öffnen geladen, lokal zwischengespeichert und höchstens alle zwei Stunden neu abgefragt. Wenn die automatische Abfrage fehlschlägt, lässt sich eine <a href="https://celestrak.org/NORAD/elements/gp.php?GROUP=active&amp;FORMAT=csv" target="_blank" rel="noopener noreferrer">Bahndaten-CSV</a> lokal öffnen. Diese Datei wird nicht hochgeladen.</p>
+    <p>Der Katalog wird erst beim Öffnen geladen, lokal zwischengespeichert und höchstens alle zwei Stunden neu abgefragt. Wenn die Abfrage fehlschlägt, zeigt die Karte den letzten verfügbaren oder mitgelieferten Stand mit sichtbarem Datum. Für neuere Bahnen lässt sich eine <a href="https://celestrak.org/NORAD/elements/gp.php?GROUP=active&amp;FORMAT=csv" target="_blank" rel="noopener noreferrer">Bahndaten-CSV</a> lokal öffnen. Diese Datei wird nicht hochgeladen.</p>
     <label for="modelLiveFile">CelesTrak-CSV öffnen</label> <input type="file" id="modelLiveFile" accept=".csv,text/csv">
   </details>
   <details id="modelOrbitDetails">
@@ -474,6 +474,6 @@
 <script src="./sternkarte/fakten/sternbild-katalog.js?v=sternbildpass1"></script>
 <script src="./sternkarte/design/bildpfade.js"></script>
 <script src="./sternkarte/design/3d-modelle/satellit-geometrie.js"></script>
-<script src="./gemeinsam/programm/app.js?v=satellitenlive1"></script>
+<script src="./gemeinsam/programm/app.js?v=satellitenlive2"></script>
 </body>
 </html>

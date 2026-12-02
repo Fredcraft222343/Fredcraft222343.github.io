@@ -4,7 +4,22 @@ const source="https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=cs
 const cacheName="sternhimmel-satelliten-v1", cacheData=new URL("sat-gp-cache",self.location.href).href, cacheAttempt=new URL("sat-gp-attempt",self.location.href).href;
 const interval=7200000, radius=6378.137;
 const keys=["NORAD_CAT_ID","EPOCH","MEAN_MOTION","ECCENTRICITY","INCLINATION","RA_OF_ASC_NODE","ARG_OF_PERICENTER","MEAN_ANOMALY","BSTAR","MEAN_MOTION_DOT","MEAN_MOTION_DDOT"];
-let rows=[],generation=0;
+let rows=[],generation=0,halted=false;
+async function snapshot(){
+ if(rows.length||generation)return Boolean(rows.length);
+ try{
+  const path="../fakten/satelliten/active-20261202-";
+  const parts=await Promise.all(Array.from({length:6},async(_,i)=>{
+   const response=await fetch(path+(i+1)+".b64");
+   if(!response.ok)throw Error("Katalogdatei fehlt");
+   return response.text();
+  }));
+  const bin=Uint8Array.from(atob(parts.join("")),c=>c.charCodeAt(0));
+  const text=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  if(!rows.length&&!generation)setRows(text,Date.parse("2026-12-02T21:04:11Z"),"snapshot");
+  return Boolean(rows.length);
+ }catch{return false}
+}
 function csvLine(line){
  const cols=[]; let value="",quoted=false;
  for(let i=0;i<line.length;i++){
@@ -34,6 +49,7 @@ function parseGP(text){
  return Array.from(found.values());
 }
 async function loadGP(){
+ if(generation||halted)return;
  let cache=null;try{cache=await caches.open(cacheName)}catch{}
  const cached=cache?await cache.match(cacheData):null;
  if(cached){
@@ -42,7 +58,7 @@ async function loadGP(){
  }
  const attempt=cache?await cache.match(cacheAttempt):null;
  if(attempt&&Date.now()-Number(await attempt.text())<interval){
-  if(!rows.length)postMessage({type:"error",message:"Kein Katalog verfügbar; die Datenquelle wird nicht erneut abgefragt."});
+  if(!rows.length&&!await snapshot())postMessage({type:"error",message:"Kein Katalog verfügbar; die Datenquelle wird nicht erneut abgefragt."});
   return;
  }
  if(cache)await cache.put(cacheAttempt,new Response(String(Date.now())));
@@ -56,7 +72,7 @@ async function loadGP(){
   }finally{clearTimeout(timer)}
   const timestamp=Date.now();if(generation===0)setRows(text,timestamp,"active");
   if(cache)try{await cache.put(cacheData,new Response(text,{headers:{"x-gp-loaded":String(timestamp)}}))}catch{}
- }catch(e){postMessage({type:"error",message:rows.length?"Keine Aktualisierung verfügbar. Gespeicherte Bahndaten bleiben sichtbar.":"CelesTrak ist derzeit nicht erreichbar. Es werden keine Live-Punkte angezeigt."})}
+ }catch(e){halted=true;if(!await snapshot())postMessage({type:"error",message:"CelesTrak ist derzeit nicht erreichbar. Es werden keine Live-Punkte angezeigt."})}
 }
 function setRows(text,timestamp,kind){
  rows=parseGP(text);
