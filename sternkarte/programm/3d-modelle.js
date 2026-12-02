@@ -1,8 +1,8 @@
 /* Reference Sun, original satellite mesh and educational orbital demonstration. */
 const MODEL=$("modelView"),MC=$("modelCanvas"),MG=MC.getContext("2d");
 const MS={mode:"orbit",yaw:0,pitch:.42,zoom:1,paused:REDUCED.matches,raf:0,time:0,last:0,pointers:new Map(),dirty:true,sun:true};
-const rawSun=new Image(),rawEarth=new Image();
-let sunTexture=null,earthData=null,modelBack=null;
+const rawSun=new Image(),rawSunBack=new Image(),rawEarth=new Image();
+let sunTexture=null,sunFrontData=null,sunBackData=null,sunTextureRevision=0,earthData=null,modelBack=null;
 const modelSunCaches=new Map();
 const MCL=(v,a,b)=>Math.max(a,Math.min(b,v));
 const sunCrop={x:.508,y:.487,rx:.323,ry:.423};
@@ -12,7 +12,7 @@ function readModelImage(im){
  const p=c.getContext("2d",{willReadFrequently:true});p.drawImage(im,0,0,c.width,c.height);return p.getImageData(0,0,c.width,c.height);
 }
 // Aus der frontal aufgenommenen Vorlage entsteht eine einzige Textur in Längen-/Breitengraden.
-function projectSunTexture(im){
+function projectSunTexture(im,back){
  const w=768,h=384,d=new Uint8ClampedArray(w*h*3);
  for(let j=0;j<h;j++){
   const lat=(.5-(j+.5)/h)*Math.PI,C=Math.cos(lat),Y=Math.sin(lat);
@@ -25,14 +25,29 @@ function projectSunTexture(im){
     const k=(v*im.width+u)*4,t=MCL(Z*5,0,1),blend=t*t*(3-2*t);
     r+=(im.data[k]-r)*blend;g+=(im.data[k+1]-g)*blend;b+=(im.data[k+2]-b)*blend;
    }
+   // Only the rear hemisphere changes. Put the map's seam on the unchanged front.
+   if(back&&Z<0){
+    const u=((i+.5)/w+.5)%1,v=(j+.5)/h;
+    const k=(Math.floor(v*back.height)*back.width+Math.floor(u*back.width))*4;
+    const t=MCL(-Z/.28,0,1),blend=t*t*(3-2*t);
+    r+=(back.data[k]-r)*blend;g+=(back.data[k+1]-g)*blend;b+=(back.data[k+2]-b)*blend;
+   }
    d[off]=r;d[off+1]=g;d[off+2]=b;
   }
  }
  return {w,h,d};
 }
-rawSun.onload=()=>{try{sunTexture=projectSunTexture(readModelImage(rawSun))}catch(e){}MS.dirty=true};
+function refreshSunTexture(){
+ if(!sunFrontData)return;
+ sunTexture=projectSunTexture(sunFrontData,sunBackData);
+ sunTextureRevision++;
+ MS.dirty=true;
+}
+rawSun.onload=()=>{try{sunFrontData=readModelImage(rawSun);refreshSunTexture()}catch(e){}};
+rawSunBack.onload=()=>{try{sunBackData=readModelImage(rawSunBack);refreshSunTexture()}catch(e){}};
 rawEarth.onload=()=>{try{earthData=readModelImage(rawEarth)}catch(e){}MS.dirty=true};
 rawSun.src=modelDir+"sonne-vorlage.jpg";
+rawSunBack.src=SKY_IMAGES.tex2["sonne.jpg"];
 rawEarth.src=SKY_IMAGES.tex["erde.jpg"];
 try{MS.sun=localStorage.getItem("model-sun-face")!=="0"}catch(e){}
 function modelCorona(g,x,y,r){
@@ -49,7 +64,7 @@ function modelPixels(kind,size,yaw,pitch){
  let cache;
  if(isSun){cache=modelSunCaches.get(size);if(!cache){cache={key:"",layer:null};modelSunCaches.set(size,cache)}}
  else cache=modelBack||(modelBack={key:"",layer:null});
- const key=[kind,size,Math.round(yaw*45),Math.round(pitch*45),im||texture?1:0].join("|");if(cache.key===key&&cache.layer)return cache.layer;
+ const key=[kind,size,Math.round(yaw*45),Math.round(pitch*45),isSun?sunTextureRevision:im?1:0].join("|");if(cache.key===key&&cache.layer)return cache.layer;
  const c=cache.layer||document.createElement("canvas");if(c.width!==size||c.height!==size){c.width=size;c.height=size}
  const g=c.getContext("2d"),buf=g.createImageData(size,size),data=buf.data;
  const ca=Math.cos(yaw),sa=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),R=size/2;
