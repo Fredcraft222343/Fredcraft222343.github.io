@@ -9,3 +9,6 @@ Alle Einzelwerte in objekte.js bleiben als gerundeter Katalogstand erhalten, sof
 
 - 3C 279: [Marshall Cohen, Historie der frühen VLBI-Nachweise, NASA/IPAC NED](https://ned.ipac.caltech.edu/level5/ESSAYS/Cohen/cohen.html).
 - APM 08279+5255: [NASA/JPL, Wasserdampf-Fund, 2011](https://www.jpl.nasa.gov/news/astronomers-find-largest-most-distant-reservoir-of-water/).
+
+### Schematische Quasar-Ansicht
+Die blau-weiße Darstellung zeigt illustrativ den leuchtenden aktiven Kern und seine Umgebung, nicht das Schwarze Loch als Lichtquelle. Bei 3C 273 wird der [optisch beobachtete Jet (Hubble/NASA)](https://science.nasa.gov/missions/hubble/nasas-hubble-takes-the-closest-ever-look-at-a-quasar/) illustriert; bei Blazaren verweist das Modell auf die typischerweise fast auf die Erde gerichtete Jet-Achse ([NASA](https://science.nasa.gov/mission/webb/science-overview/science-explainers/what-are-active-galactic-nuclei/)). Beispiele: [3C 279](https://science.nasa.gov/universe/stories/quick-reads/the-universes-brightest-lights-have-some-dark-origins/) und [Markarian 421](https://science.nasa.gov/universe/galaxies/types/). Die Farben, Größen und Blickwinkel sind keine Messdaten. Bei den übrigen Objekten bedeutet ein nicht gezeichneter Jet nicht, dass es keinen gibt.

@@ -186,6 +186,137 @@ const PLACES=[["Berlin",52.52,13.405],["Hamburg",53.55,9.99],["München",48.14,1
 /* ---------- Kosmologie (flaches ΛCDM, H0=67,7, Ωm=0,31) ---------- */
 const cosmo=z=>{const N=2000,h=z/N;let dc=0,lt=0;for(let i=0;i<=N;i++){const zz=i*h,E=Math.sqrt(.31*(1+zz)**3+.69),w=i==0||i==N?1:i%2?4:2;dc+=w/E;lt+=w/((1+zz)*E)}return{dc:dc*h/3*14.44e9,lt:lt*h/3*14.44e9}};
 
+/* Quelle: quasare/programm/objektansicht.js */
+/* Schematische Quasardarstellung: Das Licht gehört zum aktiven Galaxienkern,
+   nicht zum Schwarzen Loch. Jet-Ausrichtungen sind nicht vermessen. */
+const QUASAR_JETS=new Map([["3C 273","jet"],["3C 279","blazar"],["OJ 287","blazar"],["Markarian 421","blazar"]]);
+const quasarJetMode=o=>QUASAR_JETS.get(o.name)||null;
+
+function drawQuasarMarker(g,x,y,r,color,outline=false){
+ g.save();g.strokeStyle=color;g.fillStyle=color;g.lineWidth=Math.max(1.1,r*.28);
+ g.beginPath();g.moveTo(x,y-r);g.lineTo(x+r,y);g.lineTo(x,y+r);g.lineTo(x-r,y);g.closePath();
+ if(outline)g.stroke();else g.fill();g.restore();
+}
+function drawQuasarVisual(g,o,R,pitch=.29,roll=-.20,t=0,jets=true){
+ if(!Number.isFinite(R)||R<=0)return;
+ const jet=jets&&quasarJetMode(o),flat=.38+.46*Math.abs(Math.sin(pitch));
+ const ellipse=(rx,ry)=>{g.beginPath();g.ellipse(0,0,rx,ry,0,0,Math.PI*2);g.fill()};
+ const radial=(r,stops)=>{const a=g.createRadialGradient(0,0,0,0,0,r);for(const [p,c] of stops)a.addColorStop(p,c);return a};
+ g.save();g.rotate(roll);
+ // Weiche Galaxienkomponente; über den echten Wirt sagt dieses Modell nichts aus.
+ g.save();g.scale(1,flat);
+ const host=radial(R*2.7,[[0,"rgba(145,182,255,.62)"],[.28,"rgba(100,136,224,.35)"],[.60,"rgba(113,111,203,.16)"],[1,"rgba(113,111,203,0)"]]);
+ g.fillStyle=host;ellipse(R*2.7,R*2.7);
+ for(let i=0;i<24;i++){
+   const k=i/24,a=i*2.39996323+.015*t,r=R*(.38+1.78*k),pr=R*(.014+.037*k);
+   g.save();g.translate(Math.cos(a)*r,Math.sin(a)*r);
+   g.fillStyle=`rgba(143,179,255,${.04+(i%7)*.014})`;
+   ellipse(pr,pr);g.restore();
+ }
+ g.restore();
+ if(jet==="jet"){
+   // Explizit asymmetrisch: 3C 273 ist für seinen herausragenden sichtbaren Jet bekannt.
+   for(const [length,amp] of [[-R*2.9,1],[R*1.1,.20]]){
+     const glow=g.createLinearGradient(0,0,0,length);
+     glow.addColorStop(0,`rgba(155,232,255,${amp*.72})`);
+     glow.addColorStop(.24,`rgba(106,202,255,${amp*.76})`);
+     glow.addColorStop(1,"rgba(106,202,255,0)");
+     g.fillStyle=glow;g.beginPath();g.moveTo(-R*.12,0);
+     g.quadraticCurveTo(-R*.30,length*.56,R*.035,length);
+     g.quadraticCurveTo(R*.16,length*.48,R*.12,0);g.closePath();g.fill();
+     g.strokeStyle=glow;g.lineWidth=Math.max(.65,R*.038);
+     g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-R*.05,length*.54,R*.035,length);g.stroke();
+   }
+ }else if(jet==="blazar"){
+   // Bei einem fast auf uns gerichteten Jet ist nur die Projektion angedeutet.
+   g.save();g.rotate(.26);
+   const proj=radial(R*1.33,[[0,"rgba(224,249,255,.92)"],[.28,"rgba(103,206,255,.70)"],[.63,"rgba(89,157,255,.25)"],[1,"rgba(89,157,255,0)"]]);
+   g.save();g.scale(1,.51);g.fillStyle=proj;ellipse(R*1.33,R*1.33);g.restore();g.restore();
+ }
+ const core=R*(1.16+.027*Math.sin(t*1.8));
+ g.fillStyle=radial(core,[[0,"#ffffff"],[.17,"#effaff"],[.32,"rgba(165,228,255,.97)"],[.58,"rgba(81,182,255,.56)"],[1,"rgba(90,158,255,0)"]]);
+ ellipse(core,core);
+ g.strokeStyle="rgba(219,249,255,.64)";g.lineWidth=Math.max(.6,R*.018);
+ g.beginPath();g.moveTo(-R*.70,0);g.lineTo(R*.70,0);g.moveTo(0,-R*.70);g.lineTo(0,R*.70);g.stroke();
+ g.restore();
+}
+const QUASAR_STATIC='<svg viewBox="0 0 480 320" width="100%" height="100%" role="img" aria-label="Schematische Ansicht eines Quasars"><defs><radialGradient id="quasar-static-core"><stop stop-color="#fff"/><stop offset=".23" stop-color="#c5eaff"/><stop offset="1" stop-color="#5181e1" stop-opacity="0"/></radialGradient></defs><rect width="480" height="320" fill="#060a1b"/><ellipse cx="240" cy="145" rx="124" ry="48" transform="rotate(-16 240 145)" fill="url(#quasar-static-core)"/><circle cx="240" cy="145" r="44" fill="url(#quasar-static-core)"/></svg>';
+
+/* Räumliche Perspektive, ohne WebGL-Abhängigkeit. Das Rasterbild entsteht aus
+   dreidimensionalen Teilchen, nicht durch Drehen einer festen Textur. */
+function quasarScene(o){
+ const mode=quasarJetMode(o),random=seeded(6607+Array.from(o.name||"").reduce((r,c)=>r+c.charCodeAt(0),0));
+ const tau=Math.PI*2,cloud=(r=.5)=>(random()+random()+random()-1.5)*r;
+ const host=[],jets=[];
+ for(let i=0;i<620;i++){
+   const a=random()*tau,c=Math.acos(2*random()-1),r=3.0*random()**1.05,z=Math.cos(c);
+   const p=[Math.cos(a)*Math.sin(c)*r,z*r*(.30+random()*.23),Math.sin(a)*Math.sin(c)*r*.83];
+   host.push([...p,1.3+random()*2.2,Math.min(3,Math.floor((1-r/3)*3.65+random()*.55))]);
+ }
+ if(mode){
+   const axis=mode==="blazar"?"z":"y",tip=mode==="blazar"?3.10:3.72;
+   for(const [side,length,illum] of [[1,tip,1],[-1,tip*.52,.24]]){
+     const rows=[];
+     for(let i=0;i<300;i++){
+       const u=(i+random())/300,w=.025+.135*u+(Math.cos(22*u+1)*.5+.5)*.045,dx=cloud(w*2.7),dy=cloud(w*2.7);
+       const knot=.30+.70*Math.cos(21*u-1)**2,rank=side*u*length;
+       const p=axis==="z"?[dx+.13*u,dy+.31*u,rank]:[dx-.53*u,rank,dy+.10*u];
+       rows.push([...p,1.3+random()*2.4,Math.min(3,Math.floor(illum*(1.9+knot*2.3)*(1-.18*u)))]);
+     }
+     jets.push(rows);
+   }
+ }
+ return{host,jets,sprites:[["rgba(113,131,229,.13)","rgba(112,156,244,.19)","rgba(141,176,250,.27)","rgba(157,199,255,.32)"],["rgba(92,163,247,.16)","rgba(117,181,255,.32)","rgba(129,206,255,.48)","rgba(171,225,255,.65)"]].map(palette=>palette.map(quasarParticle))};
+}
+function quasarParticle(ink){
+ const canvas=document.createElement("canvas");canvas.width=canvas.height=28;
+ const g=canvas.getContext("2d");if(!g)return null;
+ const radial=g.createRadialGradient(14,14,0,14,14,14);
+ radial.addColorStop(0,ink);radial.addColorStop(.28,ink);radial.addColorStop(1,"rgba(125,170,255,0)");
+ g.fillStyle=radial;g.fillRect(0,0,28,28);return canvas;
+}
+function quasarCamera(w,h,view){
+ const cy=Math.cos(view.yaw),sy=Math.sin(view.yaw),cp=Math.cos(view.pitch),sp=Math.sin(view.pitch);
+ const d=(w<h?11.2:10.4)/view.zoom,F=Math.min(w,h)*1.03;
+ return (x,y,z)=>{
+   const depth=d-(x*sy*cp+y*sp+z*cy*cp);
+   if(depth<.14)return null;
+   const scale=F/depth;
+   return [(x*cy-z*sy)*scale,(x*sy*sp-y*cp+z*cy*sp)*scale,scale,depth];
+ };
+}
+function drawQuasarScene(g,scene,w,h,view,t){
+ const P=quasarCamera(w,h,view),ctr=P(0,0,0),R=ctr[2];
+ const soft=(x,y,r,stops)=>{
+   const a=g.createRadialGradient(x,y,0,x,y,r);for(const [p,c] of stops)a.addColorStop(p,c);
+   g.fillStyle=a;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+ };
+ g.save();g.translate(w/2,h*(h<500?.42:.43));g.globalCompositeOperation="lighter";
+ g.save();g.rotate(.15*Math.sin(view.yaw));g.scale(1,.50+Math.abs(Math.sin(view.pitch))*.34);
+ soft(0,0,R*3.1,[[0,"rgba(129,152,241,.31)"],[.28,"rgba(77,116,226,.24)"],[.65,"rgba(122,103,198,.10)"],[1,"rgba(115,120,190,0)"]]);
+ g.restore();
+ const clouds=(rows,palette,jet)=>{
+   for(const [x,y,z,size,k] of rows){
+      const p=P(x,y,z),sprite=palette[k];if(!p||!sprite||Math.abs(p[0])>w*.55||Math.abs(p[1])>h*.64)continue;
+      const r=Math.max(.6,Math.min(11,p[2]*(jet ? .028 : .014)*size));
+      g.drawImage(sprite,p[0]-r,p[1]-r,r*2,r*2);
+   }
+ };
+ clouds(scene.host,scene.sprites[0],false);
+ for(const rows of scene.jets){
+   for(let i=24;i<rows.length;i+=34){
+     const [x,y,z,,k]=rows[i],p=P(x,y,z);if(!p)continue;
+     const r=Math.min(105,p[2]*(.19+i*.00042)),a=.022+k*.026;
+     if(r>.5&&Math.abs(p[0])<w&&Math.abs(p[1])<h)soft(p[0],p[1],r,[[0,`rgba(81,168,255,${a})`],[.35,`rgba(109,172,255,${a*.78})`],[1,"rgba(105,165,255,0)"]]);
+   }
+   clouds(rows,scene.sprites[1],true);
+ }
+ soft(0,0,R*(1.46+.035*Math.sin(t*1.6)),[[0,"#ffffff"],[.13,"#fbfdff"],[.27,"rgba(177,231,255,.95)"],[.52,"rgba(63,164,255,.58)"],[1,"rgba(72,136,246,0)"]]);
+ g.rotate(-.16);g.strokeStyle="rgba(210,240,255,.65)";g.lineWidth=Math.max(.8,R*.011);
+ g.beginPath();g.moveTo(-R*.69,0);g.lineTo(R*.69,0);g.moveTo(0,-R*.69);g.lineTo(0,R*.69);g.stroke();
+ g.restore();
+}
+
 /* Quelle: sternkarte/programm/himmelskoerper-designs.js */
 /* Designs aus „Sonnen und Zwergplaneten.html“, in die Kartenansicht eingebettet. */
 const uploadedSkyObjects=[
@@ -354,6 +485,7 @@ function uploadedSkyCpu(ctx,o,side,pad,t,m){
 function drawUploadedSkyDesign(ctx,name,x,y,r,t=0,yaw=0,pitch=0){
  const o=uploadedSkyDesigns.get(uploadedSkyAliases.get(name)||name);
  if(!ctx||!o||!(r>0)||![x,y,r].every(Number.isFinite))return false;
+ if(o[3]&&o[0]!=="Sonne")return drawStellarDesign(ctx,o,o[0],x,y,r,t,yaw,pitch);
  const card=uploadedSkyCache.get(o[0])||{},star=o[3],kind=o[5]||0,pad=star?2.12:kind===3?1.54:kind===1?1.2:1.04;
  const gl=uploadedSkyWebGL(),side=r<28?64:r<70?96:gl?144:112;
  const quant=n=>Number.isFinite(n)?Math.round(n*120)/120:0;
@@ -369,6 +501,205 @@ function drawUploadedSkyDesign(ctx,name,x,y,r,t=0,yaw=0,pitch=0){
   card.key=key;
  }
  ctx.drawImage(card.c,x-r*pad,y-r*pad,r*2*pad,r*2*pad);return true;
+}
+
+// Schematische Photosphären: vorhandene Paletten, räumliche Textur statt einer Bildschirm-Schablone.
+const stellarExtra=new Map([
+ ["Blauweißer Stern",["Blauweißer Stern",[.69,.82,1],.6,1]],
+ ["Gelbweißer Stern",["Gelbweißer Stern",[1,.87,.61],.59,1]],
+ ["Orangefarbener Riese",["Orangefarbener Riese",[1,.61,.27],.72,1]],
+ ["Roter Riese",["Roter Riese",[1,.44,.2],.74,1]],
+ ["Stern",["Stern",[.89,.9,.98],.62,1]]
+]);
+const stellarMaterial={
+ "Roter Zwerg":[10,.30,.34,.28], "Orangener Zwerg":[12,.28,.26,.23],
+ "Weißer Zwerg":[18,.12,.02,.14], "Blauer Riese":[15,.22,.07,.29],
+ "Roter Überriese":[4,.38,.53,.45], "Blauweißer Stern":[15,.21,.05,.22],
+ "Gelbweißer Stern":[11,.24,.21,.22], "Orangefarbener Riese":[6,.34,.37,.31],
+ "Roter Riese":[5,.36,.44,.34], "Stern":[11,.22,.15,.23]
+};
+const stellarHighCache=new Map();
+const stellarTypes=/^([OBAFGKM])([0-9.]*)\s*(IA\+|IAB|IA|IB|III|II|IV|VII|VI|V|I)?/;
+function stellarModelFor(o){
+ const spectrum=String(o.sp||"").trim().toUpperCase();
+ if(/^D[ABCOQXZ]/.test(spectrum))return "Weißer Zwerg";
+ if(/^W[CRN] ?[0-9CNO]?/.test(spectrum))return "Blauer Riese";
+ if(/^(?:C-|R\d|N\d|S\d)/.test(spectrum))return "Roter Riese";
+ const type=stellarTypes.exec(spectrum);
+ if(!type)return "Stern";
+ const [,letter,,lum]=type;
+ if((letter==="M"||letter==="K")&&/^I(?:A\+|AB|A|B)?$/.test(lum||""))return "Roter Überriese";
+ if((letter==="O"||letter==="B")&&/^I(?:A\+|AB|A|B|I|II)?$/.test(lum||""))return "Blauer Riese";
+ if(letter==="M")return lum==="II"||lum==="III"||lum==="IV"?"Roter Riese":"Roter Zwerg";
+ if(letter==="K")return lum==="II"||lum==="III"||lum==="IV"?"Orangefarbener Riese":"Orangener Zwerg";
+ if("OBA".includes(letter))return "Blauweißer Stern";
+ return "Gelbweißer Stern";
+}
+let stellarNoiseSeed=0;
+function stellarHash(x,y,z){
+ let n=(Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(z,83492791)^stellarNoiseSeed)>>>0;
+ n=Math.imul(n^(n>>>16),0x45d9f3b);
+ n=Math.imul(n^(n>>>16),0x45d9f3b);
+ return ((n^(n>>>16))>>>0)/4294967295;
+}
+function stellarNoise(x,y,z){
+ const a=Math.floor(x),b=Math.floor(y),c=Math.floor(z);
+ let u=x-a,v=y-b,w=z-c;
+ u=u*u*(3-2*u);v=v*v*(3-2*v);w=w*w*(3-2*w);
+ const p=stellarHash(a,b,c),q=stellarHash(a,b+1,c),r=stellarHash(a,b,c+1),s=stellarHash(a,b+1,c+1);
+ const l=p+u*(stellarHash(a+1,b,c)-p),m=q+u*(stellarHash(a+1,b+1,c)-q);
+ const i=r+u*(stellarHash(a+1,b,c+1)-r),j=s+u*(stellarHash(a+1,b+1,c+1)-s);
+ return (1-w)*(l+v*(m-l))+w*(i+v*(j-i));
+}
+function stellarFrame(ctx,o,objectName,side,pad,m){
+ const image=ctx.createImageData(side,side),px=image.data;
+ const [a,b,c,d,e,f,g,h,i]=m;
+ const [scale,contrast,cloud,glow]=stellarMaterial[o[0]],base=o[1],delta=2*pad/side;
+ stellarNoiseSeed=2166136261;
+ for(const ch of objectName)stellarNoiseSeed=Math.imul(stellarNoiseSeed^ch.codePointAt(0),16777619);
+ for(let iy=0;iy<side;iy++)for(let ix=0;ix<side;ix++){
+  const x=(ix+.5-side*.5)*delta,y=(side*.5-iy-.5)*delta,d2=x*x+y*y,dist=Math.sqrt(d2);
+  if(dist>=pad-.005)continue;
+  const j=(iy*side+ix)*4;
+  if(dist<=1){
+   const z=Math.sqrt(1-d2),ux=a*x+d*y+g*z,uy=b*x+e*y+h*z,uz=c*x+f*y+i*z;
+   const field=stellarNoise(3.2*ux+14,3.2*uy-3,3.2*uz+4);
+   const patch=stellarNoise(6.7*ux+3*field,6.7*uy+3*field+11,6.7*uz-3*field);
+   const cells=stellarNoise(scale*ux+2*patch,scale*uy+19,scale*uz+3*patch);
+   const fine=stellarNoise(3.2*scale*ux-17,3.2*scale*uy+4,3.2*scale*uz);
+   const mesh=.62*cells+.38*fine;
+   const core=(.69+.38*z)*(1+contrast*(2*mesh-1)+cloud*(patch-.5));
+   const hot=uploadedSkySmooth(.58,.88,.6*cells+.4*field)*(.18+.45*cloud)*( .6+.4*z);
+   const limb=(1-z)*(1-z)*.12;
+   px[j]=(base[0]*core+(1-base[0])*.25*hot+limb*base[0])*255;
+   px[j+1]=(base[1]*core+(1-base[1])*.64*hot+limb*.62*base[1])*255;
+   px[j+2]=(base[2]*core+(1-base[2])*.72*hot+limb*.35*base[2])*255;
+   px[j+3]=255;
+  }else{
+   const theta=Math.atan2(y,x),c1=Math.cos(theta),s1=Math.sin(theta);
+   const rx=a*c1+d*s1,ry=b*c1+e*s1,rz=c*c1+f*s1;
+   const ray=stellarNoise(rx*8+23,ry*8,rz*8-5);
+   const edge=Math.exp(-(dist-1)*25);
+   const halo=Math.exp(-(dist-1)*(5.7+5*glow)/(.62+.76*ray));
+   const alpha=(.27*edge+glow*halo)* (1-uploadedSkySmooth(1.34,pad-.025,dist));
+   px[j]=(base[0]*.91+.06)*255;
+   px[j+1]=(base[1]*.83+.08)*255;
+   px[j+2]=(base[2]*.74+.12)*255;
+   px[j+3]=alpha*255;
+  }
+ }
+ ctx.putImageData(image,0,0);
+}
+function drawStellarDesign(ctx,o,key,x,y,r,t,yaw,pitch){
+ if(!ctx||!o||!(r>0)||![x,y,r].every(Number.isFinite))return false;
+ const steady=typeof REDUCED!=="undefined"&&REDUCED.matches;
+ const time=steady||!Number.isFinite(t)?0:Math.floor(t*6)/6;
+ const angle=Number.isFinite(yaw)?yaw:0,tilt=Number.isFinite(pitch)?pitch:0;
+ const turn=Math.round((angle+time*.078)*120)/120,up=Math.round(tilt*120)/120;
+ const side=r<28?72:r<74?112:152,pad=1.62,entryKey=o[0]+":"+key;
+ const stamp=side+"/"+turn+"/"+up;
+ let entry=stellarHighCache.get(entryKey);
+ if(!entry){
+  const c=document.createElement("canvas"),g=c.getContext("2d");
+  if(!g)return false;
+  entry={c,g};
+ }else stellarHighCache.delete(entryKey);
+ stellarHighCache.set(entryKey,entry);
+ if(stellarHighCache.size>12)stellarHighCache.delete(stellarHighCache.keys().next().value);
+ if(entry.stamp!==stamp){
+  if(entry.c.width!==side||entry.c.height!==side){entry.c.width=side;entry.c.height=side}
+  stellarFrame(entry.g,o,key,side,pad,uploadedSkyMatrix(turn,up));entry.stamp=stamp;
+ }
+ ctx.drawImage(entry.c,x-r*pad,y-r*pad,r*2*pad,r*2*pad);
+ return true;
+}
+function drawHighDetailStar(ctx,o,x,y,r,t=0,yaw=0,pitch=0){
+ if(!o||o.t!=="star"||o.name==="Sonne")return false;
+ const model=stellarModelFor(o);
+ return drawStellarDesign(ctx,uploadedSkyDesigns.get(model)||stellarExtra.get(model),o.name||model,x,y,r,t,yaw,pitch);
+}
+
+let stellarDetail=null;
+function isStellarDetail(o){return o?.t==="star"&&o.name!=="Sonne"}
+function stellarDetailOpen(o){
+ if(!isStellarDetail(o))return false;
+ if(!stellarDetail)stellarDetail=stellarDetailCreate();
+ const v=stellarDetail;
+ v.o=o;v.yaw=.12;v.pitch=.2;v.zoom=1;v.last="";
+ v.title.textContent=o.name;
+ const knownType=String(o.sp||"").trim();
+ const typeText=/^[OBAFGKM]\b|^[OBAFGKM]\d|^D[ABCOQXZ]|^W[CRN]|^(?:C-|R\d|N\d|S\d)/i.test(knownType)?knownType:"nicht hinterlegt";
+ v.stats.textContent=`Spektraltyp: ${typeText}${o.dist>0?" · "+fly(o.dist):""}`;
+ v.back.textContent=Object.hasOwn(SYS,o.name)?"Zum System":"Zum Himmel";
+ if(!v.el.open){
+  try{v.el.showModal()}catch{return false}
+ }
+ v.paint(0);
+ if(!v.raf&&!REDUCED.matches)v.raf=requestAnimationFrame(v.tick);
+ v.back.focus({preventScroll:true});
+ return true;
+}
+function stellarDetailCreate(){
+ const el=document.createElement("dialog");el.id="starDetail";el.setAttribute("aria-labelledby","starDetailTitle");el.setAttribute("aria-describedby","starDetailHint");
+ el.innerHTML='<header><div class="star-detail-kind">Stern · 3D-Nahansicht</div><h2 id="starDetailTitle"></h2><p id="starDetailStats"></p></header><canvas class="star-detail-viewport" role="img" aria-label="Drehbares, schematisches Sternmodell"></canvas><footer><div><p id="starDetailHint"><strong>Schematisch, nicht maßstäblich.</strong> Farben, Oberflächenmuster und Größe sind illustrativ. Keine Teleskopaufnahme.</p><p class="star-detail-help">Ziehen zum Drehen, zwei Finger oder Mausrad zum Zoomen.</p><button id="starDetailBack" class="chip" type="button">Zum System</button></div><div class="star-detail-keys" role="group" aria-label="Sternkamera"><button type="button" class="chip" data-star-cam="left" aria-label="Nach links drehen">←</button><button type="button" class="chip" data-star-cam="up" aria-label="Blickwinkel anheben">↑</button><button type="button" class="chip" data-star-cam="in" aria-label="Hineinzoomen">+</button><button type="button" class="chip" data-star-cam="right" aria-label="Nach rechts drehen">→</button><button type="button" class="chip" data-star-cam="down" aria-label="Blickwinkel absenken">↓</button><button type="button" class="chip" data-star-cam="out" aria-label="Herauszoomen">−</button><button type="button" class="chip" data-star-cam="reset">Kamera zurücksetzen</button></div></footer>';
+ document.body.append(el);
+ const canvas=el.querySelector("canvas"),g=canvas.getContext("2d");
+ const v={el,title:el.querySelector("h2"),stats:el.querySelector("#starDetailStats"),back:el.querySelector("#starDetailBack"),o:null,yaw:0,pitch:0,zoom:1,raf:0,last:"",ptr:new Map()};
+ if(!g)canvas.insertAdjacentHTML("afterend",'<p class="star-detail-unavailable">Die Vorschau benötigt Canvas-Unterstützung. Die übrigen Sterninformationen bleiben verfügbar.</p>');
+ const clamp=(val,min,max)=>Math.max(min,Math.min(max,val));
+ const dist=()=>{const [a,b]=v.ptr.values();return a&&b?Math.hypot(a[0]-b[0],a[1]-b[1]):0};
+ v.paint=now=>{
+  if(!el.open||!g||!v.o)return;
+  const w=canvas.clientWidth,h=canvas.clientHeight,dp=Math.min(devicePixelRatio||1,2);
+  if(w<1||h<1)return;
+  const time=REDUCED.matches?0:Math.floor(now/160)*.16;
+  const key=[w,h,dp,v.yaw,v.pitch,v.zoom,time].join("/");
+  if(key===v.last)return;
+  v.last=key;
+  const pw=Math.round(w*dp),ph=Math.round(h*dp);
+  if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
+  g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,w,h);
+  drawHighDetailStar(g,v.o,w*.5,h*.5,Math.min(w,h)*.265*v.zoom,time,v.yaw,v.pitch);
+ };
+ v.tick=now=>{
+  v.raf=0;if(!el.open)return;v.paint(now);if(!REDUCED.matches)v.raf=requestAnimationFrame(v.tick);
+ };
+ const update=()=>v.paint(performance.now());
+ const rotate=(dx,dy)=>{v.yaw+=dx;v.pitch=clamp(v.pitch+dy,-1.45,1.45);update()};
+ const zoom=mul=>{v.zoom=clamp(v.zoom*mul,.56,1.82);update()};
+ const action=k=>{
+  if(k==="left")rotate(-.22,0);else if(k==="right")rotate(.22,0);
+  else if(k==="up")rotate(0,.15);else if(k==="down")rotate(0,-.15);
+  else if(k==="in")zoom(1.2);else if(k==="out")zoom(1/1.2);
+  else if(k==="reset"){v.yaw=.12;v.pitch=.2;v.zoom=1;update()}
+ };
+ const returnToAtlas=()=>{if(!el.open)return;el.close();document.getElementById("stellarDetailButton")?.focus({preventScroll:true})};
+ el.addEventListener("close",()=>{cancelAnimationFrame(v.raf);v.raf=0;v.ptr.clear();v.o=null;v.last=""});
+ el.addEventListener("cancel",e=>{e.preventDefault();returnToAtlas()});
+ v.back.onclick=returnToAtlas;
+ el.querySelectorAll("[data-star-cam]").forEach(b=>b.onclick=()=>action(b.dataset.starCam));
+ el.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.key==="Escape"){e.preventDefault();e.stopPropagation();returnToAtlas();return}
+  const move={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down", "+":"in","=":"in","-":"out",Home:"reset"}[e.key];
+  if(move){e.preventDefault();e.stopPropagation();action(move)}
+ });
+ canvas.addEventListener("pointerdown",e=>{
+  if(e.button!==0||v.ptr.size>=2)return;canvas.setPointerCapture(e.pointerId);v.ptr.set(e.pointerId,[e.clientX,e.clientY]);
+ });
+ canvas.addEventListener("pointermove",e=>{
+  const before=v.ptr.get(e.pointerId);if(!before)return;
+  const old=dist();v.ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(v.ptr.size===2){const next=dist();if(old>10&&next>10)zoom(clamp(next/old,.8,1.25));return}
+  const speed=4.2/Math.max(240,Math.min(canvas.clientWidth,canvas.clientHeight));
+  rotate((before[0]-e.clientX)*speed,(e.clientY-before[1])*speed);
+ });
+ for(const type of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(type,e=>v.ptr.delete(e.pointerId));
+ canvas.addEventListener("wheel",e=>{if(!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();zoom(Math.exp(clamp(-e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1),-120,120)*.002))},{passive:false});
+ addEventListener("resize",update);
+ addEventListener("blur",()=>v.ptr.clear());
+ REDUCED.addEventListener?.("change",()=>{if(el.open){update();if(!REDUCED.matches&&!v.raf)v.raf=requestAnimationFrame(v.tick)}});
+ return v;
 }
 
 /* Quelle: sternkarte/programm/01-katalog-und-zeichnen.js */
@@ -597,19 +928,19 @@ if(st.lay.mw&&(!st.real||day<.2&&st.pollution<2)&&!(st.sel&&SYS[st.sel.name]&&st
 const tw=performance.now()/1000,sysFull=st.sel&&SYS[st.sel.name]&&st.fov<=3.05;
 if(!sysFull&&st.lay.star){let lc=null;const ga=cx.globalAlpha;for(const b of BG){if(b[3]>limit)continue;const p=pj(ap(M,b));if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;const c=b[5]||"225,232,255";if(c!==lc){cx.fillStyle="rgb("+c+")";lc=c}cx.globalAlpha=ga*Math.min(1,Math.max(.14,(7-b[3])/4.5))*(REDUCED.matches?1:.94+.06*Math.sin(tw*(.9+b[4]*1.8)+b[4]*40))*(st.hl?.3:1);const s=Math.max(.7,(6.9-b[3])*.42)*zoomK;if(s>2.2){cx.beginPath();cx.arc(p[0],p[1],s/2,0,7);cx.fill()}else cx.fillRect(p[0]-s/2,p[1]-s/2,s,s)}cx.globalAlpha=ga}
 if(!sysFull&&(st.lay.grid||st.lay.hgrid))drawGrid();if(!sysFull&&CONSD)drawCons();
-const holeMarks=[];
+const holeMarks=[],quasarMarks=[];
 for(const o of (sysFull?[]:OBJ)){
  if(st.real&&((o.t==="bh"||o.t==="qso")||o.t==="star"&&o.mag>limit||altaz(o.v)[0]<0)&&o!==st.sel)continue;if((o.t=="star"&&!st.lay.star)||(o.t=="bh"&&!st.lay.bh)||(o.t=="qso"&&!st.lay.qso))continue;
-const p=pj(ap(M,o.v));if(!p||p[0]<-40||p[0]>W+40||p[1]<-40||p[1]>H+40)continue;o.p=p;hits.push(o);const c=col(o);o.dim=!!st.hl&&!hlM(o);if(o===st.sel&&st.fov<12)continue;if(o.t==="bh"){holeMarks.push(o);continue}
+const p=pj(ap(M,o.v));if(!p||p[0]<-40||p[0]>W+40||p[1]<-40||p[1]>H+40)continue;o.p=p;hits.push(o);const c=col(o);o.dim=!!st.hl&&!hlM(o);if(o===st.sel&&st.fov<12)continue;if(o.t==="bh"){holeMarks.push(o);continue}if(o.t==="qso"){quasarMarks.push(o);continue}
 if(o.dim){cx.fillStyle="rgba(120,128,145,.4)";cx.beginPath();cx.arc(p[0],p[1],o.t=="star"?Math.max(.7,(6.8-Math.min(o.mag,6.5))*.35)*zoomK:2.5,0,7);cx.fill();continue}
 if(st.hl&&o!=st.sel){cx.strokeStyle="rgba(95,224,255,.55)";cx.lineWidth=1.2;cx.beginPath();cx.arc(p[0],p[1],(o.t=="star"?Math.max(.9,(6.8-Math.min(o.mag,6.5))*.62)*zoomK:6)+8,0,7);cx.stroke()}
 if(o.t=="star"||o.t=="sun"){const r=o.t=="sun"?9*zoomK:Math.max(.9,(6.8-Math.min(o.mag,6.5))*.62)*zoomK;
 if(SYS[o.name]&&o.t=="star"&&o!=st.sel&&(o.mag<5||st.fov<40)){cx.strokeStyle="rgba(255,217,138,.5)";cx.setLineDash([2,3]);cx.lineWidth=1;cx.beginPath();cx.arc(p[0],p[1],r+5,0,7);cx.stroke();cx.setLineDash([])}
 if(o.mag<2.2||o.t=="sun"){const gl=cx.createRadialGradient(p[0],p[1],0,p[0],p[1],r*4);gl.addColorStop(0,rgba(c,.5));gl.addColorStop(1,rgba(c,0));cx.fillStyle=gl;cx.beginPath();cx.arc(p[0],p[1],r*4,0,7);cx.fill()}
 cx.fillStyle=c;cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill()}
-else{const s=5+(REDUCED.matches?0:1.0*Math.sin(tw*2+o.ra));cx.strokeStyle=c;cx.lineWidth=1.4;cx.beginPath();cx.moveTo(p[0]-s-3,p[1]);cx.lineTo(p[0]+s+3,p[1]);cx.moveTo(p[0],p[1]-s-3);cx.lineTo(p[0],p[1]+s+3);cx.stroke();cx.fillStyle="#fff";cx.beginPath();cx.arc(p[0],p[1],2.2,0,7);cx.fill()}}
+}
 if(st.sel){const q=ap(M,st.sel.v);st.sel.q=q;st.sel.p=pj(q)}
-if(!sysFull){drawSkyBodies(day);drawGround();holeMarks.forEach(drawBlackHoleMarker)}
+if(!sysFull){drawSkyBodies(day);drawGround();holeMarks.forEach(drawBlackHoleMarker);for(const o of quasarMarks){const under=st.lay.ground&&altaz(o.v)[0]<0,r=o===st.sel?7:5;drawQuasarMarker(cx,o.p[0],o.p[1],r,o.dim?"rgba(120,128,145,.65)":col(o),under)}}
 const cl=Math.max(0,Math.min(1,(12-st.fov)/9));if(st.sel&&cl>0&&(SYS[st.sel.name]||st.sel.p)){if(SYS[st.sel.name])drawSys(st.sel,st.track?[CX,CY]:(st.sel.p||[CX,CY]),cl,tw);else if(st.sel.t!=="skybody"){
   const s=cl*Math.min(W,H)*.24*Math.min(3,sysZ);
   closeup(st.sel,st.sel.p,st.sel.t==="bh"?Math.max(s,bhOverviewRadius(W,H)/.42):s,tw);
@@ -648,16 +979,14 @@ function stellarUploadedDesign(o){
  return null;
 }
 function closeup(o,p,s,t,pitch=.29,roll=-.20){const[x,y]=p;
- if(o.t==="star"&&s>=13){const design=stellarUploadedDesign(o);if(design&&drawUploadedSkyDesign(cx,design,x,y,s,t,roll,pitch))return}
+ if(o.t==="qso"){cx.save();cx.translate(x,y);drawQuasarVisual(cx,o,s*.78,pitch,roll,REDUCED.matches?0:t);cx.restore();return}
+ if(o.t==="star"&&s>=13&&drawHighDetailStar(cx,o,x,y,s,t,roll,pitch))return;
  cx.save();cx.translate(x,y);
 if(o.t=="star"||o.t=="sun"){const c=col(o);const gl=cx.createRadialGradient(0,0,s*.6,0,0,s*1.9);gl.addColorStop(0,rgba(c,.55));gl.addColorStop(1,rgba(c,0));cx.fillStyle=gl;cx.beginPath();cx.arc(0,0,s*1.9,0,7);cx.fill();
 const g=cx.createRadialGradient(-s*.25,-s*.25,s*.05,0,0,s);g.addColorStop(0,"#fff");g.addColorStop(.55,c);g.addColorStop(1,rgba(c,.75));cx.fillStyle=g;cx.beginPath();cx.arc(0,0,s,0,7);cx.fill();
 cx.globalCompositeOperation="multiply";const ld=cx.createRadialGradient(0,0,s*.5,0,0,s);ld.addColorStop(0,"rgba(255,255,255,1)");ld.addColorStop(1,"rgba(120,60,30,1)");cx.fillStyle=ld;cx.beginPath();cx.arc(0,0,s,0,7);cx.fill();cx.globalCompositeOperation="source-over";
 let sd=11;for(let i=0;i<70;i++){sd=(sd*9301+49297)%233280;const a=sd/233280*7;sd=(sd*9301+49297)%233280;const r=Math.sqrt(sd/233280)*s*.9;cx.fillStyle=`rgba(255,255,255,${.06+.05*Math.sin(t*2+i)})`;cx.beginPath();cx.arc(Math.cos(a+t*.05)*r,Math.sin(a+t*.05)*r,s*.06,0,7);cx.fill()}}
 else if(o.t=="bh"){drawBHVisual(cx,o,s*.42,pitch,roll,REDUCED.matches?0:t)}
-else{const pu=1+.06*Math.sin(t*2.5);cx.rotate(-.5);const hg=cx.createRadialGradient(0,0,0,0,0,s*1.3);hg.addColorStop(0,"rgba(150,170,230,.45)");hg.addColorStop(1,"rgba(150,170,230,0)");cx.fillStyle=hg;cx.beginPath();cx.ellipse(0,0,s*1.4,s*.7,0,0,7);cx.fill();
-for(const dir of[1,-1]){const jg=cx.createLinearGradient(0,0,0,dir*s*2.2);jg.addColorStop(0,"rgba(160,240,255,.95)");jg.addColorStop(1,"rgba(95,224,255,0)");cx.fillStyle=jg;cx.beginPath();cx.moveTo(-s*.07,0);cx.lineTo(0,dir*s*2.3);cx.lineTo(s*.07,0);cx.fill()}
-const cg=cx.createRadialGradient(0,0,0,0,0,s*.6*pu);cg.addColorStop(0,"#fff");cg.addColorStop(.25,"rgba(200,245,255,.95)");cg.addColorStop(1,"rgba(95,224,255,0)");cx.fillStyle=cg;cx.beginPath();cx.arc(0,0,s*.6*pu,0,7);cx.fill()}
 cx.restore()}
 
 /* Quelle: gemeinsam/programm/02-formatierung.js */
@@ -1040,7 +1369,6 @@ return createBlackHole};
 
 const BH3={st:0,dop:true,disk:true,full:false,o:null,px:matchMedia("(pointer: coarse)").matches?384:512,src:"./schwarze-loecher/design/vendor/three-r128.min.js",wait:[],rendering:false};
 function bhParams(o){const n=o.name||"";
-if(o.t=="qso")return{disk:true,temperature:9000,brightness:1.5,glow:.8,speed:.5,state:"Extrem helle, heiße Scheibe – deshalb leuchtet ein Quasar heller als seine ganze Galaxie."};
 if(/^Gaia/.test(n))return{disk:false,temperature:3600,brightness:1,glow:0,speed:1,state:"Ruhend: Es frisst gerade kein Gas, darum gibt es keine leuchtende Scheibe. Sichtbar ist nur, wie es das Licht der Sterne dahinter verbiegt."};
 if(n=="Sagittarius A*")return{disk:true,temperature:4300,brightness:.75,glow:.5,speed:.6,state:"Frisst nur wenig Gas; seine Scheibe ist schwach und hier zur Anschauung hervorgehoben."};
 if(n=="A0620-00")return{disk:true,temperature:3000,brightness:.6,glow:.3,speed:1,state:"Ruhige Phase: Die Scheibe aus Gas des Begleitsterns ist nur schwach."};
@@ -1182,25 +1510,34 @@ addEventListener("blur",bhInputClear);
 function bhSay(s){bhGet("bhMode").textContent=s}
 function bhFallbackClose(){cancelAnimationFrame(BF.raf);if(BF.canvas){BF.canvas.remove();BF.canvas=null}}
 function bhFallbackOpen(o){
- bhFallbackClose();
+ bhFallbackClose();const qso=o.t==="qso";
  const c=document.createElement("canvas"),g=c.getContext("2d");
  if(!g){
    const el=document.createElement("div");el.className="bh-static";
-   el.innerHTML='<svg viewBox="0 0 480 320" width="100%" height="100%" role="img" aria-label="Schematische Ansicht eines Schwarzen Lochs"><rect width="480" height="320" fill="#080d20"/><ellipse cx="240" cy="145" rx="116" ry="29" fill="none" stroke="#ffa167" stroke-width="9"/><circle cx="240" cy="145" r="36" fill="#02040a" stroke="#ffe0a2" stroke-width="3"/><path d="M125 146a115 28 0 0 0 230 0" fill="none" stroke="#ffab70" stroke-width="7"/></svg>';
+   el.innerHTML=qso?QUASAR_STATIC:'<svg viewBox="0 0 480 320" width="100%" height="100%" role="img" aria-label="Schematische Ansicht eines Schwarzen Lochs"><rect width="480" height="320" fill="#080d20"/><ellipse cx="240" cy="145" rx="116" ry="29" fill="none" stroke="#ffa167" stroke-width="9"/><circle cx="240" cy="145" r="36" fill="#02040a" stroke="#ffe0a2" stroke-width="3"/><path d="M125 146a115 28 0 0 0 230 0" fill="none" stroke="#ffab70" stroke-width="7"/></svg>';
    b3El.prepend(el);BF.canvas=el;
    bhSay("Statische Darstellung: Diese Ansicht unterstützt kein Canvas.");return;
  }
- c.className="b3fallback";c.setAttribute("aria-label","Schematische, drehbare Darstellung eines Schwarzen Lochs");b3El.prepend(c);BF.canvas=c;bhInputLayer(c);
+ c.className="b3fallback";if(qso)c.setAttribute("role","img");c.setAttribute("aria-label",qso?"Drehbare 3D-Darstellung eines Quasars":"Schematische, drehbare Darstellung eines Schwarzen Lochs");b3El.prepend(c);BF.canvas=c;bhInputLayer(c);
+const scene=qso?quasarScene(o):null;
 const stars=Array.from({length:260},(_,i)=>{const r=seeded(i+19);return[r(),r(),.4+r()*1.1,.15+r()*.6]});
+let lastQ=-Infinity,keyQ="";
 function render(now){
  if(!BH3.full||BF.canvas!==c)return;
  const w=innerWidth,h=innerHeight,dp=Math.min(devicePixelRatio||1,1.5);
+ if(qso){
+   const key=[w,h,dp,BC.yaw,BC.pitch,BC.zoom].join(":");
+   if(key===keyQ&&(REDUCED.matches||now-lastQ<32)){BF.raf=requestAnimationFrame(render);return}
+   lastQ=now;keyQ=key;
+ }
  if(c.width!==Math.round(w*dp)||c.height!==Math.round(h*dp)){c.width=Math.round(w*dp);c.height=Math.round(h*dp)}
  g.setTransform(dp,0,0,dp,0,0);g.fillStyle="#02040a";g.fillRect(0,0,w,h);
  for(const [x,y,r,a] of stars){g.fillStyle=`rgba(210,225,255,${a})`;g.beginPath();const sx=((x+BC.yaw*.19)%1+1)%1,sy=((y+BC.pitch*.14)%1+1)%1;g.arc(sx*w,sy*h,r,0,Math.PI*2);g.fill()}
- g.save();g.translate(w/2,h*(h<500?.42:.43));
- drawBHVisual(g,o,Math.max(12,Math.min(w,h)*.155*BC.zoom),BC.pitch,Math.sin(BC.yaw)*.50-.18,REDUCED.matches?0:now/1000,BH3.disk,BH3.dop);
- g.restore();BF.raf=requestAnimationFrame(render);
+ const t=REDUCED.matches?0:now/1000;
+ if(qso)drawQuasarScene(g,scene,w,h,BC,t);
+ else{g.save();g.translate(w/2,h*(h<500?.42:.43));
+   drawBHVisual(g,o,Math.max(12,Math.min(w,h)*.155*BC.zoom),BC.pitch,Math.sin(BC.yaw)*.50-.18,t,BH3.disk,BH3.dop);g.restore()}
+ BF.raf=requestAnimationFrame(render);
 }
 
 render(performance.now());
@@ -1212,16 +1549,17 @@ function bh3Open(o){
  BH3.restoreFocus=active&&active!==document.body&&!active.closest("[hidden]")?active:bhGet("b3b");
  BH3.token=(BH3.token||0)+1;BH3.o=o;BH3.full=true;BH3.pending=false;
  b3El.hidden=false;BH3.disk=BH3.dop=true;bhReset();bhInputClear();
- const p=bhParams(o),qso=o.t==="qso";
- bhGet("b3k").textContent=qso?"Zentrum des Quasars":o.mass>1e5?"Supermassereiches Schwarzes Loch":"Stellares Schwarzes Loch";
+ const qso=o.t==="qso",p=qso?null:bhParams(o),jet=qso?quasarJetMode(o):null;
+ bhGet("b3k").textContent=qso?jet==="blazar"?"Blazar · aktiver Galaxienkern":"Quasar · aktiver Galaxienkern":o.mass>1e5?"Supermassereiches Schwarzes Loch":"Stellares Schwarzes Loch";
+ bhGet("b3k").style.color=qso?"var(--qs)":"";
  bhGet("b3n").textContent=o.name;
- bhGet("b3d").textContent=o.mass?`${fmass(o.mass)} · Ereignishorizont-Ø ${fkm(2*RS_KM*o.mass)}`:"Masse nicht genau bekannt";
- bhGet("b3s").textContent=p.state;
- bhGet("bhRay").setAttribute("aria-pressed","false");
- bhGet("bhRay").disabled=BH3.st===-1;
- for(const b of b3El.querySelectorAll("[data-k]")){b.disabled=!p.disk;b.setAttribute("aria-pressed",String(p.disk&&BH3[b.dataset.k]))}
- bhSay("Schematisches Modell · Ziehen zum Drehen, zwei Finger oder +/− zum Zoomen."+(p.disk?"":" Der helle Rand markiert den Schatten, keine Gasscheibe."));
+ bhGet("b3d").textContent=o.mass?`${qso?"Zentrales Schwarzes Loch: ":""}${fmass(o.mass)} · Ereignishorizont-Ø ${fkm(2*RS_KM*o.mass)}`:qso?"Masse des zentralen Schwarzen Lochs hier nicht hinterlegt":"Masse nicht genau bekannt";
+ bhGet("b3s").textContent=qso?`Blau-weiß markiert das Licht des aktiven Galaxienkerns. Das Schwarze Loch selbst leuchtet nicht.${jet==="blazar"?" Der Jet zeigt ungefähr in Richtung Erde.":jet==="jet"?" Der markante Jet ist schematisch angedeutet.":""}` :p.state;
+ const ray=bhGet("bhRay");ray.setAttribute("aria-pressed","false");ray.hidden=qso;ray.disabled=qso||BH3.st===-1;
+ for(const b of b3El.querySelectorAll("[data-k]")){b.hidden=qso;b.disabled=qso||!p.disk;b.setAttribute("aria-pressed",String(!qso&&p.disk&&BH3[b.dataset.k]))}
+ bhSay(qso?"3D-Modell, keine Aufnahme; Größe, Farbe und Blickwinkel sind illustrativ. Ziehen zum Drehen, zwei Finger oder +/− zum Zoomen.":"Schematisches Modell · Ziehen zum Drehen, zwei Finger oder +/− zum Zoomen."+(p.disk?"":" Der helle Rand markiert den Schatten, keine Gasscheibe."));
  bhFallbackOpen(o);bhGet("b3x").focus({preventScroll:true});
+ if(qso)return;
  // Die 2D-Ansicht bleibt sichtbar und bedienbar, bis WebGL wirklich zeichnet.
  if(BH3.st===-1)bhSay("WebGL ist hier nicht verfügbar. Das schematische Modell bleibt aktiv.");
  else bhToggleRay();
@@ -1257,7 +1595,7 @@ function bhUse2D(reason,failed=false){
 }
 function bhToggleRay(){
  if(BH3.rendering){bhUse2D("Schematisches Modell · Ziehen zum Drehen, zwei Finger oder +/− zum Zoomen.");return}
- if(BH3.pending||!BH3.full)return;
+ if(BH3.pending||!BH3.full||BH3.o?.t==="qso")return;
  const token=BH3.token,o=BH3.o;
  BH3.pending=true;bhGet("bhRay").setAttribute("aria-busy","true");bhSay("3D wird geladen. Das schematische Modell bleibt solange bedienbar.");
  const ready=()=>{
@@ -1283,7 +1621,7 @@ function bhToggleRay(){
 }
 function bh3Close(){
  if(!BH3.full)return;BH3.full=false;BH3.token++;b3El.hidden=true;
- try{bhUnplug()}catch(e){BH3.st=-1}
+ if(BH3.o?.t!=="qso")try{bhUnplug()}catch(e){BH3.st=-1}
  bhFallbackClose();bhInputClear();BH3.o=null;
  BH3.restoreFocus?.focus?.({preventScroll:true});
 }
@@ -1303,7 +1641,7 @@ addEventListener("resize",()=>{if(BH3.full&&BH3.rendering){try{bh3Size()}catch(e
 b3El.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;BH3[k]=!BH3[k];b.setAttribute("aria-pressed",String(BH3[k]));if(BH3.rendering&&BH3.o)bh3Set(BH3.o)});
 
 /* Quelle: sternkarte/programm/02-planetarium-eingabe.js */
-function showInfo(o){let kind,sub,dl=[],txt="",cmp="";const c=col(o);
+function showInfo(o){info.dataset.objectKind=o.t;let kind,sub,dl=[],txt="",cmp="";const c=col(o);
 if(o.t==="skybody"){kind=o.name==="Mond"?"Mond · am Himmel":"Planet · am Himmel";sub="Geozentrische Näherung";dl=[["Entfernung zur Erde",fkm(o.au*AU_KM)],["Beleuchteter Anteil",nf(o.phase*100)+" %"]];txt="Die Position und Beleuchtungsphase sind Näherungen für die eingestellte Zeit. Abweichungen sind besonders beim Mond möglich. Die Planetensymbole sind vergrößert.";}
 else if(o.t=="star"&&o.rad==null){kind="Fixstern";sub=o.con?"Sternbild "+o.con:"";dl=[...(o.dist?[["Entfernung",fly(o.dist)],["Licht unterwegs",nf(o.dist,o.dist<10?1:0)+" Jahre"]]:[["Entfernung","nicht genau bekannt"]]),["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"],...(o.alias&&o.alias.length?[["Bezeichnung",o.alias.join(", ")]]:[])];txt="Ein Stern aus dem HYG-Sternkatalog. Seine Größe ist hier nicht hinterlegt."}
 else if(o.t=="star"){kind="Fixstern";sub="Sternbild "+o.con;const km=o.rad*696000;
@@ -1317,12 +1655,12 @@ const ref=[["Berlin",40],["die Erde",12742],["die Sonne",1.39e6],["die Erdbahn",
 txt=o.note+" "+(ref?`Sein Ereignishorizont ist größer als ${ref[0]}.`:"Sein Ereignishorizont würde in eine Kleinstadt passen.");
 cmp=bars([["Erde",12742],["Sonne",1.39e6],[o.name,d,c]])}
 else if(o.t=="qso"){kind=["Markarian 421","3C 279","OJ 287"].includes(o.name)?"Blazar (aktiver Galaxienkern)":"Quasar";sub="Rotverschiebung z = "+nf(o.z,3);const d=2*RS_KM*o.mass;
-dl=[["Lichtlaufdistanz",fly(o.lt)],["Heutige Entfernung",fly(o.dist)],["Licht ausgesandt vor",nf(o.lt/1e9,2)+" Mrd. Jahren"],...(o.mass?[["Schwarzes Loch",fmass(o.mass)],["Ereignishorizont-Ø",fkm(d)]]:[["Schwarzes Loch","Masse nicht genau bekannt"]]),...(o.mag!=null?[["Helligkeit",nf(o.mag,1)+" mag"]]:[])];
+dl=[["Lichtlaufdistanz",fly(o.lt)],["Heutige Entfernung",fly(o.dist)],["Licht ausgesandt vor",nf(o.lt/1e9,2)+" Mrd. Jahren"],...(o.mass?[["Zentrales Schwarzes Loch",fmass(o.mass)],["Ereignishorizont-Ø des Schwarzen Lochs",fkm(d)]]:[["Zentrales Schwarzes Loch","Masse hier nicht hinterlegt"]]),...(o.mag!=null?[["Helligkeit",nf(o.mag,1)+" mag"]]:[])];
 txt=o.note+` Das Licht, das heute ankommt, startete, als das Universum ${nf((13.8e9-o.lt)/1e9,2)} Mrd. Jahre alt war.`;
 cmp=o.mass?bars([["Sonnensystem",60*AU_KM],[o.name,d,c]]):""}
 else{kind="Stern";sub="Unser Heimatstern";dl=[["Entfernung","8,3 Lichtminuten"],["In km","149,6 Mio. km"],["Radius","696.000 km"],["Spektraltyp","G2V"],["Helligkeit","−26,7 mag"]];txt="Unser nächster Stern. Andere Sterne sind tagsüber in der Regel nicht mit bloßem Auge sichtbar; die Atlasansicht zeigt sie dennoch."}
-info.innerHTML=`<button class="x" id="ix" aria-label="Schließen">×</button><div class="head" id="ih"><button type="button" class="tog" id="infoToggle" aria-label="Details ein- oder ausklappen" aria-expanded="false"></button><div class="kind" style="color:${c}">${esc(kind)}</div><h2>${esc(o.name)}</h2><div class="sub">${esc(sub+(dl[0]?" · "+dl[0][1]:""))}</div>${o.t==="bh"?'<div class="bhPosition" id="bhPosition"></div>':""}${o.t=="bh"||(o.t=="qso"&&o.mass)?'<button class="b3btn" id="b3b">◉ 3D-Ansicht</button>':""}</div><div class="sd" id="sd"></div><div id="infoPrimary"><dl>${dl.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}<dt>Jetzt am Himmel</dt><dd id="now"></dd></dl><p>${esc(txt)}</p>${cmp}</div>${o.t==="skybody"?'<button class="chip" id="bodyOrbit" style="margin-top:14px">Im Sonnensystem ansehen</button>':sysHtml(o)}`;
-if(o.t==="skybody"){const vals=info.querySelectorAll("dl dd");vals[0].id="skyDist";vals[1].id="skyPhase";document.getElementById("bodyOrbit").onclick=()=>{select(SUN);selBody(o.i)}}delete info.dataset.h2;delete info.dataset.kd;info.dataset.sub=sub+(dl[0]?" · "+dl[0][1]:"");info.hidden=false;info.classList.add("min");info.scrollTop=0;document.getElementById("ix").onclick=()=>{info.hidden=true};{const b=document.getElementById("b3b");if(b){b.onclick=()=>bh3Open(o)}}nowLine()}
+info.innerHTML=`<button class="x" id="ix" aria-label="Schließen">×</button><div class="head" id="ih"><button type="button" class="tog" id="infoToggle" aria-label="Details ein- oder ausklappen" aria-expanded="false"></button><div class="kind" style="color:${c}">${esc(kind)}</div><h2>${esc(o.name)}</h2><div class="sub">${esc(sub+(dl[0]?" · "+dl[0][1]:""))}</div>${o.t==="bh"?'<div class="bhPosition" id="bhPosition"></div>':""}${o.t==="bh"||o.t==="qso"?`<button class="b3btn" id="b3b">${o.t==="qso"?"Quasar-Modell":"◉ 3D-Ansicht"}</button>`:isStellarDetail(o)?'<button type="button" class="b3btn" id="stellarDetailButton">Stern im Detail</button>':""}</div><div class="sd" id="sd"></div><div id="infoPrimary"><dl>${dl.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}<dt>Jetzt am Himmel</dt><dd id="now"></dd></dl><p>${esc(txt)}</p>${cmp}</div>${o.t==="skybody"?'<button class="chip" id="bodyOrbit" style="margin-top:14px">Im Sonnensystem ansehen</button>':sysHtml(o)}`;
+if(o.t==="skybody"){const vals=info.querySelectorAll("dl dd");vals[0].id="skyDist";vals[1].id="skyPhase";document.getElementById("bodyOrbit").onclick=()=>{select(SUN);selBody(o.i)}}delete info.dataset.h2;delete info.dataset.kd;info.dataset.sub=sub+(dl[0]?" · "+dl[0][1]:"");info.hidden=false;info.classList.add("min");info.scrollTop=0;document.getElementById("ix").onclick=()=>{info.hidden=true};{const b=document.getElementById("b3b");if(b){b.onclick=()=>bh3Open(o)}const star=document.getElementById("stellarDetailButton");if(star)star.onclick=()=>stellarDetailOpen(o)}nowLine()}
 function compactInfo(min){info.classList.toggle("min",min);document.getElementById("infoToggle")?.setAttribute("aria-expanded",String(!min))}
 let infoPress=null;
 info.addEventListener("pointerdown",e=>{infoPress=null;if(e.isPrimary&&e.button===0&&e.target.closest("#ih")&&!e.target.closest("button"))infoPress={id:e.pointerId,x:e.clientX,y:e.clientY}});
@@ -1335,7 +1673,7 @@ info.addEventListener("pointerup",e=>{
 });
 info.addEventListener("click",e=>{if(e.target.closest("#infoToggle"))compactInfo(!info.classList.contains("min"))});
 function nowLine(){const n=document.getElementById("now");if(!n||!st.sel)return;if(st.sel.t==="skybody"){const o=st.sel,d=document.getElementById("skyDist"),p=document.getElementById("skyPhase");if(d)d.textContent=fkm(o.au*AU_KM);if(p)p.textContent=nf(o.phase*100)+" %";const sb=info.querySelector(".sub");if(sb)sb.textContent="Geozentrische Näherung · "+fkm(o.au*AU_KM)}const[a,z]=altaz(st.sel.v),bhPos=document.getElementById("bhPosition");if(bhPos){bhPos.textContent=a<0?"Unter dem Horizont · Atlasmarkierung":"";bhPos.hidden=a>=0}n.textContent=`${a>=0?"über":"unter"} dem Horizont · Höhe ${nf(a,1)}°, Azimut ${nf(z)}°`}
-function select(o){if(o.t==="bh"||o.t==="qso"){if(st.real)setReal(false);syncLayer(o.t,true)}vel=[0,0];st.goto=null;KT=.55;ROT=-.12;ORBY=.38;orbitTarget=null;orbitInner=false;sysZ=sysZt=1;sysOff=[0,0];sysOffT=[0,0];focus=null;sysSel=null;sysBack.hidden=true;st.sel=o;st.track=true;st.tfov=o.t=="skybody"?24:o.t=="star"&&o.rad>100?3:2.2;showInfo(o);closePanels();if(o.t==="bh")bh3Open(o)}
+function select(o,showStar=true){if(o.t==="bh"||o.t==="qso"){if(st.real)setReal(false);syncLayer(o.t,true)}vel=[0,0];st.goto=null;KT=.55;ROT=-.12;ORBY=.38;orbitTarget=null;orbitInner=false;sysZ=sysZt=1;sysOff=[0,0];sysOffT=[0,0];focus=null;sysSel=null;sysBack.hidden=true;st.sel=o;st.track=true;st.tfov=o.t=="skybody"?24:o.t=="star"&&o.rad>100?3:2.2;showInfo(o);closePanels();if(o.t==="bh"||o.t==="qso")bh3Open(o);else if(showStar&&isStellarDetail(o))stellarDetailOpen(o)}
 function deselect(){st.track=false;st.goto=null;vel=[0,0];st.sel=null;focus=null;sysSel=null;sysBack.hidden=true;sysZ=sysZt=1;sysOff=[0,0];sysOffT=[0,0];st.tfov=Math.max(60,st.tfov);info.hidden=true}
 
 
@@ -1937,7 +2275,7 @@ const EN={Sonne:["Sun","Sol"],Merkur:["Mercury"],Erde:["Earth","Terra"],Mond:["M
 function qScore(qn,keys){let best=0;for(const k of keys){const kn=NORM(k);if(!kn)continue;let sc=0;if(kn===qn)sc=100;else if(kn.startsWith(qn))sc=85;else if((" "+kn).includes(" "+qn))sc=70;else if(kn.includes(qn))sc=55;else if(qn.length>=3){let p=0;for(const ch of kn)if(ch===qn[p])p++;if(p===qn.length)sc=22}if(sc>best)best=sc}return best}
 function searchItems(){const it=[];
 for(const o of OBJ)it.push({cat:o.t=="sun"?"star":o.t,name:o.name,keys:[o.name,...(o.alias||[]),...(EN[o.name]||[]),o.con||""],sub:(o.t=="sun"?"Unser Stern":KIND[o.t]+(o.con?" · "+o.con:""))+(o.dist?" · "+fly(o.dist):""),col:col(o),pri:o.t=="star"?-(o.mag??9):5,sys:hasConfirmedPlanet(o),act:()=>select(o)});
-for(const sn in SYS){const own=sn=="Sonne"?SUN:byName[sn];if(!own)continue;SYS[sn].b.forEach((b,i)=>it.push({cat:b[6]==="d"?"dwarf":"planet",name:b[0],keys:[b[0],...(sn=="Sonne"?EN[b[0]]||[]:[])],sub:`${KL[b[6]]} · ${sn=="Sonne"?"Sonnensystem":sn}`,col:b[7],pri:sn=="Sonne"?6:2,act:()=>{select(own);setTimeout(()=>selBody(i),80)}}))}
+for(const sn in SYS){const own=sn=="Sonne"?SUN:byName[sn];if(!own)continue;SYS[sn].b.forEach((b,i)=>it.push({cat:b[6]==="d"?"dwarf":"planet",name:b[0],keys:[b[0],...(sn=="Sonne"?EN[b[0]]||[]:[])],sub:`${KL[b[6]]} · ${sn=="Sonne"?"Sonnensystem":sn}`,col:b[7],pri:sn=="Sonne"?6:2,act:()=>{select(own,false);setTimeout(()=>selBody(i),80)}}))}
 for(const o of SKY_BODIES)it.push({cat:"planet",name:o.name+" am Himmel",keys:[o.name+" am Himmel",o.name],sub:"Aktuelle Himmelsposition",col:o.color,pri:3,act:()=>{updateSkyBodies();select(o)}});
 if(CONSD){const seen=new Set();for(const c of CONSD.c){if(seen.has(c.id))continue;seen.add(c.id);it.push({cat:"con",name:c.n,keys:[c.n,c.la,c.id],sub:`Sternbild · ${c.la}`,col:"#ffd98a",pri:4,act:()=>openCon(c.id)})}}
 return it}
@@ -2119,7 +2457,7 @@ function cmpBuild(){const m=new Map(),add=(name,km,col,ty,note)=>{if(km>0&&!m.ha
 add("Sonne",696000,"#fff1d6","s");
 for(const b of SYS.Sonne.b)if(b[4])add(b[0],b[4]*6371,b[7],"p");
 for(const[nm,km,c,ty]of SIZES){const o=byName[nm];add(nm,ty==="h"&&o?.mass?RS_KM*o.mass:km,c=="#000"?"#ff8a4c":c,ty,ty=="h"?"Ereignishorizont":"")}
-for(const o of OBJ){if(o.t=="star"&&o.rad)add(o.name,o.rad*696000,col(o),"s");else if((o.t=="bh"||o.t=="qso")&&o.mass)add(o.name,RS_KM*o.mass,"#ff8a4c","h","Ereignishorizont")}
+for(const o of OBJ){if(o.t=="star"&&o.rad)add(o.name,o.rad*696000,col(o),"s");else if((o.t=="bh"||o.t=="qso")&&o.mass)add(o.name,RS_KM*o.mass,"#ff8a4c","h",o.t==="qso"?"Ereignishorizont des zentralen Schwarzen Lochs":"Ereignishorizont")}
 for(const sn in SYS)for(const b of SYS[sn].b){if(!b[4])continue;const k=b[6];add(b[0],k=="s"||k=="w"?b[4]*696000:b[4]*6371,b[7],k=="s"||k=="w"?"s":"p")}
 CMPL=m;$("cmpL").innerHTML=[...m.keys()].sort((a,b)=>a.localeCompare(b,"de")).map(n=>`<option value="${esc(n)}">`).join("")}
 function cmpFind(v){if(!CMPL)cmpBuild();if(CMPL.has(v))return CMPL.get(v);const n=NORM(v);for(const[k,x]of CMPL)if(NORM(k)===n)return x;for(const[k,x]of CMPL)if(NORM(k).startsWith(n)&&n)return x;return null}
@@ -2136,7 +2474,7 @@ drawBodyC(cmx,xa,base-ra,ra,A);drawBodyC(cmx,xb,base-rb,rb,B);
 cmx.font="600 14px Inter,sans-serif";cmx.textAlign="center";cmx.textBaseline="top";cmx.fillStyle="rgba(235,240,250,.92)";cmx.fillText(A.name,xa,base+8);cmx.fillText(B.name,xb,base+8);
 const sm=ra<rb?[xa,base-ra,ra,A]:[xb,base-rb,rb,B];if(sm[2]<3){cmx.strokeStyle="#5fe0ff";cmx.lineWidth=1.5;cmx.beginPath();cmx.arc(sm[0],sm[1],8,0,7);cmx.stroke();cmx.font="12px Inter,sans-serif";cmx.fillStyle="#9becff";cmx.fillText("hier – winzig",sm[0],sm[1]-30)}
 cmx.textAlign="left";const L=A.km>=B.km?A:B,S=A.km>=B.km?B:A,q=L.km/S.km;
-$("cmpT").innerHTML=`<b>${q<1.05?"Etwa gleich groß":`${esc(L.name)} ist ${esc(nf(q,q<10?1:0))}× so breit wie ${esc(S.name)}`}</b><span>${esc(A.name)}: Ø ${esc(fkm(A.km*2))}${A.note?" ("+esc(A.note)+")":""} · ${esc(B.name)}: Ø ${esc(fkm(B.km*2))}${B.note?" ("+esc(B.note)+")":""}</span>${q>=1.05?`<p>Bei idealisierten Kugeln beträgt das Volumenverhältnis etwa ${esc(nf(q**3,q**3<10?1:0))}:1 (${esc(L.name)} zu ${esc(S.name)}).</p>`:""}`}
+$("cmpT").innerHTML=`<b>${q<1.05?"Etwa gleich groß":`${A.note?.includes("zentralen")||B.note?.includes("zentralen")?`Der größere Durchmesser ist ${esc(nf(q,q<10?1:0))}× so groß`:`${esc(L.name)} ist ${esc(nf(q,q<10?1:0))}× so breit wie ${esc(S.name)}`}`}</b><span>${esc(A.name)}: Ø ${esc(fkm(A.km*2))}${A.note?" ("+esc(A.note)+")":""} · ${esc(B.name)}: Ø ${esc(fkm(B.km*2))}${B.note?" ("+esc(B.note)+")":""}</span>${q>=1.05?`<p>Bei idealisierten Kugeln beträgt das Volumenverhältnis etwa ${esc(nf(q**3,q**3<10?1:0))}:1 (${esc(L.name)} zu ${esc(S.name)}).</p>`:""}`}
 cmpA.oninput=cmpB.oninput=()=>{cmpKey=""};$("cmpSw").onclick=()=>{const t=cmpA.value;cmpA.value=cmpB.value;cmpB.value=t;cmpKey=""};
 $("szTabs").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;szMode=b.dataset.m;$("szTabs").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c==b));$("ladBox").hidden=szMode!="lad";$("cmpBox").hidden=szMode!="cmp";if(szMode=="cmp"){cmpBuild();cmpKey=""}else szLast=-1};
 function openSize(){closePanels();szEl.hidden=false;szLast=-1;cmpKey=""}
@@ -2198,7 +2536,8 @@ const earth=()=>{const eg=mx.createRadialGradient(c[0]-2,c[1]-2,1,c[0],c[1],8);e
 let drawn=false;
 for(const{o,p}of objs){if(!drawn&&p[2]>=0){earth();drawn=true}const cc=col(o),vis=altaz(o.v)[0]>=0,k=.6+.4*Math.max(0,Math.min(1,(p[2]/R+1)/2)),s=(o.t=="qso"?(o.mass?3+Math.log10(o.mass)-8:3):2.5)*(.8+.4*k);
 mx.globalAlpha=k;mx.strokeStyle=rgba(cc,.2);mx.beginPath();mx.moveTo(c[0],c[1]);mx.lineTo(p[0],p[1]);mx.stroke();
-mx.beginPath();mx.arc(p[0],p[1],Math.max(2.5,s),0,7);if(vis){mx.fillStyle=cc;mx.fill()}else{mx.strokeStyle=cc;mx.lineWidth=1.5;mx.stroke();mx.lineWidth=1}
+if(o.t==="qso")drawQuasarMarker(mx,p[0],p[1],Math.max(3.2,s+1.15),cc,!vis);
+else{mx.beginPath();mx.arc(p[0],p[1],Math.max(2.5,s),0,7);if(vis){mx.fillStyle=cc;mx.fill()}else{mx.strokeStyle=cc;mx.lineWidth=1.5;mx.stroke();mx.lineWidth=1}}
 lab(o.name,p[0],p[1],o.t=="qso"?"#bff3ff":"#ffc7a6",(o.t=="qso"?60:20)+k*10,1);OBS.push([p[0]-5,p[1]-5,p[0]+5,p[1]+5]);mx.globalAlpha=1;mhits.push([p[0],p[1],o])}
 if(!drawn)earth();
 const ml=pl(R*.55,la);lab("dein Meridian",ml[0]+6,ml[1],"#ffd98a",55);

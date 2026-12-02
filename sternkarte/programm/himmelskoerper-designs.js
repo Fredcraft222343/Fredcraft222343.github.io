@@ -165,6 +165,7 @@ function uploadedSkyCpu(ctx,o,side,pad,t,m){
 function drawUploadedSkyDesign(ctx,name,x,y,r,t=0,yaw=0,pitch=0){
  const o=uploadedSkyDesigns.get(uploadedSkyAliases.get(name)||name);
  if(!ctx||!o||!(r>0)||![x,y,r].every(Number.isFinite))return false;
+ if(o[3]&&o[0]!=="Sonne")return drawStellarDesign(ctx,o,o[0],x,y,r,t,yaw,pitch);
  const card=uploadedSkyCache.get(o[0])||{},star=o[3],kind=o[5]||0,pad=star?2.12:kind===3?1.54:kind===1?1.2:1.04;
  const gl=uploadedSkyWebGL(),side=r<28?64:r<70?96:gl?144:112;
  const quant=n=>Number.isFinite(n)?Math.round(n*120)/120:0;
@@ -180,4 +181,203 @@ function drawUploadedSkyDesign(ctx,name,x,y,r,t=0,yaw=0,pitch=0){
   card.key=key;
  }
  ctx.drawImage(card.c,x-r*pad,y-r*pad,r*2*pad,r*2*pad);return true;
+}
+
+// Schematische Photosphären: vorhandene Paletten, räumliche Textur statt einer Bildschirm-Schablone.
+const stellarExtra=new Map([
+ ["Blauweißer Stern",["Blauweißer Stern",[.69,.82,1],.6,1]],
+ ["Gelbweißer Stern",["Gelbweißer Stern",[1,.87,.61],.59,1]],
+ ["Orangefarbener Riese",["Orangefarbener Riese",[1,.61,.27],.72,1]],
+ ["Roter Riese",["Roter Riese",[1,.44,.2],.74,1]],
+ ["Stern",["Stern",[.89,.9,.98],.62,1]]
+]);
+const stellarMaterial={
+ "Roter Zwerg":[10,.30,.34,.28], "Orangener Zwerg":[12,.28,.26,.23],
+ "Weißer Zwerg":[18,.12,.02,.14], "Blauer Riese":[15,.22,.07,.29],
+ "Roter Überriese":[4,.38,.53,.45], "Blauweißer Stern":[15,.21,.05,.22],
+ "Gelbweißer Stern":[11,.24,.21,.22], "Orangefarbener Riese":[6,.34,.37,.31],
+ "Roter Riese":[5,.36,.44,.34], "Stern":[11,.22,.15,.23]
+};
+const stellarHighCache=new Map();
+const stellarTypes=/^([OBAFGKM])([0-9.]*)\s*(IA\+|IAB|IA|IB|III|II|IV|VII|VI|V|I)?/;
+function stellarModelFor(o){
+ const spectrum=String(o.sp||"").trim().toUpperCase();
+ if(/^D[ABCOQXZ]/.test(spectrum))return "Weißer Zwerg";
+ if(/^W[CRN] ?[0-9CNO]?/.test(spectrum))return "Blauer Riese";
+ if(/^(?:C-|R\d|N\d|S\d)/.test(spectrum))return "Roter Riese";
+ const type=stellarTypes.exec(spectrum);
+ if(!type)return "Stern";
+ const [,letter,,lum]=type;
+ if((letter==="M"||letter==="K")&&/^I(?:A\+|AB|A|B)?$/.test(lum||""))return "Roter Überriese";
+ if((letter==="O"||letter==="B")&&/^I(?:A\+|AB|A|B|I|II)?$/.test(lum||""))return "Blauer Riese";
+ if(letter==="M")return lum==="II"||lum==="III"||lum==="IV"?"Roter Riese":"Roter Zwerg";
+ if(letter==="K")return lum==="II"||lum==="III"||lum==="IV"?"Orangefarbener Riese":"Orangener Zwerg";
+ if("OBA".includes(letter))return "Blauweißer Stern";
+ return "Gelbweißer Stern";
+}
+let stellarNoiseSeed=0;
+function stellarHash(x,y,z){
+ let n=(Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(z,83492791)^stellarNoiseSeed)>>>0;
+ n=Math.imul(n^(n>>>16),0x45d9f3b);
+ n=Math.imul(n^(n>>>16),0x45d9f3b);
+ return ((n^(n>>>16))>>>0)/4294967295;
+}
+function stellarNoise(x,y,z){
+ const a=Math.floor(x),b=Math.floor(y),c=Math.floor(z);
+ let u=x-a,v=y-b,w=z-c;
+ u=u*u*(3-2*u);v=v*v*(3-2*v);w=w*w*(3-2*w);
+ const p=stellarHash(a,b,c),q=stellarHash(a,b+1,c),r=stellarHash(a,b,c+1),s=stellarHash(a,b+1,c+1);
+ const l=p+u*(stellarHash(a+1,b,c)-p),m=q+u*(stellarHash(a+1,b+1,c)-q);
+ const i=r+u*(stellarHash(a+1,b,c+1)-r),j=s+u*(stellarHash(a+1,b+1,c+1)-s);
+ return (1-w)*(l+v*(m-l))+w*(i+v*(j-i));
+}
+function stellarFrame(ctx,o,objectName,side,pad,m){
+ const image=ctx.createImageData(side,side),px=image.data;
+ const [a,b,c,d,e,f,g,h,i]=m;
+ const [scale,contrast,cloud,glow]=stellarMaterial[o[0]],base=o[1],delta=2*pad/side;
+ stellarNoiseSeed=2166136261;
+ for(const ch of objectName)stellarNoiseSeed=Math.imul(stellarNoiseSeed^ch.codePointAt(0),16777619);
+ for(let iy=0;iy<side;iy++)for(let ix=0;ix<side;ix++){
+  const x=(ix+.5-side*.5)*delta,y=(side*.5-iy-.5)*delta,d2=x*x+y*y,dist=Math.sqrt(d2);
+  if(dist>=pad-.005)continue;
+  const j=(iy*side+ix)*4;
+  if(dist<=1){
+   const z=Math.sqrt(1-d2),ux=a*x+d*y+g*z,uy=b*x+e*y+h*z,uz=c*x+f*y+i*z;
+   const field=stellarNoise(3.2*ux+14,3.2*uy-3,3.2*uz+4);
+   const patch=stellarNoise(6.7*ux+3*field,6.7*uy+3*field+11,6.7*uz-3*field);
+   const cells=stellarNoise(scale*ux+2*patch,scale*uy+19,scale*uz+3*patch);
+   const fine=stellarNoise(3.2*scale*ux-17,3.2*scale*uy+4,3.2*scale*uz);
+   const mesh=.62*cells+.38*fine;
+   const core=(.69+.38*z)*(1+contrast*(2*mesh-1)+cloud*(patch-.5));
+   const hot=uploadedSkySmooth(.58,.88,.6*cells+.4*field)*(.18+.45*cloud)*( .6+.4*z);
+   const limb=(1-z)*(1-z)*.12;
+   px[j]=(base[0]*core+(1-base[0])*.25*hot+limb*base[0])*255;
+   px[j+1]=(base[1]*core+(1-base[1])*.64*hot+limb*.62*base[1])*255;
+   px[j+2]=(base[2]*core+(1-base[2])*.72*hot+limb*.35*base[2])*255;
+   px[j+3]=255;
+  }else{
+   const theta=Math.atan2(y,x),c1=Math.cos(theta),s1=Math.sin(theta);
+   const rx=a*c1+d*s1,ry=b*c1+e*s1,rz=c*c1+f*s1;
+   const ray=stellarNoise(rx*8+23,ry*8,rz*8-5);
+   const edge=Math.exp(-(dist-1)*25);
+   const halo=Math.exp(-(dist-1)*(5.7+5*glow)/(.62+.76*ray));
+   const alpha=(.27*edge+glow*halo)* (1-uploadedSkySmooth(1.34,pad-.025,dist));
+   px[j]=(base[0]*.91+.06)*255;
+   px[j+1]=(base[1]*.83+.08)*255;
+   px[j+2]=(base[2]*.74+.12)*255;
+   px[j+3]=alpha*255;
+  }
+ }
+ ctx.putImageData(image,0,0);
+}
+function drawStellarDesign(ctx,o,key,x,y,r,t,yaw,pitch){
+ if(!ctx||!o||!(r>0)||![x,y,r].every(Number.isFinite))return false;
+ const steady=typeof REDUCED!=="undefined"&&REDUCED.matches;
+ const time=steady||!Number.isFinite(t)?0:Math.floor(t*6)/6;
+ const angle=Number.isFinite(yaw)?yaw:0,tilt=Number.isFinite(pitch)?pitch:0;
+ const turn=Math.round((angle+time*.078)*120)/120,up=Math.round(tilt*120)/120;
+ const side=r<28?72:r<74?112:152,pad=1.62,entryKey=o[0]+":"+key;
+ const stamp=side+"/"+turn+"/"+up;
+ let entry=stellarHighCache.get(entryKey);
+ if(!entry){
+  const c=document.createElement("canvas"),g=c.getContext("2d");
+  if(!g)return false;
+  entry={c,g};
+ }else stellarHighCache.delete(entryKey);
+ stellarHighCache.set(entryKey,entry);
+ if(stellarHighCache.size>12)stellarHighCache.delete(stellarHighCache.keys().next().value);
+ if(entry.stamp!==stamp){
+  if(entry.c.width!==side||entry.c.height!==side){entry.c.width=side;entry.c.height=side}
+  stellarFrame(entry.g,o,key,side,pad,uploadedSkyMatrix(turn,up));entry.stamp=stamp;
+ }
+ ctx.drawImage(entry.c,x-r*pad,y-r*pad,r*2*pad,r*2*pad);
+ return true;
+}
+function drawHighDetailStar(ctx,o,x,y,r,t=0,yaw=0,pitch=0){
+ if(!o||o.t!=="star"||o.name==="Sonne")return false;
+ const model=stellarModelFor(o);
+ return drawStellarDesign(ctx,uploadedSkyDesigns.get(model)||stellarExtra.get(model),o.name||model,x,y,r,t,yaw,pitch);
+}
+
+let stellarDetail=null;
+function isStellarDetail(o){return o?.t==="star"&&o.name!=="Sonne"}
+function stellarDetailOpen(o){
+ if(!isStellarDetail(o))return false;
+ if(!stellarDetail)stellarDetail=stellarDetailCreate();
+ const v=stellarDetail;
+ v.o=o;v.yaw=.12;v.pitch=.2;v.zoom=1;v.last="";
+ v.title.textContent=o.name;
+ const knownType=String(o.sp||"").trim();
+ const typeText=/^[OBAFGKM]\b|^[OBAFGKM]\d|^D[ABCOQXZ]|^W[CRN]|^(?:C-|R\d|N\d|S\d)/i.test(knownType)?knownType:"nicht hinterlegt";
+ v.stats.textContent=`Spektraltyp: ${typeText}${o.dist>0?" · "+fly(o.dist):""}`;
+ v.back.textContent=Object.hasOwn(SYS,o.name)?"Zum System":"Zum Himmel";
+ if(!v.el.open){
+  try{v.el.showModal()}catch{return false}
+ }
+ v.paint(0);
+ if(!v.raf&&!REDUCED.matches)v.raf=requestAnimationFrame(v.tick);
+ v.back.focus({preventScroll:true});
+ return true;
+}
+function stellarDetailCreate(){
+ const el=document.createElement("dialog");el.id="starDetail";el.setAttribute("aria-labelledby","starDetailTitle");el.setAttribute("aria-describedby","starDetailHint");
+ el.innerHTML='<header><div class="star-detail-kind">Stern · 3D-Nahansicht</div><h2 id="starDetailTitle"></h2><p id="starDetailStats"></p></header><canvas class="star-detail-viewport" role="img" aria-label="Drehbares, schematisches Sternmodell"></canvas><footer><div><p id="starDetailHint"><strong>Schematisch, nicht maßstäblich.</strong> Farben, Oberflächenmuster und Größe sind illustrativ. Keine Teleskopaufnahme.</p><p class="star-detail-help">Ziehen zum Drehen, zwei Finger oder Mausrad zum Zoomen.</p><button id="starDetailBack" class="chip" type="button">Zum System</button></div><div class="star-detail-keys" role="group" aria-label="Sternkamera"><button type="button" class="chip" data-star-cam="left" aria-label="Nach links drehen">←</button><button type="button" class="chip" data-star-cam="up" aria-label="Blickwinkel anheben">↑</button><button type="button" class="chip" data-star-cam="in" aria-label="Hineinzoomen">+</button><button type="button" class="chip" data-star-cam="right" aria-label="Nach rechts drehen">→</button><button type="button" class="chip" data-star-cam="down" aria-label="Blickwinkel absenken">↓</button><button type="button" class="chip" data-star-cam="out" aria-label="Herauszoomen">−</button><button type="button" class="chip" data-star-cam="reset">Kamera zurücksetzen</button></div></footer>';
+ document.body.append(el);
+ const canvas=el.querySelector("canvas"),g=canvas.getContext("2d");
+ const v={el,title:el.querySelector("h2"),stats:el.querySelector("#starDetailStats"),back:el.querySelector("#starDetailBack"),o:null,yaw:0,pitch:0,zoom:1,raf:0,last:"",ptr:new Map()};
+ if(!g)canvas.insertAdjacentHTML("afterend",'<p class="star-detail-unavailable">Die Vorschau benötigt Canvas-Unterstützung. Die übrigen Sterninformationen bleiben verfügbar.</p>');
+ const clamp=(val,min,max)=>Math.max(min,Math.min(max,val));
+ const dist=()=>{const [a,b]=v.ptr.values();return a&&b?Math.hypot(a[0]-b[0],a[1]-b[1]):0};
+ v.paint=now=>{
+  if(!el.open||!g||!v.o)return;
+  const w=canvas.clientWidth,h=canvas.clientHeight,dp=Math.min(devicePixelRatio||1,2);
+  if(w<1||h<1)return;
+  const time=REDUCED.matches?0:Math.floor(now/160)*.16;
+  const key=[w,h,dp,v.yaw,v.pitch,v.zoom,time].join("/");
+  if(key===v.last)return;
+  v.last=key;
+  const pw=Math.round(w*dp),ph=Math.round(h*dp);
+  if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
+  g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,w,h);
+  drawHighDetailStar(g,v.o,w*.5,h*.5,Math.min(w,h)*.265*v.zoom,time,v.yaw,v.pitch);
+ };
+ v.tick=now=>{
+  v.raf=0;if(!el.open)return;v.paint(now);if(!REDUCED.matches)v.raf=requestAnimationFrame(v.tick);
+ };
+ const update=()=>v.paint(performance.now());
+ const rotate=(dx,dy)=>{v.yaw+=dx;v.pitch=clamp(v.pitch+dy,-1.45,1.45);update()};
+ const zoom=mul=>{v.zoom=clamp(v.zoom*mul,.56,1.82);update()};
+ const action=k=>{
+  if(k==="left")rotate(-.22,0);else if(k==="right")rotate(.22,0);
+  else if(k==="up")rotate(0,.15);else if(k==="down")rotate(0,-.15);
+  else if(k==="in")zoom(1.2);else if(k==="out")zoom(1/1.2);
+  else if(k==="reset"){v.yaw=.12;v.pitch=.2;v.zoom=1;update()}
+ };
+ const returnToAtlas=()=>{if(!el.open)return;el.close();document.getElementById("stellarDetailButton")?.focus({preventScroll:true})};
+ el.addEventListener("close",()=>{cancelAnimationFrame(v.raf);v.raf=0;v.ptr.clear();v.o=null;v.last=""});
+ el.addEventListener("cancel",e=>{e.preventDefault();returnToAtlas()});
+ v.back.onclick=returnToAtlas;
+ el.querySelectorAll("[data-star-cam]").forEach(b=>b.onclick=()=>action(b.dataset.starCam));
+ el.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.key==="Escape"){e.preventDefault();e.stopPropagation();returnToAtlas();return}
+  const move={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down", "+":"in","=":"in","-":"out",Home:"reset"}[e.key];
+  if(move){e.preventDefault();e.stopPropagation();action(move)}
+ });
+ canvas.addEventListener("pointerdown",e=>{
+  if(e.button!==0||v.ptr.size>=2)return;canvas.setPointerCapture(e.pointerId);v.ptr.set(e.pointerId,[e.clientX,e.clientY]);
+ });
+ canvas.addEventListener("pointermove",e=>{
+  const before=v.ptr.get(e.pointerId);if(!before)return;
+  const old=dist();v.ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(v.ptr.size===2){const next=dist();if(old>10&&next>10)zoom(clamp(next/old,.8,1.25));return}
+  const speed=4.2/Math.max(240,Math.min(canvas.clientWidth,canvas.clientHeight));
+  rotate((before[0]-e.clientX)*speed,(e.clientY-before[1])*speed);
+ });
+ for(const type of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(type,e=>v.ptr.delete(e.pointerId));
+ canvas.addEventListener("wheel",e=>{if(!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();zoom(Math.exp(clamp(-e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1),-120,120)*.002))},{passive:false});
+ addEventListener("resize",update);
+ addEventListener("blur",()=>v.ptr.clear());
+ REDUCED.addEventListener?.("change",()=>{if(el.open){update();if(!REDUCED.matches&&!v.raf)v.raf=requestAnimationFrame(v.tick)}});
+ return v;
 }

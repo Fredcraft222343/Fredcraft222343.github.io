@@ -223,19 +223,19 @@ if(st.lay.mw&&(!st.real||day<.2&&st.pollution<2)&&!(st.sel&&SYS[st.sel.name]&&st
 const tw=performance.now()/1000,sysFull=st.sel&&SYS[st.sel.name]&&st.fov<=3.05;
 if(!sysFull&&st.lay.star){let lc=null;const ga=cx.globalAlpha;for(const b of BG){if(b[3]>limit)continue;const p=pj(ap(M,b));if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;const c=b[5]||"225,232,255";if(c!==lc){cx.fillStyle="rgb("+c+")";lc=c}cx.globalAlpha=ga*Math.min(1,Math.max(.14,(7-b[3])/4.5))*(REDUCED.matches?1:.94+.06*Math.sin(tw*(.9+b[4]*1.8)+b[4]*40))*(st.hl?.3:1);const s=Math.max(.7,(6.9-b[3])*.42)*zoomK;if(s>2.2){cx.beginPath();cx.arc(p[0],p[1],s/2,0,7);cx.fill()}else cx.fillRect(p[0]-s/2,p[1]-s/2,s,s)}cx.globalAlpha=ga}
 if(!sysFull&&(st.lay.grid||st.lay.hgrid))drawGrid();if(!sysFull&&CONSD)drawCons();
-const holeMarks=[];
+const holeMarks=[],quasarMarks=[];
 for(const o of (sysFull?[]:OBJ)){
  if(st.real&&((o.t==="bh"||o.t==="qso")||o.t==="star"&&o.mag>limit||altaz(o.v)[0]<0)&&o!==st.sel)continue;if((o.t=="star"&&!st.lay.star)||(o.t=="bh"&&!st.lay.bh)||(o.t=="qso"&&!st.lay.qso))continue;
-const p=pj(ap(M,o.v));if(!p||p[0]<-40||p[0]>W+40||p[1]<-40||p[1]>H+40)continue;o.p=p;hits.push(o);const c=col(o);o.dim=!!st.hl&&!hlM(o);if(o===st.sel&&st.fov<12)continue;if(o.t==="bh"){holeMarks.push(o);continue}
+const p=pj(ap(M,o.v));if(!p||p[0]<-40||p[0]>W+40||p[1]<-40||p[1]>H+40)continue;o.p=p;hits.push(o);const c=col(o);o.dim=!!st.hl&&!hlM(o);if(o===st.sel&&st.fov<12)continue;if(o.t==="bh"){holeMarks.push(o);continue}if(o.t==="qso"){quasarMarks.push(o);continue}
 if(o.dim){cx.fillStyle="rgba(120,128,145,.4)";cx.beginPath();cx.arc(p[0],p[1],o.t=="star"?Math.max(.7,(6.8-Math.min(o.mag,6.5))*.35)*zoomK:2.5,0,7);cx.fill();continue}
 if(st.hl&&o!=st.sel){cx.strokeStyle="rgba(95,224,255,.55)";cx.lineWidth=1.2;cx.beginPath();cx.arc(p[0],p[1],(o.t=="star"?Math.max(.9,(6.8-Math.min(o.mag,6.5))*.62)*zoomK:6)+8,0,7);cx.stroke()}
 if(o.t=="star"||o.t=="sun"){const r=o.t=="sun"?9*zoomK:Math.max(.9,(6.8-Math.min(o.mag,6.5))*.62)*zoomK;
 if(SYS[o.name]&&o.t=="star"&&o!=st.sel&&(o.mag<5||st.fov<40)){cx.strokeStyle="rgba(255,217,138,.5)";cx.setLineDash([2,3]);cx.lineWidth=1;cx.beginPath();cx.arc(p[0],p[1],r+5,0,7);cx.stroke();cx.setLineDash([])}
 if(o.mag<2.2||o.t=="sun"){const gl=cx.createRadialGradient(p[0],p[1],0,p[0],p[1],r*4);gl.addColorStop(0,rgba(c,.5));gl.addColorStop(1,rgba(c,0));cx.fillStyle=gl;cx.beginPath();cx.arc(p[0],p[1],r*4,0,7);cx.fill()}
 cx.fillStyle=c;cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill()}
-else{const s=5+(REDUCED.matches?0:1.0*Math.sin(tw*2+o.ra));cx.strokeStyle=c;cx.lineWidth=1.4;cx.beginPath();cx.moveTo(p[0]-s-3,p[1]);cx.lineTo(p[0]+s+3,p[1]);cx.moveTo(p[0],p[1]-s-3);cx.lineTo(p[0],p[1]+s+3);cx.stroke();cx.fillStyle="#fff";cx.beginPath();cx.arc(p[0],p[1],2.2,0,7);cx.fill()}}
+}
 if(st.sel){const q=ap(M,st.sel.v);st.sel.q=q;st.sel.p=pj(q)}
-if(!sysFull){drawSkyBodies(day);drawGround();holeMarks.forEach(drawBlackHoleMarker)}
+if(!sysFull){drawSkyBodies(day);drawGround();holeMarks.forEach(drawBlackHoleMarker);for(const o of quasarMarks){const under=st.lay.ground&&altaz(o.v)[0]<0,r=o===st.sel?7:5;drawQuasarMarker(cx,o.p[0],o.p[1],r,o.dim?"rgba(120,128,145,.65)":col(o),under)}}
 const cl=Math.max(0,Math.min(1,(12-st.fov)/9));if(st.sel&&cl>0&&(SYS[st.sel.name]||st.sel.p)){if(SYS[st.sel.name])drawSys(st.sel,st.track?[CX,CY]:(st.sel.p||[CX,CY]),cl,tw);else if(st.sel.t!=="skybody"){
   const s=cl*Math.min(W,H)*.24*Math.min(3,sysZ);
   closeup(st.sel,st.sel.p,st.sel.t==="bh"?Math.max(s,bhOverviewRadius(W,H)/.42):s,tw);
@@ -274,15 +274,13 @@ function stellarUploadedDesign(o){
  return null;
 }
 function closeup(o,p,s,t,pitch=.29,roll=-.20){const[x,y]=p;
- if(o.t==="star"&&s>=13){const design=stellarUploadedDesign(o);if(design&&drawUploadedSkyDesign(cx,design,x,y,s,t,roll,pitch))return}
+ if(o.t==="qso"){cx.save();cx.translate(x,y);drawQuasarVisual(cx,o,s*.78,pitch,roll,REDUCED.matches?0:t);cx.restore();return}
+ if(o.t==="star"&&s>=13&&drawHighDetailStar(cx,o,x,y,s,t,roll,pitch))return;
  cx.save();cx.translate(x,y);
 if(o.t=="star"||o.t=="sun"){const c=col(o);const gl=cx.createRadialGradient(0,0,s*.6,0,0,s*1.9);gl.addColorStop(0,rgba(c,.55));gl.addColorStop(1,rgba(c,0));cx.fillStyle=gl;cx.beginPath();cx.arc(0,0,s*1.9,0,7);cx.fill();
 const g=cx.createRadialGradient(-s*.25,-s*.25,s*.05,0,0,s);g.addColorStop(0,"#fff");g.addColorStop(.55,c);g.addColorStop(1,rgba(c,.75));cx.fillStyle=g;cx.beginPath();cx.arc(0,0,s,0,7);cx.fill();
 cx.globalCompositeOperation="multiply";const ld=cx.createRadialGradient(0,0,s*.5,0,0,s);ld.addColorStop(0,"rgba(255,255,255,1)");ld.addColorStop(1,"rgba(120,60,30,1)");cx.fillStyle=ld;cx.beginPath();cx.arc(0,0,s,0,7);cx.fill();cx.globalCompositeOperation="source-over";
 let sd=11;for(let i=0;i<70;i++){sd=(sd*9301+49297)%233280;const a=sd/233280*7;sd=(sd*9301+49297)%233280;const r=Math.sqrt(sd/233280)*s*.9;cx.fillStyle=`rgba(255,255,255,${.06+.05*Math.sin(t*2+i)})`;cx.beginPath();cx.arc(Math.cos(a+t*.05)*r,Math.sin(a+t*.05)*r,s*.06,0,7);cx.fill()}}
 else if(o.t=="bh"){drawBHVisual(cx,o,s*.42,pitch,roll,REDUCED.matches?0:t)}
-else{const pu=1+.06*Math.sin(t*2.5);cx.rotate(-.5);const hg=cx.createRadialGradient(0,0,0,0,0,s*1.3);hg.addColorStop(0,"rgba(150,170,230,.45)");hg.addColorStop(1,"rgba(150,170,230,0)");cx.fillStyle=hg;cx.beginPath();cx.ellipse(0,0,s*1.4,s*.7,0,0,7);cx.fill();
-for(const dir of[1,-1]){const jg=cx.createLinearGradient(0,0,0,dir*s*2.2);jg.addColorStop(0,"rgba(160,240,255,.95)");jg.addColorStop(1,"rgba(95,224,255,0)");cx.fillStyle=jg;cx.beginPath();cx.moveTo(-s*.07,0);cx.lineTo(0,dir*s*2.3);cx.lineTo(s*.07,0);cx.fill()}
-const cg=cx.createRadialGradient(0,0,0,0,0,s*.6*pu);cg.addColorStop(0,"#fff");cg.addColorStop(.25,"rgba(200,245,255,.95)");cg.addColorStop(1,"rgba(95,224,255,0)");cx.fillStyle=cg;cx.beginPath();cx.arc(0,0,s*.6*pu,0,7);cx.fill()}
 cx.restore()}
 

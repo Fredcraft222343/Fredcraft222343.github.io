@@ -2,14 +2,14 @@
   <div class="mhead">
     <div>
       <h2>Die Erde im Netz der Quasare</h2>
-      <p>Erde im Zentrum, jedes Objekt in seiner echten Himmelsrichtung, räumlich. Abstand = heutige Entfernung, logarithmisch. Ein Finger oder zwei Finger (drehend) drehen die Karte, zwei Finger hoch und runter neigen sie, auseinander zoomen. Am Computer: Mausrad zoomt, Umschalt- oder Rechtsklick-Ziehen neigt. Antippen springt zum Objekt, ganz hineinzoomen führt zurück ins Sonnensystem. Gefüllte Punkte stehen jetzt über deinem Horizont.</p>
+      <p>Erde im Zentrum, jedes Objekt in seiner echten Himmelsrichtung, räumlich. Abstand = heutige Entfernung, logarithmisch. Ein Finger oder zwei Finger (drehend) drehen die Karte, zwei Finger hoch und runter neigen sie, auseinander zoomen. Am Computer: Mausrad zoomt, Umschalt- oder Rechtsklick-Ziehen neigt. Antippen springt zum Objekt, ganz hineinzoomen führt zurück ins Sonnensystem. Gefüllte Symbole stehen jetzt über deinem Horizont: Raute = Quasar, Kreis = Schwarzes Loch.</p>
     </div>
     <button class="btn" id="closeMap">Zurück</button>
   </div>
   <div class="mgrid">
     <div>
       <div class="fig"><canvas id="mapc"></canvas></div>
-      <div class="legend"><span><span class="dot" style="background:var(--qs)"></span>Quasar / Blazar</span><span><span class="dot" style="background:var(--bh)"></span>Schwarzes Loch</span><span><span class="dot" style="border:1.5px solid var(--qs)"></span>unter dem Horizont</span></div>
+      <div class="legend"><span><span aria-hidden="true" style="color:var(--qs)">◆</span> Quasar / Blazar</span><span><span class="dot" style="background:var(--bh)"></span>Schwarzes Loch</span><span><span class="dot" style="border:1.5px solid var(--qs)"></span>unter dem Horizont</span></div>
       <div class="row"><button class="chip" id="mapTop">Draufsicht</button><button class="chip" id="mapReset">Ansicht zurücksetzen</button></div>
     </div>
     <div>

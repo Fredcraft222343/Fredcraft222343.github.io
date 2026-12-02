@@ -456,3 +456,38 @@ body.ui-panel-open .zoomctl{visibility:hidden}
 .lightFacts dt{font-weight:650;color:#ddecff;margin-bottom:4px}
 .lightFacts dd{margin:0;color:#bacbe3;font-size:13px}
 @media(max-width:500px){.lightFacts{grid-template-columns:1fr}}
+
+#info[data-object-kind="qso"] #infoPrimary dl{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+#info[data-object-kind="qso"] #infoPrimary :is(dt,dd){overflow-wrap:anywhere}
+#info[data-object-kind="qso"] .b3btn{border-color:#5fe0ff70;background:#5fe0ff18;color:#b9f1ff}
+
+#starDetail{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));border:0;overflow:auto;background:radial-gradient(ellipse at 50% 45%,#111827 0%,#070b15 48%,#03050a 85%);color:var(--ink,#ece6d8)}
+#starDetail:modal{display:grid;grid-template-rows:auto minmax(100px,1fr) auto;gap:6px}
+#starDetail::backdrop{background:#030409}
+#starDetail header{position:relative;z-index:1}
+#starDetail .star-detail-kind{color:#ffd98a;font-size:13px;font-weight:650}
+#starDetail h2{color:#f4efe4;font-size:clamp(23px,3.8vw,32px);line-height:1.04;margin:5px 0}
+#starDetail p{color:#bac5da;font-size:13px;line-height:1.38;margin:4px 0}
+#starDetail .star-detail-help{font-size:12px;color:#aab8d4}
+#starDetail .star-detail-viewport{width:100%;height:100%;min-height:0;touch-action:none;cursor:grab}
+#starDetail .star-detail-viewport:active{cursor:grabbing}
+#starDetail .star-detail-unavailable{position:absolute;inset:42% 12px auto;text-align:center}
+#starDetail footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:end}
+#starDetail footer p{max-width:60ch}
+#starDetail footer button{min-height:44px}
+#starDetailBack{margin-top:5px;color:#f3ecdc;border-color:#ffd98a88;background:#ffd98a18;font-weight:650}
+#starDetail .star-detail-keys{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:4px}
+#starDetail .star-detail-keys button{min-width:44px;min-height:44px;padding:4px}
+#starDetail .star-detail-keys [data-star-cam="reset"]{grid-column:1/-1;font-size:12px}
+#stellarDetailButton{border-color:#ffd98a66;background:#ffd98a16;color:#ffe9b7}
+@media(max-width:620px){
+ #starDetail footer{grid-template-columns:1fr;gap:6px;text-align:center}
+ #starDetail footer p{margin-inline:auto}
+ #starDetail .star-detail-keys{grid-template-columns:repeat(6,44px);justify-content:center}
+}
+@media(max-width:330px){#starDetail .star-detail-keys{grid-template-columns:repeat(3,44px)}}
+@media(max-height:500px){
+ #starDetail{gap:4px;padding-top:8px;padding-bottom:8px}
+ #starDetail .star-detail-keys{grid-template-columns:repeat(3,minmax(42px,1fr))}
+ #starDetail .star-detail-help{display:none}
+}

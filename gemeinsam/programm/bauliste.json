@@ -6,6 +6,7 @@
     "quasare/fakten/objekte.js",
     "sternkarte/fakten/02-systeme-planeten.js",
     "quasare/programm/kosmologie.js",
+    "quasare/programm/objektansicht.js",
     "sternkarte/programm/himmelskoerper-designs.js",
     "sternkarte/programm/01-katalog-und-zeichnen.js",
     "gemeinsam/programm/02-formatierung.js",
