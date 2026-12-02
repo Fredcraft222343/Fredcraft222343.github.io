@@ -106,7 +106,7 @@ function conDrawDistances(ctx,segments,w,h,placed=[],limit=60,pad=8,cover=0){
  ctx.restore();return count;
 }
 Promise.resolve(INLINE.cons).then(d=>{d.c.forEach(c=>{c.lv=c.l.map(g=>g.map(p=>vec(p[0],p[1])));c.pv=vec(c.p[0],c.p[1])});d.bv=d.b.map(g=>g.map(p=>vec(p[0],p[1])));CONSD=d;fillConNames();if(typeof fillCons=="function")fillCons()}).catch(()=>{});
-function polyl(seg){let prev=null;for(const v of seg){const p=pj(ap(M,v));if(!p||p[2]<-.3){prev=null;continue}if(prev&&Math.hypot(p[0]-prev[0],p[1]-prev[1])<W*1.5)cx.lineTo(p[0],p[1]);else cx.moveTo(p[0],p[1]);prev=p}}
+function polyl(seg){let prev=null;for(const v of seg){const p=pj(ap(M,v));if(!p||p[2]<-.3){prev=null;continue}if(prev)cx.lineTo(p[0],p[1]);else cx.moveTo(p[0],p[1]);prev=p}}
 const artImages=new Map();let artCurrent=null,artOn=false;
 function artSync(){
  artOn=Boolean(st.lay.art);
@@ -149,7 +149,7 @@ function drawConArt(){
   drawn.add(c.id);
   const v=ap(M,c.pv),p=pj(v);if(!p||p[2]<.13)continue;
   const {nx,ny,span}=artProjection(c,v);
-  const size=Math.max(36,Math.min(W*.75,H*.68,span*1.72));
+  const size=span*1.72;if(!Number.isFinite(size)||size<=0)continue;
   const pad=size*Math.SQRT1_2;
   if(p[0]<-pad||p[0]>W+pad||p[1]<-pad||p[1]>H+pad)continue;
   const im=artImage(c.id);if(!im.complete||!im.naturalWidth)continue;

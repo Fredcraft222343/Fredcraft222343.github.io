@@ -480,7 +480,7 @@ function conDrawDistances(ctx,segments,w,h,placed=[],limit=60,pad=8,cover=0){
  ctx.restore();return count;
 }
 Promise.resolve(INLINE.cons).then(d=>{d.c.forEach(c=>{c.lv=c.l.map(g=>g.map(p=>vec(p[0],p[1])));c.pv=vec(c.p[0],c.p[1])});d.bv=d.b.map(g=>g.map(p=>vec(p[0],p[1])));CONSD=d;fillConNames();if(typeof fillCons=="function")fillCons()}).catch(()=>{});
-function polyl(seg){let prev=null;for(const v of seg){const p=pj(ap(M,v));if(!p||p[2]<-.3){prev=null;continue}if(prev&&Math.hypot(p[0]-prev[0],p[1]-prev[1])<W*1.5)cx.lineTo(p[0],p[1]);else cx.moveTo(p[0],p[1]);prev=p}}
+function polyl(seg){let prev=null;for(const v of seg){const p=pj(ap(M,v));if(!p||p[2]<-.3){prev=null;continue}if(prev)cx.lineTo(p[0],p[1]);else cx.moveTo(p[0],p[1]);prev=p}}
 const artImages=new Map();let artCurrent=null,artOn=false;
 function artSync(){
  artOn=Boolean(st.lay.art);
@@ -523,7 +523,7 @@ function drawConArt(){
   drawn.add(c.id);
   const v=ap(M,c.pv),p=pj(v);if(!p||p[2]<.13)continue;
   const {nx,ny,span}=artProjection(c,v);
-  const size=Math.max(36,Math.min(W*.75,H*.68,span*1.72));
+  const size=span*1.72;if(!Number.isFinite(size)||size<=0)continue;
   const pad=size*Math.SQRT1_2;
   if(p[0]<-pad||p[0]>W+pad||p[1]<-pad||p[1]>H+pad)continue;
   const im=artImage(c.id);if(!im.complete||!im.naturalWidth)continue;
@@ -2316,7 +2316,7 @@ cvRenderPairs(edges,idx,nodes);
 for(const b of cand)if(b[6]===ci&&b[3]<4.6)addN(b);
 if(!nodes.length)return;CV.nodes=nodes;CV.lines=lines;
 let C=[0,0,0];nodes.forEach(n=>C=v3.add(C,n.p));C=v3.mul(C,1/nodes.length);CV.C=C;const u0=v3.norm(v3.mul(C,-1));CV.u0=u0;let up=v3.sub([0,0,1],v3.mul(u0,u0[2]));CV.up=v3.norm(Math.hypot(...up)<1e-6?[0,1,0]:up);
-const cdir=v3.norm(C);let amax=.05;nodes.forEach(n=>{amax=Math.max(amax,Math.acos(Math.min(1,v3.dot(v3.norm(n.p),cdir))))});CV.amax=amax;CV.d0=Math.hypot(...C);let dex=1;nodes.forEach(n=>dex=Math.max(dex,Math.hypot(...v3.sub(n.p,C))));CV.dex=dex;CV.R0=Math.max(CV.d0,dex*2.6);CV.dist=CV.R0;CV.F0=0;CV.Ff=0;CV.zoom=1;CV.yaw=0;CV.pitch=0;CV.vy=CV.vp=0;CV.auto=false;CV.ty=null;cvAutoBtn();
+const cdir=v3.norm(C);let amax=.05;nodes.forEach(n=>{amax=Math.max(amax,Math.acos(Math.min(1,v3.dot(v3.norm(n.p),cdir))))});CV.amax=amax;CV.d0=Math.hypot(...C);let dex=1;nodes.forEach(n=>dex=Math.max(dex,Math.hypot(...v3.sub(n.p,C))));CV.dex=dex;CV.R0=Math.max(CV.d0,dex*2.6);CV.dist=CV.R0;CV.Ff=0;CV.zoom=1;CV.yaw=0;CV.pitch=0;CV.vy=CV.vp=0;CV.auto=false;CV.ty=null;cvAutoBtn();
 document.getElementById("cvT").textContent=parts[0].n;const lys=nodes.map(n=>n.ly).filter(x=>x>0),mn=Math.min(...lys),mx=Math.max(...lys);
 document.getElementById("cvP").textContent=`${parts[0].la} · ${nodes.length} Sterne · ${fly(mn)} bis ${fly(mx)} entfernt. Von der Erde aus wirken die Sterne wie eine Figur – dreh die Ansicht, und du siehst, wie unterschiedlich weit sie wirklich weg sind.`;
 document.getElementById("cvL").replaceChildren(...nodes.filter(n=>n.name||n.mag<3.5).sort((a,b)=>a.ly-b.ly).slice(0,24).map(n=>{const b=document.createElement("button"),l=document.createElement("span"),sm=document.createElement("small"),d=document.createElement("span");d.className="dot";d.style.background=`rgb(${n.col})`;l.append(d,n.name||`Stern (${nf(n.mag,1)} mag)`);sm.textContent=fly(n.ly);b.append(l,sm);b.onclick=()=>{if(n.o){closeCon();select(n.o)}};return b}));
@@ -2391,7 +2391,7 @@ cvBallSync();
 let dir=rotAx(CV.u0,CV.up,CV.yaw);const rt=v3.norm(v3.cross(CV.up,dir));dir=rotAx(dir,rt,CV.pitch);
 const ang=Math.acos(Math.max(-1,Math.min(1,v3.dot(dir,CV.u0)))),bl=Math.min(1,ang/.3),bs=bl*bl*(3-2*bl);CV.dist=CV.d0+(CV.R0-CV.d0)*bs;const cam=v3.add(CV.C,v3.mul(dir,CV.dist)),f=v3.norm(v3.sub(CV.C,cam)),rr=v3.norm(v3.cross(f,rotAx(CV.up,rt,CV.pitch))),uu=v3.cross(rr,f);
 const P0=p=>{const q=v3.sub(p,cam),z=v3.dot(q,f);if(z<=1e-3*CV.d0)return null;return[v3.dot(q,rr)/z,v3.dot(q,uu)/z,z]};let ext=1e-9;for(const n of CV.nodes){const q=P0(n.p);if(q)ext=Math.max(ext,Math.abs(q[0])/(w/2),Math.abs(q[1])/(h/2))}
-if(!CV.F0)CV.F0=.8/ext;const ff=.8/ext;CV.Ff=CV.Ff?CV.Ff+(ff-CV.Ff)*Math.min(1,(dt||16)*.005):ff;const F=(CV.F0*(CV.dist/CV.d0)*(1-bs)+CV.Ff*bs)*CV.zoom;if(document.activeElement!==cvRot)cvRot.value=(((CV.yaw/D)%360)+540)%360-180;
+const earthF=Math.min(w,h)/(2*Math.tan(45*D)),ff=.8/ext;CV.Ff=CV.Ff?CV.Ff+(ff-CV.Ff)*Math.min(1,(dt||16)*.005):ff;const F=(earthF*(CV.dist/CV.d0)*(1-bs)+CV.Ff*bs)*CV.zoom;if(document.activeElement!==cvRot)cvRot.value=(((CV.yaw/D)%360)+540)%360-180;
 const P=p=>{const q=P0(p);if(!q||(bs>.04&&q[2]<CV.dist*.2*bs))return null;return[w/2+q[0]*F,h/2-q[1]*F,q[2]]};
 cvx.fillStyle="#03050b";cvx.fillRect(0,0,w,h);
 const pts=CV.nodes.map(n=>P(n.p));
