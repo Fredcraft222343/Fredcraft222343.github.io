@@ -365,7 +365,7 @@ function createBlackHole(THREE, options = {}) {
 }
 return createBlackHole};
 
-const BH3={st:0,dop:true,disk:true,full:false,o:null,px:matchMedia("(pointer: coarse)").matches?384:512,src:"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",wait:[],rendering:false};
+const BH3={st:0,dop:true,disk:true,full:false,o:null,px:matchMedia("(pointer: coarse)").matches?384:512,src:"./schwarze-loecher/design/vendor/three-r128.min.js",wait:[],rendering:false};
 function bhParams(o){const n=o.name||"";
 if(o.t=="qso")return{disk:true,temperature:9000,brightness:1.5,glow:.8,speed:.5,state:"Extrem helle, heiße Scheibe – deshalb leuchtet ein Quasar heller als seine ganze Galaxie."};
 if(/^Gaia/.test(n))return{disk:false,temperature:3600,brightness:1,glow:0,speed:1,state:"Ruhend: Es frisst gerade kein Gas, darum gibt es keine leuchtende Scheibe. Sichtbar ist nur, wie es das Licht der Sterne dahinter verbiegt."};
@@ -533,7 +533,11 @@ function render(now){
 render(performance.now());
 }
 function bh3Open(o){
- BH3.restoreFocus=document.activeElement;BH3.token=(BH3.token||0)+1;BH3.o=o;BH3.full=true;BH3.pending=false;
+ if(BH3.full&&BH3.o===o)return;
+ if(BH3.full)bh3Close();
+ const active=document.activeElement;
+ BH3.restoreFocus=active&&active!==document.body&&!active.closest("[hidden]")?active:bhGet("b3b");
+ BH3.token=(BH3.token||0)+1;BH3.o=o;BH3.full=true;BH3.pending=false;
  b3El.hidden=false;BH3.disk=BH3.dop=true;bhReset();bhInputClear();
  const p=bhParams(o),qso=o.t==="qso";
  bhGet("b3k").textContent=qso?"Zentrum des Quasars":o.mass>1e5?"Supermassereiches Schwarzes Loch":"Stellares Schwarzes Loch";
@@ -545,6 +549,9 @@ function bh3Open(o){
  for(const b of b3El.querySelectorAll("[data-k]")){b.disabled=!p.disk;b.setAttribute("aria-pressed",String(p.disk&&BH3[b.dataset.k]))}
  bhSay("Schematisches Modell · Ziehen zum Drehen, zwei Finger oder +/− zum Zoomen."+(p.disk?"":" Der helle Rand markiert den Schatten, keine Gasscheibe."));
  bhFallbackOpen(o);bhGet("b3x").focus({preventScroll:true});
+ // Die 2D-Ansicht bleibt sichtbar und bedienbar, bis WebGL wirklich zeichnet.
+ if(BH3.st===-1)bhSay("WebGL ist hier nicht verfügbar. Das schematische Modell bleibt aktiv.");
+ else bhToggleRay();
 }
 function bh3Size(){const R=BH3.R;R.setPixelRatio(BH3.fdpr);R.setSize(innerWidth,innerHeight,false);BH3.cam.aspect=innerWidth/innerHeight;BH3.cam.updateProjectionMatrix();BH3.fpx=innerHeight*BH3.fdpr*.5/Math.tan(BH3.cam.fov*Math.PI/360)}
 function bhApplyCamera(){
@@ -612,7 +619,7 @@ b3El.querySelectorAll("[data-cam]").forEach(b=>b.onclick=()=>bhAction(b.dataset.
 const BH_KEYS={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down","+":"in","=":"in","-":"out",Home:"reset","0":"reset"};
 addEventListener("keydown",e=>{if(!BH3.full||e.altKey||e.ctrlKey||e.metaKey)return;
  if(e.key==="Tab"){
-   const buttons=[...b3El.querySelectorAll("button:not(:disabled)")],first=buttons[0],last=buttons.at(-1),cur=document.activeElement;
+   const buttons=[...b3El.querySelectorAll("button:not(:disabled)")],first=buttons[0],last=buttons[buttons.length-1],cur=document.activeElement;
    if(!b3El.contains(cur)||e.shiftKey&&cur===first||!e.shiftKey&&cur===last){e.preventDefault();(e.shiftKey?last:first)?.focus()}
    return;
  }
