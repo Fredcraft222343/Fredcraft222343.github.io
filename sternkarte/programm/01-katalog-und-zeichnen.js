@@ -131,35 +131,55 @@ function artGeometry(c){
  if(conArtGeometry.has(c))return conArtGeometry.get(c);
  const ra=c.p[0]*15*D,dec=c.p[1]*D;
  const north=[-Math.sin(dec)*Math.cos(ra),-Math.sin(dec)*Math.sin(ra),Math.cos(dec)];
- let span=0;
+ const right=[Math.sin(ra),-Math.cos(ra),0];
+ const dot=(v,w)=>v[0]*w[0]+v[1]*w[1]+v[2]*w[2];
+ let x1=Infinity,x2=-Infinity,y1=Infinity,y2=-Infinity;
  for(const g of c.lv)for(const v of g){
-  const dot=Math.max(-.99,Math.min(1,c.pv[0]*v[0]+c.pv[1]*v[1]+c.pv[2]*v[2]));
-  span=Math.max(span,2*Math.sqrt((1-dot)/(1+dot)));
+   const f=2/Math.max(.7,1+dot(v,c.pv)),x=dot(v,right)*f,y=dot(v,north)*f;
+   x1=Math.min(x1,x);x2=Math.max(x2,x);y1=Math.min(y1,y);y2=Math.max(y2,y);
  }
- const geo={north,span};conArtGeometry.set(c,geo);return geo;
+ const w=x2-x1,h=y2-y1;
+ const geo={north,dx:(x1+x2)/2,dy:(y1+y2)/2,diam:Math.max(w,h)*.82+Math.min(w,h)*.33};
+ conArtGeometry.set(c,geo);return geo;
 }
 function artProjection(c,v){
  const geo=artGeometry(c),n=ap(M,geo.north),z=1+v[2];
- // Stereographic differential: transform celestial north with the stars, without
- // extracting an angle or choosing a different pair of stars at the screen edge.
  const x=n[0]*z-v[0]*n[2],y=v[1]*n[2]-n[1]*z;
- const len=Math.hypot(x,y);
- return {nx:x/len,ny:y/len,span:geo.span*2*SC/z};
+ const len=Math.hypot(x,y),scale=2*SC/z,nx=x/len,ny=y/len;
+ return {nx,ny,size:geo.diam*scale,dx:(-ny*geo.dx+nx*geo.dy)*scale,dy:(nx*geo.dx+ny*geo.dy)*scale};
+}
+function artLayout(candidates,fov,w,h,highlighted){
+ const compact=Math.min(w,h)<600,wide=fov>100,limit=highlighted?1:wide?(compact?3:6):(compact?5:9);
+ const result=[];
+ candidates.sort((a,b)=>a.priority-b.priority);
+ for(const x of candidates){
+   if(result.length>=limit)break;
+   const nearEdge=x.x<0||x.x>w||x.y<0||x.y>h;
+   if(!highlighted&&nearEdge&&wide)continue;
+   if(!highlighted&&result.some(y=>Math.hypot(x.x-y.x,x.y-y.y)<.41*(x.size+y.size)))continue;
+   result.push(x);
+ }
+ return result;
 }
 function drawConArt(){
  if(!artOn)return;
- const hc=st.hl==="con",drawn=new Set();
+ const hc=st.hl==="con",drawn=new Set(),candidates=[];
  for(const c of CONSD.c){
   if(drawn.has(c.id)||!SKY_ART_IDS.has(c.id)||hc&&c.n!==st.hlCon||st.real&&altaz(c.pv)[0]<0)continue;
   drawn.add(c.id);
   const v=ap(M,c.pv),p=pj(v);if(!p||p[2]<.13)continue;
-  const {nx,ny,span}=artProjection(c,v);
-  const size=span*1.72;if(!Number.isFinite(size)||size<=0)continue;
+  const {nx,ny,size,dx,dy}=artProjection(c,v),x=p[0]+dx,y=p[1]+dy;
+  if(![x,y,nx,ny,size].every(Number.isFinite)||size<=0)continue;
   const pad=size*Math.SQRT1_2;
-  if(p[0]<-pad||p[0]>W+pad||p[1]<-pad||p[1]>H+pad)continue;
+  if(x<-pad||x>W+pad||y<-pad||y>H+pad)continue;
   const im=artImage(c.id);if(!im.complete||!im.naturalWidth)continue;
-  cx.save();cx.globalAlpha=hc?.51:.40;
-  cx.transform(-ny,nx,-nx,-ny,p[0],p[1]);
+  candidates.push({nx,ny,size,x,y,im,priority:Math.hypot((p[0]-W*.5)/W,(p[1]-H*.5)/H)+(c.r-1)*.012});
+ }
+ for(const {nx,ny,size,x,y,im} of artLayout(candidates,st.fov,W,H,hc)){
+  const attenuation=hc?1:Math.max(.24,Math.min(1,Math.min(W,H)*1.6/size));
+  cx.save();cx.globalAlpha=(hc?.53:st.fov>100?.20:.30)*attenuation;
+  cx.imageSmoothingEnabled=true;
+  cx.transform(-ny,nx,-nx,-ny,x,y);
   cx.drawImage(im,-size/2,-size/2,size,size);cx.restore();
  }
 }
