@@ -78,7 +78,7 @@ for(const c of CONSD.c)for(const g of c.lv){let pr=null;for(const v of g){const 
 if(best)return best;let bs=null,sd=60;for(const b of BG){if(b[6]==null||b[6]<0)continue;const p=pj(ap(M,b));if(!p||p[2]<0)continue;const d=Math.hypot(p[0]-x,p[1]-y);if(d<sd){sd=d;bs=b}}return bs?CATCONS[bs[6]]:null}
 function openCon(id){if(!CONSD||!BG.length||BG[0][6]==null)return;const parts=CONSD.c.filter(c=>c.id===id);if(!parts.length)return;const ci=CATCONS.indexOf(id);
 const cand=BG.filter(b=>Number.isFinite(b[7])&&b[7]>0),nodes=[],idx=new Map();
-const addN=b=>{if(idx.has(b))return idx.get(b);const o=OBJ.find(z=>z.t=="star"&&v3.dot(z.v,b)>.99998);nodes.push({b,p:v3.mul([b[0],b[1],b[2]],b[7]),ly:b[7],mag:b[3],col:b[5],name:o?o.name:"",o});idx.set(b,nodes.length-1);return nodes.length-1};
+const addN=b=>{if(idx.has(b))return idx.get(b);const o=OBJ.find(z=>z.t=="star"&&v3.dot(z.v,b)>.99998);nodes.push({b,p:v3.mul([b[0],b[1],b[2]],b[7]),ly:b[7],mag:b[3],col:b[5],name:b[8]===21.2413&&b[9]===10.007&&b[3]===4.47?"Delta Equulei":o?o.name:"",o});idx.set(b,nodes.length-1);return nodes.length-1};
 const lines=[],edges=[],seen=new Set();
 for(const c of parts)for(const e of conSegments(c)){
  const ids=[e.u.join(","),e.v.join(",")].sort().join("|");if(seen.has(ids))continue;seen.add(ids);edges.push(e);
@@ -90,7 +90,7 @@ if(!nodes.length)return;CV.nodes=nodes;CV.lines=lines;
 let C=[0,0,0];nodes.forEach(n=>C=v3.add(C,n.p));C=v3.mul(C,1/nodes.length);CV.C=C;const u0=v3.norm(v3.mul(C,-1));CV.u0=u0;let up=v3.sub([0,0,1],v3.mul(u0,u0[2]));CV.up=v3.norm(Math.hypot(...up)<1e-6?[0,1,0]:up);
 const cdir=v3.norm(C);let amax=.05;nodes.forEach(n=>{amax=Math.max(amax,Math.acos(Math.min(1,v3.dot(v3.norm(n.p),cdir))))});CV.amax=amax;CV.d0=Math.hypot(...C);let dex=1;nodes.forEach(n=>dex=Math.max(dex,Math.hypot(...v3.sub(n.p,C))));CV.dex=dex;CV.R0=Math.max(CV.d0,dex*2.6);CV.dist=CV.R0;CV.Ff=0;CV.zoom=1;CV.yaw=0;CV.pitch=0;CV.vy=CV.vp=0;CV.auto=false;CV.ty=null;cvAutoBtn();
 document.getElementById("cvT").textContent=parts[0].n;const lys=nodes.map(n=>n.ly).filter(x=>x>0),mn=Math.min(...lys),mx=Math.max(...lys);
-document.getElementById("cvP").textContent=`${parts[0].la} · ${nodes.length} Sterne · ${fly(mn)} bis ${fly(mx)} entfernt. Von der Erde aus wirken die Sterne wie eine Figur – dreh die Ansicht, und du siehst, wie unterschiedlich weit sie wirklich weg sind.`;
+document.getElementById("cvP").textContent=`${parts[0].la} · ${nodes.length} räumlich dargestellte Sterne · ${fly(mn)} bis ${fly(mx)} entfernt. Von der Erde aus wirken die Sterne wie eine Figur – dreh die Ansicht, und du siehst, wie unterschiedlich weit sie wirklich weg sind.`;
 document.getElementById("cvL").replaceChildren(...nodes.filter(n=>n.name||n.mag<3.5).sort((a,b)=>a.ly-b.ly).slice(0,24).map(n=>{const b=document.createElement("button"),l=document.createElement("span"),sm=document.createElement("small"),d=document.createElement("span");d.className="dot";d.style.background=`rgb(${n.col})`;l.append(d,n.name||`Stern (${nf(n.mag,1)} mag)`);sm.textContent=fly(n.ly);b.append(l,sm);b.onclick=()=>{if(n.o){closeCon();select(n.o)}};return b}));
 closePanels();CV.sel=[];cvSelUpd();cvFacts(parts,nodes);artCurrent=id;artSync();cvEl.hidden=false}
 

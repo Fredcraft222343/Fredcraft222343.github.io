@@ -1,10 +1,15 @@
 const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 function cvFacts(parts,nodes){const c=parts[0],ra=c.p[0],dec=c.p[1],mi=Math.round(((ra+2)/2)%12),mo=MON[(8+mi)%12],alt=90-Math.abs(st.lat-dec),circ=st.lat>=0?dec>90-st.lat:dec<-90-st.lat;
 const vis=alt<=0?`von ${locName} aus nie zu sehen`:circ?`von ${locName} aus das ganze Jahr (geht nie unter)`:`von ${locName} aus bis ${nf(alt)}° hoch`;
-const br=nodes.filter(n=>n.name).sort((a,b)=>a.mag-b.mag)[0];const lys=nodes.map(n=>n.ly).filter(x=>x>0);
-const rows=[["Lateinisch",c.la],["Abkürzung",c.id],["Hellster Stern",br?`${br.name} (${nf(br.mag,1)} mag)`:"–"],["Am besten zu sehen",`${mo}, abends`],["Sichtbarkeit",vis],["Entfernungen",`${fly(Math.min(...lys))} bis ${fly(Math.max(...lys))}`]];
-const f=CFACT[c.id];
-document.getElementById("cvF").innerHTML=`<h3>Daten & Fakten</h3><dl>${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>${f?`<ul>${f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="nt" style="margin:0">Die Sterne eines Sternbilds wirken nah beieinander, sind aber oft Hunderte Lichtjahre voneinander entfernt – dreh die Ansicht und sieh selbst.</p>`}`}
+const br=CON_BRIGHTEST[c.id],lys=nodes.map(n=>n.ly).filter(x=>x>0),meta=CON_NOTES_META[c.id];
+const figureNodes=new Set(parts.flatMap(p=>p.l.flatMap(line=>line.map(point=>point.join(","))))).size;
+const rows=[["Lateinisch",c.la],["Abkürzung",c.id],["Hellster Stern im Katalog",br?`${br[0]} (${nf(br[1],2)} mag)`:"–"]];
+if(alt>0)rows.push(["Günstiger Abendmonat",mo+" (ungefähr)"]);
+rows.push(["Sichtbarkeit der Sternbildmitte",vis],["Sterne im hier gezeichneten Linienbild",String(figureNodes)],["Entfernungen der 3D-Auswahl",`${fly(Math.min(...lys))} bis ${fly(Math.max(...lys))}`]);
+if(meta)rows.push(["Flächenrang",`${meta[0]} von 88 (1 = größtes)`],["Historisch belegt","Teil der 48 Sternbilder bei Ptolemäus"],["Nachbarn mit gemeinsamer Grenze",`${meta[1].length}: ${meta[1].map(conName).join(", ")}`]);
+const f=[...(CFACT[c.id]||[]),...(CON_NOTES_EXTRA[c.id]||[])];
+const refs=meta||br?`<p class="nt">${br?`<a href="https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+${br[2]}" target="_blank" rel="noopener noreferrer">Stern im CDS/SIMBAD</a>`:""}${meta?` · <a href="https://cdsarc.cds.unistra.fr/vizier/VizieR/constellations.htx" target="_blank" rel="noopener noreferrer">Sternbildgrenzen</a> · <a href="https://assets.press.princeton.edu/chapters/i11144.pdf#page=2" target="_blank" rel="noopener noreferrer">Flächenrang</a>`:""}</p>`:"";
+document.getElementById("cvF").innerHTML=`<h3>Daten & Fakten</h3><dl>${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>${f.length?`<ul>${f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="nt" style="margin:0">Die Sterne eines Sternbilds wirken nah beieinander, sind aber oft Hunderte Lichtjahre voneinander entfernt.</p>`}${refs}`}
 function cvSelUpd(){const box=document.getElementById("cvSel"),S=CV.sel||[];if(!S.length){box.hidden=true;return}box.hidden=false;
 if(S.length==1){const n=S[0];box.innerHTML=`<canvas width="128" height="128"></canvas><div><b>${esc(n.name||"Stern ohne Eigennamen")}</b><div>${esc(fly(n.ly))} von der Erde · ${esc(nf(n.mag,1))} mag</div><div class="mut">Tippe einen zweiten Stern an, um den Abstand zu messen.</div><div class="act">${n.o?'<button class="chip" data-a="sky">Am Himmel zeigen</button>':""}</div></div><button class="cvx" aria-label="Auswahl schließen">×</button>`;
 const g=box.querySelector("canvas").getContext("2d");starBall(g,`#${n.col.split(",").map(v=>(+v).toString(16).padStart(2,"0")).join("")}`,64,64,26)}
@@ -25,6 +30,8 @@ function cvRenderPairs(edges,idx,nodes){
    name.textContent=label(e.a,e.u)+" / "+label(e.b,e.v);distance.textContent=conDistText(e.d);
    li.append(name,distance);return li});
  if(!rows.length){const li=document.createElement("li");li.textContent="Für dieses Sternbild sind keine Verbindungslinien hinterlegt.";rows.push(li)}
+ const missing=edges.filter(e=>e.d==null).length;
+ if(missing){const note=document.createElement("li");note.textContent=`${missing} ohne sichere räumliche Distanz: Die Linien bleiben auf der Himmelskarte sichtbar.`;rows.unshift(note)}
  list.replaceChildren(...rows);
 }
 document.getElementById("cvEdgeToggle").onclick=function(){CV.edgeLabels=!CV.edgeLabels;this.classList.toggle("on",CV.edgeLabels);this.setAttribute("aria-pressed",String(CV.edgeLabels))};

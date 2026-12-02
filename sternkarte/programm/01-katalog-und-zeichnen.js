@@ -43,7 +43,8 @@ function pj(p){if(p[2]<-.75)return null;const k=2/(1+p[2]);return[CX+p[0]*k*SC,C
 const altaz=v=>{const e=ap(A,v);return[Math.asin(Math.max(-1,Math.min(1,e[2])))/D,(Math.atan2(e[0],e[1])/D+360)%360]};
 
 /* ---------- Hervorheben ---------- */
-const HL={bright:["Hellste Sterne",o=>o.t=="star"&&o.mag<1.5],near:["Nahe Sterne (< 50 Lj)",o=>o.t=="sun"||(o.t=="star"&&o.dist>0&&o.dist<50)],giant:["Riesensterne (> 100 × Sonne)",o=>o.t=="star"&&o.rad>=100],sys:["Mit Planeten",o=>!!(SYS[o.name]&&SYS[o.name].b.length)],bh:["Schwarze Löcher",o=>o.t=="bh"],qso:["Quasare",o=>o.t=="qso"],con:["Sternbild",o=>!!o.con&&o.con.startsWith(st.hlCon)]};
+const hasConfirmedPlanet=o=>SYS[o.name]?.b.some(b=>b[6]==="p")??false;
+const HL={bright:["Hellste Sterne",o=>o.t=="star"&&o.mag<1.5],near:["Nahe Sterne (< 50 Lj)",o=>o.t=="sun"||(o.t=="star"&&o.dist>0&&o.dist<50)],giant:["Riesensterne (> 100 × Sonne)",o=>o.t=="star"&&o.rad>=100],sys:["Mit Planeten",hasConfirmedPlanet],bh:["Schwarze Löcher",o=>o.t=="bh"],qso:["Quasare",o=>o.t=="qso"],con:["Sternbild",o=>!!o.con&&o.con.startsWith(st.hlCon)]};
 st.hl=null;st.hlCon="";
 const hlM=o=>!st.hl||HL[st.hl][1](o);
 
@@ -62,7 +63,11 @@ fillConNames()}
 function fillConNames(){if(!CONSD)return;for(const o of OBJ)if(o.conId&&!o.con)o.con=conName(o.conId)}
 let CONSD=null;
 const conEndpointCache=new WeakMap(),conSegmentCache=new WeakMap();
-function conCatalogStar(v){
+function conCatalogStar(v,id){
+ if(id==="Equ"&&v.every((x,i)=>Math.abs(x-vec(21.2413,10.007)[i])<1e-10)){
+   const delta=BG.find(b=>b[8]===21.2413&&b[9]===10.007&&b[3]===4.47&&b[7]===60);
+   if(delta)return delta;
+ }
  if(!BG.length||BG[0][7]==null)return null;
  if(conEndpointCache.has(v))return conEndpointCache.get(v);
  // Match on the sky first, independently of whether that catalogue star has a distance.
@@ -81,7 +86,7 @@ function conSegments(c){
  if(conSegmentCache.has(c))return conSegmentCache.get(c);
  const rows=[];
  for(const g of c.lv)for(let i=1;i<g.length;i++){
-   const a=conCatalogStar(g[i-1]),b=conCatalogStar(g[i]);
+   const a=conCatalogStar(g[i-1],c.id),b=conCatalogStar(g[i],c.id);
    if(a&&a===b)continue;rows.push({u:g[i-1],v:g[i],a,b,d:conPairDistance(a,b)});
  }
  conSegmentCache.set(c,rows);return rows;
