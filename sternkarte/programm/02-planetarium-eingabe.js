@@ -548,7 +548,12 @@ st.az=(Math.atan2(x,-y)/D+360)%360;st.alt=Math.max(-10,Math.min(89.5,90-Math.hyp
 const $=id=>document.getElementById(id);
 const panels=[...document.querySelectorAll(".panel")];
 const panelButtons=[...document.querySelectorAll("button[data-p]")];
-const panelParents={"p-loc":"p-time","p-hl":"p-layers","p-legend":"p-layers"};
+/* Hauptfenster hängen an einem Knopf der Leisten. Unterseiten haben ein Zuhause,
+   merken sich aber, aus welchem Fenster sie geöffnet wurden, damit „Zurück“ dorthin führt. */
+const PANEL_ROOTS=new Set(["p-search","p-time","p-layers","p-menu","p-settings"]);
+const PANEL_HOME={"p-hl":"p-layers","p-legend":"p-layers","p-design":"p-layers","p-tonight":"p-menu","p-wissen":"p-menu","p-planeten":"p-wissen","p-about":"p-settings","p-keys":"p-settings"};
+const PANEL_SHORT={"p-layers":"Ansicht","p-menu":"Entdecken","p-settings":"Einstellungen","p-time":"Zeit & Ort","p-wissen":"Weltraumwissen","p-legend":"Legende","p-hl":"Hervorheben"};
+const panelParent={...PANEL_HOME};
 let lastPanelTrigger=null;
 for(const panel of panels){
  const title=panel.querySelector("h2");if(!title)continue;
@@ -561,9 +566,22 @@ for(const panel of panels){
  close.innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>';
  const back=panel.querySelector(".back");
  panel.prepend(head);head.append(group,close);
- if(back&&back.id!=="legendClose")group.append(back);
- group.append(title);if(back&&back.id==="legendClose")back.hidden=true;
+ if(back)group.append(back);
+ group.append(title);
  close.onclick=()=>closePanels(true);
+}
+function panelRoot(id){const seen=new Set();while(!PANEL_ROOTS.has(id)&&panelParent[id]&&!seen.has(id)){seen.add(id);id=panelParent[id]}return id}
+function syncPanelBack(id){
+ const back=$(id)?.querySelector(".ui-panel-head .back"),parent=panelParent[id];
+ if(!back||!parent)return;
+ back.dataset.go=parent;
+ back.textContent="‹ "+(PANEL_SHORT[parent]||$(parent)?.querySelector("h2")?.textContent||"Zurück");
+}
+function scrollPanelTo(p,el){
+ if(!p||!el)return;
+ const head=p.querySelector(".ui-panel-head");
+ p.scrollTop+=el.getBoundingClientRect().top-p.getBoundingClientRect().top-(head?head.offsetHeight:0)-8;
+ el.querySelector("h3[tabindex],h2")?.focus({preventScroll:true});
 }
 function closePanels(restore=false){
  if(!panels.some(p=>!p.hidden))return;
@@ -573,22 +591,34 @@ function closePanels(restore=false){
 }
 function openPanel(id,trigger){
  const p=$(id);if(!p)return;
- const root=panelParents[id]||(["p-search","p-time","p-layers"].includes(id)?id:"p-menu");
+ const from=trigger?.closest?.(".panel");
+ if(!PANEL_ROOTS.has(id)&&!trigger?.classList.contains("back"))panelParent[id]=from&&from.id!==id?from.id:PANEL_HOME[id];
+ syncPanelBack(id);
+ const root=panelRoot(id);
  const wasOpen=panels.some(v=>!v.hidden);
- if(trigger&&trigger.matches("[data-p]")&&!trigger.closest(".panel"))lastPanelTrigger=trigger;
+ if(trigger&&trigger.matches("[data-p]")&&!from)lastPanelTrigger=trigger;
  else if(!wasOpen||root==="p-search")lastPanelTrigger=panelButtons.find(b=>b.dataset.p===root&&!b.closest(".panel"))||null;
  closePanels();p.hidden=false;p.scrollTop=0;document.body.classList.add("ui-panel-open");
+ p.classList.toggle("ui-anchor-top",root==="p-settings");
  for(const b of panelButtons){const active=b.dataset.p===id;b.classList.toggle("on",b.dataset.p===root||active);b.setAttribute("aria-expanded",String(active))}
- if(id==="p-search"){renderQ();if(!matchMedia("(pointer: coarse)").matches)q.focus()}
- else p.querySelector("h2")?.focus({preventScroll:true});
+ // Ansicht zeigt die Einstellungen der Szene, die gerade zu sehen ist; „Zurück“ behält die gewählte Seite.
+ if(id==="p-layers"){const scope=trigger?.dataset.scope||(from?null:document.body.classList.contains("solar")?"solar":"sky");if(scope)setViewScope(scope);else syncScopeHint()}
  if(id==="p-planeten")planetAtlas();
  if(id==="p-design")designUI();
- if(id==="p-time"){ $("mloc").textContent=locName;syncDt();setTT(st.simT-Date.now())}
+ if(id==="p-time"){syncDt();setTT(st.simT-Date.now())}
  if(id==="p-tonight")renderTonight();
+ const section=trigger?.dataset.section?$(trigger.dataset.section):null;
+ if(id==="p-search"){renderQ();if(!matchMedia("(pointer: coarse)").matches)q.focus()}
+ else if(section&&p.contains(section))scrollPanelTo(p,section);
+ else p.querySelector("h2")?.focus({preventScroll:true});
 }
-for(const b of panelButtons)b.onclick=()=>{$(b.dataset.p).hidden?openPanel(b.dataset.p,b):closePanels(true)};
+for(const b of panelButtons)b.onclick=()=>{
+ const p=$(b.dataset.p);
+ if(p.hidden)openPanel(b.dataset.p,b);
+ else if(b.dataset.section)scrollPanelTo(p,$(b.dataset.section));
+ else closePanels(true);
+};
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)openPanel(g.dataset.go,g)});
-$("legendClose").onclick=()=>closePanels(true);
 addEventListener("keydown",e=>{
  if(e.key==="Escape"&&panels.some(p=>!p.hidden)){e.preventDefault();e.stopImmediatePropagation();closePanels(true)}
  else if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(e.target.closest?.("input,textarea,select,[contenteditable=true]"))&&mainCameraActive()){e.preventDefault();openPanel("p-search",$("searchBtn"))}
@@ -653,6 +683,25 @@ $("pollution").oninput=e=>{
  const text=["Dunkler Landhimmel","Stadt","Helle Stadt","Innenstadt"][st.pollution];
  $("pollLabel").textContent=text;e.target.setAttribute("aria-valuetext",text);
 };
+/* Ansicht: eine Seite pro Szene. Beim Öffnen über die Leiste wird die Szene gewählt, die gerade zu sehen ist. */
+const viewScopeTabs=[$("scopeSky"),$("scopeSolar")];let viewScope="sky";
+function syncScopeHint(){
+ const solarNow=document.body.classList.contains("solar");
+ $("viewScopeHint").textContent=viewScope==="solar"
+  ?(solarNow?"So wird das Sonnensystem dargestellt. Kamera und Draufsicht findest du direkt auf der Karte.":"Diese Einstellungen wirken, sobald du ins Sonnensystem wechselst.")
+  :(solarNow?"Diese Einstellungen wirken am Sternenhimmel. Du bist gerade im Sonnensystem.":"Wähle, wie der Himmel dargestellt wird und was die Karte einblendet.");
+}
+function setViewScope(scope,moveFocus=false){
+ viewScope=scope==="solar"?"solar":"sky";
+ for(const t of viewScopeTabs){const on=(t.id==="scopeSolar")===(viewScope==="solar");t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1;t.classList.toggle("on",on);if(on&&moveFocus)t.focus()}
+ $("viewSky").hidden=viewScope!=="sky";$("viewSolar").hidden=viewScope!=="solar";
+ syncScopeHint();
+}
+for(const t of viewScopeTabs){
+ t.onclick=()=>setViewScope(t.id==="scopeSolar"?"solar":"sky");
+ t.onkeydown=e=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;e.preventDefault();setViewScope(e.key==="Home"?"sky":e.key==="End"?"solar":viewScope==="sky"?"solar":"sky",true)};
+}
+setViewScope("sky");
 const mmTog=$("mmTog");const mmUpd=()=>mmTog.setAttribute("aria-checked",mmOn?"true":"false");mmUpd();
 mmTog.onclick=()=>{mmOn=!mmOn;mmUpd();try{localStorage.setItem("sky-mm",mmOn?"1":"0")}catch(e){}};
 /* Hervorheben-Menü */
@@ -699,7 +748,7 @@ tt.oninput=()=>{const o=offOf(+tt.value);setSim(Date.now()+o,0);syncSpeeds();syn
 /* Ort */
 const pre=$("preset"),la=$("lat"),lo=$("lon");
 pre.innerHTML=`<option value="">Ort wählen …</option>`+PLACES.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join("");
-function setLoc(a,b,name){st.lat=a;st.lon=b;la.value=a;lo.value=b;locName=name||`${nf(a,2)}°, ${nf(b,2)}°`;try{localStorage.setItem("sky-loc",JSON.stringify([a,b]))}catch(e){}}
+function setLoc(a,b,name){st.lat=a;st.lon=b;la.value=a;lo.value=b;locName=name||`${nf(a,2)}°, ${nf(b,2)}°`;$("mloc").textContent="· "+locName;const placeIndex=PLACES.findIndex(p=>p[1]==a&&p[2]==b);pre.value=placeIndex<0?"":String(placeIndex);try{localStorage.setItem("sky-loc",JSON.stringify([a,b]))}catch(e){}}
 let locName="";const known=PLACES.find(p=>p[1]==st.lat&&p[2]==st.lon);setLoc(st.lat,st.lon,known?known[0]:"");
 pre.onchange=()=>{const p=pre.value===""?null:PLACES[+pre.value];if(p)setLoc(p[1],p[2],p[0])};
 la.onchange=lo.onchange=()=>{if(!la.value.trim()||!lo.value.trim()){la.value=st.lat;lo.value=st.lon;return}const a=+la.value,b=+lo.value;if(a>=-90&&a<=90&&b>=-180&&b<=180){pre.value="";setLoc(a,b)}else{la.value=st.lat;lo.value=st.lon}};
@@ -786,11 +835,13 @@ const TOUR=[["Willkommen","Du startest im Sonnensystem – mit den echten Planet
 ["Objekte antippen","Tippe einen Stern, ein Schwarzes Loch (Ring) oder einen Quasar (Kreuz) an: Die Ansicht fliegt hin und unten erscheint die Infokarte. Nach oben wischen zeigt alle Details.",null],
 ["Sternbilder","Tippe auf die Linien oder in das Feld eines Sternbilds: Es öffnet sich räumlich, und du kannst es drehen und sehen, wie weit seine Sterne wirklich entfernt sind.",null],
 ["Planetensysteme","Sterne mit gestricheltem Ring haben Planeten oder Begleiter. Zoome weiter hinein, um die Bahnen zu sehen – ein Tipp auf einen Planeten zeigt ihn groß mit allen Daten.",null],
-["Zurück ins Sonnensystem","Dieser Knopf bringt dich von überall wieder ins Sonnensystem.","#home"],
-["Minikarte","Zeigt von oben, wohin du gerade schaust. Antippen dreht den Blick dorthin. Ein- und ausschalten kannst du sie unter Ansicht → Orientierung.","#mm"],
-["Suche","Finde jedes Objekt per Name oder Kategorie.",'[data-p="p-search"]'],
-["Zeit und Ansicht","Unter Zeit findest du Zeitreise und Beobachtungsort. Unter Ansicht findest du Ebenen, Hervorheben und die Legende.","#tabTime"],
-["Entdecken","Hier findest du die Astrokarte der Quasare, Milchstraße, das Physik-Labor und weitere Ansichten.","#tabExplore"]];
+["Himmel und Sonnensystem","Diese beiden Knöpfe wechseln jederzeit zwischen dem Sonnensystem und dem Sternenhimmel über deinem Ort.","#home"],
+["Minikarte","Zeigt von oben, wohin du gerade schaust. Antippen dreht den Blick dorthin. Ein- und ausschalten kannst du sie unter Ansicht → Sternenhimmel → Orientierung.","#mm"],
+["Suche","Finde jedes Objekt per Name oder Kategorie.","#searchBtn"],
+["Zeit & Ort","Zeitraffer, Zeitreise, Datum und deinen Beobachtungsort stellst du hier ein – oder mit einem Tipp auf Uhrzeit oder Ort oben.","#tabTime"],
+["Ansicht","Zeigt die Einstellungen für das, was du gerade siehst: am Himmel Ebenen, Hervorheben und Legende, im Sonnensystem Maßstab, Gürtel und Planeten-Designs.","#tabView"],
+["Entdecken","Weitere Ansichten wie Astrokarte, Milchstraße, Größenvergleich, 3D-Modelle und Physik-Labor – dazu Beobachtungstipps und Weltraumwissen.","#tabExplore"],
+["Einstellungen & Hilfe","Hinter dem Zahnrad findest du Musik, diese Anleitung, die Legende, Tastenkürzel und die Quellen.","#settingsBtn"]];
 const tourEl=$("tour"),tring=$("tring"),tcard=$("tcard");let tourI=-1;
 function tourShow(){const s=TOUR[tourI];$("tst").textContent=`Schritt ${tourI+1} von ${TOUR.length}`;$("tti").textContent=s[0];$("ttx").textContent=s[1];$("tnext").textContent=tourI==TOUR.length-1?"Los geht’s":"Weiter";
 const el=s[2]&&document.querySelector(s[2]),ok=el&&el.getClientRects().length&&getComputedStyle(el).display!="none";tourEl.classList.toggle("noring",!ok);

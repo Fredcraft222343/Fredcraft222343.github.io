@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sternhimmel live – Planetarium</title>
 <!-- Lokale Systemschriften: die Sternkarte funktioniert auch ohne Netzwerk. -->
-<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=ui-view1">
+<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=ui-ia2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -25,7 +25,6 @@
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.8" cy="7" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.8" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.8" cy="17" r="1.1" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-top" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></symbol>
-<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
 <symbol id="i-quasar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/><path d="M6.3 6.3l1.6 1.6M16.1 16.1l1.6 1.6M6.3 17.7l1.6-1.6M16.1 7.9l1.6-1.6" opacity=".55"/></symbol>
 <symbol id="i-galaxy" viewBox="0 0 24 24"><path d="M12 12.6c1.2 0 1.8-1.4.9-2.3-1.2-1.2-3.5-.4-3.7 1.6-.3 2.6 2.6 4.4 5.2 3.6 3.4-1 4.4-5.2 2.3-7.9C14.6 4.8 9.4 4.6 6.6 7.6c-3 3.2-2.2 8.6 1.6 11"/></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.2 6.2 0 0 0 10.1 10.1z"/></symbol>
@@ -39,6 +38,12 @@
 <symbol id="i-rew" viewBox="0 0 24 24"><path d="M11.5 6.5L4.5 12l7 5.5zM19.5 6.5l-7 5.5 7 5.5z" fill="currentColor"/></symbol>
 <symbol id="i-ff" viewBox="0 0 24 24"><path d="M12.5 6.5l7 5.5-7 5.5zM4.5 6.5l7 5.5-7 5.5z" fill="currentColor"/></symbol>
 <symbol id="i-legend" viewBox="0 0 24 24"><circle cx="6" cy="7" r="1.7"/><path d="M10.5 7h9M4.5 12h3M10.5 12h9M4.5 17.5l1.5-1.5 1.5 1.5M10.5 17h9"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M10.5 4.7L10.8 2.5H13.2L13.5 4.7L16.1 5.8L17.9 4.4L19.6 6.1L18.2 7.9L19.3 10.5L21.5 10.8V13.2L19.3 13.5L18.2 16.1L19.6 17.9L17.9 19.6L16.1 18.2L13.5 19.3L13.2 21.5H10.8L10.5 19.3L7.9 18.2L6.1 19.6L4.4 17.9L5.8 16.1L4.7 13.5L2.5 13.2V10.8L4.7 10.5L5.8 7.9L4.4 6.1L6.1 4.4L7.9 5.8Z"/><circle cx="12" cy="12" r="3.1"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V6.2l10-2.2v11.3"/><circle cx="6.6" cy="17.6" r="2.4"/><circle cx="16.6" cy="15.4" r="2.4"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.4"/><path d="M6.3 10h.01M9.7 10h.01M13.1 10h.01M16.5 10h.01M6.3 14h.01M17.7 14h.01M9.3 14h5.4"/></symbol>
+<symbol id="i-sat" viewBox="0 0 24 24"><rect x="9.4" y="9.4" width="5.2" height="5.2" rx="1" transform="rotate(45 12 12)"/><path d="M9.6 9.6L7.4 7.4M14.4 14.4l2.2 2.2"/><rect x="2.3" y="4.2" width="6.4" height="3.2" rx=".7" transform="rotate(45 5.5 5.8)"/><rect x="15.3" y="16.6" width="6.4" height="3.2" rx=".7" transform="rotate(45 18.5 18.2)"/></symbol>
+<symbol id="i-paint" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.1 0 1.8-.7 1.8-1.6 0-.5-.2-.9-.5-1.2a1.7 1.7 0 0 1 1.2-2.9h2a4 4 0 0 0 4-4c0-4.1-3.8-7.3-8.5-7.3z"/><circle cx="7.6" cy="11.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.2" cy="7.7" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-inner" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="9" stroke-dasharray="1.6 2.8" opacity=".6"/></symbol>
 </defs></svg>
 <canvas id="sky" aria-label="Interaktiver Sternhimmel"></canvas>
 <section id="skyFallback" aria-label="Statische Vorschau der Sternkarte"><article>
@@ -48,17 +53,18 @@
 </article></section>
 <header class="top">
   <h1>Sternhimmel live</h1>
-  <button type="button" class="status" id="statusBtn" data-p="p-time" aria-controls="p-time"  aria-expanded="false" title="Zeit und Beobachtungsort einstellen">
-    <span class="part tpart"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span id="clock"></span></span><span class="sep" aria-hidden="true"></span><span class="part lpart"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span id="locl"></span></span>
-  </button>
+  <div class="status" role="group" aria-label="Angezeigte Zeit und Beobachtungsort">
+    <button type="button" class="part tpart" id="statusBtn" data-p="p-time" aria-controls="p-time" aria-expanded="false" title="Zeit einstellen: Zeitraffer, Zeitreise, Datum"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span id="clock"></span></button><span class="sep" aria-hidden="true"></span><button type="button" class="part lpart" id="locBtn" data-p="p-time" data-section="timeLoc" aria-controls="p-time" aria-expanded="false" title="Beobachtungsort ändern"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span id="locl"></span></button>
+  </div>
   <button type="button" class="searchbtn" id="searchBtn" data-p="p-search" aria-controls="p-search"  aria-expanded="false" aria-keyshortcuts="/" aria-label="Objekt suchen" title="Objekt suchen (Taste /)">
     <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="sl">Objekt suchen …</span><kbd aria-hidden="true">/</kbd>
   </button>
+  <button type="button" class="iconbtn" id="settingsBtn" data-p="p-settings" aria-controls="p-settings" aria-expanded="false" aria-label="Einstellungen und Hilfe" title="Einstellungen und Hilfe: Musik, Anleitung, Tastenkürzel, Quellen"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button>
 </header>
 
 <aside id="info" hidden aria-label="Objektinformationen"></aside>
 <div id="viewStatus"></div>
-<div id="orbitControls" hidden role="toolbar" aria-label="Sonnensystem-Kamera"><button class="chip" id="orbitData">Objekte</button><button class="chip" id="orbitTop">Draufsicht</button><button type="button" class="chip" id="orbitReset">Kamera zurücksetzen</button><button type="button" class="chip" data-model="orbit">Satelliten</button><button type="button" class="chip" id="orbitMore" aria-controls="orbitPop" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span>Optionen</span></button><div id="orbitPop" class="ui-orbit-options" hidden><button class="chip on" id="orbitRotate" aria-pressed="true">Drehen</button><button class="chip" id="orbitTilt" aria-pressed="false">Höhe ×6</button><button class="chip" id="orbitInner">Innere Planeten</button><button class="chip on" id="orbitScale" aria-pressed="true">Kompakte Abstände</button><span class="orbitHint" id="orbitHint">Ziehen: 3D drehen · Zoom: Mausrad / zwei Finger<br>Abstände maßstäblich, Körper vergrößert.</span></div></div>
+<div id="orbitControls" hidden role="toolbar" aria-label="Kamera im Sonnensystem"><button type="button" class="chip" id="orbitData" aria-pressed="false" title="Steckbrief der Sonne mit allen Planeten, Zwergplaneten und Monden"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>Objekte</span></button><button type="button" class="chip" id="orbitTop" aria-pressed="false" title="Senkrecht auf die Bahnebene schauen"><svg class="ic" aria-hidden="true"><use href="#i-top"/></svg><span>Draufsicht</span></button><button type="button" class="chip" id="orbitInner" aria-pressed="false" title="Merkur bis Mars maßstäblich heranholen"><svg class="ic" aria-hidden="true"><use href="#i-inner"/></svg><span>Innere Planeten</span></button><button type="button" class="chip orbitResetChip" id="orbitReset" aria-label="Kamera zurücksetzen" title="Kamera zurücksetzen (Taste Pos1)"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg><span>Zurücksetzen</span></button></div>
 <div id="sysbar" hidden role="region" aria-label="Planeten und Bewegung">
   <div class="trow">
     <button type="button" class="tb" id="tBack" aria-label="Langsamer bzw. rückwärts" title="Langsamer bzw. rückwärts"><svg class="ic" aria-hidden="true"><use href="#i-rew"/></svg></button>
@@ -79,19 +85,18 @@
 </div>
 <div class="panel" id="p-menu" hidden>
   <h2>Entdecken</h2>
-  <div class="menu">
-    <button type="button" class="discover" id="openMap" aria-label="Astrokarte der Quasare"><svg class="ic" aria-hidden="true"><use href="#i-quasar"/></svg><span>Astrokarte<small>Die Erde im Netz der Quasare</small></span></button>
-    <button data-go="p-tonight"><span>Heute Nacht sehenswert</span><small>Was wann am höchsten steht</small></button>
-    <button id="openLab"><span>Physik-Labor · 6 Modi</span><small>Pulsare, Sternentwicklung, Planet X, Gravitationslinsen, Universum, Relativität</small></button><button id="openSize"><span>Größenvergleich</span><small>Größenleiter oder zwei Körper nebeneinander</small></button>
-    <button id="openGal"><span>Milchstraße von außen</span><small>Wo wir in unserer Galaxie stehen</small></button>
-    <button type="button" id="skyMusicToggle" aria-pressed="false"><span>Hintergrundmusik</span><small id="skyMusicStatus">Aus · Sternenruhe</small></button>
-    <div class="sky-music-volume"><label for="skyMusicVolume">Musiklautstärke <output id="skyMusicNumber">25 %</output></label><input id="skyMusicVolume" type="range" min="0" max="100" step="1" value="25"></div>
-    <button type="button" data-go="p-layers"><span>Ansicht</span><small>Sternbild-Bilder, Minikarte und weitere Einblendungen</small></button>
-    <button id="startTour"><span>Anleitung</span><small>Kurze Tour durch die Bedienung</small></button>
-    <button type="button" class="chip" data-model="orbit"><span>3D-Modelle: Satelliten und Sonne</span><small>Modelle drehen und Erdbahnen ansehen</small></button>
-    <button data-go="p-design"><span>Planeten-Designs</span><small>Eigene Oberflächen für das Sonnensystem</small></button>
-    <button data-go="p-wissen"><span>Weltraumwissen</span><small>Sterne, Schwarze Löcher, Quasare und mehr</small></button>
-    <button data-go="p-about"><span>Über diese Seite</span><small>Quellen und Hinweise</small></button>
+  <h3 class="navHead" id="navViewsTitle">Weitere Ansichten</h3>
+  <div class="navList" role="group" aria-labelledby="navViewsTitle">
+    <button type="button" id="openMap"><svg class="ic" aria-hidden="true"><use href="#i-quasar"/></svg><span><b>Astrokarte</b><small>Die Erde im Netz der Quasare und Schwarzen Löcher</small></span></button>
+    <button type="button" id="openGal"><svg class="ic" aria-hidden="true"><use href="#i-galaxy"/></svg><span><b>Milchstraße von außen</b><small>Wo wir in unserer Galaxie stehen</small></span></button>
+    <button type="button" id="openSize"><svg class="ic" aria-hidden="true"><use href="#i-size"/></svg><span><b>Größenvergleich</b><small>Größenleiter oder zwei Körper nebeneinander</small></span></button>
+    <button type="button" data-model="orbit"><svg class="ic" aria-hidden="true"><use href="#i-sat"/></svg><span><b>3D-Modelle</b><small>Satelliten um die Erde und die Sonne zum Drehen</small></span></button>
+    <button type="button" id="openLab"><svg class="ic" aria-hidden="true"><use href="#i-lab"/></svg><span><b>Physik-Labor</b><small>Sechs Experimente: Pulsare, Sternentwicklung, Planet X, Gravitationslinsen, Universum, Relativität</small></span></button>
+  </div>
+  <h3 class="navHead" id="navLearnTitle">Beobachten und Wissen</h3>
+  <div class="navList" role="group" aria-labelledby="navLearnTitle">
+    <button type="button" data-go="p-tonight"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><span><b>Heute Nacht sehenswert</b><small>Was wann am höchsten steht</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button type="button" data-go="p-wissen"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span><b>Weltraumwissen</b><small>Sterne, Schwarze Löcher, Quasare und Planeten-Steckbriefe</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
   </div>
 </div>
 <div class="panel" id="p-hl" hidden>
@@ -103,7 +108,7 @@
   <select id="hlCon"></select>
 </div>
 <div class="panel" id="p-about" hidden>
-  <button class="back" data-go="p-menu">‹ Entdecken</button>
+  <button type="button" class="back" data-go="p-settings">‹ Einstellungen</button>
   <h2>Über diese Seite</h2>
   <p class="nt" style="margin:0 0 8px">Katalogdaten aus der Originalversion (November 2026); nicht erneut vollständig verifiziert. Alle Werte sind gerundet. Unsichere oder modellabhängige Angaben sind Näherungen.</p>
   <div class="about">
@@ -116,58 +121,103 @@
 </div>
 <div class="panel" id="p-layers" hidden>
   <h2>Ansicht</h2>
-  <p class="nt viewIntro">Wähle, wie der Himmel dargestellt wird und was die Karte einblendet.</p>
-  <section class="viewCard viewModeCard" aria-labelledby="viewModeTitle">
-    <h3 id="viewModeTitle">Darstellung</h3>
-    <div class="viewModeSegment" role="group" aria-label="Darstellung">
-      <button type="button" class="on" id="atlasMode" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>Atlas</button>
-      <button type="button" id="realMode" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-sky"/></svg>Beobachtung</button>
-    </div>
-    <p class="nt viewModeHelp" id="viewModeHelp" aria-live="polite">Zeigt auch Objekte, die du mit bloßem Auge nicht sehen kannst.</p>
-    <div class="viewPollution" id="viewPollution" hidden>
-      <label for="pollution">Lichtverschmutzung <b id="pollLabel">Stadt</b></label>
-      <input id="pollution" type="range" min="0" max="3" step="1" value="1" aria-valuetext="Stadt">
-      <div class="viewRangeLabels" aria-hidden="true"><span>Landhimmel</span><span>Innenstadt</span></div>
-    </div>
-  </section>
-  <div class="viewJumps" aria-label="Hilfen zur Ansicht">
-    <button type="button" data-go="p-hl" aria-controls="p-hl"><svg class="ic" aria-hidden="true"><use href="#i-quasar"/></svg><span><b>Hervorheben</b><small id="mhl">Nur bestimmte Objekte farbig zeigen</small></span><svg class="ic viewNext" aria-hidden="true"><use href="#i-next"/></svg></button>
-    <button type="button" id="legendToggle" data-p="p-legend" aria-controls="p-legend" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-legend"/></svg><span><b>Legende</b><small>Symbole und Linien erklärt</small></span><svg class="ic viewNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+  <div class="viewScope" role="tablist" aria-label="Einstellungen für">
+    <button type="button" role="tab" id="scopeSky" aria-selected="true" aria-controls="viewSky"><svg class="ic" aria-hidden="true"><use href="#i-sky"/></svg>Sternenhimmel</button>
+    <button type="button" role="tab" id="scopeSolar" aria-selected="false" aria-controls="viewSolar" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg>Sonnensystem</button>
   </div>
-  <div id="layers" class="viewSections">
-    <section class="viewCard" aria-labelledby="viewObjectsTitle"><h3 id="viewObjectsTitle">Himmelsobjekte</h3><div class="viewToggles" data-layer-group="objects"></div></section>
-    <section class="viewCard" aria-labelledby="viewConstTitle"><h3 id="viewConstTitle">Sternbilder</h3>
-      <div class="viewToggles" data-layer-group="constellations"><button type="button" class="viewToggle" id="conArtMenu" aria-pressed="false"><span>Sternbild-Bilder<small>Gezeichnete Motive</small></span><i aria-hidden="true" class="viewSwitch"></i></button></div>
+  <p class="nt viewIntro" id="viewScopeHint" aria-live="polite"></p>
+  <div id="viewSky" role="tabpanel" aria-labelledby="scopeSky">
+    <section class="viewCard viewModeCard" aria-labelledby="viewModeTitle">
+      <h3 id="viewModeTitle">Darstellung</h3>
+      <div class="viewModeSegment" role="group" aria-label="Darstellung">
+        <button type="button" class="on" id="atlasMode" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>Atlas</button>
+        <button type="button" id="realMode" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-sky"/></svg>Beobachtung</button>
+      </div>
+      <p class="nt viewModeHelp" id="viewModeHelp" aria-live="polite">Zeigt auch Objekte, die du mit bloßem Auge nicht sehen kannst.</p>
+      <div class="viewPollution" id="viewPollution" hidden>
+        <label for="pollution">Lichtverschmutzung <b id="pollLabel">Stadt</b></label>
+        <input id="pollution" type="range" min="0" max="3" step="1" value="1" aria-valuetext="Stadt">
+        <div class="viewRangeLabels" aria-hidden="true"><span>Landhimmel</span><span>Innenstadt</span></div>
+      </div>
     </section>
-    <section class="viewCard" aria-labelledby="viewOrientTitle"><h3 id="viewOrientTitle">Orientierung</h3>
-      <div class="viewToggles" data-layer-group="orientation"><button type="button" class="viewToggle" id="mmTog" role="switch" aria-checked="true"><span>Minikarte</span><i aria-hidden="true" class="viewSwitch"></i></button></div>
-    </section>
-  </div>
-  <section class="viewCard" aria-labelledby="viewOrbitTitle">
-    <h3 id="viewOrbitTitle">Gürtel im Sonnensystem</h3>
-    <div class="viewToggles">
-      <button type="button" class="viewToggle on" data-belt="main" aria-pressed="true"><span>Asteroidengürtel</span><i aria-hidden="true" class="viewSwitch"></i></button>
-      <button type="button" class="viewToggle" data-belt="kuiper" aria-pressed="false"><span>Kuipergürtel</span><i aria-hidden="true" class="viewSwitch"></i></button>
-      <button type="button" class="viewToggle" data-belt="trojan" aria-pressed="false"><span>Jupiters Trojaner</span><i aria-hidden="true" class="viewSwitch"></i></button>
+    <div class="viewJumps" aria-label="Hilfen zur Ansicht">
+      <button type="button" data-go="p-hl" aria-controls="p-hl"><svg class="ic" aria-hidden="true"><use href="#i-quasar"/></svg><span><b>Hervorheben</b><small id="mhl">Nur bestimmte Objekte farbig zeigen</small></span><svg class="ic viewNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button type="button" data-go="p-legend" aria-controls="p-legend"><svg class="ic" aria-hidden="true"><use href="#i-legend"/></svg><span><b>Legende</b><small>Symbole und Linien erklärt</small></span><svg class="ic viewNext" aria-hidden="true"><use href="#i-next"/></svg></button>
     </div>
-    <p class="nt viewFootnote">Gürtel sind schematisch dargestellt. Die Bahnen der Zwergplaneten sind gestrichelt.</p>
-  </section>
+    <div id="layers" class="viewSections">
+      <section class="viewCard" aria-labelledby="viewObjectsTitle"><h3 id="viewObjectsTitle">Himmelsobjekte</h3><div class="viewToggles" data-layer-group="objects"></div></section>
+      <section class="viewCard" aria-labelledby="viewConstTitle"><h3 id="viewConstTitle">Sternbilder</h3>
+        <div class="viewToggles" data-layer-group="constellations"><button type="button" class="viewToggle" id="conArtMenu" aria-pressed="false"><span>Sternbild-Bilder<small>Gezeichnete Motive</small></span><i aria-hidden="true" class="viewSwitch"></i></button></div>
+      </section>
+      <section class="viewCard" aria-labelledby="viewOrientTitle"><h3 id="viewOrientTitle">Orientierung</h3>
+        <div class="viewToggles" data-layer-group="orientation"><button type="button" class="viewToggle" id="mmTog" role="switch" aria-checked="true"><span>Minikarte</span><i aria-hidden="true" class="viewSwitch"></i></button></div>
+      </section>
+    </div>
+  </div>
+  <div id="viewSolar" role="tabpanel" aria-labelledby="scopeSolar" hidden>
+    <section class="viewCard" aria-labelledby="viewScaleTitle">
+      <h3 id="viewScaleTitle">Maßstab</h3>
+      <div class="viewModeSegment" role="group" aria-label="Maßstab der Abstände">
+        <button type="button" data-orbit-scale="compact" aria-pressed="true">Kompakt</button>
+        <button type="button" data-orbit-scale="real" aria-pressed="false">Maßstäblich</button>
+      </div>
+      <p class="nt viewModeHelp" id="orbitScaleHelp" aria-live="polite">Abstände gestaucht, damit alle Planeten ins Bild passen.</p>
+    </section>
+    <section class="viewCard" aria-labelledby="viewSolarLookTitle">
+      <h3 id="viewSolarLookTitle">Darstellung</h3>
+      <div class="viewToggles">
+        <button type="button" class="viewToggle" id="orbitTilt" aria-pressed="false"><span>Bahnhöhen überhöhen<small>Neigungen 6× verstärkt</small></span><i aria-hidden="true" class="viewSwitch"></i></button>
+        <button type="button" class="viewToggle" id="sunFaceToggle" aria-pressed="true"><span>Sonne mit Gesicht<small>Aus: übliche Sonne</small></span><i aria-hidden="true" class="viewSwitch"></i></button>
+      </div>
+    </section>
+    <section class="viewCard" aria-labelledby="viewOrbitTitle">
+      <h3 id="viewOrbitTitle">Gürtel</h3>
+      <div class="viewToggles">
+        <button type="button" class="viewToggle on" data-belt="main" aria-pressed="true"><span>Asteroidengürtel</span><i aria-hidden="true" class="viewSwitch"></i></button>
+        <button type="button" class="viewToggle" data-belt="kuiper" aria-pressed="false"><span>Kuipergürtel</span><i aria-hidden="true" class="viewSwitch"></i></button>
+        <button type="button" class="viewToggle" data-belt="trojan" aria-pressed="false"><span>Jupiters Trojaner</span><i aria-hidden="true" class="viewSwitch"></i></button>
+      </div>
+      <p class="nt viewFootnote">Gürtel sind schematisch dargestellt. Die Bahnen der Zwergplaneten sind gestrichelt.</p>
+    </section>
+    <section class="viewCard" aria-labelledby="viewControlTitle">
+      <h3 id="viewControlTitle">Bedienung</h3>
+      <div class="viewToggles">
+        <button type="button" class="viewToggle" id="orbitRotate" aria-pressed="true"><span>Ziehen dreht in 3D<small>Aus: Ziehen verschiebt</small></span><i aria-hidden="true" class="viewSwitch"></i></button>
+      </div>
+      <p class="nt viewFootnote">Zoomen mit Mausrad, zwei Fingern oder + und −. Körper sind vergrößert dargestellt.</p>
+    </section>
+    <div class="viewJumps">
+      <button type="button" data-go="p-design" aria-controls="p-design"><svg class="ic" aria-hidden="true"><use href="#i-paint"/></svg><span><b>Planeten-Designs</b><small>Eigene Bilder als Oberfläche</small></span><svg class="ic viewNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+    </div>
+  </div>
 </div>
 <div class="panel" id="p-time" hidden>
-  <button class="back" data-go="p-menu">‹ Entdecken</button>
-  <h2>Zeitreise</h2>
+  <h2>Zeit &amp; Ort</h2>
   <div class="ui-now"><div><div class="nt">Angezeigter Zeitpunkt</div><div id="ttd"></div></div><button type="button" class="chip" id="liveBtn">Jetzt</button></div>
-  <div class="row ui-shortcuts"><button type="button" class="chip" data-go="p-loc" aria-controls="p-loc">Beobachtungsort <small id="mloc"></small></button></div>
-  <label class="f" for="tt">Schieben, um die Zeit zu verstellen: <b id="ttl" style="color:var(--ink)">jetzt</b></label>
-  <input type="range" id="tt" min="-100" max="100" step="0.25" value="0">
-  <div class="nt" style="display:flex;justify-content:space-between"><span id="spL">− 1 Jahr</span><span>jetzt</span><span id="spR">+ 1 Jahr</span></div>
-  <div class="row" id="spans"></div>
-  <canvas id="dn" aria-label="Tag und Nacht auf der Erde" style="width:100%;aspect-ratio:2/1;border-radius:10px;display:block;background:#0b1024"></canvas>
-  <p class="nt" style="margin:6px 0 0">Helle Seite = Tag, dunkle Seite = Nacht. Die Sonne markiert, wo sie gerade senkrecht steht; der Punkt ist dein Ort. Planeten, Sterne und die Erde in der Nahansicht folgen der eingestellten Zeit. Zeitanzeige in Gerätezeit; Planetenmodell 1800–2050.</p>
-  <label class="f" style="margin-top:12px">Zeitraffer</label>
-  <div class="row" id="speeds"></div>
-  <label class="f" for="dt">Genaues Datum</label>
-  <input type="datetime-local" id="dt" min="1800-01-01T00:00" max="2050-12-31T23:59" style="width:100%;min-height:44px;font-size:16px;background:#0b1024;border:1px solid var(--line);border-radius:12px;padding:0 12px">
+  <section class="timeSection" aria-labelledby="timeSpeedTitle">
+    <h3 id="timeSpeedTitle">Zeitraffer</h3>
+    <div class="row" id="speeds" role="group" aria-labelledby="timeSpeedTitle"></div>
+  </section>
+  <section class="timeSection" aria-labelledby="timeTravelTitle">
+    <h3 id="timeTravelTitle">Zeitreise</h3>
+    <label class="f" for="tt">Schieben, um die Zeit zu verstellen: <b id="ttl" style="color:var(--ink)">jetzt</b></label>
+    <input type="range" id="tt" min="-100" max="100" step="0.25" value="0">
+    <div class="nt" style="display:flex;justify-content:space-between"><span id="spL">− 1 Jahr</span><span>jetzt</span><span id="spR">+ 1 Jahr</span></div>
+    <div class="row" id="spans"></div>
+    <label class="f" for="dt">Genaues Datum</label>
+    <input type="datetime-local" id="dt" min="1800-01-01T00:00" max="2050-12-31T23:59" style="width:100%;min-height:44px;font-size:16px;background:#0b1024;border:1px solid var(--line);border-radius:12px;padding:0 12px">
+  </section>
+  <section class="timeSection" id="timeLoc" aria-labelledby="timeLocTitle">
+    <h3 id="timeLocTitle" tabindex="-1">Beobachtungsort <small id="mloc"></small></h3>
+    <label class="f" for="preset">Ort aus der Liste</label>
+    <select id="preset"></select>
+    <div class="row" style="flex-wrap:nowrap">
+      <div style="flex:1"><label class="f" for="lat">Breite (°)</label><input type="number" id="lat" step="0.01" min="-90" max="90"></div>
+      <div style="flex:1"><label class="f" for="lon">Länge (°)</label><input type="number" id="lon" step="0.01" min="-180" max="180"></div>
+    </div>
+    <canvas id="dn" aria-label="Tag und Nacht auf der Erde" style="width:100%;aspect-ratio:2/1;border-radius:10px;display:block;background:#0b1024;margin-top:10px"></canvas>
+    <p class="nt" style="margin:6px 0 0">Helle Seite = Tag, dunkle Seite = Nacht. Die Sonne markiert, wo sie gerade senkrecht steht; der Punkt ist dein Ort. Planeten, Sterne und die Erde in der Nahansicht folgen der eingestellten Zeit. Zeitanzeige in Gerätezeit; Planetenmodell 1800–2050.</p>
+  </section>
 </div>
 <div class="panel" id="p-tonight" hidden>
   <button class="back" data-go="p-menu">‹ Entdecken</button>
@@ -175,21 +225,12 @@
   <p class="nt" id="tnI" style="margin:0"></p>
   <div class="list" id="tnL"></div>
 </div>
-<div class="panel" id="p-loc" hidden>
-  <button class="back" data-go="p-time">‹ Zeit</button>
-  <h2>Beobachtungsort</h2>
-  <select id="preset"></select>
-  <div class="row" style="flex-wrap:nowrap">
-    <div style="flex:1"><label class="f" for="lat">Breite (°)</label><input type="number" id="lat" step="0.01" min="-90" max="90"></div>
-    <div style="flex:1"><label class="f" for="lon">Länge (°)</label><input type="number" id="lon" step="0.01" min="-180" max="180"></div>
-  </div>
-</div>
 
 <canvas id="mm" aria-label="Minikarte: Blickrichtung von oben, antippen zum Drehen"></canvas>
 <button class="float" id="sysBack" hidden>‹ System</button>
 <button class="float" id="hlChip" hidden aria-label="Hervorheben beenden"></button>
 <section class="panel" id="p-design" aria-labelledby="designTitle" hidden>
-  <button type="button" class="back" data-go="p-menu">‹ Entdecken</button>
+  <button type="button" class="back" data-go="p-layers">‹ Ansicht</button>
   <h2 id="designTitle" tabindex="-1">Planeten-Designs</h2>
   <p class="nt">Ein Bild wird um die vorhandene Kugel gelegt. Form, Bahnen und Größen bleiben unverändert.</p>
   <label class="f" for="designBody">Himmelskörper</label><select id="designBody"></select>
@@ -219,20 +260,61 @@
 <!-- WISSEN_6 -->
 </section>
 <section class="panel" id="p-legend" aria-labelledby="legendTitle" hidden>
-  <button type="button" class="back" data-go="p-layers">‹ Ansicht</button><button type="button" class="back lg-close" id="legendClose" hidden>Schließen</button>
+  <button type="button" class="back" data-go="p-layers">‹ Ansicht</button>
   <h2 id="legendTitle" tabindex="-1">Legende der Sternkarte</h2>
   <h3>Objekte</h3><ul class="lg-list"><li><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="7" cy="10" r="2" fill="#c6d9ff"/><circle cx="16" cy="10" r="4" fill="#ffe4ab"/></svg>Stern (hellere Sterne größer)</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="12" cy="10" r="6" fill="#ffe9a8"/></svg>Sonne</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="7" cy="10" r="4" fill="#df9975"/><circle cx="17" cy="10" r="4" fill="#dddfe6"/></svg>Planeten und Mond</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><ellipse cx="12" cy="10" rx="10" ry="3" fill="none" stroke="#ff8a4c" transform="rotate(-16 12 10)"/><circle cx="12" cy="10" r="5" fill="#080b15" stroke="#ff8a4c" stroke-width="1.5"/></svg>Schwarzes Loch</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M4 10H20M12 2V18" stroke="#5fe0ff" stroke-width="1.5"/><circle cx="12" cy="10" r="2" fill="#fff"/></svg>Quasar</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="12" cy="10" r="7" fill="none" stroke="#8ceaff" stroke-width="1.5" stroke-dasharray="4 3"/></svg>Ausgewähltes Objekt</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M4 10h14m-5-5 5 5-5 5" fill="none" stroke="#d8e6ff" stroke-width="1.8"/></svg>Auswahl liegt außerhalb des Bildes</li></ul>
   <h3>Linien und Flächen</h3><ul class="lg-list"><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22" stroke="#809ee3" stroke-width="2" /></svg>Sternbildlinien (Abstände optional)</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22" stroke="#899bce" stroke-width="2" stroke-dasharray="3 4"/></svg>Sternbildgrenzen</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22" stroke="#64c9ff" stroke-width="2" /></svg>Himmelsgradnetz (RA/Dek.)</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22" stroke="#8de4ad" stroke-width="2" /></svg>Horizontgradnetz (Höhe/Azimut)</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22" stroke="#9fb6da" stroke-width="2" /><rect x="2" y="12" width="20" height="5" fill="#050914"/></svg>Horizont und dunkler Boden</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M3 16L21 4" stroke="#a9b6e0" stroke-width="9" stroke-opacity=".18"/><path d="M4 15L20 5" stroke="#cad8ff" stroke-width="2" stroke-dasharray="1 3"/></svg>Band der Milchstraße</li></ul>
-  <p class="nt">Linien und Gradnetze kannst du unter <button type="button" class="chip" data-go="p-layers">Ebenen</button> ein- und ausblenden. Schwarze Löcher und Quasare sind im Atlas markiert, nicht mit bloßem Auge sichtbar. Ein gestrichelter Ring markiert ein Schwarzes Loch unter dem Horizont, wenn die Bodenebene eingeblendet ist.</p>
+  <p class="nt">Linien und Gradnetze kannst du unter <button type="button" class="chip" data-go="p-layers" data-scope="sky">Ansicht</button> ein- und ausblenden. Schwarze Löcher und Quasare sind im Atlas markiert, nicht mit bloßem Auge sichtbar. Ein gestrichelter Ring markiert ein Schwarzes Loch unter dem Horizont, wenn die Bodenebene eingeblendet ist.</p>
   <button type="button" class="chip" data-go="p-wissen">Mehr im Weltraumwissen</button>
+</section>
+<section class="panel" id="p-settings" aria-labelledby="settingsTitle" hidden>
+  <h2 id="settingsTitle">Einstellungen &amp; Hilfe</h2>
+  <section class="viewCard" aria-labelledby="setSoundTitle">
+    <h3 id="setSoundTitle">Ton</h3>
+    <div class="viewToggles viewToggles1">
+      <button type="button" class="viewToggle" id="skyMusicToggle" aria-pressed="false"><span>Hintergrundmusik<small id="skyMusicStatus">Aus · Sternenruhe</small></span><i aria-hidden="true" class="viewSwitch"></i></button>
+    </div>
+    <div class="sky-music-volume"><label for="skyMusicVolume">Lautstärke <output id="skyMusicNumber">25 %</output></label><input id="skyMusicVolume" type="range" min="0" max="100" step="1" value="25"></div>
+    <p class="nt viewFootnote">Startet nur auf Klick. Die Lautstärke wird auf diesem Gerät gespeichert.</p>
+  </section>
+  <section class="viewCard" aria-labelledby="setHelpTitle">
+    <h3 id="setHelpTitle">Hilfe</h3>
+    <div class="viewJumps">
+      <button type="button" id="startTour"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span><b>Anleitung</b><small>Kurze Tour durch die Bedienung</small></span></button>
+      <button type="button" data-go="p-legend" aria-controls="p-legend"><svg class="ic" aria-hidden="true"><use href="#i-legend"/></svg><span><b>Legende</b><small>Symbole der Sternkarte</small></span><svg class="ic viewNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button type="button" data-go="p-keys" aria-controls="p-keys"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span><b>Tastenkürzel</b><small>Bedienung mit der Tastatur</small></span><svg class="ic viewNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button type="button" data-go="p-about" aria-controls="p-about"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span><b>Über diese Seite</b><small>Quellen, Lizenzen, Vereinfachungen</small></span><svg class="ic viewNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+    </div>
+  </section>
+  <section class="viewCard" aria-labelledby="setMoreTitle">
+    <h3 id="setMoreTitle">Weitere Einstellungen</h3>
+    <div class="viewJumps">
+      <button type="button" data-go="p-layers" aria-controls="p-layers"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span><b>Ansicht</b><small>Ebenen, Sternbilder, Gürtel, Maßstab</small></span><svg class="ic viewNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button type="button" data-go="p-time" data-section="timeLoc" aria-controls="p-time"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span><b>Zeit &amp; Ort</b><small>Beobachtungsort, Zeitraffer, Datum</small></span><svg class="ic viewNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+    </div>
+  </section>
+</section>
+<section class="panel" id="p-keys" aria-labelledby="keysTitle" hidden>
+  <button type="button" class="back" data-go="p-settings">‹ Einstellungen</button>
+  <h2 id="keysTitle">Tastenkürzel</h2>
+  <dl class="keyList">
+    <dt><kbd>/</kbd></dt><dd>Suche öffnen</dd>
+    <dt><kbd>H</kbd></dt><dd>Zum Sternenhimmel</dd>
+    <dt><kbd>Pos1</kbd></dt><dd>Kamera zurücksetzen</dd>
+    <dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Hinein- und herauszoomen</dd>
+    <dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></dt><dd>Blick bewegen, mit Umschalt feiner</dd>
+    <dt><kbd>Leertaste</kbd></dt><dd>Zeitraffer starten oder anhalten</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Fenster schließen, Auswahl aufheben</dd>
+  </dl>
+  <p class="nt">Zoom, Pfeiltasten, Pos1, H und Leertaste wirken auf der Karte, solange kein Fenster offen ist. In den 3D-Modellen, bei Schwarzen Löchern und an der Steuerkugel eines Sternbilds drehen die Pfeiltasten das Modell.</p>
 </section>
 <nav class="bar" aria-label="Hauptnavigation">
   <button type="button" class="tab" id="skyBack" title="Sternenhimmel über deinem Ort (Taste H)"><svg class="ic" aria-hidden="true"><use href="#i-sky"/></svg><span>Himmel</span></button>
   <button type="button" class="tab" id="home" aria-label="Sonnensystem" title="Sonnensystem mit den echten Planetenpositionen"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span class="full">Sonnensystem</span><span class="short">System</span></button>
   <span class="div" aria-hidden="true"></span>
-  <button type="button" class="tab" id="tabTime" data-p="p-time" aria-controls="p-time"  aria-expanded="false" title="Zeitreise, Zeitraffer und Beobachtungsort"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Zeit</span></button>
-  <button type="button" class="tab" id="tabView" data-p="p-layers" aria-controls="p-layers"  aria-expanded="false" title="Darstellung, Ebenen, Hervorheben und Legende"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span>Ansicht</span></button>
-  <button type="button" class="tab" id="tabExplore" data-p="p-menu" aria-controls="p-menu"  aria-expanded="false" title="Astrokarte, Milchstraße, Größenvergleich, Physik-Labor und mehr"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg><span>Entdecken</span></button>
+  <button type="button" class="tab" id="tabTime" data-p="p-time" aria-controls="p-time" aria-expanded="false" aria-label="Zeit und Ort" title="Zeitraffer, Zeitreise, Datum und Beobachtungsort"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="full">Zeit &amp; Ort</span><span class="short">Zeit</span></button>
+  <button type="button" class="tab" id="tabView" data-p="p-layers" aria-controls="p-layers"  aria-expanded="false" title="Einstellungen für das, was du gerade siehst: Sternenhimmel oder Sonnensystem"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span>Ansicht</span></button>
+  <button type="button" class="tab" id="tabExplore" data-p="p-menu" aria-controls="p-menu"  aria-expanded="false" title="Astrokarte, Milchstraße, Größenvergleich, 3D-Modelle, Physik-Labor und Wissen"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg><span>Entdecken</span></button>
 </nav>
 <div class="zoomctl" id="zoomCtl" role="group" aria-label="Zoom">
   <button type="button" id="camMinus" aria-label="Herauszoomen" aria-keyshortcuts="-" title="Herauszoomen (−)"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button>
@@ -278,6 +360,6 @@
 <script src="./sternkarte/fakten/sternbild-katalog.js"></script>
 <script src="./sternkarte/design/bildpfade.js"></script>
 <script src="./sternkarte/design/3d-modelle/satellit-geometrie.js"></script>
-<script src="./gemeinsam/programm/app.js?v=ui-view1"></script>
+<script src="./gemeinsam/programm/app.js?v=ui-ia2"></script>
 </body>
 </html>
