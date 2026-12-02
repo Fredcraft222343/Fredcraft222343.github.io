@@ -1,0 +1,70 @@
+<style>
+#earthHistory{box-sizing:border-box;width:min(880px,calc(100% - 24px));max-width:none;max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);padding:clamp(14px,3vw,26px);border:1px solid #44658c;border-radius:20px;background:#121c2d;color:#eef6ff;overflow:auto;overscroll-behavior:contain;color-scheme:dark;box-shadow:0 12px 70px #000b}
+#earthHistory::backdrop{background:#050a14c9}
+#earthHistory h2,#earthHistory h3,#earthHistory p{margin:0}
+#earthHistory .eh-head,#earthHistory .eh-range-label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#earthHistory .eh-head h2{font-size:clamp(22px,4vw,36px);line-height:1.1}
+#earthHistory button{font:inherit;color:#e3efff;background:#263a54;border:1px solid #57789d;border-radius:8px;min-height:44px;padding:4px 11px;cursor:pointer}
+#earthHistory button:disabled{opacity:.42;cursor:default}
+#earthHistory :focus-visible{outline:2px solid #ffdf97;outline-offset:3px}
+#earthHistory .eh-kicker{display:block;color:#9bcaf5;font-size:.81rem;font-weight:bold;letter-spacing:.08em;text-transform:uppercase}
+#earthHistory .eh-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:center;gap:clamp(12px,3vw,24px);margin:14px 0}
+#earthHistory .eh-scene{background:#080f1c;border:1px solid #304866;border-radius:14px;margin:0;min-width:0;overflow:hidden}
+#earthHistory .eh-scene svg{display:block;width:100%;height:auto;max-height:38vh}
+#earthHistory .eh-scene figcaption{font-size:.77rem;padding:0 9px 7px;text-align:center;color:#b1c6df}
+#earthHistory .eh-copy{display:grid;gap:7px;min-width:0}
+#earthHistory .eh-copy h3{font-size:clamp(20px,3.8vw,28px);line-height:1.05;color:#fff}
+#earthHistory .eh-copy p{line-height:1.38;color:#d6e5f7}
+#earthHistory a{color:#abd7ff;text-decoration:underline;overflow-wrap:anywhere}
+#earthHistory .eh-footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;align-items:center}
+#earthHistory .eh-range-label{font-size:.86rem;color:#c8daee;flex-wrap:wrap}
+#earthHistory input[type=range]{width:100%;margin:2px 0 0;min-height:42px;accent-color:#91cbff;cursor:pointer}
+#earthHistory .eh-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#earthHistory .eh-scale{grid-column:1/-1;color:#b1c6df;font-size:.83rem;line-height:1.3}
+@media (max-width:620px) and (orientation:portrait){#earthHistory .eh-grid,#earthHistory .eh-footer{grid-template-columns:minmax(0,1fr)}#earthHistory .eh-scene svg{max-height:32vh}}
+@media (max-height:500px) and (orientation:landscape){#earthHistory{padding:10px 14px}#earthHistory .eh-grid{margin:8px 0}#earthHistory .eh-scene svg{max-height:42vh}}
+</style>
+<dialog id="earthHistory" aria-labelledby="ehHeading">
+  <header class="eh-head"><div><span class="eh-kicker">Zeitreise · Erdgeschichte</span><h2 id="ehHeading">Wie die Erde entstand</h2></div><button id="ehClose" type="button" aria-label="Erdgeschichte schließen">Schließen</button></header>
+  <div class="eh-grid">
+    <figure class="eh-scene">
+      <svg id="ehScene" viewBox="0 0 320 210" role="img" aria-labelledby="ehPictureTitle">
+        <title id="ehPictureTitle">Illustration der frühen Erde</title>
+        <defs>
+          <radialGradient id="ehBody" cx=".28" cy=".29" r=".73">
+            <stop id="ehLight" stop-color="#ffe599"/><stop id="ehMid" offset=".44" stop-color="#e87933"/><stop id="ehDark" offset="1" stop-color="#2e1219"/>
+          </radialGradient>
+          <radialGradient id="ehSpace">
+            <stop id="ehHaloColor" offset="0" stop-color="#ec7d39" stop-opacity=".30"/><stop id="ehHaloFade" offset="1" stop-color="#ec7d39" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="ehShade" cx=".27" cy=".30" r=".76">
+            <stop offset=".25" stop-color="#030c1b" stop-opacity="0"/><stop offset="1" stop-color="#030c1b" stop-opacity=".65"/>
+          </radialGradient>
+          <clipPath id="ehClip"><circle id="ehClipCirc" cx="151" cy="106" r="65"/></clipPath>
+        </defs>
+        <ellipse cx="153" cy="106" rx="128" ry="100" fill="url(#ehSpace)"/>
+        <g id="ehStars" fill="#c6dfff"></g>
+        <g id="ehOutside"></g>
+        <circle id="ehRim" cx="151" cy="106" r="65" fill="none" stroke="#ffa866" stroke-width="2.5" opacity=".8"/>
+        <circle id="ehBodyDisc" cx="151" cy="106" r="65" fill="url(#ehBody)"/>
+        <g id="ehMarks" clip-path="url(#ehClip)"></g>
+        <circle id="ehShadow" cx="151" cy="106" r="65" fill="url(#ehShade)"/>
+      </svg>
+      <figcaption>Schematische Illustration · nicht maßstabsgetreu</figcaption>
+    </figure>
+    <div class="eh-copy" aria-live="polite">
+      <output id="ehWhen" class="eh-kicker" for="ehSlider"></output>
+      <h3 id="ehStageTitle"></h3>
+      <p id="ehText"></p>
+      <p><a id="ehSource" target="_blank" rel="noopener noreferrer"></a></p>
+    </div>
+  </div>
+  <div class="eh-footer">
+    <div>
+      <div class="eh-range-label"><label for="ehSlider"><strong>Meilensteine</strong></label><span>Vor 4,54 Mrd. Jahren → heute</span></div>
+      <input id="ehSlider" type="range" min="0" max="9" value="0" step="1" aria-describedby="ehScale">
+    </div>
+    <div class="eh-controls"><button id="ehPrev" type="button" aria-label="Zurück zum vorherigen Meilenstein">←</button><button id="ehPlay" type="button">Abspielen</button><button id="ehNext" type="button" aria-label="Weiter zum nächsten Meilenstein">→</button></div>
+    <p id="ehScale" class="eh-scale">Die Abstände zwischen den Meilensteinen sind nicht zeitmaßstäblich. Die Zeitreise verändert weder die Uhr des Planetariums noch berechnet sie historische Planetenpositionen.</p>
+  </div>
+</dialog>

@@ -571,13 +571,43 @@ function closePanels(restore=false){
  for(const b of panelButtons){b.classList.remove("on");b.setAttribute("aria-expanded","false")}
  if(restore&&lastPanelTrigger&&!lastPanelTrigger.closest("[hidden]"))lastPanelTrigger.focus({preventScroll:true});
 }
+function currentMenuScope(){return st.sel===SUN&&sysMode()?"solar":"sky"}
+function syncMenuContext(){
+ const scope=currentMenuScope(),solar=scope==="solar",name=solar?"Sonnensystem":"Sternenhimmel";
+ for(const el of document.querySelectorAll("[data-view-scope]"))el.hidden=el.dataset.viewScope!==scope;
+ $("discoverContext").textContent="Themen für "+(solar?"das ":"den ")+name+".";
+ $("viewContext").textContent=solar?"Sonnensystem: Bahnen, Kamera und Gürtel.":"Sternenhimmel: Darstellung und Einblendungen.";
+ $("timeContext").textContent=solar?"Sonnensystem: Datum und Bewegung der Himmelskörper.":"Sternenhimmel: Datum und Beobachtungszeit.";
+ for(const label of document.querySelectorAll("[data-context-switch-title]"))label.textContent=solar?"Zum Sternenhimmel":"Zum Sonnensystem";
+ syncOrbitMirrors();
+}
+function syncOrbitMirrors(){
+ for(const button of document.querySelectorAll("[data-orbit-setting]")){
+  const key=button.dataset.orbitSetting,source=$(key);
+  button.setAttribute("aria-pressed",source.getAttribute("aria-pressed")||"false");
+  if(key==="orbitScale")button.querySelector("span").textContent="Kompakte Abstände";
+ }
+}
+document.addEventListener("click",e=>{
+ const setting=e.target.closest("[data-orbit-setting]");
+ if(setting){$(setting.dataset.orbitSetting).click();syncOrbitMirrors();return}
+ const switcher=e.target.closest("[data-context-switch]");
+ if(switcher){
+  const next=currentMenuScope()==="solar"?$("skyBack"):$("home");
+  next.click();openPanel(switcher.dataset.contextSwitch);return;
+ }
+ const light=e.target.closest("[data-open-light]");
+ if(light){openPanel("p-wissen");const details=$("wissenLicht");details.open=true;details.querySelector("summary").focus();return}
+ const earth=e.target.closest("[data-earth-history]");
+ if(earth){openEarthHistory(earth);return}
+});
 function openPanel(id,trigger){
  const p=$(id);if(!p)return;
  const root=panelParents[id]||(["p-search","p-time","p-layers"].includes(id)?id:"p-menu");
  const wasOpen=panels.some(v=>!v.hidden);
  if(trigger&&trigger.matches("[data-p]")&&!trigger.closest(".panel"))lastPanelTrigger=trigger;
  else if(!wasOpen||root==="p-search")lastPanelTrigger=panelButtons.find(b=>b.dataset.p===root&&!b.closest(".panel"))||null;
- closePanels();p.hidden=false;p.scrollTop=0;document.body.classList.add("ui-panel-open");
+ closePanels();syncMenuContext();p.hidden=false;p.scrollTop=0;document.body.classList.add("ui-panel-open");
  for(const b of panelButtons){const active=b.dataset.p===id;b.classList.toggle("on",b.dataset.p===root||active);b.setAttribute("aria-expanded",String(active))}
  if(id==="p-search"){renderQ();if(!matchMedia("(pointer: coarse)").matches)q.focus()}
  else p.querySelector("h2")?.focus({preventScroll:true});
@@ -590,6 +620,7 @@ for(const b of panelButtons)b.onclick=()=>{$(b.dataset.p).hidden?openPanel(b.dat
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)openPanel(g.dataset.go,g)});
 $("legendClose").onclick=()=>closePanels(true);
 addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&isEarthHistoryOpen()){e.preventDefault();e.stopImmediatePropagation();closeEarthHistory();return}
  if(e.key==="Escape"&&panels.some(p=>!p.hidden)){e.preventDefault();e.stopImmediatePropagation();closePanels(true)}
  else if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(e.target.closest?.("input,textarea,select,[contenteditable=true]"))&&mainCameraActive()){e.preventDefault();openPanel("p-search",$("searchBtn"))}
 },true);
@@ -652,6 +683,7 @@ $("pollution").oninput=e=>{
  st.pollution=+e.target.value;
  const text=["Dunkler Landhimmel","Stadt","Helle Stadt","Innenstadt"][st.pollution];
  $("pollLabel").textContent=text;e.target.setAttribute("aria-valuetext",text);
+ $("lightLimit").textContent="In einer dunklen Nacht blendet das Modell hier Sterne schwächer als etwa "+(["6,5","5","4","3"][st.pollution])+" mag aus.";
 };
 const mmTog=$("mmTog");const mmUpd=()=>mmTog.setAttribute("aria-checked",mmOn?"true":"false");mmUpd();
 mmTog.onclick=()=>{mmOn=!mmOn;mmUpd();try{localStorage.setItem("sky-mm",mmOn?"1":"0")}catch(e){}};
@@ -674,10 +706,35 @@ const TMIN=Date.UTC(1800,0,1),TMAX=Date.UTC(2050,11,31,23,59,59);
 function setSim(t,speed=1,live=false){st.simT=Math.max(TMIN,Math.min(TMAX,t));st.speed=speed;st.live=live;timeWall=Date.now();}
 let timeWall=Date.now();
 function advanceClock(){const now=Date.now(),d=Math.max(0,now-timeWall);timeWall=now;if(st.live){st.simT=now;return}const t=st.simT+d*st.speed;st.simT=Math.max(TMIN,Math.min(TMAX,t));if(t!==st.simT){st.speed=0;syncSpeeds()}}
-const SP=[[0,"Pause"],[-3600,"−1 Std/s"],[1,"1×"],[60,"1 Min/s"],[3600,"1 Std/s"],[86400,"1 Tag/s"]];
-const spd=$("speeds");spd.innerHTML=SP.map(s=>`<button class="chip" data-s="${s[0]}">${s[1]}</button>`).join("")+`<button class="chip on" data-s="now">Jetzt · Live</button>`;
-const syncSpeeds=()=>spd.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",st.live?x.dataset.s==="now":x.dataset.s!=="now"&&+x.dataset.s===st.speed));
-spd.onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;if(b.dataset.s=="now")setSim(Date.now(),1,true);else setSim(st.simT,+b.dataset.s,false);syncSpeeds();syncDt();setTT(st.simT-Date.now())};
+const POS_SPEEDS=[[1,"1 Sek./s"],[60,"1 Min./s"],[3600,"1 Std./s"],[86400,"1 Tag/s"],[604800,"1 Woche/s"],[2629800,"1 Monat/s"],[31557600,"1 Jahr/s"],[315576000,"10 Jahre/s"]];
+const SIM_STEPS=[...POS_SPEEDS.map(([n])=>-n).reverse(),0,...POS_SPEEDS.map(([n])=>n)];
+const SPEED_LABELS=new Map(POS_SPEEDS);
+const formatSimSpeed=n=>n===0?"Pausiert":(n<0?"Rückwärts · ":"")+(SPEED_LABELS.get(Math.abs(n))||nf(Math.abs(n))+"×");
+const SP=[["now","Jetzt · Live"],[0,"Pause"],[1,"1×"],[3600,"1 Std./s"],[86400,"1 Tag/s"],[604800,"1 Woche/s"],[31557600,"1 Jahr/s"],[315576000,"10 Jahre/s"]];
+const spd=$("speeds"),speedSelect=$("simSpeed");
+for(const [v,label] of SP){
+ const b=document.createElement("button");b.type="button";b.className="chip";b.dataset.s=v;b.textContent=label;spd.append(b);
+}
+speedSelect.add(new Option("Jetzt · Live","now"));
+speedSelect.add(new Option("Pause","0"));
+for(const [sign,name] of [[1,"Vorwärts"],[-1,"Rückwärts"]]){
+ const group=document.createElement("optgroup");group.label=name;
+ for(const [n,label] of POS_SPEEDS)group.append(new Option(label,String(n*sign)));
+ speedSelect.add(group);
+}
+function syncSpeeds(){
+ const value=st.live?"now":String(st.speed);
+ speedSelect.value=value;
+ spd.querySelectorAll(".chip").forEach(x=>{const on=x.dataset.s===value;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))});
+}
+function pickSimSpeed(value){
+ if(value==="now")setSim(Date.now(),1,true);
+ else if(SIM_STEPS.includes(+value))setSim(st.simT,+value,false);
+ syncSpeeds();syncDt();setTT(st.simT-Date.now());
+}
+spd.onclick=e=>{const b=e.target.closest("[data-s]");if(b)pickSimSpeed(b.dataset.s)};
+speedSelect.onchange=()=>pickSimSpeed(speedSelect.value);
+syncSpeeds();
 const dt=$("dt");
 function syncDt(){const d=new Date(st.simT-new Date(st.simT).getTimezoneOffset()*6e4);dt.value=d.toISOString().slice(0,16)}
 dt.onchange=()=>{const t=new Date(dt.value).getTime();if(!isNaN(t)){setSim(t,0);syncSpeeds();syncDt();setTT(st.simT-Date.now())}};

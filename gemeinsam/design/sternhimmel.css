@@ -439,3 +439,20 @@ body.ui-panel-open .zoomctl{visibility:hidden}
 .viewToggle[aria-pressed=true] .viewSwitch::after,.viewToggle[aria-checked=true] .viewSwitch::after{background:#aaf1ff}
 .viewFootnote{margin:8px 2px 0}
 @media(max-width:365px){.viewJumps,.viewToggles{grid-template-columns:1fr}}
+
+.contextLabel{margin:0 0 10px;color:#b5c7e2;line-height:1.45}
+.contextJump{margin:11px 0 0}
+#p-menu .viewHistoryLink{border-color:#536581}
+.deepTimeLink{width:100%;display:flex;align-items:center;text-align:left;gap:10px;min-height:54px;margin:12px 0;padding:8px 10px;border:1px solid #4b5e7d;border-radius:13px;background:#101b32;color:#e5efff;cursor:pointer}
+.deepTimeLink>svg:first-child{color:#ffd98a}.deepTimeLink>svg:last-child{margin-left:auto;color:#8da2c7;width:14px;height:14px}
+.deepTimeLink b,.deepTimeLink small{display:block}.deepTimeLink small{font-size:12px;color:#aabbda}
+.deepTimeLink:hover,.deepTimeLink:focus-visible{border-color:var(--qs)}
+#simSpeed{width:100%;min-height:44px}
+.lightHint{margin-top:8px;font-size:13px;color:#bfcee7}
+.lightHint summary{min-height:44px;padding:8px 0;cursor:pointer;color:#dcecff}
+.lightHint p{margin:0 0 7px}
+.lightFacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.lightFacts div{padding:9px;border:1px solid var(--line);border-radius:11px;background:#0b1528}
+.lightFacts dt{font-weight:650;color:#ddecff;margin-bottom:4px}
+.lightFacts dd{margin:0;color:#bacbe3;font-size:13px}
+@media(max-width:500px){.lightFacts{grid-template-columns:1fr}}

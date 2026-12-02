@@ -1,6 +1,6 @@
 /* Reference Sun, original satellite mesh and educational orbital demonstration. */
 const MODEL=$("modelView"),MC=$("modelCanvas"),MG=MC.getContext("2d");
-const MS={mode:"orbit",yaw:0,pitch:.42,zoom:1,paused:REDUCED.matches,raf:0,time:0,last:0,pointers:new Map(),dirty:true,sun:true};
+const MS={mode:"orbit",yaw:0,pitch:.42,zoom:1,paused:true,raf:0,time:0,last:0,pointers:new Map(),dirty:true,sun:true};
 const rawSun=new Image(),rawSunBack=new Image(),rawEarth=new Image();
 let sunTexture=null,sunFrontData=null,sunBackData=null,sunTextureRevision=0,earthData=null,modelBack=null;
 const modelSunCaches=new Map();
@@ -109,6 +109,98 @@ function modelSat(g,cx0,cy0,scale,yaw,pitch,small=false){
  for(const f of faces){g.fillStyle="rgb("+f.rgb.join(",")+")";g.beginPath();g.moveTo(...f.p[0]);g.lineTo(...f.p[1]);g.lineTo(...f.p[2]);g.closePath();g.fill()}
 }
 const modelStars=Array.from({length:110},(_,i)=>{const rr=seeded(7081+i*101);return [rr(),rr(),.16+.48*rr()]});
+const SAT_START = Date.parse("2026-12-02T12:00:00Z");
+const SAT_RATE = 90, SAT_RADIUS = 6378.137, SAT_MU = 398600.4418, SAT_TAU = 2*Math.PI;
+const SAT_OMM = [
+ [25544,"ISS","LEO · Raumstation","#e8f4ff","https://www.nasa.gov/reference/international-space-station/","1998-067A","2026-12-02T00:55:31.426752Z",15.49681516,0.00073802,51.6312,189.4115,86.538,273.6453],
+ [20580,"Hubble","LEO · Weltraumteleskop","#ffc37a","https://science.nasa.gov/mission/hubble/overview/about-hubble/","1990-037B","2026-12-01T11:20:25.594080Z",15.32468981,0.00021072,28.475,15.7565,197.7558,162.2965],
+ [60989,"Sentinel-2C","LEO · Erdbeobachtung","#65ecae","https://www.esa.int/articles/about-us/directorates/earth-observation-programmes/copernicus/sentinel-2/facts-and-figures","2024-157A","2026-12-02T00:06:46.867104Z",14.30818133,0.00010777,98.5713,48.3842,110.3616,249.7683],
+ [43013,"NOAA-20","LEO · Polarer Wettersatellit","#e3a8ff","https://www.nesdis.noaa.gov/our-satellites/currently-flying/joint-polar-satellite-system","2017-073A","2026-12-02T06:00:49.784544Z",14.19552416,0.00016647,98.7372,274.2711,111.1028,249.0327],
+ [43873,"GPS III SV01","MEO · Navigation","#78baff","https://www.gps.gov/space-segment","2018-109A","2026-12-01T12:56:16.192320Z",2.00567349,0.00418226,55.7972,85.5886,197.9804,162.9327],
+ [60133,"GOES-19","GEO · Geostationärer Wettersatellit","#ffd861","https://www.nesdis.noaa.gov/news/noaas-goes-19-now-operational-goes-east-providing-critical-new-data-forecasters","2024-119A","2026-12-02T07:14:38.829984Z",1.00271171,0.00010935,0.0218,140.539,165.8117,158.2927]
+];
+const satRadians=d=>d*Math.PI/180;
+const satelliteOrbits=SAT_OMM.map(([id,name,role,color,mission,cospar,epoch,n,e,i,node,peri,mean])=>{
+ const seconds=86400/n,a=Math.cbrt(SAT_MU*(seconds/SAT_TAU)**2);
+ const ci=Math.cos(satRadians(i)),si=Math.sin(satRadians(i));
+ const co=Math.cos(satRadians(node)),so=Math.sin(satRadians(node));
+ const cw=Math.cos(satRadians(peri)),sw=Math.sin(satRadians(peri));
+ return {id,name,role,color,mission,cospar,epoch,a,e,n,i,ci,si,co,so,cw,sw,seconds,
+  anomaly:satRadians(mean)+SAT_TAU*((SAT_START-Date.parse(epoch))/1000)/seconds};
+});
+const satNumber = new Intl.NumberFormat("de-DE",{maximumFractionDigits:2});
+const satWhole = new Intl.NumberFormat("de-DE",{maximumFractionDigits:0});
+const satDate = new Intl.DateTimeFormat("de-DE",{timeZone:"UTC",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+const satFilter=$("modelOrbitFilter"),satScaleButton=$("modelOrbitScale");
+let satChoice=0,satTrueScale=false;
+function satAxisPoint(o,E,exact) {
+ const u=o.a*(Math.cos(E)-o.e),v=o.a*Math.sqrt(1-o.e*o.e)*Math.sin(E);
+ const a=u*o.cw-v*o.sw,b=u*o.sw+v*o.cw,rad=Math.hypot(u,v);
+ const size=exact?rad/SAT_RADIUS:1+.68*Math.log1p(Math.max(0,rad-SAT_RADIUS)/250),k=size/rad;
+ // ECI-Ebene: X Richtung Frühlingspunkt (hier +z), Z zum Nordpol (hier +y).
+ return [(a*o.so+b*o.ci*o.co)*k,b*o.si*k,(a*o.co-b*o.ci*o.so)*k];
+}
+function satEccentricAnomaly(mean,e) {
+ const m=((mean%SAT_TAU)+SAT_TAU)%SAT_TAU;
+ let E=m;
+ for(let j=0;j<5;j++)E-=(E-e*Math.sin(E)-m)/(1-e*Math.cos(E));
+ return E;
+}
+function satHeading(time) {
+ const day=(time-Date.UTC(2000,0,1,12))/86400000;
+ return satRadians(((280.46061837+360.98564736629*day)%360+360)%360);
+}
+function satInit() {
+ const list=$("modelOrbitFacts");
+ for(const o of satelliteOrbits) {
+  const option=document.createElement("option");option.value=o.id;option.textContent=o.name;satFilter.append(option);
+  const el=document.createElement("li"),name=document.createElement("strong"),data=document.createElement("p");
+  name.textContent=o.name+" · "+o.role;
+  const h1=satWhole.format(o.a*(1-o.e)-SAT_RADIUS),h2=satWhole.format(o.a*(1+o.e)-SAT_RADIUS);
+  data.className="nt";data.textContent="NORAD "+o.id+" · "+o.cospar+" · ca. "+h1+"–"+h2+
+   " km Höhe · "+satNumber.format(o.i)+"° Bahnneigung · "+satNumber.format(o.seconds/60)+" min/Umlauf · Epoche "+satDate.format(new Date(o.epoch))+" UTC. ";
+  for(const [label,url] of [["Bahndaten","https://celestrak.org/NORAD/elements/gp.php?CATNR="+o.id+"&FORMAT=JSON"],["Mission",o.mission]]) {
+   const a=document.createElement("a");a.textContent=label;a.href=url;a.target="_blank";a.rel="noopener noreferrer";data.append(a," ");
+  }
+  el.append(name,data);list.append(el);
+ }
+ satFilter.addEventListener("change",()=>{satChoice=+satFilter.value;MS.dirty=true});
+ satScaleButton.addEventListener("click",()=>{satTrueScale=!satTrueScale;satScaleButton.setAttribute("aria-pressed",String(satTrueScale));satScaleButton.textContent=satTrueScale?"Echte Abstände":"Abstände gestaucht";MS.dirty=true});
+}
+satInit();
+function satDraw(g,w,h,x,y,B) {
+ const r=B*(satTrueScale?.065:.101)*MS.zoom;
+ const orbits=satChoice?satelliteOrbits.filter(o=>o.id===satChoice):satelliteOrbits;
+ const project=p=>mrotate(p,MS.yaw,MS.pitch);
+ const screen=p=>[x+p[0]*r,y-p[1]*r];
+ const time=MS.time/1000*SAT_RATE;
+ $("modelOrbitClock").textContent=satDate.format(new Date(SAT_START+time*1000))+" UTC · Wiedergabe ×"+SAT_RATE;
+ const paths=orbits.map(o=>({
+  o,points:Array.from({length:121},(_,j)=>project(satAxisPoint(o,j*SAT_TAU/120,satTrueScale))),
+  marker:project(satAxisPoint(o,satEccentricAnomaly(o.anomaly+time*SAT_TAU/o.seconds,o.e),satTrueScale))
+ }));
+ function drawTracks(near) {
+  for(const {o,points,marker} of paths) {
+   g.beginPath();
+   for(let j=1;j<points.length;j++) {
+    const a=points[j-1],b=points[j];
+    if((a[2]+b[2]>=0)!==near)continue;
+    g.moveTo(...screen(a));g.lineTo(...screen(b));
+   }
+   g.strokeStyle=o.color+(near?"be":"44");g.lineWidth=satChoice?1.8:1;g.stroke();
+   if((marker[2]>=0)!==near)continue;
+   const [sx,sy]=screen(marker);
+   g.beginPath();g.arc(sx,sy,satChoice?5:3.5,0,SAT_TAU);g.fillStyle=o.color;g.fill();
+   g.strokeStyle="#091128";g.lineWidth=1.1;g.stroke();
+   if(satChoice){g.font="600 12px system-ui";g.textBaseline="bottom";g.textAlign=sx>w-110?"right":"left";g.fillText(o.name,sx+(sx>w-110?-7:7),sy-4)}
+  }
+ }
+ drawTracks(false);
+ const glow=g.createRadialGradient(x,y,r*.87,x,y,r*1.22);glow.addColorStop(0,"#3168b877");glow.addColorStop(1,"#6dc8ff00");
+ g.fillStyle=glow;g.beginPath();g.arc(x,y,r*1.22,0,SAT_TAU);g.fill();
+ g.drawImage(modelPixels("earth",176,MS.yaw+satHeading(SAT_START+time*1000),MS.pitch),x-r,y-r,2*r,2*r);
+ drawTracks(true);
+}
 function modelDraw(){
  if(!MG)return;
  const rect=MC.getBoundingClientRect(),w=rect.width,h=rect.height,dp=Math.min(devicePixelRatio||1,1.65);
@@ -129,16 +221,8 @@ function modelDraw(){
     g.strokeStyle="#ff611c66";g.lineWidth=5;g.stroke();g.strokeStyle="#ffb448c0";g.lineWidth=1.2;g.stroke();
   }return;
  }
- const r=B*.157*MS.zoom, q=Math.max(.2,.8-absSin(MS.pitch)*.47), orbit=[];
- function make(j,t){const rr=r*(1.9+j*.62),p=mrotate([rr*Math.cos(t),rr*Math.sin(t)*q,rr*Math.sin(t)*Math.sqrt(1-q*q)],MS.yaw,MS.pitch+j*.43);return [x+p[0],y+p[1],p[2]]}
- function segment(j,near){g.beginPath();for(let i=0;i<92;i++){const a=make(j,i*2*Math.PI/92),b=make(j,(i+1)*2*Math.PI/92);if((a[2]+b[2]>=0)===near){g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}}g.stroke()}
- for(let j=0;j<3;j++){g.strokeStyle="#5c98d12e";segment(j,false);orbit.push(make(j,MS.time*(.00048-.000085*j)+j*2.15))}
- for(let j=0;j<orbit.length;j++){const p=orbit[j];if(p[2]<0)modelSat(g,p[0],p[1],1,MS.yaw+j,0,true)}
- const glow=g.createRadialGradient(x,y,r*.87,x,y,r*1.22);glow.addColorStop(0,"#3168b877");glow.addColorStop(1,"#6dc8ff00");
- g.fillStyle=glow;g.beginPath();g.arc(x,y,r*1.22,0,2*Math.PI);g.fill();g.drawImage(modelPixels("earth",176,MS.yaw,MS.pitch),x-r,y-r,2*r,2*r);
- for(let j=0;j<orbit.length;j++){g.strokeStyle="#76baff73";segment(j,true);const p=orbit[j];if(p[2]>=0)modelSat(g,p[0],p[1],1,MS.yaw+j,0,true)}
+ satDraw(g,w,h,x,y,B);
 }
-function absSin(x){return Math.abs(Math.sin(x))}
 function modelFrame(now){
  if(MODEL.hidden)return;
  if(!MS.last)MS.last=now;
@@ -149,11 +233,14 @@ function modelFrame(now){
 }
 function modelSelect(mode){
  MS.mode=mode;MS.zoom=1;MS.yaw=0;MS.pitch=mode==="sun"?0:.42;MS.dirty=true;
+ if(mode==="orbit"){MS.time=0;MS.paused=true;modelPauseSync()}
+ $("modelOrbitControls").hidden=mode!=="orbit";
+ $("modelOrbitDetails").hidden=mode!=="orbit";
  for(const el of MODEL.querySelectorAll("[data-model-tab]")){const yes=el.dataset.modelTab===mode;el.classList.toggle("on",yes);el.setAttribute("aria-pressed",String(yes))}
- $("modelNote").textContent=mode==="orbit"?"Drei Demo-Satelliten, Größen und Bahnen nicht maßstabsgerecht. Keine Live-Positionen.":mode==="sun"?"Echte Kugelgeometrie mit dem Gesicht auf der Vorderseite. Die Rückseite ist ergänzt; es ist keine astronomische Aufnahme.":"3D-Geometrie nach eurer Vorlage: dunkler Zylinder, Metallstreben und blaue Solarzellen.";
+ $("modelNote").textContent=mode==="orbit"?"6 reale Satelliten · Referenzbahnen aus CelesTrak-Katalogdaten vom 1.–2. Dezember 2026. Keine Live-Ortung.":mode==="sun"?"Echte Kugelgeometrie mit dem Gesicht auf der Vorderseite. Die Rückseite ist ergänzt; es ist keine astronomische Aufnahme.":"3D-Geometrie nach eurer Vorlage: dunkler Zylinder, Metallstreben und blaue Solarzellen.";
  $("modelPause").hidden=mode!=="orbit";
 }
-function modelPauseSync(){$("modelPause").textContent=MS.paused?"Bahn starten":"Pause";$("modelPause").setAttribute("aria-pressed",String(MS.paused))}
+function modelPauseSync(){$("modelPause").textContent=MS.paused?"Wiedergabe starten":"Pause";$("modelPause").setAttribute("aria-pressed",String(MS.paused))}
 function modelOpen(mode){
  if(!MG)return;
  MS.previous=document.activeElement;closePanels();camClear();MODEL.hidden=false;MS.last=0;MS.pointers.clear();modelSelect(mode);modelPauseSync();
@@ -175,6 +262,7 @@ for(const k of ["pointerup","pointercancel","lostpointercapture"])MC.addEventLis
 MC.addEventListener("wheel",e=>{if(!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();modelZoom(Math.exp(MCL(-e.deltaY*(e.deltaMode===1?16:1),-110,110)*.00165))},{passive:false});
 addEventListener("blur",()=>MS.pointers.clear());addEventListener("resize",()=>{MS.dirty=true});
 addEventListener("keydown",e=>{if(MODEL.hidden||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.target.closest?.("input,select,textarea")&&e.key!=="Escape")return;
  const key={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down","+":"more","=":"more","-":"less",Home:"reset"}[e.key];if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();modelClose()}else if(key){e.preventDefault();e.stopImmediatePropagation();modelKey(key)}
 },true);
 $("modelClose").onclick=modelClose;

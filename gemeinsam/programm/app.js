@@ -310,18 +310,41 @@ function artImage(id){
  if(!artImages.has(id)){const im=new Image();im.src=artPath(id);artImages.set(id,im)}
  return artImages.get(id);
 }
+const conArtGeometry=new WeakMap();
+function artGeometry(c){
+ if(conArtGeometry.has(c))return conArtGeometry.get(c);
+ const ra=c.p[0]*15*D,dec=c.p[1]*D;
+ const north=[-Math.sin(dec)*Math.cos(ra),-Math.sin(dec)*Math.sin(ra),Math.cos(dec)];
+ let span=0;
+ for(const g of c.lv)for(const v of g){
+  const dot=Math.max(-.99,Math.min(1,c.pv[0]*v[0]+c.pv[1]*v[1]+c.pv[2]*v[2]));
+  span=Math.max(span,2*Math.sqrt((1-dot)/(1+dot)));
+ }
+ const geo={north,span};conArtGeometry.set(c,geo);return geo;
+}
+function artProjection(c,v){
+ const geo=artGeometry(c),n=ap(M,geo.north),z=1+v[2];
+ // Stereographic differential: transform celestial north with the stars, without
+ // extracting an angle or choosing a different pair of stars at the screen edge.
+ const x=n[0]*z-v[0]*n[2],y=v[1]*n[2]-n[1]*z;
+ const len=Math.hypot(x,y);
+ return {nx:x/len,ny:y/len,span:geo.span*2*SC/z};
+}
 function drawConArt(){
  if(!artOn)return;
  const hc=st.hl==="con",drawn=new Set();
  for(const c of CONSD.c){
   if(drawn.has(c.id)||!SKY_ART_IDS.has(c.id)||hc&&c.n!==st.hlCon||st.real&&altaz(c.pv)[0]<0)continue;
-  const p=pj(ap(M,c.pv));if(!p||p[2]<.13||p[0]<-70||p[0]>W+70||p[1]<-70||p[1]>H+70)continue;
-  let span=0;
-  for(const g of c.lv)for(const v of g){const q=pj(ap(M,v));if(q&&q[2]>.1)span=Math.max(span,Math.hypot(q[0]-p[0],q[1]-p[1]))}
-  const size=Math.max(26,Math.min(W*.75,H*.68,Math.max(span*1.72,st.fov<65?58:36)));
-  const im=artImage(c.id);if(!im.complete||!im.naturalWidth)continue;
-  cx.save();cx.globalAlpha=hc?.51:.40;cx.drawImage(im,p[0]-size/2,p[1]-size/2,size,size);cx.restore();
   drawn.add(c.id);
+  const v=ap(M,c.pv),p=pj(v);if(!p||p[2]<.13)continue;
+  const {nx,ny,span}=artProjection(c,v);
+  const size=Math.max(36,Math.min(W*.75,H*.68,span*1.72));
+  const pad=size*Math.SQRT1_2;
+  if(p[0]<-pad||p[0]>W+pad||p[1]<-pad||p[1]>H+pad)continue;
+  const im=artImage(c.id);if(!im.complete||!im.naturalWidth)continue;
+  cx.save();cx.globalAlpha=hc?.51:.40;
+  cx.transform(-ny,nx,-nx,-ny,p[0],p[1]);
+  cx.drawImage(im,-size/2,-size/2,size,size);cx.restore();
  }
 }
 function drawCons(){const hc=st.hl=="con";drawConArt();
@@ -1649,13 +1672,43 @@ function closePanels(restore=false){
  for(const b of panelButtons){b.classList.remove("on");b.setAttribute("aria-expanded","false")}
  if(restore&&lastPanelTrigger&&!lastPanelTrigger.closest("[hidden]"))lastPanelTrigger.focus({preventScroll:true});
 }
+function currentMenuScope(){return st.sel===SUN&&sysMode()?"solar":"sky"}
+function syncMenuContext(){
+ const scope=currentMenuScope(),solar=scope==="solar",name=solar?"Sonnensystem":"Sternenhimmel";
+ for(const el of document.querySelectorAll("[data-view-scope]"))el.hidden=el.dataset.viewScope!==scope;
+ $("discoverContext").textContent="Themen für "+(solar?"das ":"den ")+name+".";
+ $("viewContext").textContent=solar?"Sonnensystem: Bahnen, Kamera und Gürtel.":"Sternenhimmel: Darstellung und Einblendungen.";
+ $("timeContext").textContent=solar?"Sonnensystem: Datum und Bewegung der Himmelskörper.":"Sternenhimmel: Datum und Beobachtungszeit.";
+ for(const label of document.querySelectorAll("[data-context-switch-title]"))label.textContent=solar?"Zum Sternenhimmel":"Zum Sonnensystem";
+ syncOrbitMirrors();
+}
+function syncOrbitMirrors(){
+ for(const button of document.querySelectorAll("[data-orbit-setting]")){
+  const key=button.dataset.orbitSetting,source=$(key);
+  button.setAttribute("aria-pressed",source.getAttribute("aria-pressed")||"false");
+  if(key==="orbitScale")button.querySelector("span").textContent="Kompakte Abstände";
+ }
+}
+document.addEventListener("click",e=>{
+ const setting=e.target.closest("[data-orbit-setting]");
+ if(setting){$(setting.dataset.orbitSetting).click();syncOrbitMirrors();return}
+ const switcher=e.target.closest("[data-context-switch]");
+ if(switcher){
+  const next=currentMenuScope()==="solar"?$("skyBack"):$("home");
+  next.click();openPanel(switcher.dataset.contextSwitch);return;
+ }
+ const light=e.target.closest("[data-open-light]");
+ if(light){openPanel("p-wissen");const details=$("wissenLicht");details.open=true;details.querySelector("summary").focus();return}
+ const earth=e.target.closest("[data-earth-history]");
+ if(earth){openEarthHistory(earth);return}
+});
 function openPanel(id,trigger){
  const p=$(id);if(!p)return;
  const root=panelParents[id]||(["p-search","p-time","p-layers"].includes(id)?id:"p-menu");
  const wasOpen=panels.some(v=>!v.hidden);
  if(trigger&&trigger.matches("[data-p]")&&!trigger.closest(".panel"))lastPanelTrigger=trigger;
  else if(!wasOpen||root==="p-search")lastPanelTrigger=panelButtons.find(b=>b.dataset.p===root&&!b.closest(".panel"))||null;
- closePanels();p.hidden=false;p.scrollTop=0;document.body.classList.add("ui-panel-open");
+ closePanels();syncMenuContext();p.hidden=false;p.scrollTop=0;document.body.classList.add("ui-panel-open");
  for(const b of panelButtons){const active=b.dataset.p===id;b.classList.toggle("on",b.dataset.p===root||active);b.setAttribute("aria-expanded",String(active))}
  if(id==="p-search"){renderQ();if(!matchMedia("(pointer: coarse)").matches)q.focus()}
  else p.querySelector("h2")?.focus({preventScroll:true});
@@ -1668,6 +1721,7 @@ for(const b of panelButtons)b.onclick=()=>{$(b.dataset.p).hidden?openPanel(b.dat
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)openPanel(g.dataset.go,g)});
 $("legendClose").onclick=()=>closePanels(true);
 addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&isEarthHistoryOpen()){e.preventDefault();e.stopImmediatePropagation();closeEarthHistory();return}
  if(e.key==="Escape"&&panels.some(p=>!p.hidden)){e.preventDefault();e.stopImmediatePropagation();closePanels(true)}
  else if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(e.target.closest?.("input,textarea,select,[contenteditable=true]"))&&mainCameraActive()){e.preventDefault();openPanel("p-search",$("searchBtn"))}
 },true);
@@ -1730,6 +1784,7 @@ $("pollution").oninput=e=>{
  st.pollution=+e.target.value;
  const text=["Dunkler Landhimmel","Stadt","Helle Stadt","Innenstadt"][st.pollution];
  $("pollLabel").textContent=text;e.target.setAttribute("aria-valuetext",text);
+ $("lightLimit").textContent="In einer dunklen Nacht blendet das Modell hier Sterne schwächer als etwa "+(["6,5","5","4","3"][st.pollution])+" mag aus.";
 };
 const mmTog=$("mmTog");const mmUpd=()=>mmTog.setAttribute("aria-checked",mmOn?"true":"false");mmUpd();
 mmTog.onclick=()=>{mmOn=!mmOn;mmUpd();try{localStorage.setItem("sky-mm",mmOn?"1":"0")}catch(e){}};
@@ -1752,10 +1807,35 @@ const TMIN=Date.UTC(1800,0,1),TMAX=Date.UTC(2050,11,31,23,59,59);
 function setSim(t,speed=1,live=false){st.simT=Math.max(TMIN,Math.min(TMAX,t));st.speed=speed;st.live=live;timeWall=Date.now();}
 let timeWall=Date.now();
 function advanceClock(){const now=Date.now(),d=Math.max(0,now-timeWall);timeWall=now;if(st.live){st.simT=now;return}const t=st.simT+d*st.speed;st.simT=Math.max(TMIN,Math.min(TMAX,t));if(t!==st.simT){st.speed=0;syncSpeeds()}}
-const SP=[[0,"Pause"],[-3600,"−1 Std/s"],[1,"1×"],[60,"1 Min/s"],[3600,"1 Std/s"],[86400,"1 Tag/s"]];
-const spd=$("speeds");spd.innerHTML=SP.map(s=>`<button class="chip" data-s="${s[0]}">${s[1]}</button>`).join("")+`<button class="chip on" data-s="now">Jetzt · Live</button>`;
-const syncSpeeds=()=>spd.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",st.live?x.dataset.s==="now":x.dataset.s!=="now"&&+x.dataset.s===st.speed));
-spd.onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;if(b.dataset.s=="now")setSim(Date.now(),1,true);else setSim(st.simT,+b.dataset.s,false);syncSpeeds();syncDt();setTT(st.simT-Date.now())};
+const POS_SPEEDS=[[1,"1 Sek./s"],[60,"1 Min./s"],[3600,"1 Std./s"],[86400,"1 Tag/s"],[604800,"1 Woche/s"],[2629800,"1 Monat/s"],[31557600,"1 Jahr/s"],[315576000,"10 Jahre/s"]];
+const SIM_STEPS=[...POS_SPEEDS.map(([n])=>-n).reverse(),0,...POS_SPEEDS.map(([n])=>n)];
+const SPEED_LABELS=new Map(POS_SPEEDS);
+const formatSimSpeed=n=>n===0?"Pausiert":(n<0?"Rückwärts · ":"")+(SPEED_LABELS.get(Math.abs(n))||nf(Math.abs(n))+"×");
+const SP=[["now","Jetzt · Live"],[0,"Pause"],[1,"1×"],[3600,"1 Std./s"],[86400,"1 Tag/s"],[604800,"1 Woche/s"],[31557600,"1 Jahr/s"],[315576000,"10 Jahre/s"]];
+const spd=$("speeds"),speedSelect=$("simSpeed");
+for(const [v,label] of SP){
+ const b=document.createElement("button");b.type="button";b.className="chip";b.dataset.s=v;b.textContent=label;spd.append(b);
+}
+speedSelect.add(new Option("Jetzt · Live","now"));
+speedSelect.add(new Option("Pause","0"));
+for(const [sign,name] of [[1,"Vorwärts"],[-1,"Rückwärts"]]){
+ const group=document.createElement("optgroup");group.label=name;
+ for(const [n,label] of POS_SPEEDS)group.append(new Option(label,String(n*sign)));
+ speedSelect.add(group);
+}
+function syncSpeeds(){
+ const value=st.live?"now":String(st.speed);
+ speedSelect.value=value;
+ spd.querySelectorAll(".chip").forEach(x=>{const on=x.dataset.s===value;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))});
+}
+function pickSimSpeed(value){
+ if(value==="now")setSim(Date.now(),1,true);
+ else if(SIM_STEPS.includes(+value))setSim(st.simT,+value,false);
+ syncSpeeds();syncDt();setTT(st.simT-Date.now());
+}
+spd.onclick=e=>{const b=e.target.closest("[data-s]");if(b)pickSimSpeed(b.dataset.s)};
+speedSelect.onchange=()=>pickSimSpeed(speedSelect.value);
+syncSpeeds();
 const dt=$("dt");
 function syncDt(){const d=new Date(st.simT-new Date(st.simT).getTimezoneOffset()*6e4);dt.value=d.toISOString().slice(0,16)}
 dt.onchange=()=>{const t=new Date(dt.value).getTime();if(!isNaN(t)){setSim(t,0);syncSpeeds();syncDt();setTT(st.simT-Date.now())}};
@@ -2250,16 +2330,16 @@ if(st.sel&&st.track){setup();const[a,z]=altaz(st.sel.v);let d=((z-st.az+540)%360
 st.fov+=(st.tfov-st.fov)*ek(.07);if(orbitTarget!==null){KT+=(orbitTarget-KT)*ek(.13);if(Math.abs(orbitTarget-KT)<.002){KT=orbitTarget;orbitTarget=null}}const solar=st.sel===SUN&&sysMode()&&st.fov<12;compactMix+=((solar&&orbitCompact&&!focus&&!orbitInner?1:0)-compactMix)*ek(.13);if(compactMix<.001)compactMix=0;if(compactMix>.999)compactMix=1;document.body.classList.toggle("solar",solar);$("orbitControls").hidden=!solar||!!focus;syncSolarUI(solar);
 if(!REDUCED.matches&&!ptr.size&&Math.abs(vel[0])+Math.abs(vel[1])>.01){pan(vel[0]*dtm,vel[1]*dtm);const fr=Math.exp(-dtm/135);vel=[vel[0]*fr,vel[1]*fr]}
 if(!cvEl.hidden)drawCon(dtm);else if(!galEl.hidden)drawGal(dtm);else if(!szEl.hidden){if(szMode=="cmp")drawCmp();else drawSize(now/1000)}else if(mapEl.hidden){frame();const fallback=$("skyFallback");if(!fallback.hidden)fallback.hidden=true;const da=Math.max(diveStep(now),ascStep(now));if(da>0&&!REDUCED.matches){const g=cx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,`rgba(34,67,112,${da*.72})`);g.addColorStop(1,`rgba(4,9,24,${da*.92})`);cx.fillStyle=g;cx.fillRect(0,0,W,H)}}else drawMap(dtm);
-if(now-tick>500){tick=now;const d=new Date(st.simT);const today=new Date().toDateString()==d.toDateString();clock.innerHTML=esc((today?"":d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})+" ")+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}))+(st.live?'<span class="live" title="Live"></span>':st.speed===0?" · Pause":" · ×"+esc(nf(st.speed)));
+if(now-tick>500){tick=now;const d=new Date(st.simT);const today=new Date().toDateString()==d.toDateString();clock.innerHTML=esc((today?"":d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})+" ")+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}))+(st.live?'<span class="live" title="Live"></span>':st.speed===0?" · Pause":" · "+esc((st.speed<0?"−":"")+(SPEED_LABELS.get(Math.abs(st.speed))||"")));
 locl.textContent=locName;syncSolarTime(d);$("viewStatus").textContent=sysMode()?(st.sel.t==="bh"?"Systemansicht · Schwarzes Loch vergrößert":"Systemansicht · Maßstab der Bahnen"):"Azimut "+nf(st.az)+"° · Höhe "+nf(st.alt)+"° · "+nf(st.fov)+"° Blickfeld · "+(st.real?"Beobachtung":"Atlas");if(!$("p-time").hidden)setTT(st.simT-Date.now());setup();nowLine()}
 requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 SUN.v=sunPos(st.simT);st.az=180;st.alt=35;setup();
 function openSolar(){select(SUN);info.hidden=true;st.fov=st.tfov=2.2;orbitInner=false;orbitCompact=true;compactMix=1;sysZ=sysZt=1;sysOff=sysOffT=[0,0];orbitTarget=null;syncOrbit()}
-function syncOrbit(){const a=$("orbitRotate"),b=$("orbitTilt");a.textContent=orbitDrag?"Drehen":"Verschieben";a.classList.toggle("on",orbitDrag);a.setAttribute("aria-pressed",String(orbitDrag));b.textContent=orbitEx===1?"Höhe ×6":"Höhe ×6 an";b.classList.toggle("on",orbitEx!==1);b.setAttribute("aria-pressed",String(orbitEx!==1));$("orbitHint").textContent=(orbitDrag?"Ziehen: 3D drehen":"Ziehen: verschieben")+" · "+(orbitEx===1?"Reale Bahnneigungen":"Bahn-Höhe 6× überhöht")+" · Zwei Finger: Zoom · Körper vergrößert";$("orbitInner").textContent=orbitInner?"Alle Planeten":"Innere Planeten";const sc=$("orbitScale");sc.textContent=orbitCompact&&!orbitInner?"Kompakte Abstände":"Reale Abstände";sc.classList.toggle("on",orbitCompact&&!orbitInner);sc.setAttribute("aria-pressed",String(orbitCompact&&!orbitInner))}
+function syncOrbit(){const a=$("orbitRotate"),b=$("orbitTilt");a.textContent=orbitDrag?"Drehen":"Verschieben";a.classList.toggle("on",orbitDrag);a.setAttribute("aria-pressed",String(orbitDrag));b.textContent=orbitEx===1?"Höhe ×6":"Höhe ×6 an";b.classList.toggle("on",orbitEx!==1);b.setAttribute("aria-pressed",String(orbitEx!==1));$("orbitHint").textContent=(orbitDrag?"Ziehen: 3D drehen":"Ziehen: verschieben")+" · "+(orbitEx===1?"Reale Bahnneigungen":"Bahn-Höhe 6× überhöht")+" · Zwei Finger: Zoom · Körper vergrößert";$("orbitInner").textContent=orbitInner?"Alle Planeten":"Innere Planeten";$("orbitInner").setAttribute("aria-pressed",String(orbitInner));const sc=$("orbitScale");sc.textContent=orbitCompact&&!orbitInner?"Kompakte Abstände":"Reale Abstände";sc.classList.toggle("on",orbitCompact&&!orbitInner);sc.setAttribute("aria-pressed",String(orbitCompact&&!orbitInner))}
 $("orbitRotate").onclick=()=>{orbitDrag=!orbitDrag;syncOrbit()};$("orbitTilt").onclick=()=>{orbitEx=orbitEx===1?6:1;if(orbitEx===6)orbitTarget=.24;syncOrbit()};$("orbitTop").onclick=()=>{orbitTarget=KT>.9?.32:1};$("orbitInner").onclick=()=>{orbitInner=!orbitInner;sysZt=orbitInner?18:1;sysOffT=[0,0];syncOrbit()};$("orbitScale").onclick=()=>{if(orbitInner){orbitInner=false;sysZt=1;orbitCompact=true}else orbitCompact=!orbitCompact;syncOrbit()};$("orbitData").onclick=()=>{if(info.hidden){showInfo(SUN);info.classList.remove("min")}else info.hidden=true};openSolar();
 
-const uiRail=$("sysbar"),uiRow=$("sysRow"),uiZoom=$("zoomCtl"),uiSolarSteps=[-86400,-3600,-60,-1,0,1,60,3600,86400,2592000];
+const uiRail=$("sysbar"),uiRow=$("sysRow"),uiZoom=$("zoomCtl"),uiSolarSteps=SIM_STEPS;
 const uiOrbitOption=$("orbitMore"),uiOrbitPop=$("orbitPop");
 const uiDateFormat=new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeStyle:"short"});
 let uiSolarMode=null,uiFocusIndex=null,uiInfoOpen=null,uiRailHeight=-1;
@@ -2305,7 +2385,7 @@ function syncSolarUI(solar){
 function syncSolarTime(d){
  if(uiRail.hidden)return;
  $("tDate").textContent=uiDateFormat.format(d);
- $("tSpeed").textContent=st.live?"Live":st.speed===0?"Pausiert":(st.speed<0?"Rückwärts · ":"")+"×"+nf(Math.abs(st.speed));
+ $("tSpeed").textContent=st.live?"Live":formatSimSpeed(st.speed);
  $("tNow").hidden=st.live;
  $("tPlay").setAttribute("aria-label",st.live||st.speed===0?"Planeten bewegen":"Zeitraffer pausieren");
  $("tPlay").querySelector("use").setAttribute("href",st.live||st.speed===0?"#i-playb":"#i-pause");
@@ -2537,7 +2617,7 @@ musicEl.addEventListener("error",()=>{musicRequested=false;++musicToken;updateMu
 /* Quelle: sternkarte/programm/3d-modelle.js */
 /* Reference Sun, original satellite mesh and educational orbital demonstration. */
 const MODEL=$("modelView"),MC=$("modelCanvas"),MG=MC.getContext("2d");
-const MS={mode:"orbit",yaw:0,pitch:.42,zoom:1,paused:REDUCED.matches,raf:0,time:0,last:0,pointers:new Map(),dirty:true,sun:true};
+const MS={mode:"orbit",yaw:0,pitch:.42,zoom:1,paused:true,raf:0,time:0,last:0,pointers:new Map(),dirty:true,sun:true};
 const rawSun=new Image(),rawSunBack=new Image(),rawEarth=new Image();
 let sunTexture=null,sunFrontData=null,sunBackData=null,sunTextureRevision=0,earthData=null,modelBack=null;
 const modelSunCaches=new Map();
@@ -2646,6 +2726,98 @@ function modelSat(g,cx0,cy0,scale,yaw,pitch,small=false){
  for(const f of faces){g.fillStyle="rgb("+f.rgb.join(",")+")";g.beginPath();g.moveTo(...f.p[0]);g.lineTo(...f.p[1]);g.lineTo(...f.p[2]);g.closePath();g.fill()}
 }
 const modelStars=Array.from({length:110},(_,i)=>{const rr=seeded(7081+i*101);return [rr(),rr(),.16+.48*rr()]});
+const SAT_START = Date.parse("2026-12-02T12:00:00Z");
+const SAT_RATE = 90, SAT_RADIUS = 6378.137, SAT_MU = 398600.4418, SAT_TAU = 2*Math.PI;
+const SAT_OMM = [
+ [25544,"ISS","LEO · Raumstation","#e8f4ff","https://www.nasa.gov/reference/international-space-station/","1998-067A","2026-12-02T00:55:31.426752Z",15.49681516,0.00073802,51.6312,189.4115,86.538,273.6453],
+ [20580,"Hubble","LEO · Weltraumteleskop","#ffc37a","https://science.nasa.gov/mission/hubble/overview/about-hubble/","1990-037B","2026-12-01T11:20:25.594080Z",15.32468981,0.00021072,28.475,15.7565,197.7558,162.2965],
+ [60989,"Sentinel-2C","LEO · Erdbeobachtung","#65ecae","https://www.esa.int/articles/about-us/directorates/earth-observation-programmes/copernicus/sentinel-2/facts-and-figures","2024-157A","2026-12-02T00:06:46.867104Z",14.30818133,0.00010777,98.5713,48.3842,110.3616,249.7683],
+ [43013,"NOAA-20","LEO · Polarer Wettersatellit","#e3a8ff","https://www.nesdis.noaa.gov/our-satellites/currently-flying/joint-polar-satellite-system","2017-073A","2026-12-02T06:00:49.784544Z",14.19552416,0.00016647,98.7372,274.2711,111.1028,249.0327],
+ [43873,"GPS III SV01","MEO · Navigation","#78baff","https://www.gps.gov/space-segment","2018-109A","2026-12-01T12:56:16.192320Z",2.00567349,0.00418226,55.7972,85.5886,197.9804,162.9327],
+ [60133,"GOES-19","GEO · Geostationärer Wettersatellit","#ffd861","https://www.nesdis.noaa.gov/news/noaas-goes-19-now-operational-goes-east-providing-critical-new-data-forecasters","2024-119A","2026-12-02T07:14:38.829984Z",1.00271171,0.00010935,0.0218,140.539,165.8117,158.2927]
+];
+const satRadians=d=>d*Math.PI/180;
+const satelliteOrbits=SAT_OMM.map(([id,name,role,color,mission,cospar,epoch,n,e,i,node,peri,mean])=>{
+ const seconds=86400/n,a=Math.cbrt(SAT_MU*(seconds/SAT_TAU)**2);
+ const ci=Math.cos(satRadians(i)),si=Math.sin(satRadians(i));
+ const co=Math.cos(satRadians(node)),so=Math.sin(satRadians(node));
+ const cw=Math.cos(satRadians(peri)),sw=Math.sin(satRadians(peri));
+ return {id,name,role,color,mission,cospar,epoch,a,e,n,i,ci,si,co,so,cw,sw,seconds,
+  anomaly:satRadians(mean)+SAT_TAU*((SAT_START-Date.parse(epoch))/1000)/seconds};
+});
+const satNumber = new Intl.NumberFormat("de-DE",{maximumFractionDigits:2});
+const satWhole = new Intl.NumberFormat("de-DE",{maximumFractionDigits:0});
+const satDate = new Intl.DateTimeFormat("de-DE",{timeZone:"UTC",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+const satFilter=$("modelOrbitFilter"),satScaleButton=$("modelOrbitScale");
+let satChoice=0,satTrueScale=false;
+function satAxisPoint(o,E,exact) {
+ const u=o.a*(Math.cos(E)-o.e),v=o.a*Math.sqrt(1-o.e*o.e)*Math.sin(E);
+ const a=u*o.cw-v*o.sw,b=u*o.sw+v*o.cw,rad=Math.hypot(u,v);
+ const size=exact?rad/SAT_RADIUS:1+.68*Math.log1p(Math.max(0,rad-SAT_RADIUS)/250),k=size/rad;
+ // ECI-Ebene: X Richtung Frühlingspunkt (hier +z), Z zum Nordpol (hier +y).
+ return [(a*o.so+b*o.ci*o.co)*k,b*o.si*k,(a*o.co-b*o.ci*o.so)*k];
+}
+function satEccentricAnomaly(mean,e) {
+ const m=((mean%SAT_TAU)+SAT_TAU)%SAT_TAU;
+ let E=m;
+ for(let j=0;j<5;j++)E-=(E-e*Math.sin(E)-m)/(1-e*Math.cos(E));
+ return E;
+}
+function satHeading(time) {
+ const day=(time-Date.UTC(2000,0,1,12))/86400000;
+ return satRadians(((280.46061837+360.98564736629*day)%360+360)%360);
+}
+function satInit() {
+ const list=$("modelOrbitFacts");
+ for(const o of satelliteOrbits) {
+  const option=document.createElement("option");option.value=o.id;option.textContent=o.name;satFilter.append(option);
+  const el=document.createElement("li"),name=document.createElement("strong"),data=document.createElement("p");
+  name.textContent=o.name+" · "+o.role;
+  const h1=satWhole.format(o.a*(1-o.e)-SAT_RADIUS),h2=satWhole.format(o.a*(1+o.e)-SAT_RADIUS);
+  data.className="nt";data.textContent="NORAD "+o.id+" · "+o.cospar+" · ca. "+h1+"–"+h2+
+   " km Höhe · "+satNumber.format(o.i)+"° Bahnneigung · "+satNumber.format(o.seconds/60)+" min/Umlauf · Epoche "+satDate.format(new Date(o.epoch))+" UTC. ";
+  for(const [label,url] of [["Bahndaten","https://celestrak.org/NORAD/elements/gp.php?CATNR="+o.id+"&FORMAT=JSON"],["Mission",o.mission]]) {
+   const a=document.createElement("a");a.textContent=label;a.href=url;a.target="_blank";a.rel="noopener noreferrer";data.append(a," ");
+  }
+  el.append(name,data);list.append(el);
+ }
+ satFilter.addEventListener("change",()=>{satChoice=+satFilter.value;MS.dirty=true});
+ satScaleButton.addEventListener("click",()=>{satTrueScale=!satTrueScale;satScaleButton.setAttribute("aria-pressed",String(satTrueScale));satScaleButton.textContent=satTrueScale?"Echte Abstände":"Abstände gestaucht";MS.dirty=true});
+}
+satInit();
+function satDraw(g,w,h,x,y,B) {
+ const r=B*(satTrueScale?.065:.101)*MS.zoom;
+ const orbits=satChoice?satelliteOrbits.filter(o=>o.id===satChoice):satelliteOrbits;
+ const project=p=>mrotate(p,MS.yaw,MS.pitch);
+ const screen=p=>[x+p[0]*r,y-p[1]*r];
+ const time=MS.time/1000*SAT_RATE;
+ $("modelOrbitClock").textContent=satDate.format(new Date(SAT_START+time*1000))+" UTC · Wiedergabe ×"+SAT_RATE;
+ const paths=orbits.map(o=>({
+  o,points:Array.from({length:121},(_,j)=>project(satAxisPoint(o,j*SAT_TAU/120,satTrueScale))),
+  marker:project(satAxisPoint(o,satEccentricAnomaly(o.anomaly+time*SAT_TAU/o.seconds,o.e),satTrueScale))
+ }));
+ function drawTracks(near) {
+  for(const {o,points,marker} of paths) {
+   g.beginPath();
+   for(let j=1;j<points.length;j++) {
+    const a=points[j-1],b=points[j];
+    if((a[2]+b[2]>=0)!==near)continue;
+    g.moveTo(...screen(a));g.lineTo(...screen(b));
+   }
+   g.strokeStyle=o.color+(near?"be":"44");g.lineWidth=satChoice?1.8:1;g.stroke();
+   if((marker[2]>=0)!==near)continue;
+   const [sx,sy]=screen(marker);
+   g.beginPath();g.arc(sx,sy,satChoice?5:3.5,0,SAT_TAU);g.fillStyle=o.color;g.fill();
+   g.strokeStyle="#091128";g.lineWidth=1.1;g.stroke();
+   if(satChoice){g.font="600 12px system-ui";g.textBaseline="bottom";g.textAlign=sx>w-110?"right":"left";g.fillText(o.name,sx+(sx>w-110?-7:7),sy-4)}
+  }
+ }
+ drawTracks(false);
+ const glow=g.createRadialGradient(x,y,r*.87,x,y,r*1.22);glow.addColorStop(0,"#3168b877");glow.addColorStop(1,"#6dc8ff00");
+ g.fillStyle=glow;g.beginPath();g.arc(x,y,r*1.22,0,SAT_TAU);g.fill();
+ g.drawImage(modelPixels("earth",176,MS.yaw+satHeading(SAT_START+time*1000),MS.pitch),x-r,y-r,2*r,2*r);
+ drawTracks(true);
+}
 function modelDraw(){
  if(!MG)return;
  const rect=MC.getBoundingClientRect(),w=rect.width,h=rect.height,dp=Math.min(devicePixelRatio||1,1.65);
@@ -2666,16 +2838,8 @@ function modelDraw(){
     g.strokeStyle="#ff611c66";g.lineWidth=5;g.stroke();g.strokeStyle="#ffb448c0";g.lineWidth=1.2;g.stroke();
   }return;
  }
- const r=B*.157*MS.zoom, q=Math.max(.2,.8-absSin(MS.pitch)*.47), orbit=[];
- function make(j,t){const rr=r*(1.9+j*.62),p=mrotate([rr*Math.cos(t),rr*Math.sin(t)*q,rr*Math.sin(t)*Math.sqrt(1-q*q)],MS.yaw,MS.pitch+j*.43);return [x+p[0],y+p[1],p[2]]}
- function segment(j,near){g.beginPath();for(let i=0;i<92;i++){const a=make(j,i*2*Math.PI/92),b=make(j,(i+1)*2*Math.PI/92);if((a[2]+b[2]>=0)===near){g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}}g.stroke()}
- for(let j=0;j<3;j++){g.strokeStyle="#5c98d12e";segment(j,false);orbit.push(make(j,MS.time*(.00048-.000085*j)+j*2.15))}
- for(let j=0;j<orbit.length;j++){const p=orbit[j];if(p[2]<0)modelSat(g,p[0],p[1],1,MS.yaw+j,0,true)}
- const glow=g.createRadialGradient(x,y,r*.87,x,y,r*1.22);glow.addColorStop(0,"#3168b877");glow.addColorStop(1,"#6dc8ff00");
- g.fillStyle=glow;g.beginPath();g.arc(x,y,r*1.22,0,2*Math.PI);g.fill();g.drawImage(modelPixels("earth",176,MS.yaw,MS.pitch),x-r,y-r,2*r,2*r);
- for(let j=0;j<orbit.length;j++){g.strokeStyle="#76baff73";segment(j,true);const p=orbit[j];if(p[2]>=0)modelSat(g,p[0],p[1],1,MS.yaw+j,0,true)}
+ satDraw(g,w,h,x,y,B);
 }
-function absSin(x){return Math.abs(Math.sin(x))}
 function modelFrame(now){
  if(MODEL.hidden)return;
  if(!MS.last)MS.last=now;
@@ -2686,11 +2850,14 @@ function modelFrame(now){
 }
 function modelSelect(mode){
  MS.mode=mode;MS.zoom=1;MS.yaw=0;MS.pitch=mode==="sun"?0:.42;MS.dirty=true;
+ if(mode==="orbit"){MS.time=0;MS.paused=true;modelPauseSync()}
+ $("modelOrbitControls").hidden=mode!=="orbit";
+ $("modelOrbitDetails").hidden=mode!=="orbit";
  for(const el of MODEL.querySelectorAll("[data-model-tab]")){const yes=el.dataset.modelTab===mode;el.classList.toggle("on",yes);el.setAttribute("aria-pressed",String(yes))}
- $("modelNote").textContent=mode==="orbit"?"Drei Demo-Satelliten, Größen und Bahnen nicht maßstabsgerecht. Keine Live-Positionen.":mode==="sun"?"Echte Kugelgeometrie mit dem Gesicht auf der Vorderseite. Die Rückseite ist ergänzt; es ist keine astronomische Aufnahme.":"3D-Geometrie nach eurer Vorlage: dunkler Zylinder, Metallstreben und blaue Solarzellen.";
+ $("modelNote").textContent=mode==="orbit"?"6 reale Satelliten · Referenzbahnen aus CelesTrak-Katalogdaten vom 1.–2. Dezember 2026. Keine Live-Ortung.":mode==="sun"?"Echte Kugelgeometrie mit dem Gesicht auf der Vorderseite. Die Rückseite ist ergänzt; es ist keine astronomische Aufnahme.":"3D-Geometrie nach eurer Vorlage: dunkler Zylinder, Metallstreben und blaue Solarzellen.";
  $("modelPause").hidden=mode!=="orbit";
 }
-function modelPauseSync(){$("modelPause").textContent=MS.paused?"Bahn starten":"Pause";$("modelPause").setAttribute("aria-pressed",String(MS.paused))}
+function modelPauseSync(){$("modelPause").textContent=MS.paused?"Wiedergabe starten":"Pause";$("modelPause").setAttribute("aria-pressed",String(MS.paused))}
 function modelOpen(mode){
  if(!MG)return;
  MS.previous=document.activeElement;closePanels();camClear();MODEL.hidden=false;MS.last=0;MS.pointers.clear();modelSelect(mode);modelPauseSync();
@@ -2712,6 +2879,7 @@ for(const k of ["pointerup","pointercancel","lostpointercapture"])MC.addEventLis
 MC.addEventListener("wheel",e=>{if(!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();modelZoom(Math.exp(MCL(-e.deltaY*(e.deltaMode===1?16:1),-110,110)*.00165))},{passive:false});
 addEventListener("blur",()=>MS.pointers.clear());addEventListener("resize",()=>{MS.dirty=true});
 addEventListener("keydown",e=>{if(MODEL.hidden||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.target.closest?.("input,select,textarea")&&e.key!=="Escape")return;
  const key={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down","+":"more","=":"more","-":"less",Home:"reset"}[e.key];if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();modelClose()}else if(key){e.preventDefault();e.stopImmediatePropagation();modelKey(key)}
 },true);
 $("modelClose").onclick=modelClose;
@@ -2858,6 +3026,160 @@ function planetAtlas(){
  t.innerHTML=table+'<p class="nt">Der Sonnenabstand bezeichnet die große Halbachse der Bahn. Bei Gas- und Eisriesen gilt die Temperatur am Atmosphärenniveau von 1 bar, nicht am Boden. '+esc(PLANET_DATES)+'.</p>'+cards+
  '<details class="know"><summary>Wo könnte es Leben geben?</summary><div class="planet-profile"><p>Europa und Enceladus sind wegen ihrer Ozeane unter dem Eis besonders interessant. Auf Titan gibt es Seen aus flüssigen Kohlenwasserstoffen; seine Oberflächenchemie ist ein eigener Untersuchungsfall. Außerhalb der Erde wurde kein Leben nachgewiesen.</p>'+
  planetRefs([["NASA: Bewohnbare Umgebungen jenseits der Erde","https://science.nasa.gov/astrobiology/learning-resources/alp/environments-beyond-earth-habitable/"],["NASA: Titan","https://science.nasa.gov/saturn/moons/titan/facts/"]])+'</div></details>';
+}
+
+/* Quelle: sternkarte/programm/erdgeschichte.js */
+const earthHistoryStages=[
+  ["Vor etwa 4,54 Mrd. Jahren","Die Erde wächst","Staub und Gesteinsbrocken stießen zusammen. Über viele Millionen Jahre wuchs daraus die junge Erde. Altersschätzungen beruhen unter anderem auf der radiometrischen Datierung von Meteoriten.","USGS: Das Alter der Erde","https://pubs.usgs.gov/gip/geotime/age.html",["#fff3b1","#ee8937","#6c252d","#ffad62"],54,"dust"],
+  ["Vor etwa 4,5 Mrd. Jahren","Die Entstehung des Mondes","Nach der führenden Hypothese schleuderte ein gewaltiger Einschlag Material der jungen Erde und des auftreffenden Körpers ins All. Aus Trümmern bildete sich der Mond. Die Einzelheiten werden noch erforscht.","NASA: Entstehung des Mondes","https://science.nasa.gov/moon/formation/",["#fff2a1","#ff641f","#801d23","#ff805b"],64,"collision"],
+  ["Vor etwa 4,4 Mrd. Jahren","Frühe Kruste und Wasser","Die Oberfläche kühlte ab und feste Kruste entstand. Sehr alte Zirkonkristalle liefern indirekte Hinweise darauf, dass es damals bereits flüssiges Wasser gegeben haben könnte. Wie ausgedehnt die ersten Ozeane waren, ist offen.","NASA: Uralte Kristalle","https://science.nasa.gov/earth/earth-observatory/ancient-crystals-suggest-earlier-ocean/",["#c0d0aa","#52777d","#233859","#8ab1bd"],65,"crust"],
+  ["Vor etwa 3,5 Mrd. Jahren","Spuren frühen Lebens","Aus dieser Zeit stammen sehr alte Spuren mikrobiellen Lebens. Fossilien zeigen, dass Leben schon existierte, aber nicht genau, wann es erstmals entstand.","USGS: Fossilien und Erdzeitalter","https://pubs.usgs.gov/gip/fossils/numeric.html",["#bfe1a2","#397b6c","#193c51","#83d8a6"],65,"life"],
+  ["Vor etwa 2,4 bis 2,1 Mrd. Jahren","Sauerstoff nimmt zu","Mikroorganismen setzten bei der Photosynthese Sauerstoff frei. Während des Großen Sauerstoffereignisses reicherte er sich dauerhaft in der Atmosphäre an. Der Gehalt blieb zunächst weit unter dem heutigen.","NASA: Der Anstieg des Sauerstoffs","https://astrobiology.nasa.gov/news/whiffs-and-the-rise-of-oxygen/",["#8bdecc","#3d819a","#203454","#84bce8"],65,"oxygen"],
+  ["Vor etwa 720 bis 635 Mio. Jahren","Schneeball Erde","In dieser Zeit gab es zwei extreme Vereisungen. Eis reichte bis in tiefe Breiten. Ob und wo die Meere in diesen Phasen offen blieben, ist noch Gegenstand der Forschung.","PNAS: Lebensräume unter dem Eis","https://doi.org/10.1073/pnas.1909165116",["#f2fbff","#8bbdce","#446e93","#a9dbfa"],65,"ice"],
+  ["Ab etwa 540 Mio. Jahren vor heute","Vielfalt in den Meeren","Im frühen Kambrium treten viele Tiergruppen deutlich im Fossilbericht hervor. Auch vor dem Kambrium gab es schon Tiere. Die sogenannte kambrische Explosion verlief über viele Millionen Jahre.","Smithsonian: Die Geschichte der Ozeane","https://ocean.si.edu/through-time/ocean-through-time",["#7bdef1","#277b9e","#19284f","#64c6ec"],65,"cambrian"],
+  ["Vor etwa 250 Mio. Jahren","Der Superkontinent Pangäa","Plattentektonik hatte große Landmassen zu Pangäa vereint. Im Erdmittelalter begann der Superkontinent wieder auseinanderzubrechen. Diese Bewegung prägt die Erde bis heute.","USGS: Das Erdmittelalter","https://www.usgs.gov/youth-and-education-in-science/mesozoic",["#79d9ee","#3585a1","#173360","#82c9fa"],65,"pangaea"],
+  ["Vor etwa 66 Mio. Jahren","Ein Einschlag verändert die Erde","Ein Asteroid schlug nahe der heutigen Halbinsel Yucatán ein. Die Folgen trugen zum Massenaussterben bei. Alle Dinosaurier außer der Linie der heutigen Vögel starben aus.","USGS: Ende des Erdmittelalters","https://www.usgs.gov/youth-and-education-in-science/mesozoic",["#e2b984","#77767d","#222e45","#ed8862"],65,"impact"],
+  ["Heute","Unser blauer Planet","Ozeane bedecken gut 70 Prozent der Erde. Plattentektonik, Atmosphäre und Leben verändern den Planeten weiter. Die Erde ist der einzige bisher bekannte Ort mit Leben.","NASA: Die Erde","https://science.nasa.gov/earth/facts/",["#84ddff","#266fb0","#15356a","#81c7ff"],65,"modern"]
+];
+let earthHistoryUI,earthHistoryOpener,earthHistoryTimer;
+
+function drawEarthHistory(ui,stage){
+  const [,title,,,,colors,r,kind]=stage;
+  ui.ehPictureTitle.textContent="Schematische Illustration: "+title;
+  for(const [i,key] of ["ehLight","ehMid","ehDark","ehHaloColor"].entries())ui[key].setAttribute("stop-color",colors[i]);
+  ui.ehHaloFade.setAttribute("stop-color",colors[3]);
+  ui.ehRim.setAttribute("stroke",colors[3]);
+  for(const key of ["ehClipCirc","ehRim","ehBodyDisc","ehShadow"])ui[key].setAttribute("r",r);
+  const circle=(x,y,radius,fill,opacity=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+radius+'" fill="'+fill+'" opacity="'+opacity+'"/>';
+  const line=(d,stroke,w=1,o=1)=>'<path d="'+d+'" fill="none" stroke="'+stroke+'" stroke-width="'+w+'" opacity="'+o+'" stroke-linecap="round"/>';
+  const land=(d,fill,o=1)=>'<path d="'+d+'" fill="'+fill+'" opacity="'+o+'"/>';
+  const particles=(n,key,color,fn)=>Array.from({length:n},(_,i)=>{
+    const a=2.399963*i+key,b=(((i+1)*79)%127)/127;
+    return fn(a,b,(i%5)/5,color);
+  }).join("");
+  const scars=()=>{
+    const paths=["M77 98Q119 93 118 130t31 42","M108 45q-9 24 11 34t34 11l16 21 29 4","M201 50l-15 33 11 13-21 25 6 25 34 8","M99 130l37-14 8 9 10 5 5 24","M105 75l-18 17","M156 33l-9 18 13 24","M173 113l-10 14"];
+    return paths.map(d=>line(d,"#79312c",5,.83)+line(d,"#ffbe61",1.3,.77)).join("");
+  };
+  const ripples=()=>["M88 96Q130 84 164 93t52 3","M87 116Q120 97 169 111t49 4","M99 133q39-15 89 0","M106 149q31-12 64-2","M101 78q34-9 75 1"].map(d=>line(d,"#c1f8fb",1,.36)).join("");
+  const ancient=(color)=>land("M84 61C112 82 110 58 135 54Q165 47 165 61L151 73 153 85 138 97 134 114 114 128 104 117 86 117ZM160 121Q171 103 181 100L188 91 204 91 215 109 211 137 192 147 187 154 169 147Z",color,.86);
+  const moon=(x,y,rr)=>circle(x,y,rr,"#aebed0")+circle(x+rr*.21,y+rr*.12,rr*.83,"#6b7b92",.53)+circle(x-rr*.28,y-rr*.28,rr*.20,"#66798c",.62);
+  let surface="",outside="";
+  switch(kind){
+    case "dust":
+      outside='<ellipse cx="151" cy="106" rx="119" ry="36" transform="rotate(-16 151 106)" fill="none" stroke="#f3a965" stroke-opacity=".22"/>'+particles(54,0,"#ffc074",(a,b,q,c)=>{
+        const distance=67+55*b;return circle(151+Math.cos(a)*distance,106+Math.sin(a)*distance*.59,1.1+q*2.7,c,.28+q*.58);
+      });
+      surface=scars();break;
+    case "collision":
+      outside=land("M190 82Q219 18 279 39Q233 45 227 97Z","#ed6f42",.32)+line("M191 82Q235 20 279 39","#ffb65c",3,.81)+particles(24,2.4,"#ffc878",(a,b,q,c)=>circle(218+Math.cos(a)*46*b,61+Math.sin(a)*28*b,1+2*q,c,.44+q*.5));
+      surface=scars()+circle(196,72,17,"#ffbd77",.8)+circle(195,72,9,"#fff3ba");break;
+    case "crust":
+      outside=moon(250,61,17);
+      surface=ancient("#947564")+ripples()+line("M104 116q16-11 38-17m20-29 17-11","#ffc37a",2,.60);break;
+    case "life":
+      outside=moon(251,58,14);
+      surface=ripples()+particles(33,1,"#e1dd92",(a,b,q,c)=>circle(149+Math.cos(a)*60*b,106+Math.sin(a)*44*b,1.7+q*2.5,c,.28+q*.49))+land("M82 130q40-13 68 20t81 1l14 35H70Z","#69a97a",.78);break;
+    case "oxygen":
+      outside='<circle cx="151" cy="106" r="73" fill="none" stroke="#8ac4fa" stroke-width="2" opacity=".34"/>'+moon(254,60,13);
+      surface=ancient("#a0a271")+ripples()+particles(24,.5,"#dcffe9",(a,b,q,c)=>circle(156+Math.cos(a)*58*b,105+Math.sin(a)*53*b,1.8+q*2,c,.31+q*.41));break;
+    case "ice":
+      outside=moon(254,60,13);
+      surface=land("M70 46q48 23 71 13t80-3v40q-24-9-62 7t-88 8Zm0 87q36-29 60-7t48-6 55 6v69H69Z","#e0f6ff",.85)+line("M124 66l8 24-11 13 11 16-8 22 17 9m36-90-12 16 13 25-16 20 13 16-11 28","#417ba7",2,.59)+ripples();break;
+    case "cambrian":
+      outside=moon(255,60,12);
+      surface=ripples()+ancient("#89775b")+land("M91 141q39-8 71 13t62 5l2 19H80Z","#47a5a4",.45)+line("M122 143q8-10 17 1-9 8-17-1m40-11q5-10 12 0-5 10-12 0m-52-43q-1-8 8-5 6 8-8 5","#d8ecb9",1.8,.9);break;
+    case "pangaea":
+      outside=moon(255,60,12);
+      surface=land("M120 43l25 6 10 16 29-8 22 13-12 16-14 5-12 11 9 12-11 14-1 16-22 26-21-9-18-22 6-14-12-19 9-16-1-19Z","#a7ad68",.93)+land("M122 55l20 8 12 16-6 9-20 1-13-10m4 43 23-5 21 11-7 11-15 5Z","#e3c180",.60)+ripples();break;
+    case "impact":
+      outside=moon(255,60,12)+line("M251 84q-29 3-74 31","#ffad61",4,.82)+line("M270 89q-37 5-83 25","#f17b58",1.2,.83);
+      surface=ancient("#a69d79")+circle(178,113,16,"#fd8753",.64)+circle(178,113,7,"#ffdfa4",.94)+line("M78 77q55 6 107-9t52 15M64 116q68-7 89-2t71 26","#ccb0a1",8,.37);break;
+    case "modern":
+      outside=moon(256,61,12);
+      surface=land("M87 54Q107 44 117 56l10-3 15 9-8 10-17 1-8 14 2 14 12 10 11 2 10 11-4 18-12 17-3-18-8-7-7-16-11-8-7-14-8-20Z M155 50l21-4 25 4 22 13 6 16-12 5-12-6-12 11-14-2-2 17 10 5-4 17-13 13-11-15-6-18-14-4 4-16 16-14-8-8Z M189 136l16-9 15 5 1 11-12 8-14-4Z","#8fc988",.96)+line("M91 71q25-9 55-4m17 18q22 7 52-5m-119 53q8 11 31 16t40 1m11-28q23-7 39-2","#e9fcff",3.9,.68)+line("M107 163q32 16 79 1","#e4faff",5,.78);break;
+  }
+  ui.ehOutside.innerHTML=outside;
+  ui.ehMarks.innerHTML=surface;
+}
+
+function updateEarthHistory(value){
+  const ui=earthHistoryUI;
+  const last=earthHistoryStages.length-1;
+  const index=Math.max(0,Math.min(last,Math.round(Number(value)||0)));
+  const stage=earthHistoryStages[index];
+  const [when,title,description,source,href]=stage;
+  ui.ehSlider.value=index;
+  ui.ehSlider.setAttribute("aria-valuetext",(index+1)+" von "+(last+1)+": "+when+", "+title);
+  ui.ehWhen.textContent=when;
+  ui.ehStageTitle.textContent=title;
+  ui.ehText.textContent=description;
+  ui.ehSource.textContent=source;
+  ui.ehSource.href=href;
+  ui.ehPrev.disabled=index===0;
+  ui.ehNext.disabled=index===last;
+  drawEarthHistory(ui,stage);
+}
+
+function stopEarthHistoryPlayback(){
+  if(earthHistoryTimer){clearInterval(earthHistoryTimer);earthHistoryTimer=undefined;}
+  if(earthHistoryUI)earthHistoryUI.ehPlay.textContent="Abspielen";
+}
+
+function initEarthHistory(){
+  if(earthHistoryUI)return true;
+  const dialog=document.getElementById("earthHistory");
+  if(!dialog)return false;
+  const keys=["ehClose","ehStars","ehOutside","ehRim","ehBodyDisc","ehMarks","ehShadow","ehWhen","ehStageTitle","ehText","ehSource","ehSlider","ehPrev","ehPlay","ehNext","ehPictureTitle","ehLight","ehMid","ehDark","ehHaloColor","ehHaloFade","ehClipCirc"];
+  const ui=Object.fromEntries(keys.map(key=>[key,dialog.querySelector("#"+key)]));
+  ui.dialog=dialog;
+  earthHistoryUI=ui;
+  ui.ehStars.innerHTML=Array.from({length:57},(_,i)=>'<circle cx="'+((i*73+17)%317)+'" cy="'+((i*41+6)%210)+'" r="'+(i%8===0?1.05:.56)+'" opacity="'+(.25+(i%6)*.1)+'"/>').join("");
+  ui.ehSlider.max=earthHistoryStages.length-1;
+  ui.ehClose.addEventListener("click",closeEarthHistory);
+  ui.ehSlider.addEventListener("input",()=>{stopEarthHistoryPlayback();updateEarthHistory(ui.ehSlider.value);});
+  ui.ehPrev.addEventListener("click",()=>{stopEarthHistoryPlayback();updateEarthHistory(Number(ui.ehSlider.value)-1);});
+  ui.ehNext.addEventListener("click",()=>{stopEarthHistoryPlayback();updateEarthHistory(Number(ui.ehSlider.value)+1);});
+  ui.ehPlay.addEventListener("click",()=>{
+    if(earthHistoryTimer){stopEarthHistoryPlayback();return;}
+    const last=earthHistoryStages.length-1;
+    if(Number(ui.ehSlider.value)>=last)updateEarthHistory(0);
+    ui.ehPlay.textContent="Pause";
+    earthHistoryTimer=setInterval(()=>{
+      const index=Number(ui.ehSlider.value)+1;
+      updateEarthHistory(index);
+      if(index>=last)stopEarthHistoryPlayback();
+    },2400);
+  });
+  dialog.addEventListener("cancel",e=>{e.preventDefault();closeEarthHistory();});
+  dialog.addEventListener("close",()=>{if(!isEarthHistoryOpen())stopEarthHistoryPlayback();});
+  updateEarthHistory(0);
+  return true;
+}
+
+function isEarthHistoryOpen(){
+  return Boolean(earthHistoryUI?.dialog.open);
+}
+
+function openEarthHistory(invoker){
+  if(!initEarthHistory())return false;
+  const {dialog,ehSlider}=earthHistoryUI;
+  if(dialog.open)return true;
+  earthHistoryOpener=invoker instanceof HTMLElement?invoker:document.activeElement;
+  dialog.showModal();
+  ehSlider.focus({preventScroll:true});
+  return true;
+}
+
+function closeEarthHistory(){
+  if(!isEarthHistoryOpen())return false;
+  stopEarthHistoryPlayback();
+  earthHistoryUI.dialog.close();
+  if(earthHistoryOpener instanceof HTMLElement&&earthHistoryOpener.isConnected&&earthHistoryOpener.getClientRects().length){
+    earthHistoryOpener.focus({preventScroll:true});
+  }
+  earthHistoryOpener=undefined;
+  return true;
 }
 
 }

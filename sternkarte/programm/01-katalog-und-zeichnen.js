@@ -121,18 +121,41 @@ function artImage(id){
  if(!artImages.has(id)){const im=new Image();im.src=artPath(id);artImages.set(id,im)}
  return artImages.get(id);
 }
+const conArtGeometry=new WeakMap();
+function artGeometry(c){
+ if(conArtGeometry.has(c))return conArtGeometry.get(c);
+ const ra=c.p[0]*15*D,dec=c.p[1]*D;
+ const north=[-Math.sin(dec)*Math.cos(ra),-Math.sin(dec)*Math.sin(ra),Math.cos(dec)];
+ let span=0;
+ for(const g of c.lv)for(const v of g){
+  const dot=Math.max(-.99,Math.min(1,c.pv[0]*v[0]+c.pv[1]*v[1]+c.pv[2]*v[2]));
+  span=Math.max(span,2*Math.sqrt((1-dot)/(1+dot)));
+ }
+ const geo={north,span};conArtGeometry.set(c,geo);return geo;
+}
+function artProjection(c,v){
+ const geo=artGeometry(c),n=ap(M,geo.north),z=1+v[2];
+ // Stereographic differential: transform celestial north with the stars, without
+ // extracting an angle or choosing a different pair of stars at the screen edge.
+ const x=n[0]*z-v[0]*n[2],y=v[1]*n[2]-n[1]*z;
+ const len=Math.hypot(x,y);
+ return {nx:x/len,ny:y/len,span:geo.span*2*SC/z};
+}
 function drawConArt(){
  if(!artOn)return;
  const hc=st.hl==="con",drawn=new Set();
  for(const c of CONSD.c){
   if(drawn.has(c.id)||!SKY_ART_IDS.has(c.id)||hc&&c.n!==st.hlCon||st.real&&altaz(c.pv)[0]<0)continue;
-  const p=pj(ap(M,c.pv));if(!p||p[2]<.13||p[0]<-70||p[0]>W+70||p[1]<-70||p[1]>H+70)continue;
-  let span=0;
-  for(const g of c.lv)for(const v of g){const q=pj(ap(M,v));if(q&&q[2]>.1)span=Math.max(span,Math.hypot(q[0]-p[0],q[1]-p[1]))}
-  const size=Math.max(26,Math.min(W*.75,H*.68,Math.max(span*1.72,st.fov<65?58:36)));
-  const im=artImage(c.id);if(!im.complete||!im.naturalWidth)continue;
-  cx.save();cx.globalAlpha=hc?.51:.40;cx.drawImage(im,p[0]-size/2,p[1]-size/2,size,size);cx.restore();
   drawn.add(c.id);
+  const v=ap(M,c.pv),p=pj(v);if(!p||p[2]<.13)continue;
+  const {nx,ny,span}=artProjection(c,v);
+  const size=Math.max(36,Math.min(W*.75,H*.68,span*1.72));
+  const pad=size*Math.SQRT1_2;
+  if(p[0]<-pad||p[0]>W+pad||p[1]<-pad||p[1]>H+pad)continue;
+  const im=artImage(c.id);if(!im.complete||!im.naturalWidth)continue;
+  cx.save();cx.globalAlpha=hc?.51:.40;
+  cx.transform(-ny,nx,-nx,-ny,p[0],p[1]);
+  cx.drawImage(im,-size/2,-size/2,size,size);cx.restore();
  }
 }
 function drawCons(){const hc=st.hl=="con";drawConArt();
