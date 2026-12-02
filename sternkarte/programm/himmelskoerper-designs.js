@@ -303,46 +303,53 @@ let stellarDetail=null;
 function isStellarDetail(o){return o?.t==="star"&&o.name!=="Sonne"}
 function stellarDetailOpen(o){
  if(!isStellarDetail(o))return false;
- if(!stellarDetail)stellarDetail=stellarDetailCreate();
- const v=stellarDetail;
- v.o=o;v.yaw=.12;v.pitch=.2;v.zoom=1;v.last="";
- v.title.textContent=o.name;
  const knownType=String(o.sp||"").trim();
  const typeText=/^[OBAFGKM]\b|^[OBAFGKM]\d|^D[ABCOQXZ]|^W[CRN]|^(?:C-|R\d|N\d|S\d)/i.test(knownType)?knownType:"nicht hinterlegt";
- v.stats.textContent=`Spektraltyp: ${typeText}${o.dist>0?" · "+fly(o.dist):""}`;
- v.back.textContent=Object.hasOwn(SYS,o.name)?"Zum System":"Zum Himmel";
+ return openObjectDetail(o,{
+  heading:"Stern · 3D-Nahansicht",stats:`Spektraltyp: ${typeText}${o.dist>0?" · "+fly(o.dist):""}`,
+  label:"Drehbares, schematisches Sternmodell",note:"Farben, Oberflächenmuster und Größe sind illustrativ. Keine Teleskopaufnahme.",
+  animate:true,backLabel:Object.hasOwn(SYS,o.name)?"Zum System":"Zum Himmel",
+  onBack:()=>document.getElementById("stellarDetailButton"),draw:(g,x,y,r,t,yaw,pitch)=>drawHighDetailStar(g,o,x,y,r,t,yaw,pitch)
+ });
+}
+function openObjectDetail(o,view){
+ if(!stellarDetail)stellarDetail=stellarDetailCreate();
+ const v=stellarDetail;
+ v.view=view;v.yaw=.12;v.pitch=.2;v.zoom=1;v.last="";
+ v.title.textContent=o.name;v.kind.textContent=view.heading;v.stats.textContent=view.stats;
+ v.canvas.setAttribute("aria-label",view.label);v.note.textContent=" "+view.note;v.back.textContent=view.backLabel;
  if(!v.el.open){
-  try{v.el.showModal()}catch{return false}
+  try{v.el.showModal()}catch{v.view=null;return false}
  }
  v.paint(0);
- if(!v.raf&&!REDUCED.matches)v.raf=requestAnimationFrame(v.tick);
+ if(view.animate&&!v.raf&&!REDUCED.matches)v.raf=requestAnimationFrame(v.tick);
  v.back.focus({preventScroll:true});
  return true;
 }
 function stellarDetailCreate(){
  const el=document.createElement("dialog");el.id="starDetail";el.setAttribute("aria-labelledby","starDetailTitle");el.setAttribute("aria-describedby","starDetailHint");
- el.innerHTML='<header><div class="star-detail-kind">Stern · 3D-Nahansicht</div><h2 id="starDetailTitle"></h2><p id="starDetailStats"></p></header><canvas class="star-detail-viewport" role="img" aria-label="Drehbares, schematisches Sternmodell"></canvas><footer><div><p id="starDetailHint"><strong>Schematisch, nicht maßstäblich.</strong> Farben, Oberflächenmuster und Größe sind illustrativ. Keine Teleskopaufnahme.</p><p class="star-detail-help">Ziehen zum Drehen, zwei Finger oder Mausrad zum Zoomen.</p><button id="starDetailBack" class="chip" type="button">Zum System</button></div><div class="star-detail-keys" role="group" aria-label="Sternkamera"><button type="button" class="chip" data-star-cam="left" aria-label="Nach links drehen">←</button><button type="button" class="chip" data-star-cam="up" aria-label="Blickwinkel anheben">↑</button><button type="button" class="chip" data-star-cam="in" aria-label="Hineinzoomen">+</button><button type="button" class="chip" data-star-cam="right" aria-label="Nach rechts drehen">→</button><button type="button" class="chip" data-star-cam="down" aria-label="Blickwinkel absenken">↓</button><button type="button" class="chip" data-star-cam="out" aria-label="Herauszoomen">−</button><button type="button" class="chip" data-star-cam="reset">Kamera zurücksetzen</button></div></footer>';
+ el.innerHTML='<header><div class="star-detail-kind"></div><h2 id="starDetailTitle"></h2><p id="starDetailStats"></p></header><canvas class="star-detail-viewport" role="img" aria-label="Drehbares, schematisches Sternmodell"></canvas><footer><div><p id="starDetailHint"><strong>Schematisch, nicht maßstäblich.</strong><span id="starDetailNote"></span></p><p class="star-detail-help">Ziehen zum Drehen, zwei Finger oder Mausrad zum Zoomen.</p><button id="starDetailBack" class="chip" type="button">Zum System</button></div><div class="star-detail-keys" role="group" aria-label="Objektkamera"><button type="button" class="chip" data-star-cam="left" aria-label="Nach links drehen">←</button><button type="button" class="chip" data-star-cam="up" aria-label="Blickwinkel anheben">↑</button><button type="button" class="chip" data-star-cam="in" aria-label="Hineinzoomen">+</button><button type="button" class="chip" data-star-cam="right" aria-label="Nach rechts drehen">→</button><button type="button" class="chip" data-star-cam="down" aria-label="Blickwinkel absenken">↓</button><button type="button" class="chip" data-star-cam="out" aria-label="Herauszoomen">−</button><button type="button" class="chip" data-star-cam="reset">Kamera zurücksetzen</button></div></footer>';
  document.body.append(el);
  const canvas=el.querySelector("canvas"),g=canvas.getContext("2d");
- const v={el,title:el.querySelector("h2"),stats:el.querySelector("#starDetailStats"),back:el.querySelector("#starDetailBack"),o:null,yaw:0,pitch:0,zoom:1,raf:0,last:"",ptr:new Map()};
+ const v={el,canvas,kind:el.querySelector(".star-detail-kind"),note:el.querySelector("#starDetailNote"),title:el.querySelector("h2"),stats:el.querySelector("#starDetailStats"),back:el.querySelector("#starDetailBack"),view:null,yaw:0,pitch:0,zoom:1,raf:0,last:"",ptr:new Map()};
  if(!g)canvas.insertAdjacentHTML("afterend",'<p class="star-detail-unavailable">Die Vorschau benötigt Canvas-Unterstützung. Die übrigen Sterninformationen bleiben verfügbar.</p>');
  const clamp=(val,min,max)=>Math.max(min,Math.min(max,val));
  const dist=()=>{const [a,b]=v.ptr.values();return a&&b?Math.hypot(a[0]-b[0],a[1]-b[1]):0};
  v.paint=now=>{
-  if(!el.open||!g||!v.o)return;
+  if(!el.open||!g||!v.view)return;
   const w=canvas.clientWidth,h=canvas.clientHeight,dp=Math.min(devicePixelRatio||1,2);
   if(w<1||h<1)return;
-  const time=REDUCED.matches?0:Math.floor(now/160)*.16;
+  const time=!v.view.animate||REDUCED.matches?0:Math.floor(now/160)*.16;
   const key=[w,h,dp,v.yaw,v.pitch,v.zoom,time].join("/");
   if(key===v.last)return;
   v.last=key;
   const pw=Math.round(w*dp),ph=Math.round(h*dp);
   if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
   g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,w,h);
-  drawHighDetailStar(g,v.o,w*.5,h*.5,Math.min(w,h)*.265*v.zoom,time,v.yaw,v.pitch);
+  v.view.draw(g,w*.5,h*.5,Math.min(w,h)*.265*v.zoom,time,v.yaw,v.pitch);
  };
  v.tick=now=>{
-  v.raf=0;if(!el.open)return;v.paint(now);if(!REDUCED.matches)v.raf=requestAnimationFrame(v.tick);
+  v.raf=0;if(!el.open)return;v.paint(now);if(v.view?.animate&&!REDUCED.matches)v.raf=requestAnimationFrame(v.tick);
  };
  const update=()=>v.paint(performance.now());
  const rotate=(dx,dy)=>{v.yaw+=dx;v.pitch=clamp(v.pitch+dy,-1.45,1.45);update()};
@@ -353,8 +360,8 @@ function stellarDetailCreate(){
   else if(k==="in")zoom(1.2);else if(k==="out")zoom(1/1.2);
   else if(k==="reset"){v.yaw=.12;v.pitch=.2;v.zoom=1;update()}
  };
- const returnToAtlas=()=>{if(!el.open)return;el.close();document.getElementById("stellarDetailButton")?.focus({preventScroll:true})};
- el.addEventListener("close",()=>{cancelAnimationFrame(v.raf);v.raf=0;v.ptr.clear();v.o=null;v.last=""});
+ const returnToAtlas=()=>{if(!el.open)return;const onBack=v.view?.onBack;el.close();onBack?.()?.focus({preventScroll:true})};
+ el.addEventListener("close",()=>{cancelAnimationFrame(v.raf);v.raf=0;v.ptr.clear();v.view=null;v.last=""});
  el.addEventListener("cancel",e=>{e.preventDefault();returnToAtlas()});
  v.back.onclick=returnToAtlas;
  el.querySelectorAll("[data-star-cam]").forEach(b=>b.onclick=()=>action(b.dataset.starCam));
@@ -378,6 +385,68 @@ function stellarDetailCreate(){
  canvas.addEventListener("wheel",e=>{if(!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();zoom(Math.exp(clamp(-e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1),-120,120)*.002))},{passive:false});
  addEventListener("resize",update);
  addEventListener("blur",()=>v.ptr.clear());
- REDUCED.addEventListener?.("change",()=>{if(el.open){update();if(!REDUCED.matches&&!v.raf)v.raf=requestAnimationFrame(v.tick)}});
+ REDUCED.addEventListener?.("change",()=>{if(el.open){update();if(v.view?.animate&&!REDUCED.matches&&!v.raf)v.raf=requestAnimationFrame(v.tick)}});
  return v;
+}
+
+function externalBodySpec(host,b){
+ if(!host||host.name==="Sonne"||!["star","bh"].includes(host.t)||!b?.[0])return null;
+ const code=b[6], kind={p:"Exoplanet",c:"Planetenkandidat · im Katalog nicht bestätigt",s:"Begleitstern",w:"Weißer Zwerg"}[code];
+ if(typeof kind!=="string")return null;
+ return {code,name:b[0],host:host.name,kind,planet:code==="p"||code==="c"};
+}
+function drawExternalPlanet(ctx,x,y,r,yaw,pitch,candidate){
+ const edge=r*.025;
+ ctx.save();ctx.translate(x,y);
+ const shade=ctx.createRadialGradient(-r*.36,-r*.32,r*.10,0,0,r);
+ shade.addColorStop(0,"#aeb4bb");shade.addColorStop(.58,"#616b77");shade.addColorStop(1,"#303a47");
+ ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fillStyle=shade;ctx.fill();ctx.clip();
+ const [a,b,c,d,e,f,g,h,i]=uploadedSkyMatrix(yaw,pitch);
+ const drawCurve=points=>{
+  let prev=null;ctx.beginPath();
+  for(const [u,v,w] of points){
+   const depth=g*u+h*v+i*w,px=(a*u+b*v+c*w)*r,py=-(d*u+e*v+f*w)*r;
+   if(depth<0){prev=null;continue}
+   if(prev)ctx.lineTo(px,py);else ctx.moveTo(px,py);
+   prev=[px,py];
+  }
+  ctx.stroke();
+ };
+ ctx.strokeStyle=candidate?"rgba(255,215,150,.52)":"rgba(206,223,246,.55)";
+ ctx.lineWidth=Math.max(.65,r*.0035);
+ const ang=step=>step*Math.PI/180;
+ for(let lat=-60;lat<=60;lat+=30){
+  const ph=ang(lat),cph=Math.cos(ph),sph=Math.sin(ph),pts=[];
+  for(let lon=0;lon<=360;lon+=4){const th=ang(lon);pts.push([cph*Math.cos(th),sph,cph*Math.sin(th)])}
+  drawCurve(pts);
+ }
+ for(let lon=0;lon<360;lon+=30){
+  const th=ang(lon),cth=Math.cos(th),sth=Math.sin(th),pts=[];
+  for(let lat=-90;lat<=90;lat+=3){const ph=ang(lat),cph=Math.cos(ph);pts.push([cph*cth,Math.sin(ph),cph*sth])}
+  drawCurve(pts);
+ }
+ ctx.restore();ctx.save();
+ ctx.strokeStyle=candidate?"#e8c283":"#b9c9de";ctx.lineWidth=Math.max(1,edge*.46);
+ if(candidate)ctx.setLineDash([6,5]);
+ ctx.beginPath();ctx.arc(x,y,r+edge*.2,0,Math.PI*2);ctx.stroke();ctx.restore();
+}
+function externalBodyOpen(host,b){
+ const item=externalBodySpec(host,b);
+ if(!item||BH3.full)return false;
+ const subject={name:item.name};
+ const label=item.planet?"Drehbares schematisches Kugelmodell":"Drehbares schematisches Modell eines Sternbegleiters";
+ const note=item.planet?"Die neutrale Kugel ist ein Platzhalter. Sie macht keine Aussage über Form, Farbe, Oberfläche oder Atmosphäre.":"Farbe, Oberflächenmuster und Größe sind illustrativ. Keine Teleskopaufnahme.";
+ const material=item.code==="w"?uploadedSkyDesigns.get("Weißer Zwerg"):stellarExtra.get("Stern");
+ return openObjectDetail(subject,{
+  heading:item.kind+" · 3D-Nahansicht", stats:"System: "+item.host, label, note, animate:!item.planet,
+  backLabel:"Zum System", onBack:()=>{
+    if(st.sel!==host)return null;
+    const target=info.querySelector(".sys button.on");
+    unfocus(true);
+    return target||document.getElementById("stellarDetailButton");
+  }, draw:(g,x,y,r,t,yaw,pitch)=>{
+    if(item.planet)drawExternalPlanet(g,x,y,r,yaw,pitch,item.code==="c");
+    else drawStellarDesign(g,material,item.name,x,y,r,t,yaw,pitch);
+  }
+ });
 }

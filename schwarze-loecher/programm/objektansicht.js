@@ -553,6 +553,12 @@ function bh3Open(o){
  bhGet("b3n").textContent=o.name;
  bhGet("b3d").textContent=o.mass?`${qso?"Zentrales Schwarzes Loch: ":""}${fmass(o.mass)} · Ereignishorizont-Ø ${fkm(2*RS_KM*o.mass)}`:qso?"Masse des zentralen Schwarzen Lochs hier nicht hinterlegt":"Masse nicht genau bekannt";
  bhGet("b3s").textContent=qso?`Blau-weiß markiert das Licht des aktiven Galaxienkerns. Das Schwarze Loch selbst leuchtet nicht.${jet==="blazar"?" Der Jet zeigt ungefähr in Richtung Erde.":jet==="jet"?" Der markante Jet ist schematisch angedeutet.":""}` :p.state;
+ if(qso&&o.name==="Einsteinkreuz"){
+   const lens=document.createElement("a");
+   lens.href="https://science.nasa.gov/asset/hubble/the-gravitational-lens-g2237-0305/";
+   lens.target="_blank";lens.rel="noopener noreferrer";lens.textContent="Hubble-Aufnahme: vier Bilder desselben Quasars";
+   bhGet("b3s").append(" Die Simulation zeigt den Kern selbst, nicht das vervierfachte Linsenbild. ",lens);
+ }
  const ray=bhGet("bhRay");ray.setAttribute("aria-pressed","false");ray.hidden=qso;ray.disabled=qso||BH3.st===-1;
  for(const b of b3El.querySelectorAll("[data-k]")){b.hidden=qso;b.disabled=qso||!p.disk;b.setAttribute("aria-pressed",String(!qso&&p.disk&&BH3[b.dataset.k]))}
  bhSay(qso?"3D-Modell, keine Aufnahme; Größe, Farbe und Blickwinkel sind illustrativ. Ziehen zum Drehen, zwei Finger oder +/− zum Zoomen.":"Schematisches Modell · Ziehen zum Drehen, zwei Finger oder +/− zum Zoomen."+(p.disk?"":" Der helle Rand markiert den Schatten, keine Gasscheibe."));
