@@ -1691,14 +1691,46 @@ d.className="dot";d.style.background=x.col;n.append(d,x.name);m.textContent=x.su
 $("qcats").innerHTML=[["all","Alle"],["star","Sterne"],["planet","Planeten & Monde"],["dwarf","Zwergplaneten"],["con","Sternbilder"],["bh","Schwarze Löcher"],["qso","Quasare"],["sys","Mit Planeten"]].map(c=>`<button class="chip${c[0]=="all"?" on":""}" data-c="${c[0]}">${c[1]}</button>`).join("");
 $("qcats").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;qcat=b.dataset.c;document.querySelectorAll("#qcats .chip").forEach(x=>x.classList.toggle("on",x==b));renderQ()};
 q.oninput=renderQ;q.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=qres.querySelector("button");if(b){e.preventDefault();b.click()}}});renderQ();
-const LY=[["planets","Planeten & Mond"],["star","Sterne"],["bh","Schwarze Löcher"],["qso","Quasare"],["grid","Gradnetz Himmel"],["hgrid","Gradnetz Horizont"],["lines","Sternbildlinien"],["art","Sternbild-Bilder"],["edges","Abstände an Sternbildlinien (Lj)"],["cnames","Sternbildnamen"],["bounds","Sternbildgrenzen"],["labels","Beschriftungen"],["mw","Milchstraße"],["ground","Boden"]];
-const lay=$("layers");lay.innerHTML=LY.map(l=>`<button class="chip${st.lay[l[0]]?" on":""}" data-l="${l[0]}">${l[1]}</button>`).join("");
-lay.onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;const k=b.dataset.l;syncLayer(k,!st.lay[k]);if((k==="bh"||k==="qso")&&st.lay[k]&&st.real)setReal(false);if(k==="art")artSync()};
+const lay=$("layers");
+const viewLayerGroups={
+ objects:[["star","Sterne"],["planets","Planeten & Mond"],["bh","Schwarze Löcher","Atlasmarkierungen"],["qso","Quasare","Atlasmarkierungen"],["mw","Milchstraße"]],
+ constellations:[["lines","Sternbildlinien"],["cnames","Sternbildnamen"],["bounds","Sternbildgrenzen"],["edges","Linienabstände","In Lichtjahren"]],
+ orientation:[["labels","Objektbeschriftungen"],["grid","Himmelsgradnetz","Rektaszension und Deklination"],["hgrid","Horizontgradnetz","Höhe und Himmelsrichtung"],["ground","Horizont & Boden"]]
+};
+for(const [group,entries] of Object.entries(viewLayerGroups)){
+ const list=lay.querySelector('[data-layer-group="'+group+'"]');
+ for(const [key,label,description] of entries){
+  const button=document.createElement("button"),title=document.createElement("span"),sw=document.createElement("i");
+  button.type="button";button.className="viewToggle";button.dataset.l=key;
+  title.textContent=label;
+  if(description){const small=document.createElement("small");small.textContent=description;title.append(small)}
+  sw.className="viewSwitch";sw.setAttribute("aria-hidden","true");button.append(title,sw);list.append(button);
+  syncLayer(key,st.lay[key]);
+ }
+}
+lay.onclick=e=>{
+ const b=e.target.closest("[data-l]");if(!b)return;
+ const k=b.dataset.l;syncLayer(k,!st.lay[k]);
+ if((k==="bh"||k==="qso")&&st.lay[k]&&st.real)setReal(false);
+};
 try{st.lay.art=localStorage.getItem("sky-art")==="1"?1:0}catch(e){}
 $("conArtMenu").onclick=()=>{st.lay.art=st.lay.art?0:1;artSync()};artSync();
-function syncLayer(k,on){st.lay[k]=on?1:0;const b=lay.querySelector('[data-l="'+k+'"]');if(b){b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))}}
-function setReal(v){st.real=v;for(const [id,on] of [["realMode",v],["atlasMode",!v]]){const b=$(id);b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))}if(v){syncLayer("ground",true);if(st.sel&&(st.sel.t==="bh"||st.sel.t==="qso"))deselect()}}
-$("realMode").onclick=()=>setReal(true);$("atlasMode").onclick=()=>setReal(false);$("pollution").oninput=e=>{st.pollution=+e.target.value;$("pollLabel").textContent=["Dunkler Landhimmel","Stadt","Helle Stadt","Innenstadt"][st.pollution]};
+function syncLayer(k,on){
+ st.lay[k]=on?1:0;const b=lay.querySelector('[data-l="'+k+'"]');
+ if(b){b.classList.toggle("on",!!on);b.setAttribute("aria-pressed",String(!!on))}
+}
+function setReal(v){
+ st.real=v;for(const [id,on] of [["realMode",v],["atlasMode",!v]]){const b=$(id);b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))}
+ $("viewPollution").hidden=!v;
+ $("viewModeHelp").textContent=v?"Zeigt näherungsweise, was du von deinem Ort aus sehen kannst.":"Zeigt auch Objekte, die du mit bloßem Auge nicht sehen kannst.";
+ if(v){syncLayer("ground",true);if(st.sel&&(st.sel.t==="bh"||st.sel.t==="qso"))deselect()}
+}
+$("realMode").onclick=()=>setReal(true);$("atlasMode").onclick=()=>setReal(false);
+$("pollution").oninput=e=>{
+ st.pollution=+e.target.value;
+ const text=["Dunkler Landhimmel","Stadt","Helle Stadt","Innenstadt"][st.pollution];
+ $("pollLabel").textContent=text;e.target.setAttribute("aria-valuetext",text);
+};
 const mmTog=$("mmTog");const mmUpd=()=>mmTog.setAttribute("aria-checked",mmOn?"true":"false");mmUpd();
 mmTog.onclick=()=>{mmOn=!mmOn;mmUpd();try{localStorage.setItem("sky-mm",mmOn?"1":"0")}catch(e){}};
 /* Hervorheben-Menü */
@@ -1833,7 +1865,7 @@ const TOUR=[["Willkommen","Du startest im Sonnensystem – mit den echten Planet
 ["Sternbilder","Tippe auf die Linien oder in das Feld eines Sternbilds: Es öffnet sich räumlich, und du kannst es drehen und sehen, wie weit seine Sterne wirklich entfernt sind.",null],
 ["Planetensysteme","Sterne mit gestricheltem Ring haben Planeten oder Begleiter. Zoome weiter hinein, um die Bahnen zu sehen – ein Tipp auf einen Planeten zeigt ihn groß mit allen Daten.",null],
 ["Zurück ins Sonnensystem","Dieser Knopf bringt dich von überall wieder ins Sonnensystem.","#home"],
-["Minikarte","Zeigt von oben, wohin du gerade schaust. Antippen dreht den Blick dorthin. Ein- und ausschalten kannst du sie unter Entdecken.","#mm"],
+["Minikarte","Zeigt von oben, wohin du gerade schaust. Antippen dreht den Blick dorthin. Ein- und ausschalten kannst du sie unter Ansicht → Orientierung.","#mm"],
 ["Suche","Finde jedes Objekt per Name oder Kategorie.",'[data-p="p-search"]'],
 ["Zeit und Ansicht","Unter Zeit findest du Zeitreise und Beobachtungsort. Unter Ansicht findest du Ebenen, Hervorheben und die Legende.","#tabTime"],
 ["Entdecken","Hier findest du die Astrokarte der Quasare, Milchstraße, das Physik-Labor und weitere Ansichten.","#tabExplore"]];

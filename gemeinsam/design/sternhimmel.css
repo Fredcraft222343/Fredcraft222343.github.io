@@ -406,3 +406,36 @@ body.ui-panel-open .zoomctl{visibility:hidden}
   .bar .tab .full{display:none}
   .bar .tab .short{display:inline}
 }
+
+#p-layers{width:min(590px,calc(100% - 20px));scrollbar-gutter:stable}
+#p-layers .viewIntro{margin:0 0 11px;line-height:1.45}
+#p-layers .viewCard{margin:10px 0 0;padding:10px;border:1px solid var(--line);border-radius:16px;background:#0b1224}
+#p-layers .viewCard h3{font-size:15px;margin:2px 2px 9px;color:#e3ebfa}
+.viewModeSegment{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--line);border-radius:13px;background:#070e1c}
+.viewModeSegment button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:4px 6px;border:1px solid transparent;border-radius:10px;background:transparent;color:#bfcee7;font-size:14px;cursor:pointer}
+.viewModeSegment button[aria-pressed=true]{border-color:var(--accln);background:var(--accbg);color:#abf2ff;font-weight:650}
+.viewModeSegment .ic{width:17px;height:17px}
+.viewModeHelp{margin:8px 2px 0;line-height:1.4}
+.viewPollution{margin-top:10px;padding:9px 2px 2px;border-top:1px solid var(--line)}
+.viewPollution label,.viewRangeLabels{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.viewPollution label{font-size:14px}.viewPollution label b{color:var(--qs);text-align:right}
+.viewPollution input{display:block;width:100%;margin:7px 0;accent-color:var(--qs)}
+.viewRangeLabels{font-size:11px;color:var(--mut)}
+.viewJumps,.viewToggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.viewJumps{margin-top:10px}
+.viewJumps button,.viewToggle{display:flex;align-items:center;min-height:49px;gap:8px;text-align:left;border:1px solid #253150;border-radius:12px;background:#0e172c;color:#e3ebf8;cursor:pointer}
+.viewJumps button{padding:7px 8px;font-size:13px}
+.viewJumps button>.ic:first-child{color:var(--qs);width:18px;height:18px}
+.viewJumps button .viewNext{margin-left:auto;width:13px;height:13px;color:#8da2c7}
+.viewJumps b,.viewJumps small,.viewToggle small{display:block}
+.viewJumps small,.viewToggle small{font-size:11px;color:#afbdd5;line-height:1.2}
+.viewToggle{justify-content:space-between;padding:6px 9px;font-size:13px;line-height:1.28}
+.viewToggle[aria-pressed=true],.viewToggle[aria-checked=true]{border-color:#37647d;background:#11263b}
+.viewToggle:hover,.viewJumps button:hover,.viewModeSegment button:hover{border-color:var(--accln)}
+.viewToggle:focus-visible,.viewJumps button:focus-visible,.viewModeSegment button:focus-visible{outline:2px solid var(--qs);outline-offset:1px}
+.viewSwitch{display:inline-flex;align-items:center;flex:0 0 29px;height:17px;padding:2px;border:1px solid #53718b;border-radius:12px;background:#253750}
+.viewSwitch::after{content:"";width:11px;height:11px;border-radius:50%;background:#c2d0e4}
+.viewToggle[aria-pressed=true] .viewSwitch,.viewToggle[aria-checked=true] .viewSwitch{justify-content:flex-end;border-color:#65c7e4;background:#245c72}
+.viewToggle[aria-pressed=true] .viewSwitch::after,.viewToggle[aria-checked=true] .viewSwitch::after{background:#aaf1ff}
+.viewFootnote{margin:8px 2px 0}
+@media(max-width:365px){.viewJumps,.viewToggles{grid-template-columns:1fr}}
