@@ -513,18 +513,52 @@ st.az=(Math.atan2(x,-y)/D+360)%360;st.alt=Math.max(-10,Math.min(89.5,90-Math.hyp
 /* ---------- Panels & Menü ---------- */
 const $=id=>document.getElementById(id);
 const panels=[...document.querySelectorAll(".panel")];
-function closePanels(){panels.forEach(p=>p.hidden=true);$("legendToggle").setAttribute("aria-expanded","false");document.querySelectorAll(".bar [data-p]").forEach(b=>b.classList.remove("on"))}
-function openPanel(id){closePanels();$(id).hidden=false;if(id==="p-search"){renderQ();if(!matchMedia("(pointer: coarse)").matches)q.focus()}document.querySelector('.bar [data-p="'+(["p-search","p-legend"].includes(id)?id:"p-menu")+'"]').classList.add("on");
-if(id==="p-legend"){$("legendToggle").setAttribute("aria-expanded","true");$("legendTitle").focus({preventScroll:true})}
-if(id==="p-wissen")$("wissenTitle").focus({preventScroll:true});
-if(id==="p-planeten"){planetAtlas();$("planetProfilesTitle").focus({preventScroll:true})}
-if(id==="p-design"){designUI();$("designTitle").focus({preventScroll:true})}
-if(id=="p-time"){syncDt();setTT(st.simT-Date.now())}if(id=="p-tonight")renderTonight();if(id=="p-menu")$("mloc").textContent=locName}
-document.querySelectorAll(".bar [data-p]").forEach(b=>b.onclick=()=>{const on=b.classList.contains("on");closePanels();if(!on)openPanel(b.dataset.p)});
-document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)openPanel(g.dataset.go)});
-function closeLegend(){closePanels();$("legendToggle").focus({preventScroll:true})}
-$("legendClose").onclick=closeLegend;
-addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("p-legend").hidden){e.preventDefault();e.stopImmediatePropagation();closeLegend()}},true);
+const panelButtons=[...document.querySelectorAll("button[data-p]")];
+const panelParents={"p-loc":"p-time","p-hl":"p-layers","p-legend":"p-layers"};
+let lastPanelTrigger=null;
+for(const panel of panels){
+ const title=panel.querySelector("h2");if(!title)continue;
+ if(!title.id)title.id=panel.id+"-title";
+ title.tabIndex=-1;
+ panel.setAttribute("role","region");
+ panel.setAttribute("aria-labelledby",title.id);
+ const head=document.createElement("div"),group=document.createElement("div"),close=document.createElement("button");
+ head.className="ui-panel-head";group.className="ui-panel-label";close.className="ui-close";close.type="button";close.setAttribute("aria-label",title.textContent+" schließen");
+ close.innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>';
+ const back=panel.querySelector(".back");
+ panel.prepend(head);head.append(group,close);
+ if(back&&back.id!=="legendClose")group.append(back);
+ group.append(title);if(back&&back.id==="legendClose")back.hidden=true;
+ close.onclick=()=>closePanels(true);
+}
+function closePanels(restore=false){
+ if(!panels.some(p=>!p.hidden))return;
+ panels.forEach(p=>p.hidden=true);document.body.classList.remove("ui-panel-open");
+ for(const b of panelButtons){b.classList.remove("on");b.setAttribute("aria-expanded","false")}
+ if(restore&&lastPanelTrigger&&!lastPanelTrigger.closest("[hidden]"))lastPanelTrigger.focus({preventScroll:true});
+}
+function openPanel(id,trigger){
+ const p=$(id);if(!p)return;
+ const root=panelParents[id]||(["p-search","p-time","p-layers"].includes(id)?id:"p-menu");
+ const wasOpen=panels.some(v=>!v.hidden);
+ if(trigger&&trigger.matches("[data-p]")&&!trigger.closest(".panel"))lastPanelTrigger=trigger;
+ else if(!wasOpen||root==="p-search")lastPanelTrigger=panelButtons.find(b=>b.dataset.p===root&&!b.closest(".panel"))||null;
+ closePanels();p.hidden=false;p.scrollTop=0;document.body.classList.add("ui-panel-open");
+ for(const b of panelButtons){const active=b.dataset.p===id;b.classList.toggle("on",b.dataset.p===root||active);b.setAttribute("aria-expanded",String(active))}
+ if(id==="p-search"){renderQ();if(!matchMedia("(pointer: coarse)").matches)q.focus()}
+ else p.querySelector("h2")?.focus({preventScroll:true});
+ if(id==="p-planeten")planetAtlas();
+ if(id==="p-design")designUI();
+ if(id==="p-time"){ $("mloc").textContent=locName;syncDt();setTT(st.simT-Date.now())}
+ if(id==="p-tonight")renderTonight();
+}
+for(const b of panelButtons)b.onclick=()=>{$(b.dataset.p).hidden?openPanel(b.dataset.p,b):closePanels(true)};
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)openPanel(g.dataset.go,g)});
+$("legendClose").onclick=()=>closePanels(true);
+addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&panels.some(p=>!p.hidden)){e.preventDefault();e.stopImmediatePropagation();closePanels(true)}
+ else if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(e.target.closest?.("input,textarea,select,[contenteditable=true]"))&&mainCameraActive()){e.preventDefault();openPanel("p-search",$("searchBtn"))}
+},true);
 const KIND={star:"Stern",bh:"Schwarzes Loch",qso:"Quasar",sun:"Stern"};
 const q=$("q"),qres=$("qres");let qcat="all";
 const NORM=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ß/g,"ss").replace(/[^a-z0-9*+\- ]/g," ").replace(/\s+/g," ").trim();
@@ -687,10 +721,10 @@ const TOUR=[["Willkommen","Du startest im Sonnensystem – mit den echten Planet
 ["Sternbilder","Tippe auf die Linien oder in das Feld eines Sternbilds: Es öffnet sich räumlich, und du kannst es drehen und sehen, wie weit seine Sterne wirklich entfernt sind.",null],
 ["Planetensysteme","Sterne mit gestricheltem Ring haben Planeten oder Begleiter. Zoome weiter hinein, um die Bahnen zu sehen – ein Tipp auf einen Planeten zeigt ihn groß mit allen Daten.",null],
 ["Zurück ins Sonnensystem","Dieser Knopf bringt dich von überall wieder ins Sonnensystem.","#home"],
-["Minikarte","Zeigt von oben, wohin du gerade schaust. Antippen dreht den Blick dorthin. Ein- und ausschalten kannst du sie im Menü.","#mm"],
+["Minikarte","Zeigt von oben, wohin du gerade schaust. Antippen dreht den Blick dorthin. Ein- und ausschalten kannst du sie unter Entdecken.","#mm"],
 ["Suche","Finde jedes Objekt per Name oder Kategorie.",'[data-p="p-search"]'],
-["Menü","Hier findest du Zeitreise mit Tag-/Nachtkarte, Gradnetz (unter Ebenen), Hervorheben (nur bestimmte Objekte farbig), »Heute Nacht sehenswert«, Milchstraße von außen, Größenvergleich, Ort, Ebenen und diese Anleitung.",'[data-p="p-menu"]'],
-["Astrokarte","Zeigt die Erde im Verhältnis zu den Quasaren – Richtung und Entfernung bis an den Rand des beobachtbaren Universums.","#openMap"]];
+["Zeit und Ansicht","Unter Zeit findest du Zeitreise und Beobachtungsort. Unter Ansicht findest du Ebenen, Hervorheben und die Legende.","#tabTime"],
+["Entdecken","Hier findest du die Astrokarte der Quasare, Milchstraße, das Physik-Labor und weitere Ansichten.","#tabExplore"]];
 const tourEl=$("tour"),tring=$("tring"),tcard=$("tcard");let tourI=-1;
 function tourShow(){const s=TOUR[tourI];$("tst").textContent=`Schritt ${tourI+1} von ${TOUR.length}`;$("tti").textContent=s[0];$("ttx").textContent=s[1];$("tnext").textContent=tourI==TOUR.length-1?"Los geht’s":"Weiter";
 const el=s[2]&&document.querySelector(s[2]),ok=el&&el.getClientRects().length&&getComputedStyle(el).display!="none";tourEl.classList.toggle("noring",!ok);
