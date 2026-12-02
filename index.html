@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sternhimmel live – Planetarium</title>
 <!-- Lokale Systemschriften: die Sternkarte funktioniert auch ohne Netzwerk. -->
-<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=ui-v2">
+<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=ui-tablet-dwarfs1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -128,6 +128,7 @@
   <p class="nt" style="margin:0 0 4px">»Gradnetz Himmel« zeigt Rektaszension und Deklination, »Gradnetz Horizont« Höhe und Himmelsrichtung.</p>
   <div class="row" id="layers"></div>
   <p class="nt">Gürtel im Sonnensystem (schematisch):</p>
+  <p class="nt">Zwergplaneten haben gestrichelte Bahnen im Sonnensystem. Du findest sie auch in der Planetenleiste oder über die Suche.</p>
   <div class="row"><button type="button" class="chip on" data-belt="main" aria-pressed="true">Asteroidengürtel</button><button type="button" class="chip" data-belt="kuiper" aria-pressed="false">Kuipergürtel</button><button type="button" class="chip" data-belt="trojan" aria-pressed="false">Jupiters Trojaner</button></div>
   <p class="nt" style="margin:8px 0 0">Schwarze Löcher und Quasare sind mit bloßem Auge unsichtbar – sie sind als Markierungen an ihrer echten Himmelsposition eingetragen.</p>
 </div>
@@ -194,6 +195,8 @@
 <details class="know"><summary>Neutronensterne und Pulsare</summary><p>Nach dem Kollaps eines massereichen Sterns kann ein extrem dichter Neutronenstern zurückbleiben. Als Pulsar beobachten wir ihn, wenn sein rotierender Strahl regelmäßig unsere Sichtlinie überstreicht. Das funktioniert ähnlich wie bei einem Leuchtturm.</p><p><b>Tipp: Stelle im Physik-Labor bei „Pulsare“ den Beobachtungswinkel um.</b></p><p><a href="https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-pulsars/" target="_blank" rel="noopener noreferrer">NASA: Pulsare</a></p></details>
 <details class="know"><summary>Supernovae und Nebel</summary><p>Eine Supernova ist eine Sternexplosion. Sie kann zum Beispiel auftreten, wenn der Kern eines massereichen Sterns kollabiert. Ein Nebel ist eine Wolke aus Gas und oft Staub; manche sind Überreste solcher Explosionen, in anderen entstehen neue Sterne.</p><p><b>Beispiel: Der Krebsnebel ist ein Supernovaüberrest.</b></p><p><a href="https://science.nasa.gov/mission/hubble/science/universe-uncovered/hubble-nebulae/" target="_blank" rel="noopener noreferrer">NASA: Kosmische Nebel</a></p></details>
 <details class="know"><summary>Planeten und Exoplaneten</summary><p>Ein Exoplanet ist ein Planet außerhalb unseres Sonnensystems. Zieht er aus unserer Sicht vor seinem Stern vorbei, kann dessen Licht kurz schwächer werden. Dieser sogenannte Transit ist eine Methode, solche Planeten nachzuweisen.</p><p><b>Tipp: Tippe im Sonnensystem einen Planeten an und vergleiche seine Umlaufzeit mit der der Erde.</b></p><p><a href="https://science.nasa.gov/exoplanets/whats-a-transit/" target="_blank" rel="noopener noreferrer">NASA: Transitmethode</a></p></details>
+
+<details class="know"><summary>Zwergplaneten</summary><p>Ceres, Pluto, Haumea, Makemake und Eris sind die fünf offiziell anerkannten Zwergplaneten. Sie kreisen um die Sonne und sind unter ihrer eigenen Schwerkraft annähernd rund geworden. Anders als die acht Planeten haben sie die Umgebung ihrer Umlaufbahn nicht von anderen größeren Objekten freigeräumt.</p><p>Ceres liegt im Asteroidengürtel. Die anderen vier gehören zu den transneptunischen Objekten. Ihre geneigten und teilweise stark elliptischen Bahnen sind hier angenähert.</p><p><a href="https://science.nasa.gov/dwarf-planets/" target="_blank" rel="noopener noreferrer">NASA: Zwergplaneten</a></p></details>
 <details class="know"><summary>Galaxien und Lichtjahre</summary><p>Eine Galaxie ist ein durch Gravitation gebundenes System aus Sternen, Gas, Staub und in der Regel Dunkler Materie. Ein Lichtjahr ist eine Entfernung, keine Zeit: Licht legt in einem Jahr rund 9,46 Billionen Kilometer zurück. Weit entfernte Objekte sehen wir so, wie sie waren, als ihr Licht aufbrach.</p><p><b>Tipp: Öffne im Menü „Milchstraße von außen“.</b></p><p><a href="https://science.nasa.gov/universe/galaxies/" target="_blank" rel="noopener noreferrer">NASA: Galaxien</a></p></details>
 </section>
 <section class="panel" id="p-legend" aria-labelledby="legendTitle" hidden>
@@ -311,6 +314,6 @@
 <script src="./sternkarte/fakten/sternbild-katalog.js"></script>
 <script src="./sternkarte/design/bildpfade.js"></script>
 <script src="./sternkarte/design/3d-modelle/satellit-geometrie.js"></script>
-<script src="./gemeinsam/programm/app.js?v=ui-orbits2"></script>
+<script src="./gemeinsam/programm/app.js?v=ui-tablet-dwarfs1"></script>
 </body>
 </html>

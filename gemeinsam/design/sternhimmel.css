@@ -345,3 +345,64 @@ body.ui-panel-open .zoomctl{visibility:hidden}
   .panel{max-height:calc(100vh - var(--barH) - 8px);max-height:calc(100dvh - var(--barH) - 8px)}
   .zoomctl{flex-direction:row}
 }
+
+/* Feste Zonen bei breiten Querformaten: Werkzeugleiste oben, Karte rechts,
+   Navigation und Zoom nebeneinander; die Planetenleiste bleibt darüber. */
+@media (orientation:landscape) and (min-width:821px) and (max-width:1440px) and (max-height:1024px){
+  :root{
+    --ls-edge:max(12px,env(safe-area-inset-left));
+    --ls-right:max(12px,env(safe-area-inset-right));
+    --ls-bottom:calc(12px + env(safe-area-inset-bottom));
+    --ls-dock:calc(var(--barH) + 12px + env(safe-area-inset-bottom));
+    --ls-info-width:clamp(280px,31vw,360px);
+    --ls-tools-height:58px;
+    --ls-info-top:calc(var(--ui-top) + var(--ls-tools-height));
+    --ls-map-end:calc(100% - var(--ls-right) - var(--ls-info-width) - 12px);
+  }
+  .bar{
+    left:50%;right:auto;bottom:var(--ls-bottom);
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    width:min(620px,calc(100% - 2*max(var(--ls-edge),var(--ls-right)) - 220px));
+    gap:2px;padding:5px;
+  }
+  .bar .div{display:none}
+  .bar .tab{height:46px;justify-content:center;gap:6px;padding:0 6px;font-size:clamp(11px,1.3vw,14px)}
+  .bar .tab .ic{width:18px;height:18px}
+  .zoomctl{right:var(--ls-right);bottom:var(--ls-bottom);flex-direction:row;gap:2px;padding:4px}
+  .zoomctl button{width:44px;height:44px}
+  #orbitControls,body.solar #orbitControls{left:var(--ls-edge);max-width:calc(100% - var(--ls-edge) - var(--ls-right))}
+  #sysBack,#mm{left:var(--ls-edge)}
+  .ui-orbit-options{
+    max-height:calc(100vh - var(--ls-info-top) - var(--ls-dock) - var(--solar-ui-h,0px));
+    max-height:calc(100dvh - var(--ls-info-top) - var(--ls-dock) - var(--solar-ui-h,0px));
+    overflow:auto;overscroll-behavior:contain;
+  }
+  #info{
+    left:auto;right:var(--ls-right);top:var(--ls-info-top);bottom:auto;
+    width:var(--ls-info-width);
+    max-height:calc(100vh - var(--ls-info-top) - var(--ls-dock));
+    max-height:calc(100dvh - var(--ls-info-top) - var(--ls-dock));
+  }
+  body.solar #sysbar{bottom:var(--ls-dock);width:min(780px,calc(100% - var(--ls-edge) - var(--ls-right)))}
+  body.solar.ui-info-open #sysbar{
+    left:var(--ls-edge);transform:none;
+    width:min(780px,calc(var(--ls-map-end) - var(--ls-edge)));
+  }
+  #hlChip{bottom:calc(var(--ls-dock) + var(--solar-ui-h,0px) + 7px)}
+  body.solar.ui-info-open #hlChip{left:var(--ls-edge);right:auto;transform:none;max-width:calc(var(--ls-map-end) - var(--ls-edge))!important}
+  .panel{
+    bottom:var(--ls-dock);
+    max-height:min(72vh,calc(100vh - var(--ls-dock) - var(--ui-top)));
+    max-height:min(72dvh,calc(100dvh - var(--ls-dock) - var(--ui-top)));
+  }
+  #p-search{
+    right:var(--ls-right);bottom:auto;
+    max-height:calc(100vh - var(--ls-dock) - var(--ui-top));
+    max-height:calc(100dvh - var(--ls-dock) - var(--ui-top));
+  }
+  body.ui-panel-open :is(#info,#orbitControls,#sysBack,#hlChip){visibility:hidden}
+}
+@media (orientation:landscape) and (min-width:821px) and (max-width:979px){
+  .bar .tab .full{display:none}
+  .bar .tab .short{display:inline}
+}

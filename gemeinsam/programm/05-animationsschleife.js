@@ -24,10 +24,10 @@ const uiRail=$("sysbar"),uiRow=$("sysRow"),uiZoom=$("zoomCtl"),uiSolarSteps=[-86
 const uiOrbitOption=$("orbitMore"),uiOrbitPop=$("orbitPop");
 const uiDateFormat=new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeStyle:"short"});
 let uiSolarMode=null,uiFocusIndex=null,uiInfoOpen=null,uiRailHeight=-1;
-const uiPlanets=[{i:-1,name:"Sonne",color:"#ffd98a"},...SYS.Sonne.b.map((b,i)=>({i,b,name:b[0],color:b[7]})).filter(x=>x.b[6]==="p"||x.name==="Mond")];
-for(const {i,name,color} of uiPlanets){
+const uiPlanets=[{i:-1,name:"Sonne",color:"#ffd98a"},...SYS.Sonne.b.map((b,i)=>({i,b,name:b[0],color:b[7]})).filter(x=>x.b[6]==="p"||x.b[6]==="d"||x.name==="Mond")];
+for(const {i,name,color,b} of uiPlanets){
  const button=document.createElement("button"),dot=document.createElement("i");
- button.className="pchip";button.type="button";button.dataset.body=i;
+ button.className="pchip";button.type="button";button.dataset.body=i;if(b?.[6]==="d"){button.dataset.family="dwarf";button.title=name+" · Zwergplanet"}
  dot.style.setProperty("--c",color);dot.setAttribute("aria-hidden","true");button.append(dot,name);
  button.onclick=()=>{if(i<0){if(focus)unfocus(true);else if(!info.hidden)info.hidden=true}else selBody(i)};
  uiRow.append(button);
