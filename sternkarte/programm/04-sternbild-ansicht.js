@@ -38,14 +38,24 @@ document.getElementById("cvEdgeToggle").onclick=function(){CV.edgeLabels=!CV.edg
 function closeCon(){cvBallEnd();cvStopDragging();CV.auto=false;CV.ty=null;cvAutoBtn();cvEl.hidden=true}
 function drawCon(dt){const r=cvc.getBoundingClientRect(),dp=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height;if(!w)return;
 if(cvc.width!==Math.round(w*dp)||cvc.height!==Math.round(h*dp)){cvc.width=Math.round(w*dp);cvc.height=Math.round(h*dp)}cvx.setTransform(dp,0,0,dp,0,0);
-if(CV.ty!=null&&dt){const k=Math.min(1,dt*.006);CV.yaw+=(CV.ty[0]-CV.yaw)*k;CV.pitch+=(CV.ty[1]-CV.pitch)*k;CV.zoom+=(CV.ty[2]-CV.zoom)*k;if(Math.abs(CV.ty[0]-CV.yaw)<.002&&Math.abs(CV.ty[1]-CV.pitch)<.002)CV.ty=null}
+if(CV.ty!=null&&dt){const k=Math.min(1,dt*.006);CV.yaw+=(CV.ty[0]-CV.yaw)*k;CV.pitch+=(CV.ty[1]-CV.pitch)*k;CV.zoom+=(CV.ty[2]-CV.zoom)*k;if(Math.abs(CV.ty[0]-CV.yaw)<.002&&Math.abs(CV.ty[1]-CV.pitch)<.002&&Math.abs(CV.ty[2]-CV.zoom)<.002){[CV.yaw,CV.pitch,CV.zoom]=CV.ty;CV.ty=null}}
 if(CV.auto&&!CV.drag&&dt&&CV.ty==null)CV.yaw+=dt*.00035;
 
 cvBallSync();
 let dir=rotAx(CV.u0,CV.up,CV.yaw);const rt=v3.norm(v3.cross(CV.up,dir));dir=rotAx(dir,rt,CV.pitch);
 const ang=Math.acos(Math.max(-1,Math.min(1,v3.dot(dir,CV.u0)))),bl=Math.min(1,ang/.3),bs=bl*bl*(3-2*bl);CV.dist=CV.d0+(CV.R0-CV.d0)*bs;const cam=v3.add(CV.C,v3.mul(dir,CV.dist)),f=v3.norm(v3.sub(CV.C,cam)),rr=v3.norm(v3.cross(f,rotAx(CV.up,rt,CV.pitch))),uu=v3.cross(rr,f);
 const P0=p=>{const q=v3.sub(p,cam),z=v3.dot(q,f);if(z<=1e-3*CV.d0)return null;return[v3.dot(q,rr)/z,v3.dot(q,uu)/z,z]};let ext=1e-9;for(const n of CV.nodes){const q=P0(n.p);if(q)ext=Math.max(ext,Math.abs(q[0])/(w/2),Math.abs(q[1])/(h/2))}
-const earthF=Math.min(w,h)/(2*Math.tan(45*D)),ff=.8/ext;CV.Ff=CV.Ff?CV.Ff+(ff-CV.Ff)*Math.min(1,(dt||16)*.005):ff;const F=(earthF*(CV.dist/CV.d0)*(1-bs)+CV.Ff*bs)*CV.zoom;if(document.activeElement!==cvRot)cvRot.value=(((CV.yaw/D)%360)+540)%360-180;
+let earthF=Math.min(w,h)/(2*Math.tan(45*D));
+const forward=v3.mul(CV.u0,-1),right=v3.norm(v3.cross(forward,CV.up)),up=v3.cross(right,forward);
+const halfW=Math.max(1,w/2-12),halfH=Math.max(1,h/2-12);
+for(const [a,b] of CV.lines)for(const i of [a,b]){
+ const pos=CV.nodes[i].p,z=v3.dot(pos,forward);
+ if(z<=0)continue;
+ const x=Math.abs(v3.dot(pos,right)),y=Math.abs(v3.dot(pos,up));
+ if(x>0)earthF=Math.min(earthF,halfW*z/x);
+ if(y>0)earthF=Math.min(earthF,halfH*z/y);
+}
+const ff=.8/ext;CV.Ff=CV.Ff?CV.Ff+(ff-CV.Ff)*Math.min(1,(dt||16)*.005):ff;const F=(earthF*(CV.dist/CV.d0)*(1-bs)+CV.Ff*bs)*CV.zoom;if(document.activeElement!==cvRot)cvRot.value=(((CV.yaw/D)%360)+540)%360-180;
 const P=p=>{const q=P0(p);if(!q||(bs>.04&&q[2]<CV.dist*.2*bs))return null;return[w/2+q[0]*F,h/2-q[1]*F,q[2]]};
 cvx.fillStyle="#03050b";cvx.fillRect(0,0,w,h);
 const pts=CV.nodes.map(n=>P(n.p));

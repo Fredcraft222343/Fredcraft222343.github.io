@@ -396,7 +396,7 @@
       </div>
       <label class="f" for="cvRot">Blickwinkel</label><div class="cvrot"><button class="btn" id="cvL1" aria-label="Nach links drehen">◀</button><input type="range" id="cvRot" min="-180" max="180" step="1" value="0"><button class="btn" id="cvR1" aria-label="Nach rechts drehen">▶</button></div>
       <div class="row"><button class="chip" id="cvEarth">Von der Erde aus</button><button class="chip" id="cvSide">Von der Seite</button><button class="chip" id="cvTop">Von oben</button><button class="chip" id="cvGrid" aria-pressed="false">Raster mit Gradzahlen</button><button type="button" class="chip on" id="cvEdgeToggle" aria-pressed="true">Linienabstände</button><button class="chip" id="cvAuto">Automatisch drehen</button></div>
-      <p class="nt">Ziehen, Pfeile oder Schieber: drehen · zwei Finger oder Mausrad: zoomen · Stern antippen: Infos · zweiten Stern antippen: Abstand zwischen beiden · Goldene Zahlen: Abstand entlang der Verbindung im Raum (Lj = Lichtjahre) · „Von der Erde aus“ zeigt alle Sternbilder im gleichen Winkelmaßstab.</p>
+      <p class="nt">Ziehen, Pfeile oder Schieber: drehen · zwei Finger oder Mausrad: zoomen · Stern antippen: Infos · zweiten Stern antippen: Abstand zwischen beiden · Goldene Zahlen: Abstand entlang der Verbindung im Raum (Lj = Lichtjahre) · „Von der Erde aus“ nutzt denselben Winkelmaßstab, außer wenn ein Sternbild sonst nicht vollständig ins Fenster passt.</p>
     </div>
     <div><figure id="cvArtwork" hidden style="margin:0 0 12px;text-align:center"><img id="cvArtworkImage" alt="Schematische Darstellung des Sternbild-Motivs" width="160" height="160"><figcaption class="nt">Gezeichnetes Motiv, nicht maßstabsgerecht.</figcaption></figure><div class="cvfacts" id="cvF"></div><h3 style="font-size:18px;margin-top:16px">Sterne nach Entfernung</h3><div class="list" id="cvL"></div><details class="cv-pairs" id="cvPairs"><summary id="cvPairsTitle">Abstände der Verbindungslinien</summary><p class="nt">Räumliche Näherungen aus dem eingebauten Sternkatalog. Nicht mit dem Abstand eines Sterns zur Erde verwechseln.</p><ul id="cvPairList"></ul></details></div>
   </div>
@@ -455,9 +455,9 @@
 <audio id="skyMusic" loop preload="none" src="./gemeinsam/design/audio/sternenruhe.mp3"></audio>
 
 <script src="./sternkarte/fakten/sternkatalog.js?v=bubup1"></script>
-<script src="./sternkarte/fakten/sternbild-katalog.js"></script>
+<script src="./sternkarte/fakten/sternbild-katalog.js?v=sternbildpass1"></script>
 <script src="./sternkarte/design/bildpfade.js"></script>
 <script src="./sternkarte/design/3d-modelle/satellit-geometrie.js"></script>
-<script src="./gemeinsam/programm/app.js?v=sternbildklar1"></script>
+<script src="./gemeinsam/programm/app.js?v=sternbildpass1"></script>
 </body>
 </html>
