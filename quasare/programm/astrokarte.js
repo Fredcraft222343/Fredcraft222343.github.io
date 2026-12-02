@@ -58,8 +58,8 @@ function renderMlist(){setup();for(const [kind,id] of [["qso","mlist"],["bh","mb
 d.className="dot";d.style.background=vis?col(o):"transparent";d.style.border="1.5px solid "+col(o);n.append(d,o.name);m.textContent=kind==="qso"?`z ${nf(o.z,2)} · ${fly(o.dist)}`:`${fly(o.dist)} · ${vis?"über":"unter"} dem Horizont`;b.append(n,m);b.onclick=()=>{closeMap();select(o)};return b}))}}
 function openMap(){closePanels();mapEl.hidden=false;mv.auto=!REDUCED.matches;drawMap(0);renderMlist()}
 function closeMap(){mapEl.hidden=true}
-document.getElementById("openMap").onclick=openMap;document.getElementById("home").onclick=()=>{closeMap();closeSize();closeGal();closeCon();closePanels();vel=[0,0];openSolar()};document.getElementById("closeMap").onclick=closeMap;
-function returnSky(){closeMap();closeSize();closeGal();closeCon();closePanels();diveSt=ascSt=null;deselect();st.az=180;st.alt=35;st.tfov=95;camClear();}
+document.getElementById("openMap").onclick=openMap;document.getElementById("home").onclick=()=>{closeMap();closeSize();closeGal();closeCon();closePanels();vel=[0,0];if(diveSt||ascSt)return;if(st.sel===SUN&&st.fov<12)openSolar();else ascend()};document.getElementById("closeMap").onclick=closeMap;
+function returnSky(){closeMap();closeSize();closeGal();closeCon();closePanels();if(diveSt||ascSt)return;if(st.sel)sceneBegin("sky",()=>sceneSky(false));else{sceneSky(false);camClear()}}
 $("skyBack").onclick=returnSky;
 addEventListener("keydown",e=>{if(e.key=="Escape"&&!BH3.full){if(!$("lab").hidden){closeLab();return}if(!tourEl.hidden)endTour();else if(!cvEl.hidden)closeCon();else if(!galEl.hidden)closeGal();else if(!szEl.hidden)closeSize();else if(!mapEl.hidden)closeMap();else if(focus)unfocus(true);else if(st.sel)deselect();else closePanels()}});
 

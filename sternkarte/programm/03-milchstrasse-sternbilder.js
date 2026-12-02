@@ -56,18 +56,71 @@ document.getElementById("galAll").onclick=()=>galTo(0,-9000,1);document.getEleme
 function openGal(){closePanels();galEl.hidden=false;galTo(0,-9000,1)}function closeGal(){galEl.hidden=true}
 document.getElementById("openGal").onclick=openGal;document.getElementById("closeGal").onclick=closeGal;
 /* ---------- Flug zur Erde ---------- */
-let diveSt=null;
-function dive(){if(diveSt)return;const i=SYS.Sonne.b.findIndex(b=>b[0]=="Erde");if(st.sel!==SUN)select(SUN);if(!(focus&&focus.i===i)){selBody(i)}diveSt={t0:performance.now(),sw:0}}
-let ascSt=null;
-function ascend(){vel=[0,0];ascSt={t0:performance.now(),sw:0}}
-function ascStep(now){if(!ascSt)return 0;const t=now-ascSt.t0;
-if(!ascSt.sw){const a=Math.min(1,t/450);if(t>=450){ascSt.sw=now;SUN.v=sunPos(st.simT);select(SUN);st.fov=st.tfov=2.2;setup();const s0=altaz(SUN.v);st.alt=Math.max(-85,Math.min(89.5,s0[0]));st.az=s0[1];sysZ=sysZt=18;selBody(SYS.Sonne.b.findIndex(b=>b[0]=="Erde"));focus.t0=-1e9;focus.mul=40}return a}
-if(focus){focus.mul=40*Math.pow(.93,(now-ascSt.sw)*.06);if(focus.mul<.9){unfocus(false);sysZt=18;sysOffT=[0,0]}}
-const a=1-(now-ascSt.sw)/900;if(a<=0&&!focus){ascSt=null;return 0}return Math.max(0,a)}
-function diveStep(now){if(!diveSt)return 0;const t=now-diveSt.t0;
-if(!diveSt.sw){if(t>900&&focus)focus.mul=Math.min(60,Math.pow(1.075,(t-900)*.06));const a=Math.max(0,Math.min(1,(t-1100)/600));
-if(t>1750){diveSt.sw=now;deselect();KT=.5;st.track=false;st.az=180;st.alt=28;st.fov=18;st.tfov=95;try{localStorage.setItem("sky-start","1")}catch(e){}}return a}
-const a=1-(now-diveSt.sw)/1000;if(a<=0){diveSt=null;return 0}return a}
+let diveSt=null,ascSt=null;
+const sceneEase=x=>{x=Math.max(0,Math.min(1,x));return x*x*x*(10+x*(-15+6*x))};
+function sceneSky(remember){
+ deselect();KT=.5;st.track=false;st.az=180;st.alt=remember?28:35;st.fov=st.tfov=95;
+ if(remember)try{localStorage.setItem("sky-start","1")}catch(e){}
+}
+function sceneBegin(kind,atMiddle,approach=false){
+ if(diveSt||ascSt)return false;
+ camClear();
+ if(REDUCED.matches){atMiddle();return true}
+ const state={age:0,blend:0,image:null,atMiddle,approach,fromMul:focus?.mul??1,kind};
+ if(kind==="sky")diveSt=state;else ascSt=state;
+ return true;
+}
+function dive(){
+ if(diveSt||ascSt)return;
+ const i=SYS.Sonne.b.findIndex(b=>b[0]==="Erde");
+ if(st.sel!==SUN)select(SUN);
+ if(!(focus&&focus.i===i))selBody(i);
+ camClear();
+ if(REDUCED.matches){sceneSky(true);return}
+ diveSt={earth:true,age:0,fromMul:focus?.mul??1,landed:false};
+}
+function earthDescent(dt){
+ const a=diveSt;
+ if(REDUCED.matches){if(!a.landed)sceneSky(true);diveSt=null;return}
+ a.age+=Math.min(34,dt);
+ if(!a.landed&&a.age>=1600){
+  a.landed=true;sceneSky(true);st.fov=18;st.tfov=95;
+ }
+ if(a.age>=2500){diveSt=null;return}
+ if(!a.landed&&focus){
+  const u=Math.max(0,Math.min(1,(a.age-580)/1020));
+  const e=u*u*(3-2*u);
+  focus.mul=a.fromMul*Math.pow(42,e);
+ }
+ const t=a.landed?1-sceneEase((a.age-1600)/900):sceneEase((a.age-970)/630);
+ if(t<=0)return;
+ const g=cx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.70);
+ g.addColorStop(0,`rgba(34,67,112,${t*.86})`);
+ g.addColorStop(1,`rgba(4,9,24,${t*.98})`);
+ cx.fillStyle=g;cx.fillRect(0,0,W,H);
+}
+function ascend(){sceneBegin("solar",()=>openSolar(true))}
+function sceneFlight(dt){
+ const state=diveSt||ascSt;if(!state)return;if(state.earth){earthDescent(dt);return}
+ const end=()=>{diveSt=ascSt=null};
+ if(REDUCED.matches){if(!state.image)state.atMiddle();end();return}
+ const time=Math.min(35,dt);
+ if(!state.image){
+  const approachTime=state.approach?820:0;
+  if(state.age<approachTime&&focus){state.age+=time;focus.mul=state.fromMul*Math.pow(2.1,sceneEase(state.age/approachTime));return}
+  const out=document.createElement("canvas"),ratio=Math.min(1,930/Math.max(W,H));
+  out.width=Math.max(1,Math.round(W*ratio));out.height=Math.max(1,Math.round(H*ratio));
+  out.getContext("2d").drawImage(cv,0,0,out.width,out.height);
+  state.image=out;state.atMiddle();
+  return;
+ }
+ state.blend+=time;
+ const p=sceneEase(state.blend/850);
+ if(p>=1){end();return}
+ const k=1+p*(state.kind==="sky"?.28:.12),w=W*k,h=H*k;
+ cx.save();cx.globalAlpha=1-p;
+ cx.drawImage(state.image,(W-w)*.5,(H-h)*.5,w,h);cx.restore();
+}
 /* ---------- Sternbild-Einzelansicht (3D) ---------- */
 const cvEl=document.getElementById("conv"),cvc=document.getElementById("cvc"),cvx=cvc.getContext("2d");
 const CV={nodes:[],lines:[],C:[0,0,0],u0:[0,0,1],up:[0,0,1],yaw:0,pitch:0,dist:1,d0:1,F:1,vy:0,vp:0,drag:null,ptrs:new Map(),pin:0,hits:[],edgeLabels:true};

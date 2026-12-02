@@ -1,6 +1,6 @@
 /* Reference Sun, original satellite mesh and educational orbital demonstration. */
 const MODEL=$("modelView"),MC=$("modelCanvas"),MG=MC.getContext("2d");
-const MS={mode:"orbit",yaw:0,pitch:.42,zoom:1,paused:true,raf:0,time:0,last:0,pointers:new Map(),dirty:true,sun:true};
+const MS={mode:"orbit",yaw:0,pitch:.42,zoom:1,paused:true,raf:0,time:0,last:0,pointers:new Map(),dirty:true,sun:true,target:null,fade:null};
 const rawSun=new Image(),rawSunBack=new Image(),rawEarth=new Image();
 let sunTexture=null,sunFrontData=null,sunBackData=null,sunTextureRevision=0,earthData=null,modelBack=null;
 const modelSunCaches=new Map();
@@ -201,7 +201,7 @@ function satDraw(g,w,h,x,y,B) {
  g.drawImage(modelPixels("earth",176,MS.yaw+satHeading(SAT_START+time*1000),MS.pitch),x-r,y-r,2*r,2*r);
  drawTracks(true);
 }
-const LIVE={worker:null,rows:[],positions:null,track:null,time:0,stamp:0,kind:"",selected:null,busy:false,last:0,requestTime:0,visible:0,checkedAt:0};
+const LIVE={worker:null,rows:[],positions:null,next:null,future:0,freeze:0,track:null,time:0,stamp:0,kind:"",selected:null,busy:false,last:0,requestTime:0,visible:0,checkedAt:0};
 const liveSearch=$("modelLiveSearch"),liveSelect=$("modelLiveSelect"),liveStatus=$("modelLiveStatus"),liveClock=$("modelLiveClock"),liveLegend=["#77caff","#ffbf75","#cba5ff"];
 const liveTime=new Intl.DateTimeFormat("de-DE",{timeZone:"UTC",hour:"2-digit",minute:"2-digit",second:"2-digit"});
 function liveOptions(){
@@ -232,10 +232,10 @@ function liveMaybeLoad(){
 function liveStart(){
  if(LIVE.worker){liveMaybeLoad();return LIVE.worker;}
  liveStatus.textContent="Öffentliche Bahndaten werden geladen …";
- try{LIVE.worker=new Worker("./sternkarte/programm/satelliten-worker.js?v=satellitenlive2")}catch{liveStatus.textContent="Dieser Browser kann den Live-Modus nicht starten.";return null}
+ try{LIVE.worker=new Worker("./sternkarte/programm/satelliten-worker.js?v=sauberekamera1")}catch{liveStatus.textContent="Dieser Browser kann den Live-Modus nicht starten.";return null}
  LIVE.worker.onmessage=({data:d})=>{
   if(d.type==="catalog"){
-   LIVE.rows=d.rows;LIVE.stamp=d.timestamp;LIVE.kind=d.kind;LIVE.positions=null;LIVE.track=null;LIVE.time=0;LIVE.visible=0;LIVE.busy=false;
+   LIVE.rows=d.rows;LIVE.stamp=d.timestamp;LIVE.kind=d.kind;LIVE.positions=null;LIVE.next=null;LIVE.track=null;LIVE.time=0;LIVE.visible=0;LIVE.busy=false;
    if(!LIVE.rows.some(r=>r.id===LIVE.selected))LIVE.selected=null;
    const epoch=Math.max(...LIVE.rows.map(r=>r.epoch)),age=Math.max(0,Date.now()-epoch);
    liveStatus.textContent=satWhole.format(LIVE.rows.length)+" Katalogeinträge · "+(d.kind==="snapshot"?
@@ -244,7 +244,7 @@ function liveStart(){
     " · neueste Bahnepoche "+satDate.format(epoch)+" UTC"+(age>86400000?" · Daten älter als 24 h":""));
    liveOptions();liveDetails();if(!MODEL.hidden&&MS.mode==="live")liveSend();
   }else if(d.type==="frame"){
-   LIVE.busy=false;LIVE.time=d.time;LIVE.positions=d.positions;LIVE.visible=d.visible;LIVE.track=d.selected===LIVE.selected?d.track:null;
+   LIVE.busy=false;LIVE.time=d.time;LIVE.future=d.future;LIVE.positions=d.positions;LIVE.next=d.next;LIVE.visible=d.visible;LIVE.track=d.selected===LIVE.selected?d.track:null;
    liveClock.textContent=liveTime.format(d.time)+" UTC · "+satWhole.format(d.visible)+" berechnete Positionen";
    MS.dirty=true;
   }else{
@@ -255,7 +255,7 @@ function liveStart(){
  liveMaybeLoad();return LIVE.worker;
 }
 liveSearch.addEventListener("input",liveOptions);
-liveSelect.addEventListener("change",()=>{LIVE.selected=liveSelect.value?Number(liveSelect.value):null;LIVE.track=null;LIVE.last=0;liveDetails();if(MS.paused)liveSend(LIVE.time||Date.now());MS.dirty=true});
+liveSelect.addEventListener("change",()=>{LIVE.selected=liveSelect.value?Number(liveSelect.value):null;LIVE.track=null;LIVE.last=0;liveDetails();if(MS.paused)liveSend(LIVE.freeze||LIVE.time||Date.now());MS.dirty=true});
 $("modelLiveFile").addEventListener("change",async e=>{
  const file=e.target.files[0]; if(!file)return;
  if(file.size>10000000){liveStatus.textContent="Die CSV-Datei darf höchstens 10 MB groß sein.";e.target.value="";return}
@@ -264,7 +264,11 @@ $("modelLiveFile").addEventListener("change",async e=>{
 });
 function liveDraw(g,w,h,x,y,B){
  const r=B*(satTrueScale?.065:.092)*MS.zoom, ca=Math.cos(MS.yaw),sa=Math.sin(MS.yaw),cb=Math.cos(MS.pitch),sb=Math.sin(MS.pitch),sphere=r*r;
- const pos=LIVE.positions,groups=[[],[],[]],details=LIVE.rows.findIndex(o=>o.id===LIVE.selected);let selected=null;
+ const pos=LIVE.positions,next=LIVE.next,instant=MS.paused?LIVE.freeze:Date.now();
+ const tween=next&&!REDUCED.matches?MCL((instant-LIVE.time)/Math.max(1,LIVE.future-LIVE.time),0,1):0;
+ const groups=[[],[],[]],details=LIVE.selected===null?-1:LIVE.rows.findIndex(o=>o.id===LIVE.selected);
+ const step=1.25,cols=Math.ceil(w/step)+1,pixels=new Uint8Array(cols*(Math.ceil(h/step)+1));
+ let selected=null;
  const rotate=(a,b,c)=>{
   const d=Math.hypot(a,b,c),z=c*ca-a*sa;
   const scale=(satTrueScale?1/SAT_RADIUS:(1+.68*Math.log1p(Math.max(0,d-SAT_RADIUS)/250))/d)*r;
@@ -272,9 +276,13 @@ function liveDraw(g,w,h,x,y,B){
  };
  if(pos)for(let k=0,i=0;k<pos.length;k+=3,i++){
   if(!Number.isFinite(pos[k]))continue;
-  const [a,b,z]=rotate(pos[k],pos[k+1],pos[k+2]),px=x+a,py=y-b;
+  const u=tween&&Number.isFinite(next[k])?tween:0;
+  const [a,b,z]=rotate(u?pos[k]+(next[k]-pos[k])*u:pos[k],u?pos[k+1]+(next[k+1]-pos[k+1])*u:pos[k+1],u?pos[k+2]+(next[k+2]-pos[k+2])*u:pos[k+2]),px=x+a,py=y-b;
   if((z<0&&a*a+b*b<sphere)||px<0||py<0||px>w||py>h)continue;
-  if(i===details)selected=[px,py];else groups[LIVE.rows[i].band].push(px,py);
+  if(i===details){selected=[px,py];continue}
+  const group=LIVE.rows[i].band;
+  if(group===0){const id=Math.floor(py/step)*cols+Math.floor(px/step);if(pixels[id])continue;pixels[id]=1}
+  groups[group].push(px,py);
  }
  g.drawImage(modelPixels("earth",176,MS.yaw,MS.pitch),x-r,y-r,2*r,2*r);
  if(LIVE.track&&LIVE.selected!==null){
@@ -286,10 +294,9 @@ function liveDraw(g,w,h,x,y,B){
   }
   g.lineWidth=1.5;g.strokeStyle="#f8f2bfaa";g.stroke();
  }
- g.globalAlpha=selected ? .32 : .72;
  for(let j=0;j<groups.length;j++){
-  const grp=groups[j];g.fillStyle=liveLegend[j];
-  for(let i=0;i<grp.length;i+=2)g.fillRect(grp[i],grp[i+1],j?2:1.55,j?2:1.55);
+  const grp=groups[j];g.fillStyle=liveLegend[j];g.globalAlpha=j?(selected?.38:.77):(selected?.19:.45);
+  for(let i=0;i<grp.length;i+=2)g.fillRect(grp[i],grp[i+1],j?1.7:1,j?1.7:1);
  }
  g.globalAlpha=1;
  if(selected){
@@ -325,13 +332,27 @@ function modelFrame(now){
  if(MODEL.hidden)return;
  if(!MS.last)MS.last=now;
  if(MS.mode==="orbit"&&!MS.paused){MS.time+=Math.min(50,now-MS.last);if(now-(MS.lastDraw||0)>35)MS.dirty=true}
- if(MS.mode==="live"){liveMaybeLoad();if(!MS.paused&&(now-LIVE.last>950||!LIVE.time))liveSend()}
+ if(MS.mode==="live"){liveMaybeLoad();if(!MS.paused){
+  if(now-LIVE.last>950||!LIVE.time)liveSend();
+  if(LIVE.positions&&!REDUCED.matches&&now-(MS.lastDraw||0)>=31)MS.dirty=true;
+ }}
+ if(MS.target){
+  const k=REDUCED.matches?1:1-Math.exp(-Math.min(50,now-MS.last)/65),t=MS.target;
+  const d=Math.atan2(Math.sin(t.yaw-MS.yaw),Math.cos(t.yaw-MS.yaw));
+  MS.yaw+=d*k;MS.pitch+=(t.pitch-MS.pitch)*k;MS.zoom*=Math.pow(t.zoom/MS.zoom,k);
+  if(k===1||Math.abs(d)+Math.abs(t.pitch-MS.pitch)+Math.abs(t.zoom-MS.zoom)<.003){MS.yaw=t.yaw;MS.pitch=t.pitch;MS.zoom=t.zoom;MS.target=null}
+  MS.dirty=true;
+ }
  MS.last=now;
  if(MS.dirty){MS.lastDraw=now;MS.dirty=false;modelDraw()}
  MS.raf=requestAnimationFrame(modelFrame);
 }
 function modelSelect(mode){
- MS.mode=mode;MS.zoom=1;MS.yaw=0;MS.pitch=mode==="sun"?0:.42;MS.dirty=true;
+ const previous=MS.mode;
+ MS.mode=mode;MS.target=null;MS.zoom=1;MS.yaw=0;MS.pitch=mode==="sun"?0:.42;MS.dirty=true;
+ if(previous!==mode&&!REDUCED.matches&&MC.animate){
+  MS.fade?.cancel();MS.fade=MC.animate([{opacity:.16},{opacity:1}],{duration:220,easing:"ease-out"});
+ }
  if(mode==="orbit"||mode==="live"){MS.time=0;MS.paused=mode==="orbit";modelPauseSync()}
  if(mode==="live"){liveStart();liveSend()}
  $("modelLiveControls").hidden=mode!=="live";
@@ -340,7 +361,7 @@ function modelSelect(mode){
  $("modelOrbitDetails").hidden=mode!=="orbit";
  $("uploadedDesignControls").hidden=mode!=="designs";
  for(const el of MODEL.querySelectorAll("[data-model-tab]")){const yes=el.dataset.modelTab===mode;el.classList.toggle("on",yes);el.setAttribute("aria-pressed",String(yes))}
- $("modelNote").textContent=mode==="live"?"Blau: niedrige Bahn · Orange: übrige höhere Bahnen · Violett: etwa geosynchron. Hinter der Erde liegende Punkte werden verdeckt.":mode==="orbit"?"6 reale Satelliten · Referenzbahnen aus CelesTrak-Katalogdaten vom 1.–2. Dezember 2026. Keine Live-Ortung.":mode==="designs"?"Elf drehbare Vorlagen für Sterne und Zwergplaneten. Farben, Relief und Größen in dieser Ansicht sind schematisch.":mode==="sun"?"Echte Kugelgeometrie mit dem Gesicht auf der Vorderseite. Die Rückseite ist ergänzt; es ist keine astronomische Aufnahme.":"3D-Geometrie nach eurer Vorlage: dunkler Zylinder, Metallstreben und blaue Solarzellen.";
+ $("modelNote").textContent=mode==="live"?"Blau: niedrige Bahn · Orange: höhere Bahnen · Violett: etwa geosynchron. Nahe Punkte können zusammenfallen; die Erde verdeckt dahinterliegende Punkte.":mode==="orbit"?"6 reale Satelliten · Referenzbahnen aus CelesTrak-Katalogdaten vom 1.–2. Dezember 2026. Keine Live-Ortung.":mode==="designs"?"Elf drehbare Vorlagen für Sterne und Zwergplaneten. Farben, Relief und Größen in dieser Ansicht sind schematisch.":mode==="sun"?"Echte Kugelgeometrie mit dem Gesicht auf der Vorderseite. Die Rückseite ist ergänzt; es ist keine astronomische Aufnahme.":"3D-Geometrie nach eurer Vorlage: dunkler Zylinder, Metallstreben und blaue Solarzellen.";
  $("modelPause").hidden=mode!=="orbit"&&mode!=="live";
 }
 $("uploadedDesignTarget").onchange=()=>{MS.yaw=0;MS.pitch=.42;MS.zoom=1;MS.dirty=true};
@@ -351,11 +372,23 @@ function modelOpen(mode){
  if(!MS.raf)MS.raf=requestAnimationFrame(modelFrame);$("modelClose").focus({preventScroll:true});
 }
 function modelClose(){MODEL.hidden=true;cancelAnimationFrame(MS.raf);MS.raf=0;MS.pointers.clear();MS.previous?.focus?.({preventScroll:true})}
-function modelTurn(dx,dy){MS.yaw=(MS.yaw+dx+Math.PI*3)%(Math.PI*2)-Math.PI;MS.pitch=MCL(MS.pitch+dy,-1.47,1.47);MS.dirty=true}
-function modelZoom(z){MS.zoom=MCL(MS.zoom*z,.48,2.4);MS.dirty=true}
-function modelKey(k){if(k==="reset"){modelSelect(MS.mode);return}if(k==="left")modelTurn(-.2,0);if(k==="right")modelTurn(.2,0);if(k==="up")modelTurn(0,.16);if(k==="down")modelTurn(0,-.16);if(k==="more")modelZoom(1.2);if(k==="less")modelZoom(1/1.2)}
+function modelCamera(){return MS.target??={yaw:MS.yaw,pitch:MS.pitch,zoom:MS.zoom}}
+function modelTurn(dx,dy,ease=false){
+ const v=ease?modelCamera():MS;if(!ease)MS.target=null;
+ v.yaw=Math.atan2(Math.sin(v.yaw+dx),Math.cos(v.yaw+dx));v.pitch=MCL(v.pitch+dy,-1.47,1.47);MS.dirty=true;
+}
+function modelZoom(z,ease=false){
+ const v=ease?modelCamera():MS;if(!ease)MS.target=null;
+ v.zoom=MCL(v.zoom*z,.48,2.4);MS.dirty=true;
+}
+function modelKey(k){
+ if(k==="reset"){MS.target={yaw:0,pitch:MS.mode==="sun"?0:.42,zoom:1};return}
+ if(k==="left")modelTurn(-.2,0,true);if(k==="right")modelTurn(.2,0,true);
+ if(k==="up")modelTurn(0,.16,true);if(k==="down")modelTurn(0,-.16,true);
+ if(k==="more")modelZoom(1.2,true);if(k==="less")modelZoom(1/1.2,true);
+}
 function modelPinch(){const [a,b]=MS.pointers.values();return a&&b?Math.hypot(a[0]-b[0],a[1]-b[1]):0}
-MC.addEventListener("pointerdown",e=>{if(e.button!==0||MS.pointers.size>=2)return;MC.setPointerCapture(e.pointerId);MS.pointers.set(e.pointerId,[e.clientX,e.clientY])});
+MC.addEventListener("pointerdown",e=>{if(e.button!==0||MS.pointers.size>=2)return;MS.target=null;MC.setPointerCapture(e.pointerId);MS.pointers.set(e.pointerId,[e.clientX,e.clientY])});
 MC.addEventListener("pointermove",e=>{
  const a=MS.pointers.get(e.pointerId);if(!a)return;const d=modelPinch();
  MS.pointers.set(e.pointerId,[e.clientX,e.clientY]);
@@ -363,14 +396,14 @@ MC.addEventListener("pointermove",e=>{
  modelTurn(MCL(e.clientX-a[0],-55,55)*.009,MCL(e.clientY-a[1],-55,55)*.009);
 });
 for(const k of ["pointerup","pointercancel","lostpointercapture"])MC.addEventListener(k,e=>MS.pointers.delete(e.pointerId));
-MC.addEventListener("wheel",e=>{if(!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();modelZoom(Math.exp(MCL(-e.deltaY*(e.deltaMode===1?16:1),-110,110)*.00165))},{passive:false});
+MC.addEventListener("wheel",e=>{if(!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();modelZoom(Math.exp(MCL(-e.deltaY*(e.deltaMode===1?16:1),-110,110)*.00165),true)},{passive:false});
 addEventListener("blur",()=>MS.pointers.clear());addEventListener("resize",()=>{MS.dirty=true});
 addEventListener("keydown",e=>{if(MODEL.hidden||e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.target.closest?.("input,select,textarea")&&e.key!=="Escape")return;
  const key={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down","+":"more","=":"more","-":"less",Home:"reset"}[e.key];if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();modelClose()}else if(key){e.preventDefault();e.stopImmediatePropagation();modelKey(key)}
 },true);
 $("modelClose").onclick=modelClose;
-$("modelPause").onclick=()=>{MS.paused=!MS.paused;if(MS.mode==="live"&&!MS.paused)liveSend();modelPauseSync()};
+$("modelPause").onclick=()=>{MS.paused=!MS.paused;if(MS.mode==="live"){if(MS.paused)LIVE.freeze=Date.now();else liveSend();MS.dirty=true}modelPauseSync()};
 $("modelLiveScale").onclick=()=>{satTrueScale=!satTrueScale;for(const b of [satScaleButton,$("modelLiveScale")]){b.setAttribute("aria-pressed",String(satTrueScale));b.textContent=satTrueScale?"Echte Abstände":"Abstände gestaucht"}MS.dirty=true};
 $("modelSunToggle").setAttribute("aria-pressed",String(MS.sun));
 $("modelSunToggle").onclick=()=>{MS.sun=!MS.sun;$("modelSunToggle").setAttribute("aria-pressed",String(MS.sun));try{localStorage.setItem("model-sun-face",MS.sun?"1":"0")}catch(e){}};

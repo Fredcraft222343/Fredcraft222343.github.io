@@ -86,15 +86,15 @@ function xyz(o,time,g){
  return [q.y,q.z,q.x]; // +y ist der Nordpol; +z liegt auf dem Nullmeridian.
 }
 function frame(time,selected){
- const g=satellite.gstime(new Date(time)), positions=new Float32Array(rows.length*3);let visible=0;
+ const future=time+1050,g=satellite.gstime(new Date(time)),gf=satellite.gstime(new Date(future)),positions=new Float32Array(rows.length*3),next=new Float32Array(rows.length*3);let visible=0;
  for(let i=0;i<rows.length;i++){
   const p=xyz(rows[i],time,g);
-  if(!p||Math.hypot(...p)<radius-25){positions[i*3]=NaN;continue;}
-  positions.set(p,i*3);visible++;
+  if(!p||Math.hypot(...p)<radius-25){positions[i*3]=NaN;next[i*3]=NaN;continue;}
+  positions.set(p,i*3);next.set(xyz(rows[i],future,gf)??p,i*3);visible++;
  }
  const chosen=selected!=null?rows.find(o=>o.id===selected):null;
  const track=chosen?Array.from({length:97},(_,i)=>xyz(chosen,time+chosen.period*60000*i/96,g)):null;
- postMessage({type:"frame",time,positions,track,visible,selected},[positions.buffer]);
+ postMessage({type:"frame",time,future,positions,next,track,visible,selected},[positions.buffer,next.buffer]);
 }
 onmessage=async({data:d})=>{
  if(d?.type==="load")try{
