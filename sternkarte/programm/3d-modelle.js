@@ -209,6 +209,7 @@ function modelDraw(){
  const g=MG;g.setTransform(dp,0,0,dp,0,0);g.fillStyle="#030611";g.fillRect(0,0,w,h);
  for(const [x,y,a] of modelStars){g.fillStyle="rgba(220,237,255,"+a+")";g.fillRect(x*w,y*h,1,1)}
  const x=w/2,y=h*.49,B=Math.min(w,h);
+ if(MS.mode==="designs"){drawUploadedSkyDesign(g,$("uploadedDesignTarget").value,x,y,B*.30*MS.zoom,0,MS.yaw,MS.pitch);return}
  if(MS.mode==="sat"){modelSat(g,x,y,B*.127*MS.zoom,MS.yaw+.48,MS.pitch+.16);return}
  if(MS.mode==="sun"){
   const r=B*.285*MS.zoom;modelCorona(g,x,y,r);
@@ -236,10 +237,12 @@ function modelSelect(mode){
  if(mode==="orbit"){MS.time=0;MS.paused=true;modelPauseSync()}
  $("modelOrbitControls").hidden=mode!=="orbit";
  $("modelOrbitDetails").hidden=mode!=="orbit";
+ $("uploadedDesignControls").hidden=mode!=="designs";
  for(const el of MODEL.querySelectorAll("[data-model-tab]")){const yes=el.dataset.modelTab===mode;el.classList.toggle("on",yes);el.setAttribute("aria-pressed",String(yes))}
- $("modelNote").textContent=mode==="orbit"?"6 reale Satelliten · Referenzbahnen aus CelesTrak-Katalogdaten vom 1.–2. Dezember 2026. Keine Live-Ortung.":mode==="sun"?"Echte Kugelgeometrie mit dem Gesicht auf der Vorderseite. Die Rückseite ist ergänzt; es ist keine astronomische Aufnahme.":"3D-Geometrie nach eurer Vorlage: dunkler Zylinder, Metallstreben und blaue Solarzellen.";
+ $("modelNote").textContent=mode==="orbit"?"6 reale Satelliten · Referenzbahnen aus CelesTrak-Katalogdaten vom 1.–2. Dezember 2026. Keine Live-Ortung.":mode==="designs"?"Elf drehbare Vorlagen für Sterne und Zwergplaneten. Farben, Relief und Größen in dieser Ansicht sind schematisch.":mode==="sun"?"Echte Kugelgeometrie mit dem Gesicht auf der Vorderseite. Die Rückseite ist ergänzt; es ist keine astronomische Aufnahme.":"3D-Geometrie nach eurer Vorlage: dunkler Zylinder, Metallstreben und blaue Solarzellen.";
  $("modelPause").hidden=mode!=="orbit";
 }
+$("uploadedDesignTarget").onchange=()=>{MS.yaw=0;MS.pitch=.42;MS.zoom=1;MS.dirty=true};
 function modelPauseSync(){$("modelPause").textContent=MS.paused?"Wiedergabe starten":"Pause";$("modelPause").setAttribute("aria-pressed",String(MS.paused))}
 function modelOpen(mode){
  if(!MG)return;

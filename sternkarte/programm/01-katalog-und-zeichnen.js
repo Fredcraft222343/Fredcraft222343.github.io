@@ -256,7 +256,21 @@ cx.restore();
 cx.font="600 14px Sora,sans-serif";cx.textAlign="center";cx.textBaseline="top";
 ["N","NO","O","SO","S","SW","W","NW"].forEach((n,i)=>{const p=h(i*45);if(p&&p[2]>.05&&p[0]>0&&p[0]<W){cx.fillStyle=i%2?"rgba(170,185,220,.7)":"#ffd98a";cx.fillText(n,p[0],Math.min(H-110,p[1]+6))}});
 cx.textAlign="left"}
-function closeup(o,p,s,t,pitch=.29,roll=-.20){const[x,y]=p;cx.save();cx.translate(x,y);
+function stellarUploadedDesign(o){
+ const spectrum=String(o.sp||"").replace(/\s+/g,"").toUpperCase();
+ if(/^D[ABCOQXZ]/.test(spectrum))return "Weißer Zwerg";
+ const match=/^([OBAFGKM])[0-9.]*(III|II|IV|I[AB]?|V)/.exec(spectrum);
+ if(!match)return null;
+ const [,letter,kind]=match;
+ if(letter==="M"&&kind==="V")return "Roter Zwerg";
+ if(letter==="K"&&kind==="V")return "Orangener Zwerg";
+ if((letter==="M"||letter==="K")&&/^I[AB]?$/.test(kind))return "Roter Überriese";
+ if((letter==="O"||letter==="B")&&/^I(?:I{0,2}|[AB])$/.test(kind))return "Blauer Riese";
+ return null;
+}
+function closeup(o,p,s,t,pitch=.29,roll=-.20){const[x,y]=p;
+ if(o.t==="star"&&s>=13){const design=stellarUploadedDesign(o);if(design&&drawUploadedSkyDesign(cx,design,x,y,s,t,roll,pitch))return}
+ cx.save();cx.translate(x,y);
 if(o.t=="star"||o.t=="sun"){const c=col(o);const gl=cx.createRadialGradient(0,0,s*.6,0,0,s*1.9);gl.addColorStop(0,rgba(c,.55));gl.addColorStop(1,rgba(c,0));cx.fillStyle=gl;cx.beginPath();cx.arc(0,0,s*1.9,0,7);cx.fill();
 const g=cx.createRadialGradient(-s*.25,-s*.25,s*.05,0,0,s);g.addColorStop(0,"#fff");g.addColorStop(.55,c);g.addColorStop(1,rgba(c,.75));cx.fillStyle=g;cx.beginPath();cx.arc(0,0,s,0,7);cx.fill();
 cx.globalCompositeOperation="multiply";const ld=cx.createRadialGradient(0,0,s*.5,0,0,s);ld.addColorStop(0,"rgba(255,255,255,1)");ld.addColorStop(1,"rgba(120,60,30,1)");cx.fillStyle=ld;cx.beginPath();cx.arc(0,0,s,0,7);cx.fill();cx.globalCompositeOperation="source-over";
