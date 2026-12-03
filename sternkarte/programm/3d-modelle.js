@@ -405,6 +405,9 @@ addEventListener("keydown",e=>{if(MODEL.hidden||e.ctrlKey||e.altKey||e.metaKey)r
 $("modelClose").onclick=modelClose;
 $("modelPause").onclick=()=>{MS.paused=!MS.paused;if(MS.mode==="live"){if(MS.paused)LIVE.freeze=Date.now();else liveSend();MS.dirty=true}modelPauseSync()};
 $("modelLiveScale").onclick=()=>{satTrueScale=!satTrueScale;for(const b of [satScaleButton,$("modelLiveScale")]){b.setAttribute("aria-pressed",String(satTrueScale));b.textContent=satTrueScale?"Echte Abstände":"Abstände gestaucht"}MS.dirty=true};
-$("modelSunToggle").setAttribute("aria-pressed",String(MS.sun));
-$("modelSunToggle").onclick=()=>{MS.sun=!MS.sun;$("modelSunToggle").setAttribute("aria-pressed",String(MS.sun));try{localStorage.setItem("model-sun-face",MS.sun?"1":"0")}catch(e){}};
+// Die Gesichtssonne ist im Modellbereich und unter Ansicht → Sonnensystem schaltbar; beide Schalter zeigen denselben Zustand.
+const SUN_FACE_SWITCHES=["modelSunToggle","sunFaceToggle"];
+function sunFaceSync(){for(const id of SUN_FACE_SWITCHES){const b=$(id);if(b){b.setAttribute("aria-pressed",String(MS.sun));b.classList.toggle("on",MS.sun)}}}
+for(const id of SUN_FACE_SWITCHES)$(id).onclick=()=>{MS.sun=!MS.sun;sunFaceSync();try{localStorage.setItem("model-sun-face",MS.sun?"1":"0")}catch(e){}};
+sunFaceSync();
 document.addEventListener("click",e=>{const m=e.target.closest("[data-model]"),t=e.target.closest("[data-model-tab]"),k=e.target.closest("[data-model-key]");if(m)modelOpen(m.dataset.model);else if(t)modelSelect(t.dataset.modelTab);else if(k)modelKey(k.dataset.modelKey)});

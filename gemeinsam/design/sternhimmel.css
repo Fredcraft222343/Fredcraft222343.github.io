@@ -51,7 +51,6 @@ button,input,select{font:inherit;color:inherit}
 #p-legend .lg-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;list-style:none;padding:0;margin:0}
 #p-legend li{display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.28}
 #p-legend svg{flex:none;width:24px;height:20px}
-#p-legend .lg-close{min-width:44px;min-height:44px}
 @media(max-width:350px){#p-legend .lg-list{grid-template-columns:1fr}}
 .bar .camzoom{display:inline-flex;gap:4px;flex:none}
 .bar .camzoom .btn{width:44px;min-height:44px;padding:0;font-size:21px;line-height:1}
@@ -100,10 +99,6 @@ input[type=range]{width:100%;height:44px;accent-color:#5fe0ff;background:transpa
 .float:focus-visible{outline:2px solid var(--qs);outline-offset:2px}
 #home{right:max(12px,env(safe-area-inset-right))}#hlChip{right:max(12px,env(safe-area-inset-right));max-width:calc(100% - 136px)!important;top:calc(env(safe-area-inset-top) + 104px);background:#123a46;border-color:#2b7f93;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block!important;line-height:44px}#hlChip[hidden]{display:none!important}@media(min-width:601px){#hlChip{right:auto;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 52px)}}#sysBack{left:calc(max(12px,env(safe-area-inset-left)) + 122px);padding:0 16px}@media(max-width:600px){#sysBack{left:calc(max(12px,env(safe-area-inset-left)) + 106px)}}
 #mm{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 52px);width:112px;height:112px;border-radius:50%;cursor:pointer;touch-action:none;box-shadow:0 4px 18px rgba(0,0,0,.5)}
-.menu{display:flex;flex-direction:column;gap:2px}
-.menu button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:54px;padding:8px 12px;border:0;border-radius:12px;background:transparent;text-align:left;cursor:pointer}
-.menu button:hover{background:#121a38}.menu button span{font-weight:500}.menu small{color:var(--mut);font-size:13px}
-.menu button[role=switch]{flex-direction:row;justify-content:space-between;align-items:center}
 .sw{width:42px;height:24px;border-radius:12px;background:#2a3356;position:relative;flex:none}.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#9aa5bf;transition:left .2s}
 [aria-checked=true] .sw{background:#1d6b80}[aria-checked=true] .sw::after{left:21px;background:#5fe0ff}
 .back{border:0;background:none;color:var(--qs);min-height:40px;padding:0 4px;cursor:pointer;font-size:15px;margin:-8px 0 2px -4px}
@@ -286,18 +281,14 @@ kbd{display:inline-block;min-width:22px;padding:3px 6px;border-radius:6px;border
 .panel .ui-panel-head .back{margin:0;padding:3px 4px;line-height:1.2;min-height:40px}
 .ui-panel-label{display:flex;align-items:center;gap:8px;min-width:0}
 #p-search{left:auto;right:max(12px,env(safe-area-inset-right));top:var(--ui-top);bottom:auto;transform:none;width:min(460px,calc(100% - 24px))}
-.ui-shortcuts{margin:6px 0 10px}
 .ui-now{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:9px 10px;border:1px solid var(--line);border-radius:14px;background:#0c1429}
 .ui-now #ttd{font-weight:650;font-variant-numeric:tabular-nums}
 #mloc{color:var(--mut);margin-left:4px}
-#p-menu .discover{display:flex;align-items:center;gap:10px}
-#p-menu .discover .ic{color:var(--qs)}
 #sysBack,#mm{top:var(--ui-top)}
 #viewStatus{top:calc(var(--ui-top) + 120px)}
 #orbitControls,body.solar #orbitControls{top:var(--ui-top);max-width:calc(100vw - 24px);align-items:center}
 #orbitControls .chip{min-height:38px;display:inline-flex;align-items:center;gap:5px}
 #orbitControls .ic{width:16px;height:16px}
-.ui-orbit-options{position:absolute;top:calc(100% + 6px);left:0;display:flex;flex-wrap:wrap;gap:6px;width:min(385px,calc(100vw - 24px));padding:10px;background:#0b1224f5;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #0007}
 #sysbar{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:var(--barH);width:min(780px,calc(100% - 28px));display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:17px;border:1px solid var(--line);background:#090e1cea;backdrop-filter:blur(12px)}
 #sysbar .tb,#sysbar .pchip{min-height:42px}
 #sysbar .tlab{overflow:hidden}
@@ -361,7 +352,7 @@ body.ui-panel-open .zoomctl{visibility:hidden}
   }
   .bar{
     left:50%;right:auto;bottom:var(--ls-bottom);
-    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    display:grid;grid-template-columns:repeat(5,auto);justify-content:stretch;
     width:min(620px,calc(100% - 2*max(var(--ls-edge),var(--ls-right)) - 220px));
     gap:2px;padding:5px;
   }
@@ -372,11 +363,6 @@ body.ui-panel-open .zoomctl{visibility:hidden}
   .zoomctl button{width:44px;height:44px}
   #orbitControls,body.solar #orbitControls{left:var(--ls-edge);max-width:calc(100% - var(--ls-edge) - var(--ls-right))}
   #sysBack,#mm{left:var(--ls-edge)}
-  .ui-orbit-options{
-    max-height:calc(100vh - var(--ls-info-top) - var(--ls-dock) - var(--solar-ui-h,0px));
-    max-height:calc(100dvh - var(--ls-info-top) - var(--ls-dock) - var(--solar-ui-h,0px));
-    overflow:auto;overscroll-behavior:contain;
-  }
   #info{
     left:auto;right:var(--ls-right);top:var(--ls-info-top);bottom:auto;
     width:var(--ls-info-width);
@@ -409,8 +395,8 @@ body.ui-panel-open .zoomctl{visibility:hidden}
 
 #p-layers{width:min(590px,calc(100% - 20px));scrollbar-gutter:stable}
 #p-layers .viewIntro{margin:0 0 11px;line-height:1.45}
-#p-layers .viewCard{margin:10px 0 0;padding:10px;border:1px solid var(--line);border-radius:16px;background:#0b1224}
-#p-layers .viewCard h3{font-size:15px;margin:2px 2px 9px;color:#e3ebfa}
+.panel .viewCard{margin:10px 0 0;padding:10px;border:1px solid var(--line);border-radius:16px;background:#0b1224}
+.panel .viewCard h3{font-size:15px;margin:2px 2px 9px;color:#e3ebfa}
 .viewModeSegment{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--line);border-radius:13px;background:#070e1c}
 .viewModeSegment button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:4px 6px;border:1px solid transparent;border-radius:10px;background:transparent;color:#bfcee7;font-size:14px;cursor:pointer}
 .viewModeSegment button[aria-pressed=true]{border-color:var(--accln);background:var(--accbg);color:#abf2ff;font-weight:650}
@@ -566,4 +552,70 @@ body.ui-panel-open .zoomctl{visibility:hidden}
   #modelView:has(#modelLiveControls:not([hidden])) #modelCanvas{height:clamp(195px,49dvh,270px);min-height:195px}
   #modelView:has(#modelLiveControls:not([hidden])) > .modelnav[aria-label="Kamera"]{grid-column:1;grid-row:4;align-self:start}
   #modelView:has(#modelLiveControls:not([hidden])) .modelhead{padding-block:3px}
+}
+
+/* Gliederung der Bedienung: Zeit & Ort, Ansicht je Szene, Entdecken, Einstellungen & Hilfe.
+   Kopfzeile: Uhrzeit und Ort sind getrennte Knöpfe in einer gemeinsamen Pille, das Zahnrad steht rechts. */
+.top>.status{pointer-events:auto}
+.status{padding:0 4px;gap:0}
+.status .part{align-self:stretch;display:inline-flex;align-items:center;gap:7px;min-width:0;padding:0 9px;border:0;border-radius:17px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.status .part:hover{background:#ffffff12}
+.status .lpart{overflow:hidden}
+.status:has(.part.on){border-color:var(--accln);background:#10283a}
+.iconbtn{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border-radius:22px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#dbe2f1;cursor:pointer;transition:background .15s,border-color .15s}
+.iconbtn:hover{border-color:var(--line2);background:rgba(20,29,54,.92)}
+.iconbtn.on{border-color:var(--accln);background:#10283a;color:var(--acc)}
+.iconbtn .ic{width:20px;height:20px}
+@media(max-width:620px){
+  .top .status{padding:0 2px}
+  .status .part{padding:0 6px;gap:4px}
+  .iconbtn{width:44px;height:44px}
+}
+
+/* Fenster, die zum Zahnrad gehören, öffnen sich oben rechts unter dem Knopf. */
+.panel.ui-anchor-top{left:auto;right:max(12px,env(safe-area-inset-right));top:var(--ui-top);bottom:auto;transform:none;width:min(440px,calc(100% - 24px));max-height:calc(100vh - var(--ui-top) - var(--barH) - 16px);max-height:calc(100dvh - var(--ui-top) - var(--barH) - 16px)}
+
+/* Entdecken: zwei Gruppen mit gleich aufgebauten Einträgen, darunter der Kontextwechsel */
+#p-menu .navHead{margin:2px 4px 6px;font:600 13px/1.3 Inter,system-ui,sans-serif;color:var(--mut)}
+#p-menu .navList+.navHead{margin-top:14px}
+.navList{display:flex;flex-direction:column;gap:2px}
+.navList button{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 10px;border:0;border-radius:12px;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.navList button:hover{background:#121a38}
+.navList button:focus-visible{outline:2px solid var(--qs);outline-offset:1px}
+.navList button>.ic:first-child{width:22px;height:22px;color:var(--qs)}
+.navList b{display:block;font-size:15px;font-weight:600}
+.navList small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35}
+.navList .navNext{margin-left:auto;width:14px;height:14px;color:#8da2c7}
+.navList.navContext{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.navList.navContext button>.ic:first-child{color:#8da2c7}
+
+.viewToggles1{grid-template-columns:1fr}
+
+/* Zeit & Ort: Abschnitte statt Unterseite */
+#p-time .timeSection{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#p-time .timeSection h3{margin:0 0 4px;font-size:15px;color:#e3ebfa}
+#p-time .timeSection h3 small{margin-left:4px;font:500 13px Inter,system-ui,sans-serif;color:var(--mut)}
+#p-time #speeds{margin-top:6px}
+#p-time .timeSection select{margin-top:2px}
+
+/* Einstellungen & Hilfe */
+#p-settings .sky-music-volume{padding:10px 2px 0}
+.keyList{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:9px 14px;margin:2px 0 12px}
+.keyList dt{white-space:nowrap}
+.keyList dd{margin:0;font-size:14px;color:#d9e3f7}
+.keyList kbd{display:inline-block;min-width:26px;padding:2px 7px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:7px;background:#0e172c;color:#e3ebf8;font:600 12px/1.45 Inter,system-ui,sans-serif;text-align:center}
+
+/* Kamera-Leiste im Sonnensystem: auf schmalen Bildschirmen einzeilig, Zurücksetzen nur als Symbol */
+@media(max-width:620px){
+  #orbitControls .chip .ic{display:none}
+  #orbitControls .orbitResetChip{justify-content:center;width:40px;padding:0}
+  #orbitControls .orbitResetChip .ic{display:block}
+  #orbitControls .orbitResetChip span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+@media(max-width:480px){#p-settings .viewJumps{grid-template-columns:1fr}}
+/* Sehr schmale Geräte: Suche nur als Symbol, damit Uhrzeit und Ort lesbar bleiben; Kamera-Leiste bleibt einzeilig. */
+@media(max-width:359px){
+  .top .searchbtn{flex:none;width:44px;min-width:44px;padding:0;justify-content:center}
+  .top .searchbtn .sl{display:none}
+  #orbitControls .chip{padding:0 7px;font-size:11.5px}
 }
