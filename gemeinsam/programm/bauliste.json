@@ -1,6 +1,7 @@
 {
   "programm": [
     "gemeinsam/programm/00-start.js",
+    "sternkarte/programm/00-himmelsmechanik.js",
     "sternkarte/fakten/01-helle-sterne.js",
     "schwarze-loecher/fakten/objekte.js",
     "quasare/fakten/objekte.js",
@@ -12,6 +13,7 @@
     "gemeinsam/programm/02-formatierung.js",
     "schwarze-loecher/programm/objektansicht.js",
     "sternkarte/programm/02-planetarium-eingabe.js",
+    "sternkarte/programm/07-sonne-mond-himmel.js",
     "quasare/programm/astrokarte.js",
     "sternkarte/programm/03-milchstrasse-sternbilder.js",
     "sternkarte/fakten/03-sternbild-notizen.js",
@@ -24,7 +26,9 @@
     "sternkarte/programm/guertel.js",
     "sternkarte/fakten/planeten-steckbriefe.js",
     "sternkarte/programm/planeten-steckbriefe.js",
-    "sternkarte/programm/erdgeschichte.js"
+    "sternkarte/programm/erdgeschichte.js",
+    "sternkarte/fakten/ereignisse.js",
+    "sternkarte/programm/ereignisse.js"
   ],
   "wissen": [
     "sternkarte/fakten/04-wissen-sterne.html",

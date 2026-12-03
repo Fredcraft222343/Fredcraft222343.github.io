@@ -6,6 +6,195 @@ const INLINE={stars:SKY_STAR_DATA,cons:SKY_CONSTELLATION_DATA,tex:SKY_IMAGES.tex
 const REDUCED=matchMedia("(prefers-reduced-motion: reduce)");
 const D=Math.PI/180, LY_KM=9.4607e12, AU_KM=1.496e8, RS_KM=2.953;
 
+/* Quelle: sternkarte/programm/00-himmelsmechanik.js */
+/* ---------- Himmelsmechanik: Sonne, Mond, Präzession, Finsternisse ----------
+   Grundlage: J. Meeus, „Astronomical Algorithms“ (2. Aufl. 1998), Kapitel 21, 22, 25, 27, 47.
+   Alle Zeiten sind Millisekunden UTC wie st.simT. Intern wird über ΔT in Terrestrische Zeit umgerechnet.
+   Sterne, Planeten und Sternbilder liegen im Äquatorsystem J2000; Sonne und Mond werden hier
+   ins selbe System gedreht, damit Finsternisse, Begegnungen und Sternörter zueinander passen. */
+const AST_J2000_MS=946728000000,AST_DAY=864e5,AST_AU_KM=149597870.7,AST_RE=6378.137,AST_RM=1737.4,AST_RS=696000;
+const astWrap=a=>((a%360)+540)%360-180,astNorm=a=>(a%360+360)%360;
+// ΔT = TT − UT in Sekunden (Polynome nach Espenak & Meeus, NASA Eclipse Web Site)
+function astDeltaT(t){
+ const y=2000+(t-AST_J2000_MS)/31557600000;let u;
+ if(y<1860){u=y-1800;return 13.72-.332447*u+.0068612*u*u+.0041116*u**3-.00037436*u**4+.0000121272*u**5-1.699e-7*u**6+8.75e-10*u**7}
+ if(y<1900){u=y-1860;return 7.62+.5737*u-.251754*u*u+.01680668*u**3-.0004473624*u**4+u**5/233174}
+ if(y<1920){u=y-1900;return -2.79+1.494119*u-.0598939*u*u+.0061966*u**3-.000197*u**4}
+ if(y<1941){u=y-1920;return 21.2+.84493*u-.0761*u*u+.0020936*u**3}
+ if(y<1961){u=y-1950;return 29.07+.407*u-u*u/233+u**3/2547}
+ if(y<1986){u=y-1975;return 45.45+1.067*u-u*u/260-u**3/718}
+ if(y<2005){u=y-2000;return 63.86+.3345*u-.060374*u*u+.0017275*u**3+.000651814*u**4+.00002373599*u**5}
+ if(y<2050){u=y-2000;return 62.92+.32217*u+.005589*u*u}
+ return -20+32*((y-1820)/100)**2-.5628*(2150-y);
+}
+// Julianische Jahrhunderte (TT) seit J2000.0
+const astT=t=>(t+astDeltaT(t)*1000-AST_J2000_MS)/AST_DAY/36525;
+// Mittlere Schiefe der Ekliptik (Grad)
+const astObl=T=>23.439291111-.0130041667*T-1.6389e-7*T*T+5.0361e-7*T*T*T;
+// Sternzeit Greenwich (Grad, UT)
+const astGmst=t=>astNorm(280.46061837+360.98564736629*(t/AST_DAY+2440587.5-2451545));
+function astEcl2Eq(lon,lat,eps){const l=lon*D,b=lat*D,e=eps*D,cb=Math.cos(b);return[cb*Math.cos(l),cb*Math.sin(l)*Math.cos(e)-Math.sin(b)*Math.sin(e),cb*Math.sin(l)*Math.sin(e)+Math.sin(b)*Math.cos(e)]}
+// Sonne, mittleres Äquinoktium des Datums, mit Aberration (Genauigkeit etwa 0,01°)
+function astSun(t){
+ const T=astT(t),L0=280.46646+36000.76983*T+.0003032*T*T,M=357.52911+35999.05029*T-.0001537*T*T,e=.016708634-.000042037*T-1.267e-7*T*T,m=M*D;
+ const C=(1.914602-.004817*T-.000014*T*T)*Math.sin(m)+(.019993-.000101*T)*Math.sin(2*m)+.000289*Math.sin(3*m),v=(M+C)*D;
+ return{lon:astNorm(L0+C-.00569),r:1.000001018*(1-e*e)/(1+e*Math.cos(v)),T};
+}
+/* Mond nach Meeus Kap. 47 (ELP-2000/82, gekürzt auf die Tafeln 47.A und 47.B):
+   Länge etwa 10″, Breite 4″. Spalten: D, M, M′, F, Länge (1e-6 °), Entfernung (1e-3 km). */
+const AST_MOON_LR=[[0,0,1,0,6288774,-20905355],[2,0,-1,0,1274027,-3699111],[2,0,0,0,658314,-2955968],[0,0,2,0,213618,-569925],[0,1,0,0,-185116,48888],[0,0,0,2,-114332,-3149],[2,0,-2,0,58793,246158],[2,-1,-1,0,57066,-152138],[2,0,1,0,53322,-170733],[2,-1,0,0,45758,-204586],[0,1,-1,0,-40923,-129620],[1,0,0,0,-34720,108743],[0,1,1,0,-30383,104755],[2,0,0,-2,15327,10321],[0,0,1,2,-12528,0],[0,0,1,-2,10980,79661],[4,0,-1,0,10675,-34782],[0,0,3,0,10034,-23210],[4,0,-2,0,8548,-21636],[2,1,-1,0,-7888,24208],[2,1,0,0,-6766,30824],[1,0,-1,0,-5163,-8379],[1,1,0,0,4987,-16675],[2,-1,1,0,4036,-12831],[2,0,2,0,3994,-10445],[4,0,0,0,3861,-11650],[2,0,-3,0,3665,14403],[0,1,-2,0,-2689,-7003],[2,0,-1,2,-2602,0],[2,-1,-2,0,2390,10056],[1,0,1,0,-2348,6322],[2,-2,0,0,2236,-9884],[0,1,2,0,-2120,5751],[0,2,0,0,-2069,0],[2,-2,-1,0,2048,-4950],[2,0,1,-2,-1773,4130],[2,0,0,2,-1595,0],[4,-1,-1,0,1215,-3958],[0,0,2,2,-1110,0],[3,0,-1,0,-892,3258],[2,1,1,0,-810,2616],[4,-1,-2,0,759,-1897],[0,2,-1,0,-713,-2117],[2,2,-1,0,-700,2354],[2,1,-2,0,691,0],[2,-1,0,-2,596,0],[4,0,1,0,549,-1423],[0,0,4,0,537,-1117],[4,-1,0,0,520,-1571],[1,0,-2,0,-487,-1739],[2,1,0,-2,-399,0],[0,0,2,-2,-381,-4421],[1,1,1,0,351,0],[3,0,-2,0,-340,0],[4,0,-3,0,330,0],[2,-1,2,0,327,0],[0,2,1,0,-323,1165],[1,1,-1,0,299,0],[2,0,3,0,294,0],[2,0,-1,-2,0,8752]];
+const AST_MOON_B=[[0,0,0,1,5128122],[0,0,1,1,280602],[0,0,1,-1,277693],[2,0,0,-1,173237],[2,0,-1,1,55413],[2,0,-1,-1,46271],[2,0,0,1,32573],[0,0,2,1,17198],[2,0,1,-1,9266],[0,0,2,-1,8822],[2,-1,0,-1,8216],[2,0,-2,-1,4324],[2,0,1,1,4200],[2,1,0,-1,-3359],[2,-1,-1,1,2463],[2,-1,0,1,2211],[2,-1,-1,-1,2065],[0,1,-1,-1,-1870],[4,0,-1,-1,1828],[0,1,0,1,-1794],[0,0,0,3,-1749],[0,1,-1,1,-1565],[1,0,0,1,-1491],[0,1,1,1,-1475],[0,1,1,-1,-1410],[0,1,0,-1,-1344],[1,0,0,-1,-1335],[0,0,3,1,1107],[4,0,0,-1,1021],[4,0,-1,1,833],[0,0,1,-3,777],[4,0,-2,1,671],[2,0,0,-3,607],[2,0,2,-1,596],[2,-1,1,-1,491],[2,0,-2,1,-451],[0,0,3,-1,439],[2,0,2,1,422],[2,0,-3,-1,421],[2,1,-1,1,-366],[2,1,0,1,-351],[4,0,0,1,331],[2,-1,1,1,315],[2,-2,0,-1,302],[0,0,1,3,-283],[2,1,1,-1,-229],[1,1,0,-1,223],[1,1,0,1,223],[0,1,-2,-1,-220],[2,1,-1,-1,-220],[1,0,1,1,-185],[2,-1,-2,-1,181],[0,1,2,1,-177],[4,0,-2,-1,176],[4,-1,-1,-1,166],[1,0,1,-1,-164],[4,0,1,-1,132],[1,0,-1,-1,-119],[4,-1,0,-1,115],[2,-2,0,1,107]];
+// fast: nur die größten Glieder (etwa 0,1° genau) – für die Suche nach Begegnungen, danach wird genau nachgerechnet
+function astMoon(t,fast=false){
+ const T=astT(t),T2=T*T,T3=T2*T,T4=T3*T;
+ const Lp=astNorm(218.3164477+481267.88123421*T-.0015786*T2+T3/538841-T4/65194000),
+  Dd=astNorm(297.8501921+445267.1114034*T-.0018819*T2+T3/545868-T4/113065000),
+  M=astNorm(357.5291092+35999.0502909*T-.0001536*T2+T3/24490000),
+  Mp=astNorm(134.9633964+477198.8675055*T+.0087414*T2+T3/69699-T4/14712000),
+  F=astNorm(93.272095+483202.0175233*T-.0036539*T2-T3/3526000+T4/863310000),
+  A1=119.75+131.849*T,A2=53.09+479264.29*T,A3=313.45+481266.484*T,E=1-.002516*T-.0000074*T2;
+ let sl=0,sr=0,sb=0;
+ const LR=fast?AST_MOON_LR_FAST:AST_MOON_LR,LB=fast?AST_MOON_B_FAST:AST_MOON_B;
+ for(const[d,m,mp,f,l,r]of LR){const a=(d*Dd+m*M+mp*Mp+f*F)*D,k=m?Math.abs(m)==2?E*E:E:1;sl+=l*k*Math.sin(a);sr+=r*k*Math.cos(a)}
+ for(const[d,m,mp,f,b]of LB){const k=m?Math.abs(m)==2?E*E:E:1;sb+=b*k*Math.sin((d*Dd+m*M+mp*Mp+f*F)*D)}
+ sl+=3958*Math.sin(A1*D)+1962*Math.sin((Lp-F)*D)+318*Math.sin(A2*D);
+ sb+=-2235*Math.sin(Lp*D)+382*Math.sin(A3*D)+175*Math.sin((A1-F)*D)+175*Math.sin((A1+F)*D)+127*Math.sin((Lp-Mp)*D)-115*Math.sin((Lp+Mp)*D);
+ return{lon:astNorm(Lp+sl/1e6),lat:sb/1e6,dist:385000.56+sr/1000,T};
+}
+const AST_MOON_LR_FAST=AST_MOON_LR.slice(0,16),AST_MOON_B_FAST=AST_MOON_B.slice(0,10);
+// Präzessionsmatrix J2000 → mittleres Äquinoktium des Datums (IAU 1976, Meeus Kap. 21)
+const astPrecCache={t:NaN,m:null};
+function astPrec(t){
+ if(Math.abs(t-astPrecCache.t)<36e5)return astPrecCache.m;
+ const T=astT(t),s=D/3600,z1=(2306.2181*T+.30188*T*T+.017998*T**3)*s,z2=(2306.2181*T+1.09468*T*T+.018203*T**3)*s,th=(2004.3109*T-.42665*T*T-.041833*T**3)*s;
+ const a=Math.cos(z1),b=Math.sin(z1),c=Math.cos(z2),d=Math.sin(z2),e=Math.cos(th),f=Math.sin(th);
+ // P = Rz(z) · Ry(−θ) · Rz(ζ)
+ const m=[[c*e*a-d*b,-c*e*b-d*a,-c*f],[d*e*a+c*b,-d*e*b+c*a,-d*f],[f*a,-f*b,e]];
+ astPrecCache.t=t;astPrecCache.m=m;return m;
+}
+const astMul=(m,v)=>[m[0][0]*v[0]+m[0][1]*v[1]+m[0][2]*v[2],m[1][0]*v[0]+m[1][1]*v[1]+m[1][2]*v[2],m[2][0]*v[0]+m[2][1]*v[1]+m[2][2]*v[2]];
+const astMulT=(m,v)=>[m[0][0]*v[0]+m[1][0]*v[1]+m[2][0]*v[2],m[0][1]*v[0]+m[1][1]*v[1]+m[2][1]*v[2],m[0][2]*v[0]+m[1][2]*v[1]+m[2][2]*v[2]];
+const astUnit=v=>{const n=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/n,v[1]/n,v[2]/n]};
+const astSep=(a,b)=>{const c=Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2]));return Math.acos(c)/D};
+// Sonne als Einheitsvektor: Äquator des Datums bzw. J2000
+function astSunEqDate(t){const s=astSun(t);return astEcl2Eq(s.lon,0,astObl(s.T))}
+const astSunJ2000=t=>astMulT(astPrec(t),astSunEqDate(t));
+// Beobachter als geozentrischer Vektor in Erdradien (Ellipsoid nach Meeus Kap. 11), Äquator des Datums
+function astObserver(t,lat,lon){
+ const u=Math.atan(.99664719*Math.tan(lat*D)),rs=.99664719*Math.sin(u),rc=Math.cos(u),th=(astGmst(t)+lon)*D;
+ return[rc*Math.cos(th),rc*Math.sin(th),rs];
+}
+// Mond geozentrisch (km, Äquator des Datums)
+function astMoonEqDate(t,fast=false){const m=astMoon(t,fast),v=astEcl2Eq(m.lon,m.lat,astObl(m.T));return[v[0]*m.dist,v[1]*m.dist,v[2]*m.dist]}
+// Sonne geozentrisch (km, Äquator des Datums)
+function astSunEqKm(t){const s=astSun(t),v=astEcl2Eq(s.lon,0,astObl(s.T)),r=s.r*AST_AU_KM;return[v[0]*r,v[1]*r,v[2]*r]}
+// Mond vom Beobachter aus (topozentrisch): Richtung in J2000, Entfernung in km
+function astMoonTopo(t,lat,lon){
+ const m=astMoonEqDate(t),o=astObserver(t,lat,lon),v=[m[0]-o[0]*AST_RE,m[1]-o[1]*AST_RE,m[2]-o[2]*AST_RE],d=Math.hypot(...v);
+ return{v:astMulT(astPrec(t),[v[0]/d,v[1]/d,v[2]/d]),dist:d,geo:astMulT(astPrec(t),astUnit(m)),geoDist:Math.hypot(...m)};
+}
+function astSunTopo(t,lat,lon){
+ const s=astSunEqKm(t),o=astObserver(t,lat,lon),v=[s[0]-o[0]*AST_RE,s[1]-o[1]*AST_RE,s[2]-o[2]*AST_RE],d=Math.hypot(...v);
+ return{v:astMulT(astPrec(t),[v[0]/d,v[1]/d,v[2]/d]),dist:d};
+}
+// Höhe über dem Horizont (Grad) für einen Vektor im Äquator des Datums
+function astAltDate(v,t,lat,lon){const th=(astGmst(t)+lon)*D,p=lat*D;return Math.asin(Math.max(-1,Math.min(1,v[2]*Math.sin(p)+Math.cos(p)*(Math.cos(th)*v[0]+Math.sin(th)*v[1]))))/D}
+const astAltJ2000=(v,t,lat,lon)=>astAltDate(astMul(astPrec(t),v),t,lat,lon);
+// Überdeckte Fläche zweier Kreisscheiben (Radien r1 = Sonne, r2 = Mond, Mittelpunktsabstand d), Anteil an Scheibe 1
+function astOverlap(r1,r2,d){
+ if(d>=r1+r2)return 0;if(d<=Math.abs(r2-r1))return r2>=r1?1:(r2*r2)/(r1*r1);
+ const a=Math.acos((d*d+r1*r1-r2*r2)/(2*d*r1)),b=Math.acos((d*d+r2*r2-r1*r1)/(2*d*r2));
+ return(r1*r1*(a-Math.sin(2*a)/2)+r2*r2*(b-Math.sin(2*b)/2))/(Math.PI*r1*r1);
+}
+// Sonnenfinsternis vom Ort aus: Abstand, Radien (Grad), Größe und bedeckte Fläche
+function astSolarLocal(t,lat,lon){
+ const s=astSunTopo(t,lat,lon),m=astMoonTopo(t,lat,lon),rs=Math.asin(AST_RS/s.dist)/D,rm=Math.asin(AST_RM/m.dist)/D,sep=astSep(s.v,m.v);
+ return{sep,rs,rm,mag:Math.max(0,(rs+rm-sep)/(2*rs)),obsc:astOverlap(rs,rm,sep),sunAlt:astAltJ2000(s.v,t,lat,lon),sun:s.v,moon:m.v};
+}
+/* Schattenachse Sonne → Mond (geozentrisch, Äquator des Datums, km).
+   Liefert Abstand der Achse vom Erdmittelpunkt, Halbschatten- und Kernschattenradius auf der Grundebene. */
+function astShadow(t){
+ const S=astSunEqKm(t),M=astMoonEqDate(t),SM=[M[0]-S[0],M[1]-S[1],M[2]-S[2]],L=Math.hypot(...SM),d=[SM[0]/L,SM[1]/L,SM[2]/L];
+ const s=-(M[0]*d[0]+M[1]*d[1]+M[2]*d[2]),F=[M[0]+s*d[0],M[1]+s*d[1],M[2]+s*d[2]],dist=Math.hypot(...F);
+ const tf1=(AST_RS+AST_RM)/L,tf2=(AST_RS-AST_RM)/L;
+ return{M,d,s,F,dist,tf1,tf2,L1:AST_RM+s*tf1,L2:AST_RM-s*tf2};
+}
+// Golden-Schnitt-Suche nach dem Minimum von f im Intervall [a,b] (Millisekunden)
+function astMinimize(f,a,b,tol=2e3){
+ const g=(Math.sqrt(5)-1)/2;let c=b-g*(b-a),d=a+g*(b-a),fc=f(c),fd=f(d);
+ while(b-a>tol){if(fc<fd){b=d;d=c;fd=fc;c=b-g*(b-a);fc=f(c)}else{a=c;c=d;fc=fd;d=a+g*(b-a);fd=f(d)}}
+ const t=(a+b)/2;return{t,v:f(t)};
+}
+// Nullstelle per Bisektion (f(a) und f(b) mit verschiedenen Vorzeichen)
+function astRoot(f,a,b,tol=1e3){let fa=f(a);if(fa===0)return a;for(let i=0;i<60&&b-a>tol;i++){const m=(a+b)/2,fm=f(m);if(fm===0)return m;if((fm<0)===(fa<0)){a=m;fa=fm}else b=m}return(a+b)/2}
+// Mondphasen: Elongation des Mondes von der Sonne (Grad, 0 = Neumond, 180 = Vollmond)
+const astElong=t=>astNorm(astMoon(t).lon-astSun(t).lon);
+// Nächster Zeitpunkt nach t0, an dem die Elongation den Wert target erreicht
+function astNextPhase(t0,target){
+ let t=t0+astNorm(target-astElong(t0))/12.190749*AST_DAY;
+ for(let i=0;i<8;i++){const err=astWrap(astElong(t)-target);t-=err/12.190749*AST_DAY;if(Math.abs(err)<1e-5)break}
+ return t<t0-6e4?astNextPhase(t0+2*AST_DAY,target):t;
+}
+/* Sonnenfinsternis um den Neumond tn: Typ, Gamma, Größe, Zeit und Ort der größten Finsternis.
+   Typ: "total", "ringförmig", "hybrid", "partiell" oder null. */
+function astSolarEclipse(tn){
+ const g=astMinimize(t=>astShadow(t).dist,tn-8*36e5,tn+8*36e5,1e3),sh=astShadow(g.t),gamma=sh.dist/AST_RE;
+ if(sh.dist>AST_RE+sh.L1)return null;
+ const sign=sh.F[2]>=0?1:-1;let type,mag,ground;
+ if(sh.dist<AST_RE){
+  const sp=sh.s-Math.sqrt(AST_RE*AST_RE-sh.dist*sh.dist),l1=AST_RM+sp*sh.tf1,l2=AST_RM-sp*sh.tf2;
+  type=l2>0?(sh.L2<0?"hybrid":"total"):"ringförmig";mag=l1/(l1-l2);
+  ground=[sh.M[0]+sp*sh.d[0],sh.M[1]+sp*sh.d[1],sh.M[2]+sp*sh.d[2]];
+ }else{
+  mag=(sh.L1-(sh.dist-AST_RE))/(sh.L1-sh.L2);
+  type=sh.dist<AST_RE+Math.abs(sh.L2)?(sh.L2>0?"total":"ringförmig"):"partiell";
+  ground=[sh.F[0]/sh.dist*AST_RE,sh.F[1]/sh.dist*AST_RE,sh.F[2]/sh.dist*AST_RE];
+ }
+ // Ort der größten Finsternis (geografische Breite aus geozentrischer Breite, Ellipsoid)
+ const lat=Math.atan(Math.tan(Math.asin(ground[2]/Math.hypot(...ground)))/.99330562)/D,lon=astWrap(Math.atan2(ground[1],ground[0])/D-astGmst(g.t));
+ return{t:g.t,type,gamma:sign*gamma,mag,lat,lon};
+}
+// Örtlicher Verlauf einer Sonnenfinsternis: größte Phase mit Sonne über dem Horizont, Kontakte
+function astSolarLocalCircumstances(tg,lat,lon){
+ const f=t=>astSolarLocal(t,lat,lon);let best=null;
+ for(let t=tg-4*36e5;t<=tg+4*36e5;t+=3*6e4){const r=f(t);if(r.mag>0&&(!best||r.mag>best.mag))best={t,...r}}
+ if(!best)return null;
+ const m=astMinimize(t=>f(t).sep,best.t-6*6e4,best.t+6*6e4,2e3),max={t:m.t,...f(m.t)};
+ const edge=t=>{const r=f(t);return r.sep-(r.rs+r.rm)};
+ const c1=astRoot(edge,max.t-4*36e5,max.t),c4=astRoot(edge,max.t,max.t+4*36e5);
+ let c2=null,c3=null;if(max.sep<Math.abs(max.rm-max.rs)){const inner=t=>{const r=f(t);return r.sep-Math.abs(r.rm-r.rs)};c2=astRoot(inner,c1,max.t);c3=astRoot(inner,max.t,c4)}
+ // Sichtbarkeit: größte Phase, während die Sonne über dem Horizont steht
+ let vis=null;for(let t=c1;t<=c4;t+=2*6e4){const r=f(t);if(r.sunAlt>-.8&&(!vis||r.mag>vis.mag))vis={t,...r}}
+ if(vis&&max.sunAlt>-.8&&max.mag>=vis.mag-1e-3)vis=max;
+ return{max,c1,c2,c3,c4,visible:vis};
+}
+/* Mondfinsternis um den Vollmond tf (geozentrisch). Erdschatten nach der Regel von Danjon
+   (Erdradius um 1/85 vergrößert). Liefert Typ, Größen, Kontakte. */
+function astLunarGeom(t){
+ const S=astSunEqKm(t),M=astMoonEqDate(t),sd=Math.hypot(...S),md=Math.hypot(...M),anti=[-S[0]/sd,-S[1]/sd,-S[2]/sd],mu=[M[0]/md,M[1]/md,M[2]/md];
+ const pm=Math.asin(AST_RE/md)/D,ps=Math.asin(AST_RE/sd)/D,ss=Math.asin(AST_RS/sd)/D,sm=Math.asin(AST_RM/md)/D,k=1+1/85;
+ return{d:astSep(anti,mu),ru:k*pm+ps-ss,rp:k*pm+ps+ss,sm,anti,mu};
+}
+function astLunarEclipse(tf){
+ const g=astMinimize(t=>astLunarGeom(t).d,tf-8*36e5,tf+8*36e5,1e3),e=astLunarGeom(g.t);
+ const pen=(e.rp+e.sm-e.d)/(2*e.sm),umb=(e.ru+e.sm-e.d)/(2*e.sm);
+ if(pen<=0)return null;
+ const type=umb>=1?"total":umb>0?"partiell":"halbschatten";
+ const at=(r,sgn)=>{const h=t=>{const x=astLunarGeom(t);return x.d-r(x)};return sgn<0?astRoot(h,g.t-6*36e5,g.t):astRoot(h,g.t,g.t+6*36e5)};
+ const p1=at(x=>x.rp+x.sm,-1),p4=at(x=>x.rp+x.sm,1);
+ const u1=umb>0?at(x=>x.ru+x.sm,-1):null,u4=umb>0?at(x=>x.ru+x.sm,1):null;
+ const u2=umb>=1?at(x=>x.ru-x.sm,-1):null,u3=umb>=1?at(x=>x.ru-x.sm,1):null;
+ return{t:g.t,type,umb,pen,p1,p4,u1,u2,u3,u4};
+}
+// Jahreszeiten (Meeus Kap. 27): Index 0 = Frühlingspunkt (März), 1 = Juni, 2 = September, 3 = Dezember
+const AST_SEASON_TERMS=[[485,324.96,1934.136],[203,337.23,32964.467],[199,342.08,20.186],[182,27.85,445267.112],[156,73.14,45036.886],[136,171.52,22518.443],[77,222.54,65928.934],[74,296.72,3034.906],[70,243.58,9037.513],[58,119.81,33718.147],[52,297.17,150.678],[50,21.02,2281.226],[45,247.54,29929.562],[44,325.15,31555.956],[29,60.93,4443.417],[18,155.12,67555.328],[17,288.79,4562.452],[16,198.04,62894.029],[14,199.76,31436.921],[12,95.39,14577.848],[12,287.11,31931.756],[12,320.81,34777.259],[9,227.73,1222.114],[8,15.45,16859.074]];
+const AST_SEASON_POLY=[[2451623.80984,365242.37404,.05169,-.00411,-.00057],[2451716.56767,365241.62603,.00325,.00888,-.0003],[2451810.21715,365242.01767,-.11575,.00337,.00078],[2451900.05952,365242.74049,-.06223,-.00823,.00032]];
+function astSeason(year,i){
+ const Y=(year-2000)/1000,p=AST_SEASON_POLY[i],jde0=p[0]+p[1]*Y+p[2]*Y*Y+p[3]*Y**3+p[4]*Y**4,T=(jde0-2451545)/36525,W=(35999.373*T-2.47)*D,dl=1+.0334*Math.cos(W)+.0007*Math.cos(2*W);
+ let S=0;for(const[a,b,c]of AST_SEASON_TERMS)S+=a*Math.cos((b+c*T)*D);
+ const jde=jde0+.00001*S/dl,tt=(jde-2440587.5)*AST_DAY;return tt-astDeltaT(tt)*1000;
+}
+
 /* Quelle: sternkarte/fakten/01-helle-sterne.js */
 // [Name, RA h, Dec °, mag, Entfernung Lj, Radius R☉, Spektraltyp, Sternbild]
 const STARS=[
@@ -805,13 +994,13 @@ addEventListener("resize",()=>{size();if(!mapEl.hidden)drawMap()});size();
 /* ---------- Astronomie ---------- */
 const jd=t=>t/864e5+2440587.5;
 const lst=t=>((280.46061837+360.98564736629*(jd(t)-2451545)+st.lon)%360+360)%360;
-function sunPos(t){const n=jd(t)-2451545,L=280.46+.9856474*n,g=(357.528+.9856003*n)*D,l=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*D,e=(23.439-4e-7*n)*D;
-const ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),dec=Math.asin(Math.sin(e)*Math.sin(l));return[Math.cos(dec)*Math.cos(ra),Math.cos(dec)*Math.sin(ra),Math.sin(dec)]}
+// Sonne im Äquatorsystem des Datums (für Sternzeit-Rechnungen); am Himmel gilt SUN.v in J2000 (astSunJ2000)
+function sunPos(t){return astSunEqDate(t)}
 let A=[[1,0,0],[0,1,0],[0,0,1]],B=A,M=A;
 const mul=(P,Q)=>P.map(r=>[0,1,2].map(j=>r[0]*Q[0][j]+r[1]*Q[1][j]+r[2]*Q[2][j]));
 const ap=(m,v)=>[m[0][0]*v[0]+m[0][1]*v[1]+m[0][2]*v[2],m[1][0]*v[0]+m[1][1]*v[1]+m[1][2]*v[2],m[2][0]*v[0]+m[2][1]*v[1]+m[2][2]*v[2]];
 function setup(){const th=lst(st.simT)*D,ph=st.lat*D,s=Math.sin(th),c=Math.cos(th),sp=Math.sin(ph),cp=Math.cos(ph);
-A=[[-s,c,0],[-sp*c,-sp*s,cp],[cp*c,cp*s,sp]];
+A=mul([[-s,c,0],[-sp*c,-sp*s,cp],[cp*c,cp*s,sp]],astPrec(st.simT));
 const a=st.az*D,h=st.alt*D,f=[Math.cos(h)*Math.sin(a),Math.cos(h)*Math.cos(a),Math.sin(h)];
 let r=[f[1],-f[0],0];const n=Math.hypot(r[0],r[1])||1;r=[r[0]/n,r[1]/n,0];
 const u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];B=[r,u,f];M=mul(B,A)}
@@ -1014,9 +1203,9 @@ function drawBlackHoleMarker(o){
 function frame(){
 setup();SC=(H/2)/(2*Math.tan((st.fov+zoomEdgeFrame(performance.now(),FDT))*D/4));const io=!info.hidden;if(!CX){CX=W/2;CY=H/2}CX+=((io&&W>820?W/2-190:W/2)-CX)*ek(.15);const mn=info.classList.contains("min");CY+=((io&&W<=820?(mn?H*.42:H*.28):H/2)-CY)*ek(.15);sysHits=[];centralInfoHit=null;
 const zoomK=Math.min(3.2,Math.sqrt(95/st.fov));
-SUN.v=sunPos(st.simT);sunAlt=altaz(SUN.v)[0];updateSkyBodies();const day=Math.max(0,Math.min(1,(sunAlt+12)/18)),limit=st.real?Math.max(-1.6,[6.5,5,4,3][st.pollution]-day*8):7;
+SUN.v=astSunJ2000(st.simT);sunAlt=altaz(SUN.v)[0];updateSkyBodies();skyEclipse=skyEclipseState();const day=Math.max(0,Math.min(1,(sunAlt+12)/18))*skyEclipse.dim,limit=st.real?Math.max(-1.6,[6.5,5,4,3][st.pollution]-day*8):7;
 const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgb(${3+18*day},${5+48*day},${14+105*day})`);g.addColorStop(1,`rgb(${9+80*day+(st.real?st.pollution*3:0)},${14+100*day},${32+105*day})`);
-cx.fillStyle=g;cx.fillRect(0,0,W,H);hits=[];
+cx.fillStyle=g;cx.fillRect(0,0,W,H);skyTone=day;hits=[];
 if(st.lay.mw&&(!st.real||day<.2&&st.pollution<2)&&!(st.sel&&SYS[st.sel.name]&&st.fov<=3.05)){cx.fillStyle="rgb(190,205,255)";for(const m of MW){const p=pj(ap(M,m));if(!p||p[0]<-5||p[0]>W+5||p[1]<-5||p[1]>H+5)continue;cx.globalAlpha=(.05+.07*m[3])*(st.hl?.35:1);const s=(1+m[3]*2.4)*zoomK;cx.fillRect(p[0],p[1],s,s)}cx.globalAlpha=1}
 const tw=performance.now()/1000,sysFull=st.sel&&SYS[st.sel.name]&&st.fov<=3.05;
 if(!sysFull&&st.lay.star){let lc=null;const ga=cx.globalAlpha;for(const b of BG){if(b[3]>limit)continue;const p=pj(ap(M,b));if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;const c=b[5]||"225,232,255";if(c!==lc){cx.fillStyle="rgb("+c+")";lc=c}cx.globalAlpha=ga*Math.min(1,Math.max(.14,(7-b[3])/4.5))*(REDUCED.matches?1:.94+.06*Math.sin(tw*(.9+b[4]*1.8)+b[4]*40))*(st.hl?.3:1);const s=Math.max(.7,(6.9-b[3])*.42)*zoomK;if(s>2.2){cx.beginPath();cx.arc(p[0],p[1],s/2,0,7);cx.fill()}else cx.fillRect(p[0]-s/2,p[1]-s/2,s,s)}cx.globalAlpha=ga}
@@ -1027,13 +1216,14 @@ for(const o of (sysFull?[]:OBJ)){
 const p=pj(ap(M,o.v));if(!p||p[0]<-40||p[0]>W+40||p[1]<-40||p[1]>H+40)continue;o.p=p;hits.push(o);const c=col(o);o.dim=!!st.hl&&!hlM(o);if(o===st.sel&&st.fov<12)continue;if(o.t==="bh"){holeMarks.push(o);continue}if(o.t==="qso"){quasarMarks.push(o);continue}
 if(o.dim){cx.fillStyle="rgba(120,128,145,.4)";cx.beginPath();cx.arc(p[0],p[1],o.t=="star"?Math.max(.7,(6.8-Math.min(o.mag,6.5))*.35)*zoomK:2.5,0,7);cx.fill();continue}
 if(st.hl&&o!=st.sel){cx.strokeStyle="rgba(95,224,255,.55)";cx.lineWidth=1.2;cx.beginPath();cx.arc(p[0],p[1],(o.t=="star"?Math.max(.9,(6.8-Math.min(o.mag,6.5))*.62)*zoomK:6)+8,0,7);cx.stroke()}
+if(o.t=="sun"){drawSkySun(o,p,c,zoomK);continue}
 if(o.t=="star"||o.t=="sun"){const r=o.t=="sun"?9*zoomK:Math.max(.9,(6.8-Math.min(o.mag,6.5))*.62)*zoomK;
 if(SYS[o.name]&&o.t=="star"&&o!=st.sel&&(o.mag<5||st.fov<40)){cx.strokeStyle="rgba(255,217,138,.5)";cx.setLineDash([2,3]);cx.lineWidth=1;cx.beginPath();cx.arc(p[0],p[1],r+5,0,7);cx.stroke();cx.setLineDash([])}
 if(o.mag<2.2||o.t=="sun"){const gl=cx.createRadialGradient(p[0],p[1],0,p[0],p[1],r*4);gl.addColorStop(0,rgba(c,.5));gl.addColorStop(1,rgba(c,0));cx.fillStyle=gl;cx.beginPath();cx.arc(p[0],p[1],r*4,0,7);cx.fill()}
 cx.fillStyle=c;cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill()}
 }
 if(st.sel){const q=ap(M,st.sel.v);st.sel.q=q;st.sel.p=pj(q)}
-if(!sysFull){drawSkyBodies(day);drawGround();holeMarks.forEach(drawBlackHoleMarker);for(const o of quasarMarks){const under=st.lay.ground&&altaz(o.v)[0]<0,r=o===st.sel?7:5;drawQuasarMarker(cx,o.p[0],o.p[1],r,o.dim?"rgba(120,128,145,.65)":col(o),under)}}
+if(!sysFull){drawSkyBodies(day);drawMeteorShower(day,FDT);drawGround();holeMarks.forEach(drawBlackHoleMarker);for(const o of quasarMarks){const under=st.lay.ground&&altaz(o.v)[0]<0,r=o===st.sel?7:5;drawQuasarMarker(cx,o.p[0],o.p[1],r,o.dim?"rgba(120,128,145,.65)":col(o),under)}}
 const cl=Math.max(0,Math.min(1,(12-st.fov)/9));if(st.sel&&cl>0&&(SYS[st.sel.name]||st.sel.p)){if(SYS[st.sel.name])drawSys(st.sel,st.track?[CX,CY]:(st.sel.p||[CX,CY]),cl,tw);else if(st.sel.t!=="skybody"){
   const s=cl*Math.min(W,H)*.24*Math.min(3,sysZ);
   closeup(st.sel,st.sel.p,st.sel.t==="bh"?Math.max(s,bhOverviewRadius(W,H)/.42):s,tw);
@@ -1741,7 +1931,7 @@ b3El.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;
 
 /* Quelle: sternkarte/programm/02-planetarium-eingabe.js */
 function showInfo(o){info.dataset.objectKind=o.t;let kind,sub,dl=[],txt="",cmp="";const c=col(o);
-if(o.t==="skybody"){kind=o.name==="Mond"?"Mond · am Himmel":"Planet · am Himmel";sub="Geozentrische Näherung";dl=[["Entfernung zur Erde",fkm(o.au*AU_KM)],["Beleuchteter Anteil",nf(o.phase*100)+" %"]];txt="Die Position und Beleuchtungsphase sind Näherungen für die eingestellte Zeit. Abweichungen sind besonders beim Mond möglich. Die Planetensymbole sind vergrößert.";}
+if(o.t==="skybody"){const moon=o.name==="Mond";kind=moon?"Mond · am Himmel":"Planet · am Himmel";sub=moon?"Vom Beobachtungsort aus":"Geozentrische Näherung";dl=[[moon?"Entfernung":"Entfernung zur Erde",fkm(o.au*AU_KM)],["Beleuchteter Anteil",nf(o.phase*100)+" %"]];txt=moon?"Mondort nach der Mondtheorie ELP-2000/82 (gekürzt nach J. Meeus) mit Parallaxe für deinen Ort – genau auf wenige Bogensekunden. Hineinzoomen zeigt Phase und echte Größe; Finsternisse erscheinen am Himmel.":"Position aus den Bahnelementen des JPL (gültig 1800–2050), auf Bogenminuten genau. Weit herausgezoomt sind die Planetensymbole vergrößert; vor der Sonne erscheinen Merkur und Venus als dunkle Scheibe.";}
 else if(o.t=="star"&&o.rad==null){kind="Fixstern";sub=o.con?"Sternbild "+o.con:"";dl=[...(o.dist?[["Entfernung",fly(o.dist)],["Licht unterwegs",nf(o.dist,o.dist<10?1:0)+" Jahre"]]:[["Entfernung","nicht genau bekannt"]]),["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"],...(o.alias&&o.alias.length?[["Bezeichnung",o.alias.join(", ")]]:[])];txt="Ein Stern aus dem HYG-Sternkatalog. Seine Größe ist hier nicht hinterlegt."}
 else if(o.t=="star"){kind="Fixstern";sub="Sternbild "+o.con;const km=o.rad*696000;
 dl=[["Entfernung",fly(o.dist)],["Licht unterwegs",nf(o.dist,o.dist<10?1:0)+" Jahre"],["Radius",nf(o.rad,o.rad<10?2:0)+" × Sonne"],["Durchmesser",fkm(km*2)],["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"]];
@@ -1771,9 +1961,9 @@ info.addEventListener("pointerup",e=>{
  if(Math.abs(dy)>25)compactInfo(dy>0);else if(Math.abs(dy)<8)compactInfo(!info.classList.contains("min"));
 });
 info.addEventListener("click",e=>{if(e.target.closest("#infoToggle"))compactInfo(!info.classList.contains("min"))});
-function nowLine(){const n=document.getElementById("now");if(!n||!st.sel)return;if(st.sel.t==="skybody"){const o=st.sel,d=document.getElementById("skyDist"),p=document.getElementById("skyPhase");if(d)d.textContent=fkm(o.au*AU_KM);if(p)p.textContent=nf(o.phase*100)+" %";const sb=info.querySelector(".sub");if(sb)sb.textContent="Geozentrische Näherung · "+fkm(o.au*AU_KM)}const[a,z]=altaz(st.sel.v),bhPos=document.getElementById("bhPosition");if(bhPos){bhPos.textContent=a<0?"Unter dem Horizont · Atlasmarkierung":"";bhPos.hidden=a>=0}n.textContent=`${a>=0?"über":"unter"} dem Horizont · Höhe ${nf(a,1)}°, Azimut ${nf(z)}°`}
-function select(o,showStar=true){solarArrival=null;if(o.t==="bh"||o.t==="qso"){if(st.real)setReal(false);syncLayer(o.t,true)}vel=[0,0];st.goto=null;KT=.55;ROT=-.12;ORBY=.38;orbitTarget=null;orbitInner=false;if(orbitInspection){orbitInspection=null;syncOrbit()}sysZ=sysZt=1;sysOff=[0,0];sysOffT=[0,0];focus=null;sysSel=null;sysBack.hidden=true;st.sel=o;st.track=true;st.tfov=o.t=="skybody"?24:o.t=="star"&&o.rad>100?3:2.2;showInfo(o);closePanels();if(o.t==="bh"||o.t==="qso")bh3Open(o);else if(showStar&&isStellarDetail(o))stellarDetailOpen(o)}
-function deselect(){solarArrival=null;st.track=false;st.goto=null;vel=[0,0];st.sel=null;focus=null;sysSel=null;sysBack.hidden=true;sysZ=sysZt=1;sysOff=[0,0];sysOffT=[0,0];st.tfov=Math.max(60,st.tfov);info.hidden=true}
+function nowLine(){const n=document.getElementById("now");if(!n||!st.sel)return;if(st.sel.t==="skybody"){const o=st.sel,d=document.getElementById("skyDist"),p=document.getElementById("skyPhase");if(d)d.textContent=fkm(o.au*AU_KM);if(p)p.textContent=nf(o.phase*100)+" %";const sb=info.querySelector(".sub");if(sb)sb.textContent=(o.name==="Mond"?"Vom Beobachtungsort aus · ":"Geozentrische Näherung · ")+fkm(o.au*AU_KM)}const[a,z]=altaz(st.sel.v),bhPos=document.getElementById("bhPosition");if(bhPos){bhPos.textContent=a<0?"Unter dem Horizont · Atlasmarkierung":"";bhPos.hidden=a>=0}n.textContent=`${a>=0?"über":"unter"} dem Horizont · Höhe ${nf(a,1)}°, Azimut ${nf(z)}°`}
+function select(o,showStar=true){solarArrival=null;evFollow=null;if(o.t==="bh"||o.t==="qso"){if(st.real)setReal(false);syncLayer(o.t,true)}vel=[0,0];st.goto=null;KT=.55;ROT=-.12;ORBY=.38;orbitTarget=null;orbitInner=false;if(orbitInspection){orbitInspection=null;syncOrbit()}sysZ=sysZt=1;sysOff=[0,0];sysOffT=[0,0];focus=null;sysSel=null;sysBack.hidden=true;st.sel=o;st.track=true;st.tfov=o.t=="skybody"?24:o.t=="star"&&o.rad>100?3:2.2;showInfo(o);closePanels();if(o.t==="bh"||o.t==="qso")bh3Open(o);else if(showStar&&isStellarDetail(o))stellarDetailOpen(o)}
+function deselect(){solarArrival=null;evFollow=null;st.track=false;st.goto=null;vel=[0,0];st.sel=null;focus=null;sysSel=null;sysBack.hidden=true;sysZ=sysZt=1;sysOff=[0,0];sysOffT=[0,0];st.tfov=Math.max(60,st.tfov);info.hidden=true}
 
 
 /* ---------- Planeten-Texturen (prozedural) ---------- */
@@ -1837,7 +2027,7 @@ if(cld){const a=cld[row+(((lu[k]+rc)*TW|0)%TW)]/255;R+=(250-R)*a;Gc+=(252-Gc)*a;
 const cz=sla[k]*sd+cla[k]*cd*(clo[k]*ca+slo[k]*sa),f=Math.min(1,Math.max(0,(cz+.08)/.16)),l=.06+f*(.55+.45*Math.max(0,cz))*(.8+.2*nz[k]);
 px[o]=R*l;px[o+1]=Gc*l;px[o+2]=B*l;px[o+3]=255}
 if(oc.width!==N){oc.width=N;oc.height=N}ocx.putImageData(G.img,0,0);cx.imageSmoothingEnabled=true;cx.drawImage(oc,x-r,y-r,2*r,2*r)}
-function texSphereRaw(nm,x,y,r,L3,tl,yaw){const skin=designSkin(nm);if(nm=="Erde"&&SYSV.on&&!skin)return earthTrue(x,y,r);let T=skin||TEX[nm];if(!T){loadTex(nm);T=PROC[nm]||(PROC[nm]=genTex(nm))}const TW=T.w,TH=T.h,N=TXN.find(v=>v>=r*2)||TXN[TXN.length-1],G=geo(N),px=G.img.data,LL=llGrid(N,tl);
+function texSphereRaw(nm,x,y,r,L3,tl,yaw,alpha=0){const skin=designSkin(nm);if(nm=="Erde"&&SYSV.on&&!skin)return earthTrue(x,y,r);let T=skin||TEX[nm];if(!T){loadTex(nm);T=PROC[nm]||(PROC[nm]=genTex(nm))}const TW=T.w,TH=T.h,N=TXN.find(v=>v>=r*2)||TXN[TXN.length-1],G=geo(N),px=G.img.data,LL=llGrid(N,tl);
 const[Lx,Ly,Lz]=L3,ct=Math.cos(tl),stl=Math.sin(tl),isE=nm=="Erde",ss=isE?subsolar(st.simT):null,sd=isE?Math.sin(ss[0]*D):0,cd=isE?Math.cos(ss[0]*D):0;
 const rot=isE?(ss[1]+180)*D-Math.atan2(Lx,Ly*stl+Lz*ct):simDays()/(ROTP[nm]||(nm==="Sonne"?25.4:1))*2*Math.PI-yaw,crot=rot+(isE?simDays()*.3:rot*.07+.5);
 const P2=2*Math.PI,fr=a=>{a/=P2;return a-Math.floor(a)},ro=fr(rot),rc=fr(crot),ca=Math.cos(rot-ss1(ss)),sa=Math.sin(rot-ss1(ss)),d=T.d,cld=T.cld,{lu,vf,sla,cla,clo,slo,idx}=LL,nx=G.nx,ny=G.ny,nz=G.nz;
@@ -1845,11 +2035,11 @@ if(!G.clr){G.clr=1;px.fill(0)}
 for(let j=0,n=idx.length;j<n;j++){const k=idx[j],o=k*4,tu=((lu[k]+ro)*TW|0)%TW,tv=vf[k]*TH|0,row=tv*TW,ti=(row+tu)*3;
 let R=d[ti],Gc=d[ti+1],B=d[ti+2];
 if(cld){const a=cld[row+(((lu[k]+rc)*TW|0)%TW)]/255;R+=(250-R)*a;Gc+=(252-Gc)*a;B+=(255-B)*a}
-let l;if(isE){const cz=sla[k]*sd-cla[k]*cd*(clo[k]*ca-slo[k]*sa),f=Math.min(1,Math.max(0,(cz+.08)/.16));l=.06+f*(.55+.45*Math.max(0,cz))*(.8+.2*nz[k])}else{const dif=Math.max(0,nx[k]*Lx+ny[k]*Ly+nz[k]*Lz);l=nm==="Sonne"?(.72+.28*nz[k]):.07+1.05*dif*(.75+.25*nz[k])}
-px[o]=R*l;px[o+1]=Gc*l;px[o+2]=B*l;px[o+3]=255}
+let l,al=255;if(isE){const cz=sla[k]*sd-cla[k]*cd*(clo[k]*ca-slo[k]*sa),f=Math.min(1,Math.max(0,(cz+.08)/.16));l=.06+f*(.55+.45*Math.max(0,cz))*(.8+.2*nz[k])}else{const dif=Math.max(0,nx[k]*Lx+ny[k]*Ly+nz[k]*Lz);l=nm==="Sonne"?(.72+.28*nz[k]):.07+1.05*dif*(.75+.25*nz[k]);if(alpha){l=.5+.75*dif*(.75+.25*nz[k]);al=255*Math.min(1,alpha+(1-alpha)*Math.min(1,dif*2.4))}}
+px[o]=R*l;px[o+1]=Gc*l;px[o+2]=B*l;px[o+3]=al}
 if(oc.width!==N){oc.width=N;oc.height=N}ocx.putImageData(G.img,0,0);cx.imageSmoothingEnabled=true;cx.drawImage(oc,x-r,y-r,2*r,2*r)}
 const planetCache=new Map();
-function texSphere(nm,x,y,r,L3,tl,yaw){const skin=designSkin(nm);if(!skin&&!TEX[nm]&&TEXF[nm]){loadTex(nm);starBall(cx,({Erde:"#568ce8",Mars:"#d6744c",Venus:"#c4a978",Jupiter:"#bfa184",Saturn:"#d4bc8d",Uranus:"#9ddbe3",Neptun:"#5379cb",Mond:"#b8bdc8"})[nm]||"#c7b9a3",x,y,r);return}const N=TXN.find(v=>v>=r*2)||TXN[TXN.length-1],q=v=>Math.round(v*70),earth=nm==="Erde"&&SYSV.on,rot=simDays()/(ROTP[nm]||1),phase=earth?Math.round(st.simT/60000):Math.round((rot-Math.floor(rot))*180),key=[N,q(tl),q(yaw),...L3.map(q),phase,skin?.id||0,TEX[nm]?.cld?1:0,earth?SYSV.sx.map(q).join(","):0,earth?SYSV.sy.map(q).join(","):0].join("|"),old=planetCache.get(nm);if(old&&old.key===key){cx.drawImage(old.c,x-r,y-r,2*r,2*r);return}texSphereRaw(nm,x,y,r,L3,tl,yaw);const c=old?.c||document.createElement("canvas");if(c.width!==oc.width||c.height!==oc.height){c.width=oc.width;c.height=oc.height}const g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);g.drawImage(oc,0,0);planetCache.set(nm,{key,c})}
+function texSphere(nm,x,y,r,L3,tl,yaw,alpha=0){const skin=designSkin(nm);if(!skin&&!TEX[nm]&&TEXF[nm]){loadTex(nm);if(alpha)return false;starBall(cx,({Erde:"#568ce8",Mars:"#d6744c",Venus:"#c4a978",Jupiter:"#bfa184",Saturn:"#d4bc8d",Uranus:"#9ddbe3",Neptun:"#5379cb",Mond:"#b8bdc8"})[nm]||"#c7b9a3",x,y,r);return}const N=TXN.find(v=>v>=r*2)||TXN[TXN.length-1],q=v=>Math.round(v*70),earth=nm==="Erde"&&SYSV.on,rot=simDays()/(ROTP[nm]||1),phase=earth?Math.round(st.simT/60000):Math.round((rot-Math.floor(rot))*180),key=[N,q(tl),q(yaw),...L3.map(q),phase,skin?.id||0,TEX[nm]?.cld?1:0,earth?SYSV.sx.map(q).join(","):0,earth?SYSV.sy.map(q).join(","):0,Math.round(alpha*40)].join("|");const ck=alpha?nm+"#a":nm,old2=planetCache.get(ck);if(old2&&old2.key===key){cx.drawImage(old2.c,x-r,y-r,2*r,2*r);return true}texSphereRaw(nm,x,y,r,L3,tl,yaw,alpha);const c=old2?.c||document.createElement("canvas");if(c.width!==oc.width||c.height!==oc.height){c.width=oc.width;c.height=oc.height}const g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);g.drawImage(oc,0,0);planetCache.set(ck,{key,c});return true}
 const ss1=ss=>ss?ss[1]*D:0;
 {const pre=()=>{let i=0;const step=dl=>{while(i<TXN.length&&(!dl||dl.timeRemaining()>4)){if(TXN[i]<=128)llGrid(TXN[i],.32);i++}if(i<TXN.length)(window.requestIdleCallback||setTimeout)(step)};(window.requestIdleCallback||setTimeout)(step)};setTimeout(pre,1500)}
 
@@ -1873,9 +2063,12 @@ Uranus:[19.18916464,-.00196176,.04725744,-.00004397,.77263783,-.00242939,313.238
 Neptun:[30.06992276,.00026291,.00859048,.00005105,1.77004347,.00035372,-55.12002969,218.45945325,44.96476227,-.32241464,131.78422574,-.00508664]};
 // Planetenpositionen aus den bereits eingebetteten JPL-Elementen, Erde als Bezugspunkt.
 const SKY_BODIES=SYS.Sonne.b.map((b,i)=>({b,i})).filter(({b})=>b[0]!=="Erde"&&(b[0]==="Mond"||Object.hasOwn(EL,b[0]))).map(({b,i})=>({t:"skybody",name:b[0],color:b[7],i,v:[1,0,0],au:1,phase:1,mag:b[0]==="Mond"?-12:0}));
-let skyBodiesAt=NaN;
-function updateSkyBodies(){if(Math.abs(st.simT-skyBodiesAt)<2000)return;skyBodiesAt=st.simT;const E=el3("Erde"),norm=v=>Math.hypot(...v),ce=Math.cos(23.43928*D),se=Math.sin(23.43928*D);for(const o of SKY_BODIES){const moon=o.name==="Mond",P=el3(o.name),r=moon?P:P.map((v,i)=>v-E[i]),d=norm(r)||1,hel=moon?P.map((v,i)=>v+E[i]):P;const c=hel.reduce((a,v,i)=>a+v*r[i],0)/(norm(hel)*d||1);o.au=d;o.phase=Math.max(0,Math.min(1,(1+c)/2));o.v=[r[0]/d,(r[1]*ce-r[2]*se)/d,(r[1]*se+r[2]*ce)/d]}}
-function drawSkyBodies(day){if(!st.lay.planets)return;for(const o of SKY_BODIES){if(st.real&&(altaz(o.v)[0]<0||day>.8&&o.name!=="Mond")&&o!==st.sel)continue;const p=pj(ap(M,o.v));if(!p||p[0]<-20||p[0]>W+20||p[1]<-20||p[1]>H+20)continue;o.p=p;o.dim=!!st.hl&&o!==st.sel;hits.push(o);const [x,y]=p,r=o.name==="Mond"?6:4;cx.globalAlpha=o.dim?.28:1;const g=cx.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,rgba(o.color,.45));g.addColorStop(1,rgba(o.color,0));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*3,0,Math.PI*2);cx.fill();cx.fillStyle=o.color;cx.beginPath();cx.arc(x,y,r,0,Math.PI*2);cx.fill();cx.strokeStyle="rgba(255,255,255,.45)";cx.lineWidth=1;cx.stroke();cx.globalAlpha=1}}
+let skyBodiesAt=NaN,skyBodiesLoc="";
+// Kamera folgt einer Richtung ohne Auswahl (Ereignisse: Radiant, Mitte zweier Planeten); wird von select/pan beendet
+let evFollow=null;
+// Mond vom Beobachtungsort aus (Meeus, mit Parallaxe), Planeten geozentrisch aus den JPL-Elementen; alles in J2000
+function updateSkyBodies(){const loc=st.lat+","+st.lon;if(Math.abs(st.simT-skyBodiesAt)<2000&&loc===skyBodiesLoc)return;skyBodiesAt=st.simT;skyBodiesLoc=loc;const E=el3("Erde"),norm=v=>Math.hypot(...v),ce=Math.cos(23.43928*D),se=Math.sin(23.43928*D),sunJ=astSunJ2000(st.simT),sunR=astSun(st.simT).r,rs=Math.asin(AST_RS/(sunR*AST_AU_KM))/D;for(const o of SKY_BODIES){if(o.name==="Mond"){const m=astMoonTopo(st.simT,st.lat,st.lon),S=astSunEqKm(st.simT),G=astMoonEqDate(st.simT),MS=[S[0]-G[0],S[1]-G[1],S[2]-G[2]],ci=-(MS[0]*G[0]+MS[1]*G[1]+MS[2]*G[2])/(norm(MS)*norm(G));o.v=m.v;o.geo=m.geo;o.distKm=m.dist;o.au=m.dist/AST_AU_KM;o.phase=Math.max(0,Math.min(1,(1+ci)/2));continue}const P=el3(o.name),r=P.map((v,i)=>v-E[i]),d=norm(r)||1;const c=P.reduce((a,v,i)=>a+v*r[i],0)/(norm(P)*d||1);o.au=d;o.phase=Math.max(0,Math.min(1,(1+c)/2));o.v=[r[0]/d,(r[1]*ce-r[2]*se)/d,(r[1]*se+r[2]*ce)/d];o.angR=Math.asin(Math.min(1,(o.name==="Venus"?6052:o.name==="Merkur"?2440:0)/(d*AST_AU_KM)))/D;o.transit=(o.name==="Venus"||o.name==="Merkur")&&d<1&&astSep(o.v,sunJ)<rs+o.angR}}
+function drawSkyBodies(day){if(!st.lay.planets)return;for(const o of SKY_BODIES){if(st.real&&(altaz(o.v)[0]<0||day>.8&&o.name!=="Mond"&&!o.transit)&&o!==st.sel)continue;const p=pj(ap(M,o.v)),pad=o.name==="Mond"&&p?Math.max(20,skyPx(p,.27)):20;if(!p||p[0]<-pad||p[0]>W+pad||p[1]<-pad||p[1]>H+pad)continue;o.p=p;o.dim=!!st.hl&&o!==st.sel;hits.push(o);cx.globalAlpha=o.dim?.28:1;if(o.name==="Mond")drawSkyMoon(o,p);else if(!drawSkyTransit(o,p)){const [x,y]=p,r=4;const g=cx.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,rgba(o.color,.45));g.addColorStop(1,rgba(o.color,0));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*3,0,Math.PI*2);cx.fill();cx.fillStyle=o.color;cx.beginPath();cx.arc(x,y,r,0,Math.PI*2);cx.fill();cx.strokeStyle="rgba(255,255,255,.45)";cx.lineWidth=1;cx.stroke()}cx.globalAlpha=1}}
 function rot3(a,e,I,O,w,E){const xp=a*(Math.cos(E)-e),yp=a*Math.sqrt(1-e*e)*Math.sin(E),cw=Math.cos(w),sw=Math.sin(w),cO=Math.cos(O),sO=Math.sin(O),cI=Math.cos(I),sI=Math.sin(I);
 return[(cw*cO-sw*sO*cI)*xp+(-sw*cO-cw*sO*cI)*yp,(cw*sO+sw*cO*cI)*xp+(-sw*sO+cw*cO*cI)*yp,sw*sI*xp+cw*sI*yp]}
 function elems(n){const d=simDays();if(n=="Mond")return{a:.0025695,e:.0549,I:5.145*D,O:(125.08-.0529538*d)*D,wb:83.35+.1114*d,L:218.316+13.176396*d};
@@ -2301,7 +2494,7 @@ cv.addEventListener("wheel",e=>{
   zoomBy(Math.exp(clampCam(-e.deltaY*unit,-115,115)*.00165),e.clientX,e.clientY,"wheel");
 },{passive:false});
 function pan(dx,dy){if(diveSt||ascSt)return;if(solarArrival){solarArrival=null;sysZt=sysZ;}if(sysMode()&&st.fov<12){if(focus){focus.yaw+=dx*.009;focus.pitch=Math.max(-1.35,Math.min(1.35,focus.pitch+dy*.009));return}if(st.sel===SUN&&orbitDrag){if(Math.abs(dy)>.15)leaveOrbitInspection(false);if(!orbitInspection)orbitTarget=null;ORBY+=dx*.006;KT=Math.max(-.98,Math.min(.99,KT+dy*.0035));return}sysOff=[sysOff[0]+dx,sysOff[1]+dy];sysOffT=[sysOffT[0]+dx,sysOffT[1]+dy];return}
-if(st.sel)st.track=false;st.goto=null;const k=st.fov/H;st.az=(st.az-dx*k+360)%360;st.alt=Math.max(-85,Math.min(89.5,st.alt+dy*k))}
+if(st.sel)st.track=false;st.goto=null;evFollow=null;const k=st.fov/H;st.az=(st.az-dx*k+360)%360;st.alt=Math.max(-85,Math.min(89.5,st.alt+dy*k))}
 function zoomBy(f,px,py,source="step"){if(!mapEl.hidden||diveSt||ascSt)return;
 if(solarArrival){solarArrival=null;sysZt=sysZ;}
 if(sysMode()){if(st.tfov>3){st.tfov=2.2;st.track=true}
@@ -2351,9 +2544,9 @@ const panels=[...document.querySelectorAll(".panel")];
 const panelButtons=[...document.querySelectorAll("button[data-p]")];
 /* Hauptfenster hängen an einem Knopf der Leisten. Unterseiten haben ein Zuhause,
    merken sich aber, aus welchem Fenster sie geöffnet wurden, damit „Zurück“ dorthin führt. */
-const PANEL_ROOTS=new Set(["p-search","p-time","p-layers","p-menu","p-settings"]);
-const PANEL_HOME={"p-hl":"p-layers","p-legend":"p-layers","p-design":"p-layers","p-tonight":"p-menu","p-wissen":"p-menu","p-planeten":"p-wissen","p-about":"p-settings","p-keys":"p-settings"};
-const PANEL_SHORT={"p-layers":"Ansicht","p-menu":"Entdecken","p-settings":"Einstellungen","p-time":"Zeit & Ort","p-wissen":"Weltraumwissen","p-legend":"Legende","p-hl":"Hervorheben"};
+const PANEL_ROOTS=new Set(["p-search","p-time","p-loc","p-events","p-layers","p-menu","p-settings"]);
+const PANEL_HOME={"p-hl":"p-layers","p-legend":"p-layers","p-design":"p-layers","p-tonight":"p-menu","p-wissen":"p-menu","p-planeten":"p-menu","p-about":"p-settings","p-keys":"p-settings"};
+const PANEL_SHORT={"p-layers":"Ansicht","p-menu":"Entdecken","p-settings":"Einstellungen","p-time":"Zeit","p-loc":"Ort","p-events":"Ereignisse","p-wissen":"Weltraumwissen","p-legend":"Legende","p-hl":"Hervorheben"};
 const panelParent={...PANEL_HOME};
 let lastPanelTrigger=null;
 for(const panel of panels){
@@ -2370,6 +2563,13 @@ for(const panel of panels){
  if(back)group.append(back);
  group.append(title);
  close.onclick=()=>closePanels(true);
+}
+// Blätter auf dem Handy: am Kopf nach unten wischen schließt das Fenster
+for(const panel of panels){const head=panel.querySelector(".ui-panel-head");if(!head)continue;let sw=null;
+ head.addEventListener("pointerdown",e=>{if(panel.dataset.anchor==="top"||!matchMedia("(max-width:820px)").matches||e.target.closest("button,a,input,select"))return;sw={id:e.pointerId,y:e.clientY,dy:0};head.setPointerCapture?.(e.pointerId)});
+ head.addEventListener("pointermove",e=>{if(!sw||e.pointerId!==sw.id)return;sw.dy=Math.max(0,e.clientY-sw.y);panel.style.transition="none";panel.style.transform=`translateY(${sw.dy}px)`});
+ const end=e=>{if(!sw||e.pointerId!==sw.id)return;const d=sw.dy;sw=null;panel.style.transition="transform .18s ease-out";panel.style.transform="";if(d>70)closePanels(true)};
+ head.addEventListener("pointerup",end);head.addEventListener("pointercancel",end);
 }
 function panelRoot(id){const seen=new Set();while(!PANEL_ROOTS.has(id)&&panelParent[id]&&!seen.has(id)){seen.add(id);id=panelParent[id]}return id}
 function syncPanelBack(id){
@@ -2393,11 +2593,9 @@ function closePanels(restore=false){
 // Während eines animierten Szenenwechsels gilt schon dessen Ziel, damit sich Fenster passend zur neuen Szene öffnen.
 function currentMenuScope(){const flight=diveSt||ascSt;if(flight?.kind)return flight.kind==="solar"?"solar":"sky";return st.sel===SUN&&sysMode()?"solar":"sky"}
 function syncMenuContext(){
- const scope=currentMenuScope(),solar=scope==="solar",name=solar?"Sonnensystem":"Sternenhimmel";
- for(const el of document.querySelectorAll("[data-view-scope]"))el.hidden=el.dataset.viewScope!==scope;
- $("discoverContext").textContent="Themen für "+(solar?"das ":"den ")+name+".";
+ const scope=currentMenuScope(),solar=scope==="solar";
+ for(const el of document.querySelectorAll("#p-layers [data-view-scope]"))el.hidden=el.dataset.viewScope!==scope;
  $("viewContext").textContent=solar?"Sonnensystem: Bahnen, Kamera, Gürtel und Designs.":"Sternenhimmel: Darstellung und Einblendungen.";
- $("timeContext").textContent=solar?"Sonnensystem: Datum und Bewegung der Himmelskörper.":"Sternenhimmel: Datum und Beobachtungszeit.";
  for(const label of document.querySelectorAll("[data-context-switch-title]"))label.textContent=solar?"Zum Sternenhimmel":"Zum Sonnensystem";
 }
 document.addEventListener("click",e=>{
@@ -2425,11 +2623,14 @@ function openPanel(id,trigger){
  if(trigger&&trigger.matches("[data-p]")&&!from)lastPanelTrigger=trigger;
  else if(!wasOpen||root==="p-search")lastPanelTrigger=panelButtons.find(b=>b.dataset.p===root&&!b.closest(".panel"))||null;
  closePanels();syncMenuContext();p.hidden=false;p.scrollTop=0;document.body.classList.add("ui-panel-open");
- p.classList.toggle("ui-anchor-top",root==="p-settings");
+ // Suche und Einstellungen öffnen sich unter ihren Knöpfen oben, alle anderen Fenster als Seitenleiste bzw. Bodenblatt
+ p.dataset.anchor=root==="p-search"||root==="p-settings"?"top":"side";
  for(const b of panelButtons){const active=b.dataset.p===id;b.classList.toggle("on",b.dataset.p===root||active);b.setAttribute("aria-expanded",String(active))}
  if(id==="p-planeten")planetAtlas();
  if(id==="p-design")designUI();
- if(id==="p-time"){syncDt();setTT(st.simT-Date.now())}
+ if(id==="p-time"){syncDt();setTT(st.simT-Date.now());evRenderMini()}
+ if(id==="p-loc")drawDN();
+ if(id==="p-events"){evShownYear=null;evRender()}
  if(id==="p-tonight")renderTonight();
  const section=trigger?.dataset.section?$(trigger.dataset.section):null;
  if(id==="p-search"){renderQ();if(!matchMedia("(pointer: coarse)").matches)q.focus()}
@@ -2530,34 +2731,38 @@ const TMIN=Date.UTC(1800,0,1),TMAX=Date.UTC(2050,11,31,23,59,59);
 function setSim(t,speed=1,live=false){st.simT=Math.max(TMIN,Math.min(TMAX,t));st.speed=speed;st.live=live;timeWall=Date.now();}
 let timeWall=Date.now();
 function advanceClock(){const now=Date.now(),d=Math.max(0,now-timeWall);timeWall=now;if(st.live){st.simT=now;return}const t=st.simT+d*st.speed;st.simT=Math.max(TMIN,Math.min(TMAX,t));if(t!==st.simT){st.speed=0;syncSpeeds()}}
-const POS_SPEEDS=[[1,"1 Sek./s"],[60,"1 Min./s"],[3600,"1 Std./s"],[86400,"1 Tag/s"],[604800,"1 Woche/s"],[2629800,"1 Monat/s"],[31557600,"1 Jahr/s"],[315576000,"10 Jahre/s"]];
+const POS_SPEEDS=[[1,"1 Sek./s"],[60,"1 Min./s"],[600,"10 Min./s"],[3600,"1 Std./s"],[86400,"1 Tag/s"],[604800,"1 Woche/s"],[2629800,"1 Monat/s"],[31557600,"1 Jahr/s"],[315576000,"10 Jahre/s"]];
 const SIM_STEPS=[...POS_SPEEDS.map(([n])=>-n).reverse(),0,...POS_SPEEDS.map(([n])=>n)];
 const SPEED_LABELS=new Map(POS_SPEEDS);
 const formatSimSpeed=n=>n===0?"Pausiert":(n<0?"Rückwärts · ":"")+(SPEED_LABELS.get(Math.abs(n))||nf(Math.abs(n))+"×");
-const SP=[["now","Jetzt · Live"],[0,"Pause"],[1,"1×"],[3600,"1 Std./s"],[86400,"1 Tag/s"],[604800,"1 Woche/s"],[31557600,"1 Jahr/s"],[315576000,"10 Jahre/s"]];
-const spd=$("speeds"),speedSelect=$("simSpeed");
-for(const [v,label] of SP){
- const b=document.createElement("button");b.type="button";b.className="chip";b.dataset.s=v;b.textContent=label;spd.append(b);
-}
-speedSelect.add(new Option("Jetzt · Live","now"));
-speedSelect.add(new Option("Pause","0"));
-for(const [sign,name] of [[1,"Vorwärts"],[-1,"Rückwärts"]]){
- const group=document.createElement("optgroup");group.label=name;
- for(const [n,label] of POS_SPEEDS)group.append(new Option(label,String(n*sign)));
- speedSelect.add(group);
-}
+// Zeitraffer: Richtung und Tempo getrennt, alle Stufen vorwärts wie rückwärts erreichbar
+const SPEED_CHIPS=[[0,"Pause"],[1,"1×"],...POS_SPEEDS.slice(1)];
+const spd=$("speeds");let timeDir=1;
+for(const [v,label] of SPEED_CHIPS){const b=document.createElement("button");b.type="button";b.className="chip";b.dataset.s=v;b.textContent=label;spd.append(b)}
 function syncSpeeds(){
- const value=st.live?"now":String(st.speed);
- speedSelect.value=value;
- spd.querySelectorAll(".chip").forEach(x=>{const on=x.dataset.s===value;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))});
+ if(!st.live&&st.speed)timeDir=st.speed<0?-1:1;
+ for(const [id,on] of [["dirFwd",timeDir>0],["dirBack",timeDir<0]]){const b=$(id);b.classList.toggle("on",on);b.setAttribute("aria-checked",String(on))}
+ spd.querySelectorAll(".chip").forEach(x=>{const v=+x.dataset.s,on=!st.live&&(v===0?st.speed===0:st.speed===v*timeDir);x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))});
+ $("liveBtn").classList.toggle("on",st.live);$("liveBtn").setAttribute("aria-pressed",String(st.live));
+ const ts=$("timeState");if(ts)ts.textContent=st.live?"Live – läuft mit der Uhr":formatSimSpeed(st.speed);
+ // Zeitleiste im Dock sofort mitziehen (nach dem Laden, wenn sie existiert)
+ requestAnimationFrame(()=>{uiTimeKey="";syncTimeDock()});
 }
 function pickSimSpeed(value){
  if(value==="now")setSim(Date.now(),1,true);
- else if(SIM_STEPS.includes(+value))setSim(st.simT,+value,false);
+ else{const v=+value;if(v===0||SIM_STEPS.includes(v))setSim(st.simT,v,false)}
  syncSpeeds();syncDt();setTT(st.simT-Date.now());
 }
-spd.onclick=e=>{const b=e.target.closest("[data-s]");if(b)pickSimSpeed(b.dataset.s)};
-speedSelect.onchange=()=>pickSimSpeed(speedSelect.value);
+spd.onclick=e=>{const b=e.target.closest("[data-s]");if(b){const v=+b.dataset.s;pickSimSpeed(String(v*timeDir||0))}};
+$("dirFwd").onclick=()=>{timeDir=1;if(!st.live&&st.speed<0)pickSimSpeed(String(-st.speed));else syncSpeeds()};
+$("dirBack").onclick=()=>{timeDir=-1;if(st.live)pickSimSpeed("-1");else if(st.speed>0)pickSimSpeed(String(-st.speed));else syncSpeeds()};
+// Springen: einen Schritt vor oder zurück, Monate und Jahre nach dem Kalender
+const STEP_UNITS=[["h","Std.","Stunde"],["d","Tag","Tag"],["w","Woche","Woche"],["m","Monat","Monat"],["y","Jahr","Jahr"]];let stepUnit="d";
+$("stepUnits").innerHTML=STEP_UNITS.map(([k,l,full])=>`<button type="button" role="radio" data-u="${k}" aria-checked="false" aria-label="${full}">${l}</button>`).join("");
+function syncStepUnits(){for(const b of $("stepUnits").children){const on=b.dataset.u===stepUnit;b.classList.toggle("on",on);b.setAttribute("aria-checked",String(on))}const n=STEP_UNITS.find(u=>u[0]===stepUnit)[2];$("stepBack").setAttribute("aria-label","Eine"+(stepUnit==="h"||stepUnit==="w"?"":"n")+" "+n+" zurück");$("stepFwd").setAttribute("aria-label","Eine"+(stepUnit==="h"||stepUnit==="w"?"":"n")+" "+n+" vor")}
+$("stepUnits").onclick=e=>{const b=e.target.closest("[data-u]");if(!b)return;stepUnit=b.dataset.u;syncStepUnits()};
+function stepTime(dir){const d=new Date(st.simT);if(stepUnit==="h")d.setTime(d.getTime()+dir*36e5);else if(stepUnit==="d")d.setDate(d.getDate()+dir);else if(stepUnit==="w")d.setDate(d.getDate()+7*dir);else if(stepUnit==="m")d.setMonth(d.getMonth()+dir);else d.setFullYear(d.getFullYear()+dir);setSim(d.getTime(),st.live?0:st.speed,false);syncSpeeds();syncDt();setTT(st.simT-Date.now())}
+$("stepBack").onclick=()=>stepTime(-1);$("stepFwd").onclick=()=>stepTime(1);syncStepUnits();
 syncSpeeds();
 const dt=$("dt");
 function syncDt(){const d=new Date(st.simT-new Date(st.simT).getTimezoneOffset()*6e4);dt.value=d.toISOString().slice(0,16)}
@@ -2567,7 +2772,7 @@ const SPANS=[["Tag","1 Tag",864e5],["Jahr","1 Jahr",365.25*864e5],["25J","25 Jah
 $("spans").innerHTML=SPANS.map((x,i)=>`<button class="chip${i==1?" on":""}" data-sp="${i}">± ${x[1]}</button>`).join("");
 $("spans").onclick=e=>{const b=e.target.closest("[data-sp]");if(!b)return;const x=SPANS[+b.dataset.sp];HALF=x[2];$("spL").textContent="− "+x[1];$("spR").textContent="+ "+x[1];$("spans").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c==b));setTT(st.simT-Date.now())};
 const dnc=$("dn"),dnx=dnc.getContext("2d");
-function drawDN(){if($("p-time").hidden)return;const w=dnc.clientWidth;if(!w)return;const dp=Math.min(devicePixelRatio||1,2),W2=Math.min(720,Math.round(w*dp)),H2=W2>>1;if(dnc.width!==W2){dnc.width=W2;dnc.height=H2}
+function drawDN(){if($("p-loc").hidden)return;const w=dnc.clientWidth;if(!w)return;const dp=Math.min(devicePixelRatio||1,2),W2=Math.min(720,Math.round(w*dp)),H2=W2>>1;if(dnc.width!==W2){dnc.width=W2;dnc.height=H2}
 const T=TEX.Erde;if(!T)loadTex("Erde");const img=dnx.createImageData(W2,H2),px=img.data,ss=subsolar(st.simT),sd=Math.sin(ss[0]*D),cd=Math.cos(ss[0]*D);
 for(let y=0;y<H2;y++){const la=(.5-(y+.5)/H2)*Math.PI,sl=Math.sin(la),cl=Math.cos(la),tv=T?Math.min(T.h-1,(y/H2*T.h)|0):0;for(let x=0;x<W2;x++){const lam=(x+.5)/W2*2*Math.PI-Math.PI,cz=sl*sd+cl*cd*Math.cos(lam-ss[1]*D),f=Math.min(1,Math.max(0,(cz+.1)/.2)),o=(y*W2+x)*4;
 let r=30,g=70,b=130;if(T){const ti=(tv*T.w+Math.min(T.w-1,(x/W2*T.w)|0))*3;r=T.d[ti];g=T.d[ti+1];b=T.d[ti+2]}const k=.22+.78*f;px[o]=r*k;px[o+1]=g*k;px[o+2]=b*k+(1-f)*18;px[o+3]=255}}
@@ -2575,15 +2780,19 @@ dnx.putImageData(img,0,0);const sx=(ss[1]+180)/360*W2,sy=(90-ss[0])/180*H2;dnx.f
 const ox=(st.lon+180)/360*W2,oy=(90-st.lat)/180*H2;dnx.fillStyle="#5fe0ff";dnx.beginPath();dnx.arc(ox,oy,4.5*dp,0,7);dnx.fill();dnx.strokeStyle="#03121a";dnx.lineWidth=1.5*dp;dnx.stroke();
 dnx.font=`${12*dp}px Inter,sans-serif`;dnx.fillStyle="#fff";dnx.textBaseline="middle";dnx.textAlign=ox>W2*.75?"right":"left";dnx.fillText(locName,ox+(ox>W2*.75?-9:9)*dp,oy);dnx.textAlign="left"}
 const fOff=ms=>{const a=Math.abs(ms);if(a<6e4)return"jetzt";if(a>=365.25*864e5*2)return(ms<0?"− ":"+ ")+nf(a/(365.25*864e5),a>365.25*864e5*20?0:1)+" Jahre";const d=Math.floor(a/864e5),h=Math.floor(a%864e5/36e5),m=Math.floor(a%36e5/6e4);return(ms<0?"− ":"+ ")+(d?d+(d==1?" Tag ":" Tage "):"")+(d<10&&h?h+" Std. ":"")+(!d&&m?m+" Min.":"")};
-function setTT(ms){if(document.activeElement!==tt)tt.value=Math.max(-100,Math.min(100,Math.sign(ms)*Math.cbrt(Math.abs(ms)/HALF)*100));ttl.textContent=fOff(ms);const d=new Date(st.simT);$("ttd").textContent=d.toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"long",year:"numeric"})+", "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});drawDN()}
+function setTT(ms){if(document.activeElement!==tt)tt.value=Math.max(-100,Math.min(100,Math.sign(ms)*Math.cbrt(Math.abs(ms)/HALF)*100));ttl.textContent=fOff(ms);const d=new Date(st.simT);$("ttd").textContent=d.toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"long",year:"numeric"})+", "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});const ts=$("timeState");if(ts)ts.textContent=st.live?"Live – läuft mit der Uhr":formatSimSpeed(st.speed);drawDN()}
 tt.oninput=()=>{const o=offOf(+tt.value);setSim(Date.now()+o,0);syncSpeeds();syncDt();setTT(st.simT-Date.now())};
 /* Ort */
-const pre=$("preset"),la=$("lat"),lo=$("lon");
-pre.innerHTML=`<option value="">Ort wählen …</option>`+PLACES.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join("");
-function setLoc(a,b,name){st.lat=a;st.lon=b;la.value=a;lo.value=b;locName=name||`${nf(a,2)}°, ${nf(b,2)}°`;$("mloc").textContent="· "+locName;const placeIndex=PLACES.findIndex(p=>p[1]==a&&p[2]==b);pre.value=placeIndex<0?"":String(placeIndex);try{localStorage.setItem("sky-loc",JSON.stringify([a,b]))}catch(e){}}
+const la=$("lat"),lo=$("lon"),placesEl=$("places");
+placesEl.innerHTML=PLACES.map((p,i)=>`<button type="button" class="chip" data-place="${i}" aria-pressed="false">${esc(p[0])}</button>`).join("");
+function setLoc(a,b,name,persist=true){st.lat=a;st.lon=b;la.value=a;lo.value=b;locName=name||`${nf(a,2)}°, ${nf(b,2)}°`;$("locl").textContent=locName;$("mloc").textContent=locName+" · "+(a>=0?nf(a,2)+"° N":nf(-a,2)+"° S")+", "+(b>=0?nf(b,2)+"° O":nf(-b,2)+"° W");const placeIndex=PLACES.findIndex(p=>p[1]==a&&p[2]==b);for(const c of placesEl.children){const on=+c.dataset.place===placeIndex;c.classList.toggle("on",on);c.setAttribute("aria-pressed",String(on))}if(persist)try{localStorage.setItem("sky-loc",JSON.stringify([a,b]))}catch(e){}skyBodiesAt=NaN;drawDN();if(typeof evLocChanged==="function")evLocChanged()}
 let locName="";const known=PLACES.find(p=>p[1]==st.lat&&p[2]==st.lon);setLoc(st.lat,st.lon,known?known[0]:"");
-pre.onchange=()=>{const p=pre.value===""?null:PLACES[+pre.value];if(p)setLoc(p[1],p[2],p[0])};
-la.onchange=lo.onchange=()=>{if(!la.value.trim()||!lo.value.trim()){la.value=st.lat;lo.value=st.lon;return}const a=+la.value,b=+lo.value;if(a>=-90&&a<=90&&b>=-180&&b<=180){pre.value="";setLoc(a,b)}else{la.value=st.lat;lo.value=st.lon}};
+placesEl.onclick=e=>{const b=e.target.closest("[data-place]");if(!b)return;const p=PLACES[+b.dataset.place];evHomeLoc=null;setLoc(p[1],p[2],p[0])};
+la.onchange=lo.onchange=()=>{if(!la.value.trim()||!lo.value.trim()){la.value=st.lat;lo.value=st.lon;return}const a=+la.value,b=+lo.value;if(a>=-90&&a<=90&&b>=-180&&b<=180){evHomeLoc=null;setLoc(a,b)}else{la.value=st.lat;lo.value=st.lon}};
+// Eigener Standort: nur auf Knopfdruck, auf etwa einen Kilometer gerundet, bleibt auf dem Gerät
+$("geoBtn").onclick=()=>{const s=$("geoStatus");if(!navigator.geolocation){s.textContent="Dieser Browser kann den Standort nicht bestimmen.";return}s.textContent="Standort wird bestimmt …";
+ navigator.geolocation.getCurrentPosition(p=>{const a=Math.round(p.coords.latitude*100)/100,b=Math.round(p.coords.longitude*100)/100;evHomeLoc=null;setLoc(a,b,"Mein Standort");s.textContent=`Übernommen: ${nf(a,2)}°, ${nf(b,2)}° (auf etwa 1 km gerundet).`},
+ err=>{s.textContent=err.code===1?"Der Zugriff auf den Standort wurde nicht erlaubt. Wähle einen Ort aus der Liste oder gib Koordinaten ein.":"Der Standort ließ sich gerade nicht bestimmen."},{enableHighAccuracy:false,timeout:12000,maximumAge:6e5})};
 /* Heute Nacht */
 function altAt(v,t){const th=lst(t)*D,ph=st.lat*D;return Math.asin(Math.max(-1,Math.min(1,v[2]*Math.sin(ph)+Math.cos(ph)*(Math.cos(th)*v[0]+Math.sin(th)*v[1]))))/D}
 function azAt(v,t){const th=lst(t)*D,ph=st.lat*D,s=Math.sin(th),c=Math.cos(th),E=-s*v[0]+c*v[1],N=-Math.sin(ph)*c*v[0]-Math.sin(ph)*s*v[1]+Math.cos(ph)*v[2];return(Math.atan2(E,N)/D+360)%360}
@@ -2667,12 +2876,14 @@ const TOUR=[["Willkommen","Du startest im Sonnensystem – mit den echten Planet
 ["Objekte antippen","Tippe einen Stern, ein Schwarzes Loch (Ring) oder einen Quasar (Kreuz) an: Die Ansicht fliegt hin und unten erscheint die Infokarte. Nach oben wischen zeigt alle Details.",null],
 ["Sternbilder","Tippe auf die Linien oder in das Feld eines Sternbilds: Es öffnet sich räumlich, und du kannst es drehen und sehen, wie weit seine Sterne wirklich entfernt sind.",null],
 ["Planetensysteme","Sterne mit gestricheltem Ring haben Planeten oder Begleiter. Zoome weiter hinein, um die Bahnen zu sehen – ein Tipp auf einen Planeten zeigt ihn groß mit allen Daten.",null],
-["Himmel und Sonnensystem","Diese beiden Knöpfe wechseln jederzeit zwischen dem Sonnensystem und dem Sternenhimmel über deinem Ort.","#home"],
-["Minikarte","Zeigt von oben, wohin du gerade schaust. Antippen dreht den Blick dorthin. Ein- und ausschalten kannst du sie unter Ansicht → Sternenhimmel → Orientierung.","#mm"],
+["Himmel und Sonnensystem","Diese beiden Knöpfe wechseln jederzeit zwischen dem Sternenhimmel über deinem Ort und dem Sonnensystem.","#home"],
+["Zeitleiste","Unten läuft die Zeit: ▶ startet den Zeitraffer, ◀◀ und ▶▶ ändern Tempo und Richtung. Ein Tipp auf Datum und Uhrzeit öffnet alle Zeit-Einstellungen – Springen, Zeitreise und genaues Datum.","#timeBtn"],
+["Ereignisse","Finsternisse, Mondphasen, Sternschnuppen, Planetenbegegnungen und historische Momente von 1800 bis 2050. Ein Tipp springt hin – mit passender Zeit, Blickrichtung und auf Wunsch vom besten Beobachtungsort aus.","#tabEvents"],
+["Ort","Hier wählst du, von wo aus du den Himmel siehst: aus der Liste, per Koordinaten oder mit deinem eigenen Standort.","#locBtn"],
+["Minikarte","Zeigt von oben, wohin du gerade schaust. Antippen dreht den Blick dorthin. Ein- und ausschalten kannst du sie unter Ansicht → Orientierung.","#mm"],
 ["Suche","Finde jedes Objekt per Name oder Kategorie.","#searchBtn"],
-["Zeit & Ort","Zeitraffer, Zeitreise, Datum und deinen Beobachtungsort stellst du hier ein – oder mit einem Tipp auf Uhrzeit oder Ort oben.","#tabTime"],
 ["Ansicht","Zeigt die Einstellungen für das, was du gerade siehst: am Himmel Ebenen, Hervorheben und Legende, im Sonnensystem Bahnen, Gürtel und Planeten-Designs.","#tabView"],
-["Entdecken","Weitere Ansichten wie Astrokarte, Milchstraße, Größenvergleich, 3D-Modelle und Physik-Labor – dazu Beobachtungstipps und Weltraumwissen.","#tabExplore"],
+["Entdecken","Weitere Ansichten wie Astrokarte, Milchstraße, Größenvergleich, 3D-Modelle, Physik-Labor und die Entstehung der Erde – dazu Beobachtungstipps und Weltraumwissen.","#tabExplore"],
 ["Einstellungen & Hilfe","Hinter dem Zahnrad findest du Musik, diese Anleitung, die Legende, Tastenkürzel und die Quellen.","#settingsBtn"]];
 const tourEl=$("tour"),tring=$("tring"),tcard=$("tcard");let tourI=-1;
 function tourShow(){const s=TOUR[tourI];$("tst").textContent=`Schritt ${tourI+1} von ${TOUR.length}`;$("tti").textContent=s[0];$("ttx").textContent=s[1];$("tnext").textContent=tourI==TOUR.length-1?"Los geht’s":"Weiter";
@@ -2684,6 +2895,111 @@ function startTour(){closePanels();closeMap();closeSize();closeGal();closeCon();
 function endTour(){tourEl.hidden=true;tourI=-1;try{localStorage.setItem("sky-tour","1")}catch(e){}}
 $("tnext").onclick=()=>{tourI++;if(tourI>=TOUR.length)endTour();else tourShow()};$("tskip").onclick=endTour;$("startTour").onclick=startTour;
 // The tutorial remains available in the menu; no automatic overlay at startup.
+
+/* Quelle: sternkarte/programm/07-sonne-mond-himmel.js */
+/* ---------- Sonne und Mond am Himmel: echte Größe, Mondphase, Finsternisse, Durchgänge ----------
+   Weit herausgezoomt bleiben Sonne und Mond gut sichtbare Symbole. Sobald ihre echte Scheibe größer ist
+   oder Mond und Sonne einander nahe kommen, zeichnet die Karte beide in echter Winkelgröße. */
+// Pixel pro Grad an der Stelle p (stereografische Projektion, lokal winkeltreu)
+const skyPx=(p,deg)=>SC*deg*D*2/(1+Math.max(-.7,p[2]));
+let skyMoonBody=null;
+function skyEclipseState(){
+ skyMoonBody=skyMoonBody||SKY_BODIES.find(o=>o.name==="Mond");
+ const m=skyMoonBody,sunR=astSun(st.simT).r,rs=Math.asin(AST_RS/(sunR*AST_AU_KM))/D,transit=SKY_BODIES.some(o=>o.transit);
+ if(!m||!m.distKm)return{dim:1,obsc:0,sep:180,rs,rm:.26,transit};
+ const sep=astSep(SUN.v,m.v),rm=Math.asin(AST_RM/m.distKm)/D;
+ if(sep>rs+rm)return{dim:1,obsc:0,sep,rs,rm,transit};
+ const obsc=astOverlap(rs,rm,sep),total=sep<=rm-rs;
+ // Helligkeit des Taghimmels: deutlich dunkler erst kurz vor der Totalität
+ return{dim:total?.1:Math.max(.1,Math.pow(Math.max(0,1-obsc),.35)),obsc,sep,rs,rm,total,transit};
+}
+let skyEclipse={dim:1,obsc:0,sep:180,rs:.267,rm:.26,transit:false},skyTone=0;
+// Farbe des Himmelsverlaufs an der Bildschirmhöhe y (wie im Hintergrund von frame)
+function skyColorAt(y){const d=skyTone,f=Math.max(0,Math.min(1,y/(H||1))),top=[3+18*d,5+48*d,14+105*d],bot=[9+80*d+(st.real?st.pollution*3:0),14+100*d,32+105*d];return top.map((v,i)=>Math.round(v+(bot[i]-v)*f))}
+function drawSkySun(o,p,c,zoomK){
+ const e=skyEclipse,[x,y]=p,tr=skyPx(p,e.rs),near=e.sep<3||e.transit,r=near?Math.max(tr,4):Math.max(tr,9*zoomK),big=tr>=9*zoomK||near;
+ const fade=1-Math.min(1,e.obsc)*.92,halo=big?r*1.9+6:r*4;
+ const gl=cx.createRadialGradient(x,y,big?r*.8:0,x,y,halo);gl.addColorStop(0,rgba(c,.5*fade));gl.addColorStop(1,rgba(c,0));
+ cx.fillStyle=gl;cx.beginPath();cx.arc(x,y,halo,0,7);cx.fill();
+ if(e.obsc>.96){ // Korona: nur kurz vor und während der Totalität sichtbar
+  const k=Math.min(1,(e.obsc-.96)/.04),R=r*3.2,co=cx.createRadialGradient(x,y,r*.95,x,y,R);
+  co.addColorStop(0,`rgba(246,249,255,${.9*k})`);co.addColorStop(.12,`rgba(220,231,255,${.5*k})`);co.addColorStop(.45,`rgba(200,214,255,${.12*k})`);co.addColorStop(1,"rgba(190,205,255,0)");
+  cx.fillStyle=co;cx.beginPath();cx.arc(x,y,R,0,7);cx.fill();
+  // Strahlen: schmale, nach außen verblassende Keile
+  for(let i=0;i<12;i++){const a=i*.5236+.21+((i*7)%5)*.06,l=r*(1.6+((i*37)%11)/9),w=r*(.22+(i%3)*.07),ca=Math.cos(a),sa=Math.sin(a),gr=cx.createLinearGradient(x+ca*r,y+sa*r,x+ca*l,y+sa*l);
+   gr.addColorStop(0,`rgba(232,240,255,${.2*k})`);gr.addColorStop(1,"rgba(232,240,255,0)");cx.fillStyle=gr;cx.beginPath();cx.moveTo(x+ca*r-sa*w,y+sa*r+ca*w);cx.lineTo(x+ca*l,y+sa*l);cx.lineTo(x+ca*r+sa*w,y+sa*r-ca*w);cx.closePath();cx.fill()}
+ }
+ if(big){const d=cx.createRadialGradient(x,y,0,x,y,r);d.addColorStop(0,"#fffef6");d.addColorStop(.72,"#fff1cf");d.addColorStop(.94,"#ffd98f");d.addColorStop(1,"#ffbf66");cx.fillStyle=d}else cx.fillStyle=c;
+ cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+}
+// Lokale Lichtrichtung auf der Mondkugel: x nach rechts, y nach unten, z zum Betrachter
+function skyMoonLight(o){
+ const m=ap(M,o.v),s=ap(M,SUN.v),q=o.distKm/(astSun(st.simT).r*AST_AU_KM),L=astUnit([s[0]-m[0]*q,s[1]-m[1]*q,s[2]-m[2]*q]),ez=[-m[0],-m[1],-m[2]];
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],ex=astUnit([1-ez[0]*ez[0],-ez[0]*ez[1],-ez[0]*ez[2]]),dn=[0,-1,0],k1=dot(ez,dn),k2=dot(ex,dn),ey=astUnit([dn[0]-k1*ez[0]-k2*ex[0],dn[1]-k1*ez[1]-k2*ex[1],dn[2]-k1*ez[2]-k2*ex[2]]);
+ return[dot(L,ex),dot(L,ey),dot(L,ez)];
+}
+// Kleines Mondsymbol mit Phase: helle Seite zeigt zur Sonne
+function skyPhaseGlyph(x,y,r,L){
+ const k=(1+L[2])/2,a=Math.atan2(L[1],L[0]),sky=skyColorAt(y),dark=sky.map(v=>Math.min(255,v+22+30*(1-skyTone)));
+ cx.fillStyle=`rgb(${dark})`;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+ if(k>.01){cx.save();cx.translate(x,y);cx.rotate(a);cx.fillStyle="#e4e6ee";cx.beginPath();cx.arc(0,0,r,-Math.PI/2,Math.PI/2,false);
+  const w=r*Math.abs(2*k-1);cx.ellipse(0,0,Math.max(.01,w),r,0,Math.PI/2,-Math.PI/2,k<.5);cx.fill();cx.restore()}
+ cx.strokeStyle="rgba(255,255,255,.35)";cx.lineWidth=1;cx.beginPath();cx.arc(x,y,r,0,7);cx.stroke();
+}
+function drawSkyMoon(o,p){
+ const [x,y]=p,e=skyEclipse,tr=skyPx(p,Math.asin(AST_RM/o.distKm)/D),near=e.sep<3,r=near?Math.max(tr,4):Math.max(tr,6),L=skyMoonLight(o);
+ o.r=r;
+ if(r<10){if(!near||e.obsc<=0){const g=cx.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,`rgba(221,223,230,${.38*Math.max(.15,o.phase)})`);g.addColorStop(1,"rgba(221,223,230,0)");cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*3,0,7);cx.fill()}skyPhaseGlyph(x,y,r,L)}
+ else{ // Die Nachtseite nimmt die Himmelsfarbe an: bei einer Finsternis „beißt“ der Mond in die Sonne
+  cx.fillStyle=`rgb(${skyColorAt(y)})`;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+  const yaw=simDays()/ROTP.Mond*2*Math.PI-Math.PI;if(!texSphere("Mond",x,y,r,L,0,yaw,near?.02:.04+.11*(1-skyTone)))skyPhaseGlyph(x,y,r,L)}
+ // Mondfinsternis: Kern- und Halbschatten der Erde auf der Mondscheibe
+ if(o.phase>.9){const g=astLunarGeom(st.simT);if(g.d<g.rp+g.sm){
+  const P=astPrec(st.simT),pa=pj(ap(M,astMulT(P,g.anti))),pm=pj(ap(M,astMulT(P,g.mu)));
+  if(pa&&pm){const sx=x+pa[0]-pm[0],sy=y+pa[1]-pm[1],ru=skyPx(p,g.ru),rp=skyPx(p,g.rp);
+   cx.save();cx.beginPath();cx.arc(x,y,r+.5,0,7);cx.clip();
+   const sh=cx.createRadialGradient(sx,sy,0,sx,sy,rp);sh.addColorStop(0,"rgba(58,14,6,.9)");sh.addColorStop(Math.max(.01,(ru-1)/rp),"rgba(92,26,10,.84)");sh.addColorStop(Math.min(.99,(ru+1)/rp),"rgba(16,18,28,.5)");sh.addColorStop(1,"rgba(16,18,28,0)");
+   cx.fillStyle=sh;cx.fillRect(x-r-1,y-r-1,2*r+2,2*r+2);cx.restore()}
+ }}
+}
+// Merkur- und Venusdurchgang: der Planet erscheint als dunkle Scheibe vor der Sonne
+function drawSkyTransit(o,p){
+ if(!o.transit)return false;
+ const r=Math.max(2.2,skyPx(p,o.angR||.008));cx.fillStyle="#06070c";cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill();
+ cx.strokeStyle="rgba(255,230,180,.55)";cx.lineWidth=1;cx.stroke();return true;
+}
+/* ---------- Sternschnuppen: Radiant und Leuchtspuren um das Maximum eines Meteorstroms ----------
+   Zur Veranschaulichung: Die Spuren laufen strahlenförmig vom Radianten weg. Ihre Häufigkeit folgt
+   der Zenitstundenrate, ist aber zeitlich gerafft – in der Natur fallen sie seltener. */
+const SKY_METEORS=[];let skyShower=null,skyShowerAt=NaN,skyMeteorClock=0;
+function skyActiveShower(){
+ if(Math.abs(st.simT-skyShowerAt)<6e4)return skyShower;skyShowerAt=st.simT;
+ if(typeof METEOR_SHOWERS==="undefined")return skyShower=null;
+ const s=astSun(st.simT),lon=astNorm(s.lon-(1.396971*s.T+.0003086*s.T*s.T));let best=null;
+ for(const m of METEOR_SHOWERS){const d=Math.abs(astWrap(lon-m.lon)),w=m.id==="QUA"?.6:m.id==="PER"||m.id==="ETA"||m.id==="SDA"?2.2:1.3,a=Math.exp(-((d/w)**2));if(a>.08&&(!best||a*m.zhr>best.a*best.m.zhr))best={m,a,v:vec(m.ra/15,m.dec)}}
+ return skyShower=best;
+}
+function drawMeteorShower(day,dtm){
+ const sh=skyActiveShower();if(!sh){SKY_METEORS.length=0;return}
+ const p=pj(ap(M,sh.v)),alt=altaz(sh.v)[0];
+ if(p&&p[0]>-30&&p[0]<W+30&&p[1]>-30&&p[1]<H+30&&(!st.real||alt>-2)){const [x,y]=p;cx.save();cx.strokeStyle="rgba(195,178,255,.9)";cx.lineWidth=1.4;
+  for(let i=0;i<8;i++){const a=i*Math.PI/4,r1=i%2?5:4,r2=i%2?10:14;cx.beginPath();cx.moveTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);cx.lineTo(x+Math.cos(a)*r2,y+Math.sin(a)*r2);cx.stroke()}
+  cx.font="500 12px Inter,sans-serif";cx.fillStyle="rgba(210,198,255,.95)";cx.textBaseline="middle";cx.fillText("Radiant der "+sh.m.name,x+18,y+1);cx.restore()}
+ // Leuchtspuren nur bei dunklem Himmel, Radiant über dem Horizont und ruhiger Zeit (live, Pause oder langsamer Zeitraffer)
+ const calm=st.live||Math.abs(st.speed)<=60;
+ if(REDUCED.matches||day>.35||alt<-3||!calm||!st.lay.star){SKY_METEORS.length=0;return}
+ skyMeteorClock+=dtm;const rate=Math.min(4,sh.m.zhr*sh.a/45);
+ while(skyMeteorClock>0){skyMeteorClock-=1000/Math.max(.05,rate)*(.4+Math.random()*1.2);if(SKY_METEORS.length<14)SKY_METEORS.push(skyNewMeteor(sh.v))}
+ const now=performance.now();
+ for(let i=SKY_METEORS.length-1;i>=0;i--){const m=SKY_METEORS[i],k=(now-m.t0)/m.dur;if(k>=1){SKY_METEORS.splice(i,1);continue}
+  const head=m.d0+m.len*Math.min(1,k*1.15),tail=Math.max(m.d0,head-m.len*.55),A=pj(ap(M,m.at(head))),B=pj(ap(M,m.at(tail)));if(!A||!B)continue;
+  const f=Math.sin(Math.PI*Math.min(1,k))*m.b,g=cx.createLinearGradient(B[0],B[1],A[0],A[1]);g.addColorStop(0,"rgba(220,230,255,0)");g.addColorStop(1,`rgba(245,248,255,${f})`);
+  cx.strokeStyle=g;cx.lineWidth=1+m.b*1.4;cx.lineCap="round";cx.beginPath();cx.moveTo(B[0],B[1]);cx.lineTo(A[0],A[1]);cx.stroke()}
+}
+function skyNewMeteor(R){
+ let P=astUnit([Math.random()-.5,Math.random()-.5,Math.random()-.5]);const d=P[0]*R[0]+P[1]*R[1]+P[2]*R[2];P=astUnit([P[0]-d*R[0],P[1]-d*R[1],P[2]-d*R[2]]);
+ return{t0:performance.now(),dur:350+Math.random()*650,d0:(6+Math.random()*48)*D,len:(4+Math.random()*14)*D,b:.45+Math.random()*.55,at:a=>[R[0]*Math.cos(a)+P[0]*Math.sin(a),R[1]*Math.cos(a)+P[1]*Math.sin(a),R[2]*Math.cos(a)+P[2]*Math.sin(a)]};
+}
 
 /* Quelle: quasare/programm/astrokarte.js */
 /* ---------- Astrokarte (3D, drehbar) ---------- */
@@ -2739,7 +3055,7 @@ mc.addEventListener("pointerup",mup);mc.addEventListener("contextmenu",e=>e.prev
 mc.addEventListener("wheel",e=>{e.preventDefault();mv.auto=false;mapZoom(Math.exp(-e.deltaY*.0015))},{passive:false});
 function mapZoom(f){mv.zt=null;if(mv.zoom>=5.99&&f>1){mv.over=(mv.over||1)*f;if(mv.over>1.5){mv.over=1;fromMap()}return}mv.over=1;mv.zoom=Math.max(.6,Math.min(6,mv.zoom*f))}
 function toMap(){if(!mapEl.hidden)return;camClear();unfocus(false);sysZ=sysZt=1;sysOff=[0,0];sysOffT=[0,0];openMap();mv.zoom=6;mv.zt=1;mv.over=1}
-function fromMap(){closeMap();camClear();SUN.v=sunPos(st.simT);select(SUN);st.fov=st.tfov=2.2;setup();const a=altaz(SUN.v);st.alt=Math.max(-85,Math.min(89.5,a[0]));st.az=a[1];sysZ=.5;sysZt=18}
+function fromMap(){closeMap();camClear();SUN.v=astSunJ2000(st.simT);select(SUN);st.fov=st.tfov=2.2;setup();const a=altaz(SUN.v);st.alt=Math.max(-85,Math.min(89.5,a[0]));st.az=a[1];sysZ=.5;sysZt=18}
 document.getElementById("mapReset").onclick=()=>{mv.yaw=0;mv.pitch=1;mv.zoom=1;mv.vy=mv.vp=0};
 document.getElementById("mapTop").onclick=()=>{mv.pitch=Math.PI/2-.001;mv.vy=mv.vp=0;mv.auto=false};
 function renderMlist(){setup();for(const [kind,id] of [["qso","mlist"],["bh","mbhlist"]]){const l=OBJ.filter(o=>o.t===kind).sort((a,b)=>a.dist-b.dist);document.getElementById(id).replaceChildren(...l.map(o=>{const b=document.createElement("button"),n=document.createElement("span"),m=document.createElement("small"),d=document.createElement("span"),vis=altaz(o.v)[0]>=0;
@@ -3172,19 +3488,18 @@ let last=performance.now(),tick=-1e9;
 let FDT=16.67;const ek=a=>REDUCED.matches?1:1-Math.pow(1-a,FDT/16.67);let last0=performance.now(),pfE=16,pfN=0,pfUp=0,pfS=0,pfR=0;
 function perfTune(dt){if(dt>250||document.hidden)return;pfE+=(dt-pfE)*.05;pfN++;if(pfN<45)return;const mx=Math.min(devicePixelRatio||1,2);
 if(pfE>22&&DPR>1){DPRC=Math.max(1,DPR-.25);size();pfN=0;pfUp=0;if(pfR)pfS++;pfR=0}else if(pfE<17.5&&DPR<mx&&pfS<2){if(++pfUp>600){DPRC=Math.min(mx,DPR+.25);size();pfN=0;pfUp=0;pfR=1}}else{pfUp=0;if(pfN>300)pfR=0}}
-function loop(now){advanceClock();const dtm=Math.min(100,Math.max(0,now-last));last=now;if(!$("lab").hidden){last0=now;labFrame(now,dtm);requestAnimationFrame(loop);return}if(BH3.full||!MODEL.hidden){last0=now;requestAnimationFrame(loop);return}SYSV.on=false;perfTune(now-last0);FDT=Math.min(100,Math.max(1,now-last0));last0=now;SUN.v=sunPos(st.simT);updateSkyBodies();
+function loop(now){advanceClock();const dtm=Math.min(100,Math.max(0,now-last));last=now;if(!$("lab").hidden){last0=now;labFrame(now,dtm);requestAnimationFrame(loop);return}if(BH3.full||!MODEL.hidden){last0=now;requestAnimationFrame(loop);return}SYSV.on=false;perfTune(now-last0);FDT=Math.min(100,Math.max(1,now-last0));last0=now;SUN.v=astSunJ2000(st.simT);updateSkyBodies();
 if(st.goto&&!(st.sel&&st.track)){let d=((st.goto[0]-st.az+540)%360)-180;st.az=(st.az+d*ek(.1)+360)%360;st.alt+=(st.goto[1]-st.alt)*ek(.1);if(Math.abs(d)<.3&&Math.abs(st.goto[1]-st.alt)<.3)st.goto=null}
-if(st.sel&&st.track){setup();const[a,z]=altaz(st.sel.v);let d=((z-st.az+540)%360)-180;st.az=(st.az+d*ek(.12)+360)%360;st.alt+=(Math.max(-85,Math.min(89.5,a))-st.alt)*ek(.12)}
+evFollowStep();if(st.sel&&st.track){setup();const[a,z]=altaz(st.sel.v);let d=((z-st.az+540)%360)-180;st.az=(st.az+d*ek(.12)+360)%360;st.alt+=(Math.max(-85,Math.min(89.5,a))-st.alt)*ek(.12)}
 st.fov+=(st.tfov-st.fov)*ek(.07);if(orbitTarget!==null){KT+=(orbitTarget-KT)*ek(.13);if(Math.abs(orbitTarget-KT)<.002){KT=orbitTarget;orbitTarget=null}}const solar=st.sel===SUN&&sysMode()&&st.fov<12;const earthFlight=solar&&focus?.flight?.earth?focus.flight:null;
 if(earthFlight)compactMix=REDUCED.matches?0:earthFlight.mix*(1-sceneEase((earthFlight.age-450)/670));
 else compactMix+=((solar&&orbitCompact&&!focus&&!orbitInner?1:0)-compactMix)*ek(.13);if(compactMix<.001)compactMix=0;if(compactMix>.999)compactMix=1;document.body.classList.toggle("solar",solar);$("orbitControls").hidden=!solar||!!focus;syncSolarUI(solar);
 if(!REDUCED.matches&&!ptr.size&&Math.abs(vel[0])+Math.abs(vel[1])>.01){pan(vel[0]*dtm,vel[1]*dtm);const fr=Math.exp(-dtm/135);vel=[vel[0]*fr,vel[1]*fr]}
 if(!cvEl.hidden)drawCon(dtm);else if(!galEl.hidden)drawGal(dtm);else if(!szEl.hidden){if(szMode=="cmp")drawCmp();else drawSize(now/1000)}else if(mapEl.hidden){frame();const fallback=$("skyFallback");if(!fallback.hidden)fallback.hidden=true;sceneFlight(FDT);}else drawMap(dtm);
-if(now-tick>500){tick=now;const d=new Date(st.simT);const today=new Date().toDateString()==d.toDateString();clock.innerHTML=esc((today?"":d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})+" ")+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}))+(st.live?'<span class="live" title="Live"></span>':st.speed===0?" · Pause":" · "+esc((st.speed<0?"−":"")+(SPEED_LABELS.get(Math.abs(st.speed))||"")));
-locl.textContent=locName;syncSolarTime(d);$("viewStatus").textContent=sysMode()?(st.sel.t==="bh"?"Systemansicht · Schwarzes Loch vergrößert":orbitInspection&&!focus?"Bahnneigungen · Seitenansicht der Ekliptik":"Systemansicht · Maßstab der Bahnen"):"Azimut "+nf(st.az)+"° · Höhe "+nf(st.alt)+"° · "+nf(st.fov)+"° Blickfeld · "+(st.real?"Beobachtung":"Atlas");if(!$("p-time").hidden)setTT(st.simT-Date.now());setup();nowLine()}
+if(now-tick>500){tick=now;const d=new Date(st.simT);syncTimeDock(d);locl.textContent=locName;$("viewStatus").textContent=sysMode()?(st.sel.t==="bh"?"Systemansicht · Schwarzes Loch vergrößert":orbitInspection&&!focus?"Bahnneigungen · Seitenansicht der Ekliptik":"Systemansicht · Maßstab der Bahnen"):"Azimut "+nf(st.az)+"° · Höhe "+nf(st.alt)+"° · "+nf(st.fov)+"° Blickfeld · "+(st.real?"Beobachtung":"Atlas");if(!$("p-time").hidden)setTT(st.simT-Date.now());else if(!$("p-loc").hidden)drawDN();setup();nowLine()}
 requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-SUN.v=sunPos(st.simT);st.az=180;st.alt=35;setup();
+SUN.v=astSunJ2000(st.simT);st.az=180;st.alt=35;setup();
 // „Kompakte Abstände“ ist eine Einstellung unter Ansicht → Sonnensystem und bleibt beim Wiederkommen erhalten;
 // „Innere Planeten“ ist eine Kamera-Voreinstellung und wird wie bisher bei jeder Auswahl zurückgesetzt.
 function openSolar(flyIn=false){
@@ -3216,9 +3531,9 @@ function leaveOrbitInspection(restore){
 }
 $("orbitTop").onclick=()=>{leaveOrbitInspection(false);orbitTarget=KT>.9?.32:1};$("orbitInner").onclick=()=>{solarArrival=null;orbitInner=!orbitInner;sysZt=orbitInner?18:1;sysOffT=[0,0];syncOrbit()};$("orbitScale").onclick=()=>{if(orbitInner){orbitInner=false;sysZt=1;orbitCompact=true}else orbitCompact=!orbitCompact;solarArrival=null;syncOrbit()};$("orbitData").onclick=()=>{if(info.hidden){showInfo(SUN);info.classList.remove("min")}else info.hidden=true};openSolar(true);
 
-const uiRail=$("sysbar"),uiRow=$("sysRow"),uiZoom=$("zoomCtl"),uiSolarSteps=SIM_STEPS;
-const uiDateFormat=new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeStyle:"short"});
-let uiSolarMode=null,uiFocusIndex=null,uiInfoOpen=null,uiRailHeight=-1,uiTopView=null,uiInner=null;
+const uiRail=$("sysbar"),uiRow=$("sysRow"),uiZoom=$("zoomCtl");
+const uiDayFormat=new Intl.DateTimeFormat("de-DE",{day:"numeric",month:"short",year:"numeric"}),uiClockFormat=new Intl.DateTimeFormat("de-DE",{hour:"2-digit",minute:"2-digit"});
+let uiSolarMode=null,uiFocusIndex=null,uiInfoOpen=null,uiRailHeight=-1,uiTopView=null,uiInner=null,uiTimeKey="";
 const uiPlanets=[{i:-1,name:"Sonne",color:"#ffd98a"},...SYS.Sonne.b.map((b,i)=>({i,b,name:b[0],color:b[7]})).filter(x=>x.b[6]==="p"||x.b[6]==="d"||x.name==="Mond")];
 for(const {i,name,color,b} of uiPlanets){
  const button=document.createElement("button"),dot=document.createElement("i");
@@ -3236,13 +3551,14 @@ function scrollSolarRow(direction){
  uiRow.scrollBy({left:uiRow.clientWidth*.55*direction,behavior:REDUCED.matches?"instant":"smooth"});
 }
 $("pL").onclick=()=>scrollSolarRow(-1);$("pR").onclick=()=>scrollSolarRow(1);
+// Im Sonnensystem erscheint über der Zeitleiste die Reihe der Himmelskörper
 function syncSolarUI(solar){
  if(solar!==uiSolarMode){
   uiSolarMode=solar;
   uiRail.hidden=!solar;
   $("home").setAttribute("aria-current",String(solar));
   $("skyBack").setAttribute("aria-current",String(!solar));
-  if(solar)syncSolarTime(new Date(st.simT));
+  if(solar)requestAnimationFrame(uiRailArrows);
  }
  if(!solar){if(uiRailHeight!==0){uiRailHeight=0;document.documentElement.style.setProperty("--solar-ui-h","0px")}return}
  const index=focus?.i??-1,showInfo=!info.hidden;
@@ -3250,29 +3566,35 @@ function syncSolarUI(solar){
  const topView=(orbitTarget??KT)>.9;if(uiTopView!==topView){uiTopView=topView;orbitPressed($("orbitTop"),topView)}
  if(uiInner!==orbitInner){uiInner=orbitInner;syncOrbit()}
  if(uiFocusIndex!==index){uiFocusIndex=index;for(const b of uiRow.children)b.setAttribute("aria-pressed",String(+b.dataset.body===index))}
- if(uiRailHeight!==uiRail.offsetHeight){uiRailHeight=uiRail.offsetHeight;document.documentElement.style.setProperty("--solar-ui-h",uiRailHeight+7+"px")}
+ if(uiRailHeight!==uiRail.offsetHeight){uiRailHeight=uiRail.offsetHeight;document.documentElement.style.setProperty("--solar-ui-h",uiRailHeight+8+"px")}
 }
-function syncSolarTime(d){
- if(uiRail.hidden)return;
- $("tDate").textContent=uiDateFormat.format(d);
- $("tSpeed").textContent=st.live?"Live":formatSimSpeed(st.speed);
+// Zeitleiste unten: Datum, Uhrzeit, Tempo und Wiedergabe, in jeder Szene gleich
+function syncTimeDock(d){
+ d=d||new Date(st.simT);
+ const today=new Date().toDateString()===d.toDateString(),day=today?"Heute":uiDayFormat.format(d),time=uiClockFormat.format(d),playing=!st.live&&st.speed!==0,speed=st.live?"Live":formatSimSpeed(st.speed),key=day+time+speed;
+ if(key===uiTimeKey)return;uiTimeKey=key;
+ clock.innerHTML=`<span class="tDay">${esc(day)},</span> <span class="tClock">${esc(time)}</span>`;
+ $("tSpeed").innerHTML=(st.live?'<i class="live" aria-hidden="true"></i>':"")+esc(speed);
  $("tNow").hidden=st.live;
- const playLabel=st.live||st.speed===0?"Planeten bewegen":"Zeitraffer pausieren";
- $("tPlay").setAttribute("aria-label",playLabel);$("tPlay").title=playLabel+" (Leertaste)";
- $("tPlay").querySelector("use").setAttribute("href",st.live||st.speed===0?"#i-playb":"#i-pause");
- $("tBack").disabled=!st.live&&st.speed<=uiSolarSteps[0];
- $("tFwd").disabled=!st.live&&st.speed>=uiSolarSteps[uiSolarSteps.length-1];
- uiRailArrows();
+ const label=playing?"Zeitraffer anhalten":"Zeitraffer starten";
+ $("tPlay").setAttribute("aria-label",label);$("tPlay").title=label+" (Leertaste)";
+ $("tPlay").querySelector("use").setAttribute("href",playing?"#i-pause":"#i-playb");$("tPlay").classList.toggle("on",playing);
+ $("tBack").disabled=!st.live&&st.speed<=SIM_STEPS[0];
+ $("tFwd").disabled=!st.live&&st.speed>=SIM_STEPS[SIM_STEPS.length-1];
+ $("timeBtn").setAttribute("aria-label",`Zeit einstellen. Angezeigt: ${day}, ${time} Uhr, ${speed}`);
 }
 function uiSetSpeed(speed,live=false){
  setSim(live?Date.now():st.simT,speed,live);
- syncSpeeds();syncDt();setTT(st.simT-Date.now());syncSolarTime(new Date(st.simT));
+ syncSpeeds();syncDt();setTT(st.simT-Date.now());uiTimeKey="";syncTimeDock();
 }
-$("tPlay").onclick=()=>uiSetSpeed(st.live||st.speed===0?3600:0);
-$("tBack").onclick=()=>{const v=[...uiSolarSteps].reverse().find(x=>x<(st.live?0:st.speed));if(v!=null)uiSetSpeed(v)};
-$("tFwd").onclick=()=>{const v=uiSolarSteps.find(x=>x>(st.live?0:st.speed));if(v!=null)uiSetSpeed(v)};
-$("tNow").onclick=$("liveBtn").onclick=()=>uiSetSpeed(1,true);
+// Start: am Himmel 10 Minuten pro Sekunde, im Sonnensystem ein Tag pro Sekunde
+$("tPlay").onclick=()=>uiSetSpeed(st.live||st.speed===0?(uiSolarMode?86400:600):0);
+$("tBack").onclick=()=>{const cur=st.live?1:st.speed,v=[...SIM_STEPS].reverse().find(x=>x<cur);if(v!=null)uiSetSpeed(v)};
+$("tFwd").onclick=()=>{const cur=st.live?1:st.speed,v=SIM_STEPS.find(x=>x>cur);if(v!=null)uiSetSpeed(v)};
+// „Jetzt“ beendet auch ein geöffnetes Ereignis (samt geliehenem Beobachtungsort)
+$("tNow").onclick=$("liveBtn").onclick=()=>{uiSetSpeed(1,true);if(evActive)evHideCard()};
 addEventListener("resize",uiRailArrows);
+syncTimeDock();
 
 /* Quelle: sternkarte/programm/05-physiklabor.js */
 /* ---------- Physik-Labor (V3, ohne externe Bibliotheken) ---------- */
@@ -3454,6 +3776,11 @@ addEventListener("keydown",e=>{
     pan(k==="ArrowLeft"?step:k==="ArrowRight"?-step:0,k==="ArrowUp"?step:k==="ArrowDown"?-step:0);
   }else if(k==="Home"){if(st.sel===SUN&&sysMode()&&!focus)resetOrbitCamera();else returnSky()}
   else if(k.toLowerCase()==="h")returnSky();
+  else if(k.toLowerCase()==="e")openPanel("p-events",$("tabEvents"));
+  else if(k.toLowerCase()==="z")openPanel("p-time",$("timeBtn"));
+  else if(k.toLowerCase()==="o")openPanel("p-loc",$("locBtn"));
+  else if(k.toLowerCase()==="j"){if(!st.live)$("tNow").click()}
+  else if(k===","||k===".")stepTime(k===","?-1:1);
   // Leertaste nur, wenn kein Bedienelement den Fokus hat – sonst löst sie wie gewohnt dieses Element aus.
   else if(k===" "&&(e.target===document.body||e.target===document.documentElement||e.target.id==="sky")){if(!e.repeat)$("tPlay").click()}
   else return;
@@ -4196,5 +4523,374 @@ function closeEarthHistory(){
   earthHistoryOpener=undefined;
   return true;
 }
+
+/* Quelle: sternkarte/fakten/ereignisse.js */
+/* Fakten zu den Himmelsereignissen.
+   Meteorströme: Maximum als Sonnenlänge (J2000), ZHR = Zenitstundenrate unter idealen Bedingungen,
+   Radiant in Rektaszension/Deklination (Grad). Werte nach dem Meteorstrom-Kalender der
+   International Meteor Organization (imo.net); die tatsächlichen Raten schwanken von Jahr zu Jahr. */
+const METEOR_SHOWERS=[
+ {id:"QUA",name:"Quadrantiden",lon:283.15,zhr:80,ra:230,dec:49,v:41,from:"Asteroid 2003 EH1",note:"Kurzes, kräftiges Maximum von nur wenigen Stunden."},
+ {id:"LYR",name:"Lyriden",lon:32.32,zhr:18,ra:271,dec:34,v:49,from:"Komet C/1861 G1 (Thatcher)",note:"Einer der ältesten bekannten Meteorströme, seit über 2.500 Jahren beobachtet."},
+ {id:"ETA",name:"Eta-Aquariiden",lon:45.5,zhr:50,ra:338,dec:-1,v:66,from:"Komet 1P/Halley",note:"Staub des Halleyschen Kometen; am besten von der Südhalbkugel aus, in Mitteleuropa nur kurz vor der Morgendämmerung."},
+ {id:"SDA",name:"Südliche Delta-Aquariiden",lon:127,zhr:25,ra:340,dec:-16,v:41,from:"vermutlich Komet 96P/Machholz",note:"Lang anhaltender Strom, in Mitteleuropa tief im Süden."},
+ {id:"PER",name:"Perseiden",lon:140,zhr:100,ra:48,dec:58,v:59,from:"Komet 109P/Swift–Tuttle",note:"Die bekanntesten Sternschnuppen des Sommers, auch „Laurentiustränen“ genannt."},
+ {id:"ORI",name:"Orioniden",lon:208,zhr:20,ra:95,dec:16,v:66,from:"Komet 1P/Halley",note:"Der zweite Strom aus dem Staub des Halleyschen Kometen."},
+ {id:"LEO",name:"Leoniden",lon:235.27,zhr:15,ra:152,dec:22,v:71,from:"Komet 55P/Tempel–Tuttle",note:"Meist schwach, brachte aber 1833, 1966 und 1999 echte Meteorstürme."},
+ {id:"GEM",name:"Geminiden",lon:262.2,zhr:150,ra:112,dec:33,v:35,from:"Asteroid (3200) Phaethon",note:"Der reichste Strom des Jahres, schon am Abend gut zu sehen."},
+ {id:"URS",name:"Ursiden",lon:270.7,zhr:10,ra:217,dec:76,v:33,from:"Komet 8P/Tuttle",note:"Radiant nahe dem Kleinen Wagen, in Mitteleuropa die ganze Nacht über dem Horizont."}
+];
+/* Geschichte: Zeitpunkte in UTC. ort = Beobachtungsort für den Sprung (Name, Breite, Länge);
+   ohne ort bleibt der eingestellte Ort. ziel: was angezeigt wird.
+   ziel.finsternis = Sonnenfinsternis, deren größte Phase am Ort gesucht wird. */
+const HISTORY_EVENTS=[
+ {t:"1801-01-01T19:00:00Z",title:"Ceres entdeckt",text:"Giuseppe Piazzi findet in Palermo den ersten Kleinplaneten. Heute zählt Ceres zu den Zwergplaneten.",src:"https://science.nasa.gov/dwarf-planets/ceres/",ziel:{szene:"solar",koerper:"Ceres"}},
+ {t:"1846-09-23T23:00:00Z",title:"Neptun entdeckt",text:"Johann Gottfried Galle und Heinrich d’Arrest finden an der Berliner Sternwarte den Planeten Neptun – nahe der von Urbain Le Verrier berechneten Stelle.",src:"https://science.nasa.gov/neptune/",ort:["Berlin",52.5,13.4],ziel:{himmel:"Neptun",fov:12}},
+ {t:"1851-07-28T14:30:00Z",title:"Erstes Foto einer totalen Sonnenfinsternis",text:"Der Daguerreotypist Johann Julius Friedrich Berkowski belichtet an der Sternwarte Königsberg 84 Sekunden lang die verfinsterte Sonne mit ihrer Korona.",src:"https://en.wikipedia.org/wiki/Solar_eclipse_of_July_28,_1851",ort:["Königsberg",54.71,20.51],ziel:{finsternis:true}},
+ {t:"1919-05-29T12:00:00Z",title:"Lichtablenkung an der Sonne gemessen",text:"Expeditionen nach Sobral (Brasilien) und Príncipe fotografieren Sterne neben der verfinsterten Sonne. Ihre Verschiebung bestätigt Einsteins Allgemeine Relativitätstheorie.",src:"https://en.wikipedia.org/wiki/Eddington_experiment",ort:["Sobral (Brasilien)",-3.69,-40.35],ziel:{finsternis:true,fov:9}},
+ {t:"1930-02-18T16:00:00Z",title:"Pluto entdeckt",text:"Clyde Tombaugh findet am Lowell Observatory in Flagstaff Pluto auf Fotoplatten vom Januar 1930.",src:"https://science.nasa.gov/dwarf-planets/pluto/",ziel:{szene:"solar",koerper:"Pluto"}},
+ {t:"1963-03-16T12:00:00Z",title:"Der erste Quasar wird verstanden",text:"Maarten Schmidt deutet das Spektrum von 3C 273 als stark rotverschoben: Das unscheinbare Sternchen ist ein Milliarden Lichtjahre entfernter Galaxienkern.",src:"https://de.wikipedia.org/wiki/3C_273",ziel:{objekt:"3C 273"}},
+ {t:"1969-07-20T20:17:00Z",title:"Mondlandung von Apollo 11",text:"Neil Armstrong und Buzz Aldrin landen mit der Mondfähre „Eagle“ im Meer der Ruhe. So stand der Mond in diesem Moment an deinem Himmel.",src:"https://www.nasa.gov/mission/apollo-11/",ziel:{himmel:"Mond",fov:8}},
+ {t:"1995-10-06T12:00:00Z",title:"Erster Planet um einen sonnenähnlichen Stern",text:"Michel Mayor und Didier Queloz stellen 51 Pegasi b vor. Der heiße Gasriese umrundet seinen Stern in nur 4,2 Tagen.",src:"https://www.nobelprize.org/prizes/physics/2019/summary/",ziel:{objekt:"51 Pegasi"}},
+ {t:"1999-08-11T10:34:00Z",title:"Letzte totale Sonnenfinsternis in Deutschland",text:"Der Kernschatten des Mondes zieht über Saarbrücken, Stuttgart und München. Die nächste totale Sonnenfinsternis in Deutschland folgt erst 2081.",src:"https://de.wikipedia.org/wiki/Sonnenfinsternis_vom_11._August_1999",ort:["Stuttgart",48.78,9.18],ziel:{finsternis:true}},
+ {t:"2004-06-08T08:20:00Z",title:"Venustransit",text:"Zum ersten Mal seit 1882 zieht Venus sichtbar vor der Sonne vorbei – in Europa von Anfang bis Ende zu sehen.",src:"https://de.wikipedia.org/wiki/Venustransit",ort:["Berlin",52.52,13.405],ziel:{himmel:"Venus",fov:2}},
+ {t:"2019-04-10T13:00:00Z",title:"Erstes Bild eines Schwarzen Lochs",text:"Das Event Horizon Telescope zeigt den Schatten von M87* im Zentrum der Galaxie M87.",src:"https://eventhorizontelescope.org/",ziel:{objekt:"M87*"}},
+ {t:"2022-05-12T13:00:00Z",title:"Bild des Schwarzen Lochs der Milchstraße",text:"Das Event Horizon Telescope zeigt Sagittarius A*, das Schwarze Loch im Zentrum unserer Galaxie.",src:"https://eventhorizontelescope.org/",ziel:{objekt:"Sagittarius A*"}},
+ {t:"2024-04-16T12:00:00Z",title:"Gaia BH3 entdeckt",text:"Die Raumsonde Gaia verrät durch das Taumeln eines Sterns das massereichste bekannte stellare Schwarze Loch der Milchstraße.",src:"https://www.esa.int/Science_Exploration/Space_Science/Gaia/Sleeping_giant_surprises_Gaia_scientists",ziel:{objekt:"Gaia BH3"}}
+];
+
+/* Quelle: sternkarte/programm/ereignisse.js */
+/* ---------- Himmelsereignisse: berechnen, auflisten, hinspringen ----------
+   Mondphasen, Finsternisse, Jahreszeiten, Sternschnuppen, Planetenereignisse und Geschichte.
+   Alles wird für das gewählte Jahr im Browser berechnet (1800–2050, wie das Planetenmodell). */
+const EV_KIND={
+ finsternis:{label:"Finsternisse",short:"Finsternis",color:"#ffb36b",icon:"i-eclipse"},
+ mond:{label:"Mond",short:"Mond",color:"#dfe4f2",icon:"i-moon"},
+ planet:{label:"Planeten",short:"Planet",color:"#8ceaff",icon:"i-planet"},
+ meteor:{label:"Sternschnuppen",short:"Sternschnuppen",color:"#c3b2ff",icon:"i-meteor"},
+ jahreszeit:{label:"Jahreszeiten",short:"Jahreszeit",color:"#9fe3a8",icon:"i-season"},
+ geschichte:{label:"Geschichte",short:"Geschichte",color:"#ffd98a",icon:"i-history"}
+};
+const EV_FILTERS=[["alle","Alle"],["finsternis","Finsternisse"],["mond","Mond"],["planet","Planeten"],["meteor","Sternschnuppen"],["jahreszeit","Jahreszeiten"],["geschichte","Geschichte"]];
+const EV_MIN_YEAR=1800,EV_MAX_YEAR=2050;
+const EV_CE=Math.cos(23.43928*D),EV_SE=Math.sin(23.43928*D);
+// Bahnelemente (wie im Sonnensystem) für einen beliebigen Zeitpunkt
+function evHelio(n,t){const T=(t-J2000)/864e5/36525,k=EL[n],a=k[0]+k[1]*T,e=k[2]+k[3]*T,I=(k[4]+k[5]*T)*D,O=(k[10]+k[11]*T)*D,wb=k[8]+k[9]*T,L=k[6]+k[7]*T,M=((((L-wb)%360)+360)%360)*D;return rot3(a,e,I,O,wb*D-O,kep(M,e))}
+const evEq=(x,y,z,d)=>[x/d,(y*EV_CE-z*EV_SE)/d,(y*EV_SE+z*EV_CE)/d];
+function evGeo(n,t,E){E=E||evHelio("Erde",t);const P=evHelio(n,t),x=P[0]-E[0],y=P[1]-E[1],z=P[2]-E[2],d=Math.hypot(x,y,z);return{v:evEq(x,y,z,d),d,lon:astNorm(Math.atan2(y,x)/D)}}
+function evSunGeo(t,E){E=E||evHelio("Erde",t);const d=Math.hypot(...E);return{v:evEq(-E[0],-E[1],-E[2],d),d,lon:astNorm(Math.atan2(-E[1],-E[0])/D)}}
+const evMoonJ2000=(t,fast=false)=>astMulT(astPrec(t),astUnit(astMoonEqDate(t,fast)));
+const evSunLonJ2000=t=>{const s=astSun(t);return astNorm(s.lon-(1.396971*s.T+.0003086*s.T*s.T))};
+const evMoonLit=t=>(1-Math.cos(astElong(t)*D))/2;
+const EV_PNAME={Merkur:"Merkur",Venus:"Venus",Mars:"Mars",Jupiter:"Jupiter",Saturn:"Saturn",Uranus:"Uranus",Neptun:"Neptun"};
+const EV_DAT={Merkur:"Merkur",Venus:"Venus",Mars:"Mars",Jupiter:"Jupiter",Saturn:"Saturn"};
+/* ---------- Formatierung ---------- */
+const evFmtDay=new Intl.DateTimeFormat("de-DE",{weekday:"short",day:"numeric",month:"short"});
+const evFmtDate=new Intl.DateTimeFormat("de-DE",{weekday:"short",day:"numeric",month:"long",year:"numeric"});
+const evFmtTime=new Intl.DateTimeFormat("de-DE",{hour:"2-digit",minute:"2-digit"});
+const evFmtMonth=new Intl.DateTimeFormat("de-DE",{month:"long",year:"numeric"});
+const evDeg=(v,d=1)=>nf(v,d)+"°";
+const evLatLon=(lat,lon)=>`${nf(Math.abs(lat),1)}° ${lat>=0?"N":"S"}, ${nf(Math.abs(lon),1)}° ${lon>=0?"O":"W"}`;
+const evDur=ms=>{const m=Math.round(ms/6e4);return m<60?m+" min":Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" min"};
+const evWhen=(t,day)=>evFmtDate.format(new Date(t))+(day?"":" · "+evFmtTime.format(new Date(t))+" Uhr");
+/* ---------- Ort und Sichtbarkeit ---------- */
+const evAlt=(vJ2000,t)=>astAltJ2000(vJ2000,t,st.lat,st.lon);
+const evSunAlt=t=>astAltDate(astSunEqDate(t),t,st.lat,st.lon);
+// Beste Beobachtungszeit nahe t: dunkler Himmel, Ziel möglichst hoch, die Nacht, die t am nächsten liegt
+function evBestTime(t,dir,{span=14,minAlt=5,dark=-8,step=10}={}){
+ const runs=[];let run=null;
+ for(let x=t-span*36e5;x<=t+span*36e5;x+=step*6e4){const ok=evSunAlt(x)<dark&&evAlt(dir(x),x)>minAlt;if(ok){if(!run)runs.push(run=[x,x]);run[1]=x}else run=null}
+ if(!runs.length)return null;
+ const gap=r=>r[0]<=t&&t<=r[1]?0:Math.min(Math.abs(r[0]-t),Math.abs(r[1]-t));
+ runs.sort((a,b)=>gap(a)-gap(b));
+ const [a,b]=runs[0];if(a<=t&&t<=b)return t;
+ let best=a,bv=-99;for(let x=a;x<=b;x+=step*6e4){const v=evAlt(dir(x),x);if(v>bv){bv=v;best=x}}return best;
+}
+/* ---------- Berechnung eines Jahres ---------- */
+const evCache=new Map();
+function evYear(y){
+ if(evCache.has(y))return evCache.get(y);
+ const t0=Date.UTC(y,0,1),t1=Date.UTC(y+1,0,1),L=[];
+ const add=e=>{if(e.t>=t0&&e.t<t1&&e.t>=TMIN&&e.t<=TMAX)L.push(e)};
+ // Mondphasen und Finsternisse
+ const PH=[[0,"Neumond"],[90,"Erstes Viertel"],[180,"Vollmond"],[270,"Letztes Viertel"]];
+ for(const[target,name]of PH){let t=astNextPhase(t0-2*864e5,target);while(t<t1+864e5){
+  const dist=astMoon(t).dist;
+  if(t>=t0&&t<t1){
+   const sup=target===180&&dist<360000;
+   add({kind:"mond",t,title:sup?"Vollmond in Erdnähe":name,sub:sup?`Sogenannter Supermond: nur ${nf(Math.round(dist/100)*100)} km entfernt`:target===0?"Der Mond steht zwischen Erde und Sonne und bleibt unsichtbar.":target===180?`Mond ${nf(Math.round(dist/100)*100)} km entfernt`:target===90?"Halbmond am Abendhimmel":"Halbmond am Morgenhimmel",imp:sup?2:target===180?1:0,phase:target,
+    plan:()=>{const dir=x=>skyMoonVec(x),bt=target===0?null:evBestTime(t,dir,{span:target===180?13:9});return{t:bt??t,exact:t,scene:"sky",sky:"Mond",fov:target===0?14:22,note:bt&&Math.abs(bt-t)>6e5?"Gezeigt: beste Sicht um "+evFmtTime.format(new Date(bt))+" Uhr":""}}});
+   if(target===0){const e=astSolarEclipse(t);if(e)add(evSolarEvent(e))}
+   if(target===180){const e=astLunarEclipse(t);if(e)add(evLunarEvent(e))}
+  }
+  t=astNextPhase(t+20*864e5,target)}}
+ // Jahreszeiten
+ for(let i=0;i<4;i++){const t=astSeason(y,i);add({kind:"jahreszeit",t,season:i,title:"",sub:"",imp:1,plan:()=>({t,scene:"solar",body:"Erde",note:i%2?"Die Erdachse ist am stärksten zur Sonne hin oder von ihr weg geneigt.":"Die Tag-Nacht-Grenze verläuft durch beide Pole."})})}
+ // Sternschnuppen
+ for(const m of METEOR_SHOWERS){let t=Date.UTC(y,2,20)+astNorm(m.lon)/360*365.2422*864e5;
+  for(let i=0;i<6;i++)t-=astWrap(evSunLonJ2000(t)-m.lon)/.98561*864e5;
+  if(new Date(t).getUTCFullYear()!==y)t+=(new Date(t).getUTCFullYear()<y?1:-1)*365.2422*864e5;
+  for(let i=0;i<4;i++)t-=astWrap(evSunLonJ2000(t)-m.lon)/.98561*864e5;
+  const lit=evMoonLit(t),rv=vec(m.ra/15,m.dec);
+  add({kind:"meteor",t,shower:m,title:m.name,sub:`Maximum mit bis zu ${m.zhr} Sternschnuppen pro Stunde · Mond ${nf(lit*100)} % beleuchtet`,imp:m.zhr>=50?2:1,
+   plan:()=>{const bt=evBestTime(t,()=>rv,{span:16,minAlt:8,dark:-12});return{t:bt??t,exact:t,scene:"sky",dir:()=>rv,fov:100,alt:"radiant",note:bt?"Gezeigt: dunkle Nacht um "+evFmtTime.format(new Date(bt))+" Uhr, Blick zum Radianten. Die Leuchtspuren sind zeitlich gerafft.":"An deinem Ort wird es um das Maximum nicht dunkel genug."}}})}
+ evPlanetEvents(y,t0,t1,add);
+ // Geschichte
+ for(const h of HISTORY_EVENTS){const t=Date.parse(h.t);if(new Date(t).getUTCFullYear()===y)add({kind:"geschichte",t,title:h.title,sub:h.text,hist:h,imp:2,plan:()=>evHistoryPlan(h,t)})}
+ L.sort((a,b)=>a.t-b.t);L.forEach((e,i)=>e.id=e.kind+"-"+Math.round(e.t/6e4)+"-"+i);
+ evCache.set(y,L);if(evCache.size>12)evCache.delete(evCache.keys().next().value);
+ return L;
+}
+const skyMoonVec=t=>astMoonTopo(t,st.lat,st.lon).v;
+// Planeten: Oppositionen, größte Elongationen, Begegnungen, Durchgänge vor der Sonne, Perihel/Aphel
+function evPlanetEvents(y,t0,t1,add){
+ const day=864e5,start=t0-3*day,end=t1+3*day,N=Math.round((end-start)/day),names=["Merkur","Venus","Mars","Jupiter","Saturn","Uranus","Neptun"],S=[];
+ for(let i=0;i<=N;i++){const t=start+i*day,E=evHelio("Erde",t),row={t,sun:evSunGeo(t,E)};for(const n of names)row[n]=evGeo(n,t,E);S.push(row)}
+ const geoAt=(n,t)=>evGeo(n,t),sunAt=t=>evSunGeo(t);
+ // Oppositionen
+ for(const n of ["Mars","Jupiter","Saturn","Uranus","Neptun"])for(let i=1;i<S.length;i++){
+  const f=r=>astWrap(r[n].lon-r.sun.lon-180),a=f(S[i-1]),b=f(S[i]);
+  if(a>0&&b<=0&&a-b<20){const t=astRoot(x=>astWrap(geoAt(n,x).lon-sunAt(x).lon-180),S[i-1].t,S[i].t,6e4),g=geoAt(n,t);
+   add({kind:"planet",t,day:true,title:EV_PNAME[n]+" in Opposition",sub:`Steht der Sonne gegenüber und ist die ganze Nacht zu sehen · ${nf(g.d,2)} AE entfernt`,imp:n==="Mars"||n==="Jupiter"||n==="Saturn"?2:1,
+    plan:()=>{const bt=evBestTime(t,x=>geoAt(n,x).v,{span:12});return{t:bt??t,exact:t,scene:"sky",sky:n,fov:30,note:bt&&Math.abs(bt-t)>6e5?"Gezeigt: beste Sicht um "+evFmtTime.format(new Date(bt))+" Uhr":""}}})}}
+ // Größte Elongation von Merkur und Venus
+ for(const n of ["Merkur","Venus"])for(let i=1;i<S.length-1;i++){
+  const e=r=>astSep(r[n].v,r.sun.v),a=e(S[i-1]),b=e(S[i]),c=e(S[i+1]);
+  if(b>a&&b>=c){const m=astMinimize(x=>-astSep(geoAt(n,x).v,sunAt(x).v),S[i-1].t,S[i+1].t,6e4),t=m.t,east=astWrap(geoAt(n,t).lon-sunAt(t).lon)>0;
+   add({kind:"planet",t,day:true,title:`${EV_PNAME[n]}: größter Abstand zur Sonne`,sub:`${evDeg(-m.v)} ${east?"östlich – am Abendhimmel nach Sonnenuntergang":"westlich – am Morgenhimmel vor Sonnenaufgang"}`,imp:n==="Venus"?2:1,
+    plan:()=>({t:evTwilight(t,east),exact:t,scene:"sky",sky:n,fov:40,note:east?"Gezeigt: kurz nach Sonnenuntergang":"Gezeigt: kurz vor Sonnenaufgang"})})}}
+ // Merkur- und Venusdurchgang
+ for(const n of ["Merkur","Venus"])for(let i=1;i<S.length-1;i++){
+  const e=r=>astSep(r[n].v,r.sun.v),a=e(S[i-1]),b=e(S[i]),c=e(S[i+1]);
+  if(b<a&&b<=c&&S[i][n].d<1&&b<2){const m=astMinimize(x=>astSep(geoAt(n,x).v,sunAt(x).v),S[i-1].t,S[i+1].t,3e4),rs=Math.asin(AST_RS/(sunAt(m.t).d*AST_AU_KM))/D;
+   if(m.v<rs){const t=m.t;add({kind:"planet",t,title:n==="Venus"?"Venustransit":"Merkurtransit",sub:`${EV_PNAME[n]} zieht als dunkler Punkt vor der Sonnenscheibe vorbei`,imp:3,
+    plan:()=>{const vis=evSunAlt(t)>0;return{t,scene:"sky",sky:n,fov:1.6,note:vis?"":"Bei dir steht die Sonne zu diesem Zeitpunkt unter dem Horizont."}}})}}}
+ // Begegnungen heller Planeten untereinander
+ const bright=["Merkur","Venus","Mars","Jupiter","Saturn"];
+ for(let p=0;p<bright.length;p++)for(let q=p+1;q<bright.length;q++){const A=bright[p],B=bright[q];
+  for(let i=1;i<S.length-1;i++){const s=r=>astSep(r[A].v,r[B].v),a=s(S[i-1]),b=s(S[i]),c=s(S[i+1]);
+   if(b<a&&b<=c&&b<4){const m=astMinimize(x=>astSep(geoAt(A,x).v,geoAt(B,x).v),S[i-1].t,S[i+1].t,6e4);
+    if(m.v>2.5)continue;const t=m.t,elong=astSep(geoAt(A,t).v,sunAt(t).v);if(elong<12)continue;
+    const great=A==="Jupiter"&&B==="Saturn";
+    add({kind:"planet",t,day:true,title:great?"Große Konjunktion von Jupiter und Saturn":`${EV_PNAME[A]} trifft ${EV_PNAME[B]}`,sub:`Nur ${evDeg(m.v,m.v<.3?2:1)} voneinander entfernt · ${evDeg(elong,0)} von der Sonne`,imp:great||m.v<.5?3:2,
+     plan:()=>{const mid=x=>astUnit(geoAt(A,x).v.map((v,k)=>v+geoAt(B,x).v[k])),bt=evBestTime(t,mid,{span:12});return{t:bt??t,exact:t,scene:"sky",dir:mid,fov:Math.max(3,Math.min(20,m.v*6)),note:bt&&Math.abs(bt-t)>6e5?"Gezeigt: beste Sicht um "+evFmtTime.format(new Date(bt))+" Uhr":""}}})}}}
+ // Mond bei hellen Planeten (geozentrisch unter 2°)
+ const h6=6*36e5,MS=[];
+ for(let t=start;t<=end;t+=h6){const mv=evMoonJ2000(t,true),E=evHelio("Erde",t),row={t};for(const n of bright)row[n]=astSep(mv,evGeo(n,t,E).v);MS.push(row)}
+ for(const n of bright)for(let i=1;i<MS.length-1;i++){const a=MS[i-1][n],b=MS[i][n],c=MS[i+1][n];
+  if(!(b<a&&b<=c&&b<4.2))continue;
+  const m=astMinimize(x=>astSep(evMoonJ2000(x),geoAt(n,x).v),MS[i-1].t,MS[i+1].t,6e4);if(m.v>=2)continue;
+  const tm=m.t,elong=astSep(geoAt(n,tm).v,sunAt(tm).v);if(elong<15)continue;
+  add({kind:"planet",t:tm,title:`Mond bei ${EV_DAT[n]}`,sub:`${evDeg(m.v)} Abstand (von der Erdmitte aus gesehen)${m.v<1?" · eine Bedeckung ist möglich":""}`,imp:m.v<1?1:0,
+   plan:()=>{const mid=x=>astUnit(skyMoonVec(x).map((v,k)=>v+geoAt(n,x).v[k])),bt=evBestTime(tm,mid,{span:9});return{t:bt??tm,exact:tm,scene:"sky",dir:mid,fov:8,note:bt&&Math.abs(bt-tm)>6e5?"Gezeigt: beste Sicht um "+evFmtTime.format(new Date(bt))+" Uhr":""}}})}
+ // Perihel und Aphel der Erde (Erdmittelpunkt, nicht Erde-Mond-Schwerpunkt)
+ const er=t=>{const E=evHelio("Erde",t),m=astMulT(astPrec(t),astMoonEqDate(t)),k=1/(82.3*AST_AU_KM),mx=m[0]*k,my=(m[1]*EV_CE+m[2]*EV_SE)*k,mz=(-m[1]*EV_SE+m[2]*EV_CE)*k;return Math.hypot(E[0]-mx,E[1]-my,E[2]-mz)};
+ for(const[m,sgn,name]of [[0,1,"Perihel"],[6,-1,"Aphel"]]){const a=Date.UTC(y,m,1)-5*day,b=Date.UTC(y,m,1)+12*day;let best=a,bv=Infinity;for(let t=a;t<=b;t+=6*36e5){const v=sgn*er(t);if(v<bv){bv=v;best=t}}
+  const r=astMinimize(x=>sgn*er(x),best-12*36e5,best+12*36e5,6e5),t=r.t;
+  add({kind:"jahreszeit",t,day:true,title:`Erde im ${name}`,sub:`${sgn>0?"Sonnennächster":"Sonnenfernster"} Punkt der Erdbahn: ${nf(er(t)*AST_AU_KM/1e6,2)} Mio. km`,imp:0,plan:()=>({t,scene:"solar",body:"Erde",note:""})})}
+}
+// Dämmerung am Tag von t: Sonne 6° unter dem Horizont am Abend (east) oder Morgen
+function evTwilight(t,evening){const d0=t-12*36e5;let best=t,bv=99;for(let x=d0;x<=d0+24*36e5;x+=10*6e4){const a=evSunAlt(x),rising=evSunAlt(x+6e5)>a;if(evening===!rising&&Math.abs(a+6)<bv){bv=Math.abs(a+6);best=x}}return bv<3?best:t}
+/* ---------- Finsternisse ---------- */
+const EV_SOLAR_NAME={total:"Totale Sonnenfinsternis","ringförmig":"Ringförmige Sonnenfinsternis",hybrid:"Hybride Sonnenfinsternis",partiell:"Partielle Sonnenfinsternis"};
+const EV_LUNAR_NAME={total:"Totale Mondfinsternis",partiell:"Partielle Mondfinsternis",halbschatten:"Halbschatten-Mondfinsternis"};
+function evSolarEvent(e){
+ const central=e.type!=="partiell",mag=central?2*e.mag-1:e.mag;
+ return{kind:"finsternis",t:e.t,ecl:e,title:EV_SOLAR_NAME[e.type],imp:3,
+  sub:`${central?"Größe (Monddurchmesser/Sonnendurchmesser)":"Größte Bedeckung"} ${nf(mag,3)} · größte Finsternis bei ${evLatLon(e.lat,e.lon)}`,
+  local:()=>evSolarLocal(e),
+  plan:()=>{const c=evSolarLocal(e);if(c&&c.visible)return{t:c.visible.t,scene:"sky",sky:"Mond",fov:2.4,eclipse:true,note:c.text};
+   return{t:e.t,scene:"sky",sky:"Mond",fov:2.4,eclipse:true,note:"Bei dir nicht sichtbar. Tippe auf „Vom besten Ort“, um die Finsternis dort zu sehen.",best:[e.lat,e.lon]}},
+  bestLoc:[e.lat,e.lon]};
+}
+const evLocalCache=new Map();
+function evSolarLocal(e){
+ const key=e.t+"|"+st.lat+"|"+st.lon;if(evLocalCache.has(key))return evLocalCache.get(key);
+ const c=astSolarLocalCircumstances(e.t,st.lat,st.lon);let r=null;
+ if(c&&c.visible){const v=c.visible,tot=c.c2&&v.t>=c.c2&&v.t<=c.c3,ann=tot&&v.rm<v.rs,pct=Math.round(v.obsc*100);
+  r={...c,text:tot?(ann?"Bei dir ringförmig sichtbar":"Bei dir total – "+evDur(c.c3-c.c2)+" Totalität"):`Bei dir partiell: ${pct} % der Sonne bedeckt um ${evFmtTime.format(new Date(v.t))} Uhr`,short:tot?(ann?"bei dir ringförmig":"bei dir total"):`bei dir ${pct} % bedeckt`}}
+ else r={visible:null,text:"Bei dir nicht sichtbar",short:"bei dir nicht sichtbar"};
+ if(evLocalCache.size>40)evLocalCache.clear();evLocalCache.set(key,r);return r;
+}
+function evLunarEvent(e){
+ const dur=e.u2?"Totalität "+evDur(e.u3-e.u2):e.u1?"Teilphase "+evDur(e.u4-e.u1):"Dauer "+evDur(e.p4-e.p1);
+ const M=astMoonEqDate(e.t),dist=Math.hypot(...M),sub=[Math.asin(M[2]/dist)/D,astWrap(Math.atan2(M[1],M[0])/D-astGmst(e.t))];
+ return{kind:"finsternis",t:e.t,ecl:e,icon:"i-moon",title:EV_LUNAR_NAME[e.type],imp:e.type==="halbschatten"?1:3,bestLoc:sub,bestName:"Mond im Zenit",
+  sub:`${e.type==="halbschatten"?"Halbschattengröße "+nf(e.pen,2):"Größe "+nf(e.umb,2)} · ${dur}`,
+  local:()=>evLunarLocal(e),
+  plan:()=>{const c=evLunarLocal(e);return{t:c.t,scene:"sky",sky:"Mond",fov:3.2,note:c.text}}};
+}
+function evLunarLocal(e){
+ const key="L"+e.t+"|"+st.lat+"|"+st.lon;if(evLocalCache.has(key))return evLocalCache.get(key);
+ const a=e.u1??e.p1,b=e.u4??e.p4,alt=x=>evAlt(skyMoonVec(x),x);let r;
+ if(alt(e.t)>0)r={t:e.t,text:`Bei dir sichtbar: Mond ${evDeg(alt(e.t),0)} über dem Horizont`,short:"bei dir sichtbar"};
+ else{let best=null;for(let x=a;x<=b;x+=5*6e4){const h=alt(x);if(h>0&&(!best||Math.abs(x-e.t)<Math.abs(best-e.t)))best=x}
+  r=best?{t:best,text:"Bei dir nur teilweise sichtbar (Mond tief am Horizont)",short:"bei dir teilweise"}:{t:e.t,text:"Bei dir nicht sichtbar – der Mond steht unter dem Horizont",short:"bei dir nicht sichtbar"}}
+ if(evLocalCache.size>40)evLocalCache.clear();evLocalCache.set(key,r);return r;
+}
+// Geschichte: Ort und Ziel des Ereignisses
+function evHistoryPlan(h,t){
+ const z=h.ziel||{};let plan={t,scene:"sky",note:""};
+ if(h.ort)plan.loc=h.ort;
+ if(z.szene==="solar")plan={...plan,scene:"solar",body:z.koerper};
+ else if(z.himmel)plan={...plan,sky:z.himmel,fov:z.fov||20};
+ else if(z.objekt)plan={...plan,obj:z.objekt,fov:z.fov||30};
+ if(z.finsternis){const lat=h.ort?h.ort[1]:st.lat,lon=h.ort?h.ort[2]:st.lon,c=astSolarLocalCircumstances(t,lat,lon);
+  if(c&&c.visible){const v=c.visible,tot=c.c2&&v.t>=c.c2&&v.t<=c.c3;plan={...plan,t:v.t,sky:"Mond",fov:z.fov||2.4,eclipse:true,note:`Gezeigt: größte Phase ${h.ort?"in "+h.ort[0]+" ":""}um ${evFmtTime.format(new Date(v.t))} Uhr – ${tot?"Totalität ("+evDur(c.c3-c.c2)+")":nf(Math.round(v.obsc*100))+" % der Sonne bedeckt"}.`}}}
+ return plan;
+}
+/* ---------- Titel abhängig von der Halbkugel ---------- */
+function evTitle(e){
+ if(e.kind!=="jahreszeit"||e.season==null)return e.title;
+ const north=st.lat>=0,n=[["Frühlingsanfang","Herbstanfang"],["Sommeranfang","Winteranfang"],["Herbstanfang","Frühlingsanfang"],["Winteranfang","Sommeranfang"]][e.season][north?0:1];
+ return n;
+}
+function evSub(e){
+ if(e.kind==="jahreszeit"&&e.season!=null)return["Tagundnachtgleiche im März: Tag und Nacht sind überall fast gleich lang","Sonnenwende im Juni: "+(st.lat>=0?"längster Tag des Jahres":"kürzester Tag des Jahres"),"Tagundnachtgleiche im September","Sonnenwende im Dezember: "+(st.lat>=0?"kürzester Tag des Jahres":"längster Tag des Jahres")][e.season];
+ return e.sub;
+}
+/* ---------- Liste im Fenster „Ereignisse“ ---------- */
+let evFilter="alle",evShownYear=null;
+const evList=$("evList"),evYearLabel=$("evYear");
+function evYearOf(t){return new Date(t).getFullYear()}
+function evNextAfter(t,filter="alle",{minImp=0,count=1}={}){
+ const out=[];let y=Math.max(EV_MIN_YEAR,evYearOf(t));
+ while(out.length<count&&y<=EV_MAX_YEAR&&y<=evYearOf(t)+2){for(const e of evYear(y))if(e.t>t&&(filter==="alle"||e.kind===filter)&&e.imp>=minImp&&out.length<count)out.push(e);y++}
+ return out;
+}
+function evIcon(e){const k=EV_KIND[e.kind];return`<span class="evIcon" style="--ev:${k.color}"><svg class="ic" aria-hidden="true"><use href="#${e.icon||k.icon}"/></svg></span>`}
+function evRow(e,now){
+ const d=new Date(e.t),loc=e.local?e.local():null,meta=[e.day?evFmtDay.format(d).split(",")[0]+"., ganzer Tag":evFmtTime.format(d)+" Uhr"];if(e.day)meta[0]=e.sub.split(" · ")[0];if(loc)meta.push(loc.short);
+ return`<button type="button" class="evRow${e.t<now?" past":""}${e.imp>=3?" major":""}" data-ev="${e.id}">${evIcon(e)}<span class="evDate"><b>${d.getDate()}.</b><small>${esc(evFmtDay.format(d).split(",")[0])}</small></span><span class="evText"><b>${esc(evTitle(e))}</b><small>${esc(meta.join(" · "))}</small></span><svg class="ic evGo" aria-hidden="true"><use href="#i-next"/></svg></button>`;
+}
+function evRender(){
+ if(!evList)return;
+ const y=evShownYear??evYearOf(st.simT);evShownYear=Math.max(EV_MIN_YEAR,Math.min(EV_MAX_YEAR,y));
+ evYearLabel.textContent=evShownYear;$("evPrev").disabled=evShownYear<=EV_MIN_YEAR;$("evNext").disabled=evShownYear>=EV_MAX_YEAR;
+ const today=$("evToday"),ny=evYearOf(st.simT);today.hidden=ny===evShownYear;today.textContent="Zurück zu "+ny;
+ for(const b of $("evFilters").querySelectorAll("[data-evf]")){const on=b.dataset.evf===evFilter;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))}
+ const all=evYear(evShownYear),list=all.filter(e=>evFilter==="alle"?e.imp>0:e.kind===evFilter),now=st.simT;
+ // Im Jahr des angezeigten Zeitpunkts stehen die vergangenen Ereignisse eingeklappt oben, danach folgt „jetzt“
+ const nowMark=`<div class="evNow" id="evNowMark"><span>Angezeigter Zeitpunkt · ${esc(evFmtDay.format(new Date(now)))}, ${evFmtTime.format(new Date(now))} Uhr</span></div>`;
+ const grouped=arr=>{const groups=[];for(const e of arr){const m=new Date(e.t).getMonth();let g=groups[groups.length-1];if(!g||g.m!==m)groups.push(g={m,t:e.t,html:""});g.html+=evRow(e,now)}return groups.map(g=>`<section class="evGroup"><h3 class="evMonth">${esc(evFmtMonth.format(new Date(g.t)))}</h3>${g.html}</section>`).join("")};
+ let html;
+ if(evYearOf(now)===evShownYear){const past=list.filter(e=>e.t<=now),next=list.filter(e=>e.t>now);
+  html=(past.length?`<details class="evPast"><summary>${past.length===1?"1 früheres Ereignis":past.length+" frühere Ereignisse"} in ${evShownYear}</summary>${grouped(past)}</details>`:"")+nowMark+grouped(next)}
+ else html=grouped(list);
+ evList.innerHTML=html||`<p class="nt evEmpty">Keine Ereignisse in dieser Auswahl.</p>`;
+ // Als Nächstes: das nächste wichtige Ereignis nach dem angezeigten Zeitpunkt
+ const next=evNextAfter(now,evFilter,{minImp:evFilter==="alle"?2:0})[0],box=$("evNextBox");
+ if(next){const days=Math.round((next.t-now)/864e5),loc=next.local?next.local():null;
+  box.hidden=false;box.innerHTML=`<button type="button" class="evFeature" data-ev="${next.id}" data-evy="${evYearOf(next.t)}">${evIcon(next)}<span class="evText"><small>Als Nächstes · ${days<1?"heute":days===1?"morgen":"in "+nf(days)+" Tagen"}</small><b>${esc(evTitle(next))}</b><small>${esc(evWhen(next.t,next.day)+(loc?" · "+loc.short:""))}</small></span><svg class="ic evGo" aria-hidden="true"><use href="#i-next"/></svg></button>`}
+ else box.hidden=true;
+}
+function evFind(id,y){for(const yy of y!=null?[+y]:[evShownYear,...evCache.keys()]){const e=evYear(yy).find(x=>x.id===id);if(e)return e}return null}
+function evScrollToNow(){const m=$("evNowMark"),p=$("p-events");if(m&&p&&!p.hidden){const head=p.querySelector(".ui-panel-head");p.scrollTop+=m.getBoundingClientRect().top-p.getBoundingClientRect().top-(head?head.offsetHeight:0)-90}}
+if(evList){
+ $("evFilters").innerHTML=EV_FILTERS.map(([k,l])=>`<button type="button" class="chip" data-evf="${k}" aria-pressed="false">${esc(l)}</button>`).join("");
+ $("evFilters").onclick=e=>{const b=e.target.closest("[data-evf]");if(!b)return;evFilter=b.dataset.evf;evRender()};
+ $("evPrev").onclick=()=>{evShownYear--;evRender();$("p-events").scrollTop=0};
+ $("evNext").onclick=()=>{evShownYear++;evRender();$("p-events").scrollTop=0};
+ $("evToday").onclick=()=>{evShownYear=evYearOf(st.simT);evRender();$("p-events").scrollTop=0};
+ $("p-events").addEventListener("click",e=>{const b=e.target.closest("[data-ev]");if(!b)return;const ev=evFind(b.dataset.ev,b.dataset.evy);if(ev)evJump(ev)});
+}
+/* ---------- Sprung zum Ereignis ---------- */
+let evActive=null,evHomeLoc=null;
+function evLeaveViews(){closeMap();closeSize();closeGal();closeCon();if(typeof isEarthHistoryOpen==="function"&&isEarthHistoryOpen())closeEarthHistory();if(!$("lab").hidden)$("labClose").click();if(!MODEL.hidden)$("modelClose").click();diveSt=ascSt=null}
+function evJump(ev,{exact=false,keepLoc=false}={}){
+ // Ein für ein Ereignis geliehener Ort gilt nur für dieses Ereignis
+ if(!keepLoc&&evHomeLoc&&evActive?.ev!==ev){const h=evHomeLoc;evHomeLoc=null;setLoc(h[0],h[1],h[2])}
+ let plan=ev.plan();
+ const sameLoc=plan.loc&&Math.abs(plan.loc[1]-st.lat)<.05&&Math.abs(plan.loc[2]-st.lon)<.05;
+ if(plan.loc&&!keepLoc&&!sameLoc){if(!evHomeLoc)evHomeLoc=[st.lat,st.lon,locName];setLoc(plan.loc[1],plan.loc[2],plan.loc[0],false);plan=ev.plan()}
+ const t=exact&&plan.exact!=null?plan.exact:plan.t;
+ evLeaveViews();closePanels();
+ setSim(t,0,false);syncSpeeds();syncDt();setTT(st.simT-Date.now());skyBodiesAt=NaN;
+ evFollow=null;
+ if(plan.scene==="solar"){openSolar(false);info.hidden=true;const i=SYS.Sonne.b.findIndex(b=>b[0]===plan.body);if(i>=0)setTimeout(()=>{if(st.sel===SUN){selBody(i);info.classList.add("min")}},60)}
+ else{
+  sceneSky(false);updateSkyBodies();
+  let target=null;
+  if(plan.sky)target=SKY_BODIES.find(o=>o.name===plan.sky);
+  else if(plan.obj)target=byName[plan.obj];
+  if(target){if((target.t==="bh"||target.t==="qso")&&st.real)setReal(false);select(target,false);if(target.t==="bh"||target.t==="qso")bh3Close();info.hidden=true}
+  else if(plan.dir){evFollow=()=>plan.dir(st.simT);setup();const[a,z]=altaz(evFollow());st.az=z;st.alt=Math.max(-30,Math.min(80,plan.alt==="radiant"?Math.max(20,a-10):a))}
+  setup();
+  const v=target?target.v:evFollow?evFollow():null;
+  if(v){const[a,z]=altaz(v);if(target){st.az=z;st.alt=Math.max(-85,Math.min(89.5,a))}
+   if(a<0&&st.lay.ground){syncLayer("ground",false);plan.groundOff=true}}
+  st.fov=st.tfov=plan.fov||30;
+ }
+ evActive={ev,plan};evShowCard();
+}
+// Kamera folgt einer Richtung (z. B. Radiant oder Mitte zweier Planeten), bis man selbst zieht
+function evFollowStep(){if(!evFollow||st.sel)return;setup();const[a,z]=altaz(evFollow());let d=((z-st.az+540)%360)-180;st.az=(st.az+d*ek(.12)+360)%360;st.alt+=(Math.max(-85,Math.min(89.5,evActive?.plan?.alt==="radiant"?Math.max(20,a-10):a))-st.alt)*ek(.12)}
+/* ---------- Ereigniskarte ---------- */
+const evCard=$("evCard");
+function evShowCard(){
+ if(!evCard||!evActive)return;const{ev,plan}=evActive,k=EV_KIND[ev.kind],loc=ev.local?ev.local():null;
+ const lines=[];if(plan.note)lines.push(plan.note);else if(loc&&loc.text)lines.push(loc.text);
+ if(plan.groundOff)lines.push("Steht unter deinem Horizont – der Boden ist ausgeblendet.");
+ const acts=[];
+ if(ev.kind==="finsternis"||ev.kind==="planet"&&/transit/.test(ev.title))acts.push(`<button type="button" class="chip" data-eva="run"><svg class="ic" aria-hidden="true"><use href="#i-playb"/></svg>Ablauf zeigen</button>`);
+ else acts.push(`<button type="button" class="chip" data-eva="run"><svg class="ic" aria-hidden="true"><use href="#i-playb"/></svg>Zeitraffer</button>`);
+ if(plan.exact!=null&&Math.abs(plan.exact-st.simT)>6e4)acts.push(`<button type="button" class="chip" data-eva="exact">Genauer Zeitpunkt</button>`);
+ const atBest=ev.bestLoc&&Math.abs(st.lat-ev.bestLoc[0])<.01&&Math.abs(st.lon-ev.bestLoc[1])<.01;
+ if(ev.bestLoc&&!atBest)acts.push(`<button type="button" class="chip" data-eva="best"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>Vom besten Ort</button>`);
+ if(evHomeLoc)acts.push(`<button type="button" class="chip" data-eva="home">Zurück nach ${esc(evHomeLoc[2]||"deinem Ort")}</button>`);
+ if(ev.hist?.src)acts.push(`<a class="chip" href="${esc(ev.hist.src)}" target="_blank" rel="noopener noreferrer">Mehr erfahren</a>`);
+ acts.push(`<button type="button" class="chip" data-eva="share">Teilen</button>`);
+ const sub=ev.kind==="geschichte"?ev.sub:evSub(ev),extra=ev.shower?`${ev.shower.note} Ursprung: ${ev.shower.from}.`:"";
+ evCard.innerHTML=`<div class="evCardHead">${evIcon(ev)}<div class="evCardTitle"><small style="color:${k.color}">${esc(k.short)} · ${esc(evWhen(ev.t,ev.day))}</small><b>${esc(evTitle(ev))}</b></div><button type="button" class="evCardMore" data-eva="min" aria-expanded="true" aria-label="Details ein- oder ausklappen"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button><button type="button" class="ui-close" data-eva="close" aria-label="Ereignis schließen${evHomeLoc?" und zurück nach "+esc(evHomeLoc[2]||"deinem Ort"):""}" title="Schließen${evHomeLoc?" – zurück nach "+esc(evHomeLoc[2]||"deinem Ort"):""}"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div><p class="evCardSub">${esc(sub)}${extra?" "+esc(extra):""}</p>${lines.map(l=>`<p class="evCardNote">${esc(l)}</p>`).join("")}<div class="evCardActs">${acts.join("")}<button type="button" class="chip" data-eva="list">Alle Ereignisse</button></div>`;
+ // Auf niedrigen Bildschirmen (Handy quer) zunächst nur die Titelzeile zeigen
+ evCard.classList.toggle("min",innerHeight<560);evCard.querySelector("[data-eva=min]")?.setAttribute("aria-expanded",String(innerHeight>=560));evCard.hidden=false;document.body.classList.add("ev-open");
+}
+function evHideCard(){if(!evCard)return;evCard.hidden=true;evActive=null;document.body.classList.remove("ev-open");if(evHomeLoc){const h=evHomeLoc;evHomeLoc=null;setLoc(h[0],h[1],h[2])}}
+if(evCard)evCard.addEventListener("click",e=>{if(!e.target.closest("button,a")&&e.target.closest(".evCardHead")){const m=evCard.classList.toggle("min");evCard.querySelector("[data-eva=min]")?.setAttribute("aria-expanded",String(!m));return}const b=e.target.closest("[data-eva]");if(!b||!evActive)return;const a=b.dataset.eva,{ev,plan}=evActive;
+ if(a==="close"){evHideCard();return}
+ if(a==="min"){const m=evCard.classList.toggle("min");b.setAttribute("aria-expanded",String(!m));return}
+ if(a==="list"){openPanel("p-events",b);return}
+ if(a==="share"){evShare(ev,b);return}
+ if(a==="exact"){evJump(ev,{exact:true,keepLoc:true});return}
+ if(a==="home"&&evHomeLoc){const h=evHomeLoc;evHomeLoc=null;setLoc(h[0],h[1],h[2]);evJump(ev,{keepLoc:true});return}
+ if(a==="best"&&ev.bestLoc){if(!evHomeLoc)evHomeLoc=[st.lat,st.lon,locName];setLoc(ev.bestLoc[0],ev.bestLoc[1],ev.bestName||"Mitte der Finsternis",false);evJump(ev,{keepLoc:true});return}
+ if(a==="run"){
+  let start=st.simT,speed=600;
+  if(ev.kind==="finsternis"&&ev.ecl){const c=ev.ecl.p1?ev.ecl:evSolarLocal(ev.ecl);start=(c.c1??c.p1??ev.t-2*36e5)-6e5;speed=ev.ecl.p1?600:60}
+  else if(/transit/.test(ev.title)){start=ev.t-4*36e5;speed=600}
+  else if(ev.kind==="meteor"){speed=60}
+  else if(ev.kind==="mond"||ev.kind==="planet"){speed=3600}
+  else speed=86400;
+  setSim(start,speed,false);syncSpeeds();syncDt();setTT(st.simT-Date.now());return}
+});
+/* ---------- Vorschau im Fenster „Zeit“ und Ortswechsel ---------- */
+function evRenderMini(){
+ const box=$("evMini");if(!box)return;const list=evNextAfter(st.simT,"alle",{minImp:2,count:3});
+ box.innerHTML=list.length?list.map(e=>{const loc=e.local?e.local():null;return`<button type="button" class="evRow" data-ev="${e.id}" data-evy="${evYearOf(e.t)}">${evIcon(e)}<span class="evText"><b>${esc(evTitle(e))}</b><small>${esc(evWhen(e.t,e.day)+(loc?" · "+loc.short:""))}</small></span><svg class="ic evGo" aria-hidden="true"><use href="#i-next"/></svg></button>`}).join(""):`<p class="nt">Keine weiteren Ereignisse bis 2050.</p>`;
+}
+if($("evMini"))$("evMini").addEventListener("click",e=>{const b=e.target.closest("[data-ev]");if(!b)return;const ev=evFind(b.dataset.ev,b.dataset.evy);if(ev)evJump(ev)});
+function evLocChanged(){if(!$("p-events").hidden)evRender();if(!$("p-time").hidden)evRenderMini()}
+// Das Jahr des angezeigten Zeitpunkts im Leerlauf vorrechnen, damit „Ereignisse“ sofort aufgeht
+(window.requestIdleCallback||((f)=>setTimeout(f,2500)))(()=>{try{evYear(evYearOf(st.simT))}catch(e){}},{timeout:5000});
+/* ---------- Ereignisse teilen: Link mit #e=<Art>.<Minute> ---------- */
+const evKey=e=>e.kind+"."+Math.round(e.t/6e4);
+async function evShare(ev,btn){
+ const url=location.href.split("#")[0]+"#e="+evKey(ev),title=evTitle(ev)+" – "+evWhen(ev.t,ev.day);
+ try{if(navigator.share&&matchMedia("(pointer: coarse)").matches){await navigator.share({title,url});return}await navigator.clipboard.writeText(url);btn.textContent="Link kopiert"}
+ catch(e){if(e?.name!=="AbortError"){history.replaceState(null,"","#e="+evKey(ev));btn.textContent="Link in der Adresszeile"}}
+ setTimeout(()=>{if(btn.isConnected)btn.textContent="Teilen"},2400);
+}
+function evFromHash(){
+ const m=/^#e=([a-z]+)\.(-?\d+)$/.exec(location.hash);if(!m)return;
+ const t=+m[2]*6e4,y=new Date(t).getUTCFullYear();if(!(y>=EV_MIN_YEAR&&y<=EV_MAX_YEAR))return;
+ const ev=[...evYear(y),...evYear(new Date(t).getFullYear())].find(e=>e.kind===m[1]&&Math.abs(e.t-t)<9e4);
+ if(ev)evJump(ev);
+}
+addEventListener("hashchange",evFromHash);
+// Nach dem Start (Begrüßungsflug ins Sonnensystem) einem geteilten Link folgen
+setTimeout(evFromHash,1800);
+// „Neu“-Hinweis an „Ereignisse“, bis das Fenster einmal geöffnet wurde
+try{if(localStorage.getItem("sky-ev-seen")!=="1")$("tabEvents").classList.add("isNew")}catch(e){}
+$("tabEvents").addEventListener("click",()=>{$("tabEvents").classList.remove("isNew");try{localStorage.setItem("sky-ev-seen","1")}catch(e){}});
 
 }

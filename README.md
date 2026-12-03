@@ -10,14 +10,21 @@
 
 ## Bedienung: wo was liegt
 
+Die Oberfläche hat drei feste Zonen: **oben** Ort, Suche und Einstellungen, **unten** ein Dock mit Zeitleiste und Hauptnavigation, dazwischen der Himmel. Fenster öffnen sich am Computer als Karte links (der Himmel bleibt sichtbar), auf dem Handy als Blatt über dem Dock. Die Objektkarte steht rechts bzw. unten.
+
 | Was | Wo |
 |---|---|
-| Szene wechseln | Hauptleiste unten: **Himmel**, **Sonnensystem** |
-| Zeitpunkt, Zeitraffer, Tempo, Zeitreise, Entstehung der Erde, Beobachtungsort | **Zeit & Ort** in der Hauptleiste; oben Uhrzeit oder Ort antippen |
-| Darstellung der aktuellen Szene | **Ansicht** zeigt passend zur Szene die Einstellungen für den **Sternenhimmel** (Atlas/Beobachtung, Lichtverschmutzung, Ebenen, Hervorheben, Legende) oder das **Sonnensystem** (Kompakte Abstände, Bahnneigungen, Drehen/Verschieben, Gesichtssonne, Gürtel, Planeten-Designs). „Zum Sonnensystem“ bzw. „Zum Sternenhimmel“ wechselt die Szene. |
-| Weitere Ansichten und Wissen | **Entdecken**, je nach Szene: Astrokarte, Milchstraße, Größenvergleich, Satelliten und 3D-Modelle, Stern- und Zwergplanetendesigns, Physik-Labor, Heute Nacht, Entstehung der Erde, Weltraumwissen |
+| Szene wechseln | Dock: **Himmel**, **Sonnensystem** |
+| Zeit laufen lassen, Tempo, Richtung | Zeitleiste im Dock: ▶ startet den Zeitraffer, ◀◀/▶▶ ändern Tempo und Richtung, **Jetzt** kehrt zur aktuellen Zeit zurück |
+| Springen (Stunde bis Jahr), Zeitreise-Schieber, genaues Datum, Entstehung der Erde | **Zeit**: Datum und Uhrzeit in der Zeitleiste antippen (Taste Z) |
+| Finsternisse, Mondphasen, Jahreszeiten, Sternschnuppen, Planetenbegegnungen, Transits, Geschichte | **Ereignisse** im Dock (Taste E): Jahr wählen, filtern, antippen – Zeit, Blickrichtung und auf Wunsch der beste Beobachtungsort werden eingestellt |
+| Beobachtungsort, eigener Standort, Koordinaten, Tag-und-Nacht-Karte | **Ort** oben links (Taste O) |
+| Darstellung der aktuellen Szene | **Ansicht** zeigt passend zur Szene die Einstellungen für den **Sternenhimmel** (Atlas/Beobachtung, Lichtverschmutzung, Ebenen, Hervorheben, Legende) oder das **Sonnensystem** (Kompakte Abstände, Bahnneigungen, Drehen/Verschieben, Gesichtssonne, Gürtel, Planeten-Designs) |
+| Weitere Ansichten und Wissen | **Entdecken**: Astrokarte, Milchstraße, Größenvergleich, Satelliten und 3D-Modelle, Stern- und Zwergplanetendesigns, Physik-Labor, Entstehung der Erde, Himmelsereignisse, Heute Nacht, Weltraumwissen, Planeten-Steckbriefe, Licht im All |
 | Musik, Anleitung, Legende, Tastenkürzel, Quellen | **Einstellungen & Hilfe** (Zahnrad oben rechts) |
-| Kamera im Sonnensystem | direkt auf der Karte: Objekte, Draufsicht, Innere Planeten, Zurücksetzen |
+| Kamera im Sonnensystem | direkt auf der Karte: Objekte, Draufsicht, Innere Planeten, Zurücksetzen; darüber die Reihe der Himmelskörper |
+
+**Himmelsereignisse:** Für jedes Jahr von 1800 bis 2050 rechnet die Seite im Browser Mondphasen, Sonnen- und Mondfinsternisse (mit Sichtbarkeit am eigenen Ort), Jahreszeiten, Perihel und Aphel, die Maxima der großen Meteorströme, Oppositionen, größte Elongationen, Planetenbegegnungen, Mond-Planet-Begegnungen sowie Merkur- und Venustransits aus. Dazu kommen historische Momente wie Neptuns Entdeckung in Berlin, die erste Fotografie einer Sonnenfinsternis oder die Mondlandung. Sonne und Mond erscheinen beim Hineinzoomen in echter Größe mit Phase; Finsternisse verdunkeln den Himmel, bei Totalität erscheint die Korona.
 
 ## Ordner und Bearbeitung
 

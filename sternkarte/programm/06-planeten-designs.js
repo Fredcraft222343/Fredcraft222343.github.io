@@ -122,6 +122,11 @@ addEventListener("keydown",e=>{
     pan(k==="ArrowLeft"?step:k==="ArrowRight"?-step:0,k==="ArrowUp"?step:k==="ArrowDown"?-step:0);
   }else if(k==="Home"){if(st.sel===SUN&&sysMode()&&!focus)resetOrbitCamera();else returnSky()}
   else if(k.toLowerCase()==="h")returnSky();
+  else if(k.toLowerCase()==="e")openPanel("p-events",$("tabEvents"));
+  else if(k.toLowerCase()==="z")openPanel("p-time",$("timeBtn"));
+  else if(k.toLowerCase()==="o")openPanel("p-loc",$("locBtn"));
+  else if(k.toLowerCase()==="j"){if(!st.live)$("tNow").click()}
+  else if(k===","||k===".")stepTime(k===","?-1:1);
   // Leertaste nur, wenn kein Bedienelement den Fokus hat – sonst löst sie wie gewohnt dieses Element aus.
   else if(k===" "&&(e.target===document.body||e.target===document.documentElement||e.target.id==="sky")){if(!e.repeat)$("tPlay").click()}
   else return;
