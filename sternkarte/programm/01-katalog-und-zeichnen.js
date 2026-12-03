@@ -27,13 +27,13 @@ addEventListener("resize",()=>{size();if(!mapEl.hidden)drawMap()});size();
 /* ---------- Astronomie ---------- */
 const jd=t=>t/864e5+2440587.5;
 const lst=t=>((280.46061837+360.98564736629*(jd(t)-2451545)+st.lon)%360+360)%360;
-function sunPos(t){const n=jd(t)-2451545,L=280.46+.9856474*n,g=(357.528+.9856003*n)*D,l=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*D,e=(23.439-4e-7*n)*D;
-const ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),dec=Math.asin(Math.sin(e)*Math.sin(l));return[Math.cos(dec)*Math.cos(ra),Math.cos(dec)*Math.sin(ra),Math.sin(dec)]}
+// Sonne im Äquatorsystem des Datums (für Sternzeit-Rechnungen); am Himmel gilt SUN.v in J2000 (astSunJ2000)
+function sunPos(t){return astSunEqDate(t)}
 let A=[[1,0,0],[0,1,0],[0,0,1]],B=A,M=A;
 const mul=(P,Q)=>P.map(r=>[0,1,2].map(j=>r[0]*Q[0][j]+r[1]*Q[1][j]+r[2]*Q[2][j]));
 const ap=(m,v)=>[m[0][0]*v[0]+m[0][1]*v[1]+m[0][2]*v[2],m[1][0]*v[0]+m[1][1]*v[1]+m[1][2]*v[2],m[2][0]*v[0]+m[2][1]*v[1]+m[2][2]*v[2]];
 function setup(){const th=lst(st.simT)*D,ph=st.lat*D,s=Math.sin(th),c=Math.cos(th),sp=Math.sin(ph),cp=Math.cos(ph);
-A=[[-s,c,0],[-sp*c,-sp*s,cp],[cp*c,cp*s,sp]];
+A=mul([[-s,c,0],[-sp*c,-sp*s,cp],[cp*c,cp*s,sp]],astPrec(st.simT));
 const a=st.az*D,h=st.alt*D,f=[Math.cos(h)*Math.sin(a),Math.cos(h)*Math.cos(a),Math.sin(h)];
 let r=[f[1],-f[0],0];const n=Math.hypot(r[0],r[1])||1;r=[r[0]/n,r[1]/n,0];
 const u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];B=[r,u,f];M=mul(B,A)}
@@ -236,9 +236,9 @@ function drawBlackHoleMarker(o){
 function frame(){
 setup();SC=(H/2)/(2*Math.tan((st.fov+zoomEdgeFrame(performance.now(),FDT))*D/4));const io=!info.hidden;if(!CX){CX=W/2;CY=H/2}CX+=((io&&W>820?W/2-190:W/2)-CX)*ek(.15);const mn=info.classList.contains("min");CY+=((io&&W<=820?(mn?H*.42:H*.28):H/2)-CY)*ek(.15);sysHits=[];centralInfoHit=null;
 const zoomK=Math.min(3.2,Math.sqrt(95/st.fov));
-SUN.v=sunPos(st.simT);sunAlt=altaz(SUN.v)[0];updateSkyBodies();const day=Math.max(0,Math.min(1,(sunAlt+12)/18)),limit=st.real?Math.max(-1.6,[6.5,5,4,3][st.pollution]-day*8):7;
+SUN.v=astSunJ2000(st.simT);sunAlt=altaz(SUN.v)[0];updateSkyBodies();skyEclipse=skyEclipseState();const day=Math.max(0,Math.min(1,(sunAlt+12)/18))*skyEclipse.dim,limit=st.real?Math.max(-1.6,[6.5,5,4,3][st.pollution]-day*8):7;
 const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgb(${3+18*day},${5+48*day},${14+105*day})`);g.addColorStop(1,`rgb(${9+80*day+(st.real?st.pollution*3:0)},${14+100*day},${32+105*day})`);
-cx.fillStyle=g;cx.fillRect(0,0,W,H);hits=[];
+cx.fillStyle=g;cx.fillRect(0,0,W,H);skyTone=day;hits=[];
 if(st.lay.mw&&(!st.real||day<.2&&st.pollution<2)&&!(st.sel&&SYS[st.sel.name]&&st.fov<=3.05)){cx.fillStyle="rgb(190,205,255)";for(const m of MW){const p=pj(ap(M,m));if(!p||p[0]<-5||p[0]>W+5||p[1]<-5||p[1]>H+5)continue;cx.globalAlpha=(.05+.07*m[3])*(st.hl?.35:1);const s=(1+m[3]*2.4)*zoomK;cx.fillRect(p[0],p[1],s,s)}cx.globalAlpha=1}
 const tw=performance.now()/1000,sysFull=st.sel&&SYS[st.sel.name]&&st.fov<=3.05;
 if(!sysFull&&st.lay.star){let lc=null;const ga=cx.globalAlpha;for(const b of BG){if(b[3]>limit)continue;const p=pj(ap(M,b));if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;const c=b[5]||"225,232,255";if(c!==lc){cx.fillStyle="rgb("+c+")";lc=c}cx.globalAlpha=ga*Math.min(1,Math.max(.14,(7-b[3])/4.5))*(REDUCED.matches?1:.94+.06*Math.sin(tw*(.9+b[4]*1.8)+b[4]*40))*(st.hl?.3:1);const s=Math.max(.7,(6.9-b[3])*.42)*zoomK;if(s>2.2){cx.beginPath();cx.arc(p[0],p[1],s/2,0,7);cx.fill()}else cx.fillRect(p[0]-s/2,p[1]-s/2,s,s)}cx.globalAlpha=ga}
@@ -249,13 +249,14 @@ for(const o of (sysFull?[]:OBJ)){
 const p=pj(ap(M,o.v));if(!p||p[0]<-40||p[0]>W+40||p[1]<-40||p[1]>H+40)continue;o.p=p;hits.push(o);const c=col(o);o.dim=!!st.hl&&!hlM(o);if(o===st.sel&&st.fov<12)continue;if(o.t==="bh"){holeMarks.push(o);continue}if(o.t==="qso"){quasarMarks.push(o);continue}
 if(o.dim){cx.fillStyle="rgba(120,128,145,.4)";cx.beginPath();cx.arc(p[0],p[1],o.t=="star"?Math.max(.7,(6.8-Math.min(o.mag,6.5))*.35)*zoomK:2.5,0,7);cx.fill();continue}
 if(st.hl&&o!=st.sel){cx.strokeStyle="rgba(95,224,255,.55)";cx.lineWidth=1.2;cx.beginPath();cx.arc(p[0],p[1],(o.t=="star"?Math.max(.9,(6.8-Math.min(o.mag,6.5))*.62)*zoomK:6)+8,0,7);cx.stroke()}
+if(o.t=="sun"){drawSkySun(o,p,c,zoomK);continue}
 if(o.t=="star"||o.t=="sun"){const r=o.t=="sun"?9*zoomK:Math.max(.9,(6.8-Math.min(o.mag,6.5))*.62)*zoomK;
 if(SYS[o.name]&&o.t=="star"&&o!=st.sel&&(o.mag<5||st.fov<40)){cx.strokeStyle="rgba(255,217,138,.5)";cx.setLineDash([2,3]);cx.lineWidth=1;cx.beginPath();cx.arc(p[0],p[1],r+5,0,7);cx.stroke();cx.setLineDash([])}
 if(o.mag<2.2||o.t=="sun"){const gl=cx.createRadialGradient(p[0],p[1],0,p[0],p[1],r*4);gl.addColorStop(0,rgba(c,.5));gl.addColorStop(1,rgba(c,0));cx.fillStyle=gl;cx.beginPath();cx.arc(p[0],p[1],r*4,0,7);cx.fill()}
 cx.fillStyle=c;cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill()}
 }
 if(st.sel){const q=ap(M,st.sel.v);st.sel.q=q;st.sel.p=pj(q)}
-if(!sysFull){drawSkyBodies(day);drawGround();holeMarks.forEach(drawBlackHoleMarker);for(const o of quasarMarks){const under=st.lay.ground&&altaz(o.v)[0]<0,r=o===st.sel?7:5;drawQuasarMarker(cx,o.p[0],o.p[1],r,o.dim?"rgba(120,128,145,.65)":col(o),under)}}
+if(!sysFull){drawSkyBodies(day);drawMeteorShower(day,FDT);drawGround();holeMarks.forEach(drawBlackHoleMarker);for(const o of quasarMarks){const under=st.lay.ground&&altaz(o.v)[0]<0,r=o===st.sel?7:5;drawQuasarMarker(cx,o.p[0],o.p[1],r,o.dim?"rgba(120,128,145,.65)":col(o),under)}}
 const cl=Math.max(0,Math.min(1,(12-st.fov)/9));if(st.sel&&cl>0&&(SYS[st.sel.name]||st.sel.p)){if(SYS[st.sel.name])drawSys(st.sel,st.track?[CX,CY]:(st.sel.p||[CX,CY]),cl,tw);else if(st.sel.t!=="skybody"){
   const s=cl*Math.min(W,H)*.24*Math.min(3,sysZ);
   closeup(st.sel,st.sel.p,st.sel.t==="bh"?Math.max(s,bhOverviewRadius(W,H)/.42):s,tw);
