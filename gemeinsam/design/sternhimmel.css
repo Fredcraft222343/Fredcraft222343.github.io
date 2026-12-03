@@ -426,6 +426,134 @@ body.ui-panel-open .zoomctl{visibility:hidden}
 .viewFootnote{margin:8px 2px 0}
 @media(max-width:365px){.viewJumps,.viewToggles{grid-template-columns:1fr}}
 
+.contextLabel{margin:0 0 10px;color:#b5c7e2;line-height:1.45}
+.contextJump{margin:11px 0 0}
+#p-menu .viewHistoryLink{border-color:#536581}
+.deepTimeLink{width:100%;display:flex;align-items:center;text-align:left;gap:10px;min-height:54px;margin:12px 0;padding:8px 10px;border:1px solid #4b5e7d;border-radius:13px;background:#101b32;color:#e5efff;cursor:pointer}
+.deepTimeLink>svg:first-child{color:#ffd98a}.deepTimeLink>svg:last-child{margin-left:auto;color:#8da2c7;width:14px;height:14px}
+.deepTimeLink b,.deepTimeLink small{display:block}.deepTimeLink small{font-size:12px;color:#aabbda}
+.deepTimeLink:hover,.deepTimeLink:focus-visible{border-color:var(--qs)}
+#simSpeed{width:100%;min-height:44px}
+.lightHint{margin-top:8px;font-size:13px;color:#bfcee7}
+.lightHint summary{min-height:44px;padding:8px 0;cursor:pointer;color:#dcecff}
+.lightHint p{margin:0 0 7px}
+.lightFacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.lightFacts div{padding:9px;border:1px solid var(--line);border-radius:11px;background:#0b1528}
+.lightFacts dt{font-weight:650;color:#ddecff;margin-bottom:4px}
+.lightFacts dd{margin:0;color:#bacbe3;font-size:13px}
+@media(max-width:500px){.lightFacts{grid-template-columns:1fr}}
+
+#info[data-object-kind="qso"] #infoPrimary dl{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+#info[data-object-kind="qso"] #infoPrimary :is(dt,dd){overflow-wrap:anywhere}
+#info[data-object-kind="qso"] .b3btn{border-color:#5fe0ff70;background:#5fe0ff18;color:#b9f1ff}
+
+#starDetail{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));border:0;overflow:auto;background:radial-gradient(ellipse at 50% 45%,#111827 0%,#070b15 48%,#03050a 85%);color:var(--ink,#ece6d8)}
+#starDetail:modal{display:grid;grid-template-rows:auto minmax(100px,1fr) auto;gap:6px}
+#starDetail::backdrop{background:#030409}
+#starDetail header{position:relative;z-index:1}
+#starDetail .star-detail-kind{color:#ffd98a;font-size:13px;font-weight:650}
+#starDetail h2{color:#f4efe4;font-size:clamp(23px,3.8vw,32px);line-height:1.04;margin:5px 0}
+#starDetail p{color:#bac5da;font-size:13px;line-height:1.38;margin:4px 0}
+#starDetail .star-detail-help{font-size:12px;color:#aab8d4}
+#starDetail .star-detail-viewport{width:100%;height:100%;min-height:0;touch-action:none;cursor:grab}
+#starDetail .star-detail-viewport:active{cursor:grabbing}
+#starDetail .star-detail-unavailable{position:absolute;inset:42% 12px auto;text-align:center}
+#starDetail footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:end}
+#starDetail footer p{max-width:60ch}
+#starDetail footer button{min-height:44px}
+#starDetailBack{margin-top:5px;color:#f3ecdc;border-color:#ffd98a88;background:#ffd98a18;font-weight:650}
+#starDetail .star-detail-keys{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:4px}
+#starDetail .star-detail-keys button{min-width:44px;min-height:44px;padding:4px}
+#starDetail .star-detail-keys [data-star-cam="reset"]{grid-column:1/-1;font-size:12px}
+#stellarDetailButton{border-color:#ffd98a66;background:#ffd98a16;color:#ffe9b7}
+@media(max-width:620px){
+ #starDetail footer{grid-template-columns:1fr;gap:6px;text-align:center}
+ #starDetail footer p{margin-inline:auto}
+ #starDetail .star-detail-keys{grid-template-columns:repeat(6,44px);justify-content:center}
+}
+@media(max-width:330px){#starDetail .star-detail-keys{grid-template-columns:repeat(3,44px)}}
+@media(max-height:500px){
+ #starDetail{gap:4px;padding-top:8px;padding-bottom:8px}
+ #starDetail .star-detail-keys{grid-template-columns:repeat(3,minmax(42px,1fr))}
+ #starDetail .star-detail-help{display:none}
+}
+
+#modelLiveControls p {margin:3px 0; overflow-wrap:anywhere;}
+#modelLiveControls .modelnav {align-items:center;}
+#modelLiveControls input,#modelLiveControls select,#modelLiveDetails input {min-height:44px;max-width:100%;color:#eef4ff;background:#121c34;border:1px solid #405071;border-radius:8px;padding:6px 9px;}
+#modelLiveSelect {max-width:min(100%,320px);}
+#modelLiveDetails {margin-top:8px;}
+#modelLiveDetails a {color:#bdeafa;}
+
+/* Die Objektkarte und der Zoom erhalten auf schmalen Geräten getrennte Zonen. */
+@media(max-width:820px){
+  #info dl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:9px}
+  #info :is(dt,dd){overflow-wrap:anywhere}
+}
+@media(max-width:820px) and (min-height:481px){
+  body.solar:has(#sysBack:not([hidden])) .zoomctl{
+    top:var(--ui-top);bottom:auto;right:max(8px,env(safe-area-inset-right));
+    flex-direction:row;padding:3px;
+  }
+}
+@media(max-width:820px) and (max-height:480px){
+  body.solar:has(#sysBack:not([hidden])) .zoomctl{
+    bottom:calc(var(--barH) + var(--solar-ui-h,0px) + 8px);right:auto;
+    left:max(8px,env(safe-area-inset-left));padding:3px;
+  }
+}
+
+/* Live-Ansicht: Suche und Filter bleiben greifbar, ohne den Globus zu verdrängen. */
+#modelLiveControls p:empty{display:none}
+@media(max-width:620px){
+  #modelView:has(#modelLiveControls:not([hidden])){padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right))}
+  #modelView:has(#modelLiveControls:not([hidden])) .modelhead{gap:8px}
+  #modelView:has(#modelLiveControls:not([hidden])) .modelhead h2{font-size:clamp(17px,5vw,22px)}
+  #modelView:has(#modelLiveControls:not([hidden])) .modelhead p{font-size:12px;line-height:1.35}
+  #modelView:has(#modelLiveControls:not([hidden])) > .modelnav[aria-label="Ansicht"]{
+    flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:3px;scroll-padding-inline:3px;
+  }
+  #modelView:has(#modelLiveControls:not([hidden])) > .modelnav[aria-label="Ansicht"] .chip{flex:none;white-space:nowrap}
+  #modelLiveControls .modelnav{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 6px;margin-block:6px}
+  #modelLiveControls .modelnav label,#modelLiveSearch{grid-column:1/-1}
+  #modelLiveControls .modelnav label{font-size:13px;font-weight:650}
+  #modelLiveSearch,#modelLiveSelect{width:100%;min-width:0}
+  #modelLiveScale{min-width:0;max-width:145px;padding-inline:9px;font-size:12px;line-height:1.25;white-space:normal}
+  #modelLiveControls p{font-size:13px;line-height:1.35}
+  #modelView:has(#modelLiveControls:not([hidden])) #modelCanvas{height:clamp(222px,41dvh,366px);min-height:222px}
+  #modelView:has(#modelLiveControls:not([hidden])) > .modelnav[aria-label="Kamera"]{
+    display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:4px;
+  }
+  #modelView:has(#modelLiveControls:not([hidden])) > .modelnav[aria-label="Kamera"] .chip{justify-content:center;min-width:0;padding-inline:3px}
+  #modelView:has(#modelLiveControls:not([hidden])) :is([data-model-key="reset"],#modelPause){grid-column:span 3}
+}
+@media(max-width:300px){
+  #modelView:has(#modelLiveControls:not([hidden])) > .modelnav[aria-label="Kamera"]{grid-template-columns:repeat(3,minmax(44px,1fr))}
+  #modelLiveControls .modelnav{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:621px){
+  #modelLiveControls .modelnav{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:4px 8px}
+  #modelLiveControls .modelnav label{grid-column:1/-1;font-size:13px;font-weight:650}
+  #modelLiveSearch,#modelLiveSelect{min-width:0;width:100%;max-width:none}
+  #modelLiveScale{min-width:0;white-space:normal;line-height:1.25}
+}
+@media(min-width:621px) and (max-height:520px) and (orientation:landscape){
+  #modelView:not([hidden]):has(#modelLiveControls:not([hidden])){
+    display:grid;grid-template-columns:minmax(225px,.78fr) minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:0 12px;
+  }
+  #modelView:has(#modelLiveControls:not([hidden])) > *{width:100%;min-width:0;grid-column:1/-1}
+  #modelView:has(#modelLiveControls:not([hidden])) > .modelnav[aria-label="Ansicht"]{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:3px}
+  #modelView:has(#modelLiveControls:not([hidden])) > .modelnav[aria-label="Ansicht"] .chip{flex:none;white-space:nowrap}
+  #modelView:has(#modelLiveControls:not([hidden])) #modelLiveControls{grid-column:1;grid-row:3}
+  #modelLiveControls .modelnav{grid-template-columns:minmax(0,1fr) auto}
+  #modelLiveSearch{grid-column:1/-1}
+  #modelLiveScale{max-width:130px;padding-inline:8px;font-size:12px}
+  #modelView:has(#modelLiveControls:not([hidden])) #modelStage{grid-column:2;grid-row:3/5;align-self:start}
+  #modelView:has(#modelLiveControls:not([hidden])) #modelCanvas{height:clamp(195px,49dvh,270px);min-height:195px}
+  #modelView:has(#modelLiveControls:not([hidden])) > .modelnav[aria-label="Kamera"]{grid-column:1;grid-row:4;align-self:start}
+  #modelView:has(#modelLiveControls:not([hidden])) .modelhead{padding-block:3px}
+}
+
 /* Gliederung der Bedienung: Zeit & Ort, Ansicht je Szene, Entdecken, Einstellungen & Hilfe.
    Kopfzeile: Uhrzeit und Ort sind getrennte Knöpfe in einer gemeinsamen Pille, das Zahnrad steht rechts. */
 .top>.status{pointer-events:auto}
@@ -447,7 +575,7 @@ body.ui-panel-open .zoomctl{visibility:hidden}
 /* Fenster, die zum Zahnrad gehören, öffnen sich oben rechts unter dem Knopf. */
 .panel.ui-anchor-top{left:auto;right:max(12px,env(safe-area-inset-right));top:var(--ui-top);bottom:auto;transform:none;width:min(440px,calc(100% - 24px));max-height:calc(100vh - var(--ui-top) - var(--barH) - 16px);max-height:calc(100dvh - var(--ui-top) - var(--barH) - 16px)}
 
-/* Entdecken: zwei Gruppen mit gleich aufgebauten Einträgen */
+/* Entdecken: zwei Gruppen mit gleich aufgebauten Einträgen, darunter der Kontextwechsel */
 #p-menu .navHead{margin:2px 4px 6px;font:600 13px/1.3 Inter,system-ui,sans-serif;color:var(--mut)}
 #p-menu .navList+.navHead{margin-top:14px}
 .navList{display:flex;flex-direction:column;gap:2px}
@@ -458,14 +586,9 @@ body.ui-panel-open .zoomctl{visibility:hidden}
 .navList b{display:block;font-size:15px;font-weight:600}
 .navList small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35}
 .navList .navNext{margin-left:auto;width:14px;height:14px;color:#8da2c7}
+.navList.navContext{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.navList.navContext button>.ic:first-child{color:#8da2c7}
 
-/* Ansicht: Reiter für die Szene, deren Einstellungen gezeigt werden */
-.viewScope{display:flex;gap:4px;margin:-2px 0 8px;border-bottom:1px solid var(--line)}
-.viewScope button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 8px;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;background:transparent;color:#aebbd6;font-size:14.5px;font-weight:600;cursor:pointer}
-.viewScope button:hover{color:var(--ink)}
-.viewScope button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
-.viewScope button:focus-visible{outline:2px solid var(--qs);outline-offset:-2px;border-radius:8px}
-.viewScope .ic{width:18px;height:18px}
 .viewToggles1{grid-template-columns:1fr}
 
 /* Zeit & Ort: Abschnitte statt Unterseite */

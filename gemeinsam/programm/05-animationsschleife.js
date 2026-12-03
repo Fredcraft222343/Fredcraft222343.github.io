@@ -5,35 +5,51 @@ let last=performance.now(),tick=-1e9;
 let FDT=16.67;const ek=a=>REDUCED.matches?1:1-Math.pow(1-a,FDT/16.67);let last0=performance.now(),pfE=16,pfN=0,pfUp=0,pfS=0,pfR=0;
 function perfTune(dt){if(dt>250||document.hidden)return;pfE+=(dt-pfE)*.05;pfN++;if(pfN<45)return;const mx=Math.min(devicePixelRatio||1,2);
 if(pfE>22&&DPR>1){DPRC=Math.max(1,DPR-.25);size();pfN=0;pfUp=0;if(pfR)pfS++;pfR=0}else if(pfE<17.5&&DPR<mx&&pfS<2){if(++pfUp>600){DPRC=Math.min(mx,DPR+.25);size();pfN=0;pfUp=0;pfR=1}}else{pfUp=0;if(pfN>300)pfR=0}}
-function loop(now){advanceClock();const dtm=Math.min(100,Math.max(0,now-last));last=now;if(!$("lab").hidden){last0=now;labFrame(now,dtm);requestAnimationFrame(loop);return}if(BH3.full){last0=now;requestAnimationFrame(loop);return}SYSV.on=false;perfTune(now-last0);FDT=Math.min(100,Math.max(1,now-last0));last0=now;SUN.v=sunPos(st.simT);updateSkyBodies();
+function loop(now){advanceClock();const dtm=Math.min(100,Math.max(0,now-last));last=now;if(!$("lab").hidden){last0=now;labFrame(now,dtm);requestAnimationFrame(loop);return}if(BH3.full||!MODEL.hidden){last0=now;requestAnimationFrame(loop);return}SYSV.on=false;perfTune(now-last0);FDT=Math.min(100,Math.max(1,now-last0));last0=now;SUN.v=sunPos(st.simT);updateSkyBodies();
 if(st.goto&&!(st.sel&&st.track)){let d=((st.goto[0]-st.az+540)%360)-180;st.az=(st.az+d*ek(.1)+360)%360;st.alt+=(st.goto[1]-st.alt)*ek(.1);if(Math.abs(d)<.3&&Math.abs(st.goto[1]-st.alt)<.3)st.goto=null}
 if(st.sel&&st.track){setup();const[a,z]=altaz(st.sel.v);let d=((z-st.az+540)%360)-180;st.az=(st.az+d*ek(.12)+360)%360;st.alt+=(Math.max(-85,Math.min(89.5,a))-st.alt)*ek(.12)}
-st.fov+=(st.tfov-st.fov)*ek(.07);if(orbitTarget!==null){KT+=(orbitTarget-KT)*ek(.13);if(Math.abs(orbitTarget-KT)<.002){KT=orbitTarget;orbitTarget=null}}const solar=st.sel===SUN&&sysMode()&&st.fov<12;compactMix+=((solar&&orbitCompact&&!focus&&!orbitInner?1:0)-compactMix)*ek(.13);if(compactMix<.001)compactMix=0;if(compactMix>.999)compactMix=1;document.body.classList.toggle("solar",solar);$("orbitControls").hidden=!solar||!!focus;syncSolarUI(solar);
+st.fov+=(st.tfov-st.fov)*ek(.07);if(orbitTarget!==null){KT+=(orbitTarget-KT)*ek(.13);if(Math.abs(orbitTarget-KT)<.002){KT=orbitTarget;orbitTarget=null}}const solar=st.sel===SUN&&sysMode()&&st.fov<12;const earthFlight=solar&&focus?.flight?.earth?focus.flight:null;
+if(earthFlight)compactMix=REDUCED.matches?0:earthFlight.mix*(1-sceneEase((earthFlight.age-450)/670));
+else compactMix+=((solar&&orbitCompact&&!focus&&!orbitInner?1:0)-compactMix)*ek(.13);if(compactMix<.001)compactMix=0;if(compactMix>.999)compactMix=1;document.body.classList.toggle("solar",solar);$("orbitControls").hidden=!solar||!!focus;syncSolarUI(solar);
 if(!REDUCED.matches&&!ptr.size&&Math.abs(vel[0])+Math.abs(vel[1])>.01){pan(vel[0]*dtm,vel[1]*dtm);const fr=Math.exp(-dtm/135);vel=[vel[0]*fr,vel[1]*fr]}
-if(!cvEl.hidden)drawCon(dtm);else if(!galEl.hidden)drawGal(dtm);else if(!szEl.hidden){if(szMode=="cmp")drawCmp();else drawSize(now/1000)}else if(mapEl.hidden){frame();const fallback=$("skyFallback");if(!fallback.hidden)fallback.hidden=true;const da=Math.max(diveStep(now),ascStep(now));if(da>0&&!REDUCED.matches){const g=cx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,`rgba(34,67,112,${da*.72})`);g.addColorStop(1,`rgba(4,9,24,${da*.92})`);cx.fillStyle=g;cx.fillRect(0,0,W,H)}}else drawMap(dtm);
-if(now-tick>500){tick=now;const d=new Date(st.simT);const today=new Date().toDateString()==d.toDateString();clock.innerHTML=esc((today?"":d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})+" ")+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}))+(st.live?'<span class="live" title="Live"></span>':st.speed===0?" · Pause":" · ×"+esc(nf(st.speed)));
-locl.textContent=locName;syncSolarTime(d);$("viewStatus").textContent=sysMode()?(st.sel.t==="bh"?"Systemansicht · Schwarzes Loch vergrößert":"Systemansicht · Maßstab der Bahnen"):"Azimut "+nf(st.az)+"° · Höhe "+nf(st.alt)+"° · "+nf(st.fov)+"° Blickfeld · "+(st.real?"Beobachtung":"Atlas");if(!$("p-time").hidden)setTT(st.simT-Date.now());setup();nowLine()}
+if(!cvEl.hidden)drawCon(dtm);else if(!galEl.hidden)drawGal(dtm);else if(!szEl.hidden){if(szMode=="cmp")drawCmp();else drawSize(now/1000)}else if(mapEl.hidden){frame();const fallback=$("skyFallback");if(!fallback.hidden)fallback.hidden=true;sceneFlight(FDT);}else drawMap(dtm);
+if(now-tick>500){tick=now;const d=new Date(st.simT);const today=new Date().toDateString()==d.toDateString();clock.innerHTML=esc((today?"":d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})+" ")+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}))+(st.live?'<span class="live" title="Live"></span>':st.speed===0?" · Pause":" · "+esc((st.speed<0?"−":"")+(SPEED_LABELS.get(Math.abs(st.speed))||"")));
+locl.textContent=locName;syncSolarTime(d);$("viewStatus").textContent=sysMode()?(st.sel.t==="bh"?"Systemansicht · Schwarzes Loch vergrößert":orbitInspection&&!focus?"Bahnneigungen · Seitenansicht der Ekliptik":"Systemansicht · Maßstab der Bahnen"):"Azimut "+nf(st.az)+"° · Höhe "+nf(st.alt)+"° · "+nf(st.fov)+"° Blickfeld · "+(st.real?"Beobachtung":"Atlas");if(!$("p-time").hidden)setTT(st.simT-Date.now());setup();nowLine()}
 requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 SUN.v=sunPos(st.simT);st.az=180;st.alt=35;setup();
-// Der Maßstab ist eine Einstellung unter Ansicht → Sonnensystem und bleibt beim Wiederkommen erhalten;
+// „Kompakte Abstände“ ist eine Einstellung unter Ansicht → Sonnensystem und bleibt beim Wiederkommen erhalten;
 // „Innere Planeten“ ist eine Kamera-Voreinstellung und wird wie bisher bei jeder Auswahl zurückgesetzt.
-function openSolar(){select(SUN);info.hidden=true;st.fov=st.tfov=2.2;orbitInner=false;compactMix=orbitCompact?1:0;sysZ=sysZt=1;sysOff=sysOffT=[0,0];orbitTarget=null;syncOrbit()}
+function openSolar(flyIn=false){
+ select(SUN);info.hidden=true;st.fov=st.tfov=2.2;orbitInner=false;compactMix=orbitCompact?1:0;
+ solarArrival=flyIn&&!REDUCED.matches?{age:0,duration:1540,from:.30}:null;
+ sysZ=solarArrival?.from??1;sysZt=1;sysOff=sysOffT=[0,0];orbitTarget=null;syncOrbit();
+}
 function orbitPressed(el,on){if(!el)return;el.classList.toggle("on",on);el.setAttribute("aria-pressed",String(on))}
+// Die Schalter stehen in Ansicht → Sonnensystem, „Innere Planeten“ in der Kamera-Leiste; alle zeigen ihren Zustand.
 function syncOrbit(){
- const compact=orbitCompact&&!orbitInner,inner=$("orbitInner");
- orbitPressed($("orbitRotate"),orbitDrag);orbitPressed($("orbitTilt"),orbitEx!==1);orbitPressed(inner,orbitInner);
+ const inner=$("orbitInner");
+ orbitPressed($("orbitRotate"),orbitDrag);orbitPressed($("orbitTilt"),!!orbitInspection);orbitPressed($("orbitScale"),orbitCompact&&!orbitInner);orbitPressed(inner,orbitInner);
  inner.querySelector("span").textContent=orbitInner?"Alle Planeten":"Innere Planeten";
  inner.title=orbitInner?"Wieder alle Planeten zeigen":"Merkur bis Mars maßstäblich heranholen";
- for(const b of document.querySelectorAll("[data-orbit-scale]"))orbitPressed(b,(b.dataset.orbitScale==="compact")===compact);
- $("orbitScaleHelp").textContent=orbitInner?"„Innere Planeten“ ist aktiv: Abstände maßstäblich. Eine Auswahl hier zeigt wieder alle Planeten."
-  :compact?"Abstände gestaucht, damit alle Planeten ins Bild passen.":"Abstände im echten Verhältnis – die äußeren Planeten liegen weit draußen.";
+ $("orbitHint").textContent=(orbitDrag?"Ziehen: 3D drehen":"Ziehen: verschieben")+" · "+(orbitInspection?"Seitenansicht: Ekliptik und reale Neigungen":"Reale Bahnneigungen")+" · Zwei Finger: Zoom · Körper vergrößert";
 }
-$("orbitRotate").onclick=()=>{orbitDrag=!orbitDrag;syncOrbit()};$("orbitTilt").onclick=()=>{orbitEx=orbitEx===1?6:1;if(orbitEx===6)orbitTarget=.24;syncOrbit()};$("orbitTop").onclick=()=>{orbitTarget=KT>.9?.32:1};$("orbitInner").onclick=()=>{orbitInner=!orbitInner;sysZt=orbitInner?18:1;sysOffT=[0,0];syncOrbit()};
-for(const b of document.querySelectorAll("[data-orbit-scale]"))b.onclick=()=>{if(orbitInner){orbitInner=false;sysZt=1;sysOffT=[0,0]}orbitCompact=b.dataset.orbitScale==="compact";syncOrbit()};
-$("orbitData").onclick=()=>{if(info.hidden){showInfo(SUN);info.classList.remove("min")}else info.hidden=true};openSolar();
+$("orbitRotate").onclick=()=>{orbitDrag=!orbitDrag;syncOrbit()};$("orbitTilt").onclick=()=>{
+ if(orbitInspection){leaveOrbitInspection(true);return}
+ camClear(false);
+ orbitInspection={pitch:orbitTarget??KT,roll:ROT};
+ ROT=0;orbitTarget=0;
+ syncOrbit();
+};
+function leaveOrbitInspection(restore){
+ if(!orbitInspection)return;
+ const before=orbitInspection;orbitInspection=null;
+ if(restore){ROT=before.roll;orbitTarget=before.pitch}
+ syncOrbit();
+}
+$("orbitTop").onclick=()=>{leaveOrbitInspection(false);orbitTarget=KT>.9?.32:1};$("orbitInner").onclick=()=>{solarArrival=null;orbitInner=!orbitInner;sysZt=orbitInner?18:1;sysOffT=[0,0];syncOrbit()};$("orbitScale").onclick=()=>{if(orbitInner){orbitInner=false;sysZt=1;orbitCompact=true}else orbitCompact=!orbitCompact;solarArrival=null;syncOrbit()};$("orbitData").onclick=()=>{if(info.hidden){showInfo(SUN);info.classList.remove("min")}else info.hidden=true};openSolar(true);
 
-const uiRail=$("sysbar"),uiRow=$("sysRow"),uiZoom=$("zoomCtl"),uiSolarSteps=[-86400,-3600,-60,-1,0,1,60,3600,86400,2592000];
+const uiRail=$("sysbar"),uiRow=$("sysRow"),uiZoom=$("zoomCtl"),uiSolarSteps=SIM_STEPS;
 const uiDateFormat=new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeStyle:"short"});
 let uiSolarMode=null,uiFocusIndex=null,uiInfoOpen=null,uiRailHeight=-1,uiTopView=null,uiInner=null;
 const uiPlanets=[{i:-1,name:"Sonne",color:"#ffd98a"},...SYS.Sonne.b.map((b,i)=>({i,b,name:b[0],color:b[7]})).filter(x=>x.b[6]==="p"||x.b[6]==="d"||x.name==="Mond")];
@@ -72,7 +88,7 @@ function syncSolarUI(solar){
 function syncSolarTime(d){
  if(uiRail.hidden)return;
  $("tDate").textContent=uiDateFormat.format(d);
- $("tSpeed").textContent=st.live?"Live":st.speed===0?"Pausiert":(st.speed<0?"Rückwärts · ":"")+"×"+nf(Math.abs(st.speed));
+ $("tSpeed").textContent=st.live?"Live":formatSimSpeed(st.speed);
  $("tNow").hidden=st.live;
  const playLabel=st.live||st.speed===0?"Planeten bewegen":"Zeitraffer pausieren";
  $("tPlay").setAttribute("aria-label",playLabel);$("tPlay").title=playLabel+" (Leertaste)";

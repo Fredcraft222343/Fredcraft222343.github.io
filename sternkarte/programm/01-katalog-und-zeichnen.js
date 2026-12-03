@@ -43,7 +43,8 @@ function pj(p){if(p[2]<-.75)return null;const k=2/(1+p[2]);return[CX+p[0]*k*SC,C
 const altaz=v=>{const e=ap(A,v);return[Math.asin(Math.max(-1,Math.min(1,e[2])))/D,(Math.atan2(e[0],e[1])/D+360)%360]};
 
 /* ---------- Hervorheben ---------- */
-const HL={bright:["Hellste Sterne",o=>o.t=="star"&&o.mag<1.5],near:["Nahe Sterne (< 50 Lj)",o=>o.t=="sun"||(o.t=="star"&&o.dist>0&&o.dist<50)],giant:["Riesensterne (> 100 × Sonne)",o=>o.t=="star"&&o.rad>=100],sys:["Mit Planeten",o=>!!(SYS[o.name]&&SYS[o.name].b.length)],bh:["Schwarze Löcher",o=>o.t=="bh"],qso:["Quasare",o=>o.t=="qso"],con:["Sternbild",o=>!!o.con&&o.con.startsWith(st.hlCon)]};
+const hasConfirmedPlanet=o=>SYS[o.name]?.b.some(b=>b[6]==="p")??false;
+const HL={bright:["Hellste Sterne",o=>o.t=="star"&&o.mag<1.5],near:["Nahe Sterne (< 50 Lj)",o=>o.t=="sun"||(o.t=="star"&&o.dist>0&&o.dist<50)],giant:["Riesensterne (> 100 × Sonne)",o=>o.t=="star"&&o.rad>=100],sys:["Mit Planeten",hasConfirmedPlanet],bh:["Schwarze Löcher",o=>o.t=="bh"],qso:["Quasare",o=>o.t=="qso"],con:["Sternbild",o=>!!o.con&&o.con.startsWith(st.hlCon)]};
 st.hl=null;st.hlCon="";
 const hlM=o=>!st.hl||HL[st.hl][1](o);
 
@@ -62,7 +63,11 @@ fillConNames()}
 function fillConNames(){if(!CONSD)return;for(const o of OBJ)if(o.conId&&!o.con)o.con=conName(o.conId)}
 let CONSD=null;
 const conEndpointCache=new WeakMap(),conSegmentCache=new WeakMap();
-function conCatalogStar(v){
+function conCatalogStar(v,id){
+ if(id==="Equ"&&v.every((x,i)=>Math.abs(x-vec(21.2413,10.007)[i])<1e-10)){
+   const delta=BG.find(b=>b[8]===21.2413&&b[9]===10.007&&b[3]===4.47&&b[7]===60);
+   if(delta)return delta;
+ }
  if(!BG.length||BG[0][7]==null)return null;
  if(conEndpointCache.has(v))return conEndpointCache.get(v);
  // Match on the sky first, independently of whether that catalogue star has a distance.
@@ -81,7 +86,7 @@ function conSegments(c){
  if(conSegmentCache.has(c))return conSegmentCache.get(c);
  const rows=[];
  for(const g of c.lv)for(let i=1;i<g.length;i++){
-   const a=conCatalogStar(g[i-1]),b=conCatalogStar(g[i]);
+   const a=conCatalogStar(g[i-1],c.id),b=conCatalogStar(g[i],c.id);
    if(a&&a===b)continue;rows.push({u:g[i-1],v:g[i],a,b,d:conPairDistance(a,b)});
  }
  conSegmentCache.set(c,rows);return rows;
@@ -106,7 +111,7 @@ function conDrawDistances(ctx,segments,w,h,placed=[],limit=60,pad=8,cover=0){
  ctx.restore();return count;
 }
 Promise.resolve(INLINE.cons).then(d=>{d.c.forEach(c=>{c.lv=c.l.map(g=>g.map(p=>vec(p[0],p[1])));c.pv=vec(c.p[0],c.p[1])});d.bv=d.b.map(g=>g.map(p=>vec(p[0],p[1])));CONSD=d;fillConNames();if(typeof fillCons=="function")fillCons()}).catch(()=>{});
-function polyl(seg){let prev=null;for(const v of seg){const p=pj(ap(M,v));if(!p||p[2]<-.3){prev=null;continue}if(prev&&Math.hypot(p[0]-prev[0],p[1]-prev[1])<W*1.5)cx.lineTo(p[0],p[1]);else cx.moveTo(p[0],p[1]);prev=p}}
+function polyl(seg){let prev=null;for(const v of seg){const p=pj(ap(M,v));if(!p||p[2]<-.3){prev=null;continue}if(prev)cx.lineTo(p[0],p[1]);else cx.moveTo(p[0],p[1]);prev=p}}
 const artImages=new Map();let artCurrent=null,artOn=false;
 function artSync(){
  artOn=Boolean(st.lay.art);
@@ -121,18 +126,61 @@ function artImage(id){
  if(!artImages.has(id)){const im=new Image();im.src=artPath(id);artImages.set(id,im)}
  return artImages.get(id);
 }
+const conArtGeometry=new WeakMap();
+function artGeometry(c){
+ if(conArtGeometry.has(c))return conArtGeometry.get(c);
+ const ra=c.p[0]*15*D,dec=c.p[1]*D;
+ const north=[-Math.sin(dec)*Math.cos(ra),-Math.sin(dec)*Math.sin(ra),Math.cos(dec)];
+ const right=[Math.sin(ra),-Math.cos(ra),0];
+ const dot=(v,w)=>v[0]*w[0]+v[1]*w[1]+v[2]*w[2];
+ let x1=Infinity,x2=-Infinity,y1=Infinity,y2=-Infinity;
+ for(const g of c.lv)for(const v of g){
+   const f=2/Math.max(.7,1+dot(v,c.pv)),x=dot(v,right)*f,y=dot(v,north)*f;
+   x1=Math.min(x1,x);x2=Math.max(x2,x);y1=Math.min(y1,y);y2=Math.max(y2,y);
+ }
+ const w=x2-x1,h=y2-y1;
+ const geo={north,dx:(x1+x2)/2,dy:(y1+y2)/2,diam:Math.max(w,h)*.82+Math.min(w,h)*.33};
+ conArtGeometry.set(c,geo);return geo;
+}
+function artProjection(c,v){
+ const geo=artGeometry(c),n=ap(M,geo.north),z=1+v[2];
+ const x=n[0]*z-v[0]*n[2],y=v[1]*n[2]-n[1]*z;
+ const len=Math.hypot(x,y),scale=2*SC/z,nx=x/len,ny=y/len;
+ return {nx,ny,size:geo.diam*scale,dx:(-ny*geo.dx+nx*geo.dy)*scale,dy:(nx*geo.dx+ny*geo.dy)*scale};
+}
+function artLayout(candidates,fov,w,h,highlighted){
+ const compact=Math.min(w,h)<600,wide=fov>100,limit=highlighted?1:wide?(compact?3:6):(compact?5:9);
+ const result=[];
+ candidates.sort((a,b)=>a.priority-b.priority);
+ for(const x of candidates){
+   if(result.length>=limit)break;
+   const nearEdge=x.x<0||x.x>w||x.y<0||x.y>h;
+   if(!highlighted&&nearEdge&&wide)continue;
+   if(!highlighted&&result.some(y=>Math.hypot(x.x-y.x,x.y-y.y)<.41*(x.size+y.size)))continue;
+   result.push(x);
+ }
+ return result;
+}
 function drawConArt(){
  if(!artOn)return;
- const hc=st.hl==="con",drawn=new Set();
+ const hc=st.hl==="con",drawn=new Set(),candidates=[];
  for(const c of CONSD.c){
   if(drawn.has(c.id)||!SKY_ART_IDS.has(c.id)||hc&&c.n!==st.hlCon||st.real&&altaz(c.pv)[0]<0)continue;
-  const p=pj(ap(M,c.pv));if(!p||p[2]<.13||p[0]<-70||p[0]>W+70||p[1]<-70||p[1]>H+70)continue;
-  let span=0;
-  for(const g of c.lv)for(const v of g){const q=pj(ap(M,v));if(q&&q[2]>.1)span=Math.max(span,Math.hypot(q[0]-p[0],q[1]-p[1]))}
-  const size=Math.max(26,Math.min(W*.75,H*.68,Math.max(span*1.72,st.fov<65?58:36)));
-  const im=artImage(c.id);if(!im.complete||!im.naturalWidth)continue;
-  cx.save();cx.globalAlpha=hc?.51:.40;cx.drawImage(im,p[0]-size/2,p[1]-size/2,size,size);cx.restore();
   drawn.add(c.id);
+  const v=ap(M,c.pv),p=pj(v);if(!p||p[2]<.13)continue;
+  const {nx,ny,size,dx,dy}=artProjection(c,v),x=p[0]+dx,y=p[1]+dy;
+  if(![x,y,nx,ny,size].every(Number.isFinite)||size<=0)continue;
+  const pad=size*Math.SQRT1_2;
+  if(x<-pad||x>W+pad||y<-pad||y>H+pad)continue;
+  const im=artImage(c.id);if(!im.complete||!im.naturalWidth)continue;
+  candidates.push({nx,ny,size,x,y,im,priority:Math.hypot((p[0]-W*.5)/W,(p[1]-H*.5)/H)+(c.r-1)*.012});
+ }
+ for(const {nx,ny,size,x,y,im} of artLayout(candidates,st.fov,W,H,hc)){
+  const attenuation=hc?1:Math.max(.24,Math.min(1,Math.min(W,H)*1.6/size));
+  cx.save();cx.globalAlpha=(hc?.53:st.fov>100?.20:.30)*attenuation;
+  cx.imageSmoothingEnabled=true;
+  cx.transform(-ny,nx,-nx,-ny,x,y);
+  cx.drawImage(im,-size/2,-size/2,size,size);cx.restore();
  }
 }
 function drawCons(){const hc=st.hl=="con";drawConArt();
@@ -195,19 +243,19 @@ if(st.lay.mw&&(!st.real||day<.2&&st.pollution<2)&&!(st.sel&&SYS[st.sel.name]&&st
 const tw=performance.now()/1000,sysFull=st.sel&&SYS[st.sel.name]&&st.fov<=3.05;
 if(!sysFull&&st.lay.star){let lc=null;const ga=cx.globalAlpha;for(const b of BG){if(b[3]>limit)continue;const p=pj(ap(M,b));if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;const c=b[5]||"225,232,255";if(c!==lc){cx.fillStyle="rgb("+c+")";lc=c}cx.globalAlpha=ga*Math.min(1,Math.max(.14,(7-b[3])/4.5))*(REDUCED.matches?1:.94+.06*Math.sin(tw*(.9+b[4]*1.8)+b[4]*40))*(st.hl?.3:1);const s=Math.max(.7,(6.9-b[3])*.42)*zoomK;if(s>2.2){cx.beginPath();cx.arc(p[0],p[1],s/2,0,7);cx.fill()}else cx.fillRect(p[0]-s/2,p[1]-s/2,s,s)}cx.globalAlpha=ga}
 if(!sysFull&&(st.lay.grid||st.lay.hgrid))drawGrid();if(!sysFull&&CONSD)drawCons();
-const holeMarks=[];
+const holeMarks=[],quasarMarks=[];
 for(const o of (sysFull?[]:OBJ)){
  if(st.real&&((o.t==="bh"||o.t==="qso")||o.t==="star"&&o.mag>limit||altaz(o.v)[0]<0)&&o!==st.sel)continue;if((o.t=="star"&&!st.lay.star)||(o.t=="bh"&&!st.lay.bh)||(o.t=="qso"&&!st.lay.qso))continue;
-const p=pj(ap(M,o.v));if(!p||p[0]<-40||p[0]>W+40||p[1]<-40||p[1]>H+40)continue;o.p=p;hits.push(o);const c=col(o);o.dim=!!st.hl&&!hlM(o);if(o===st.sel&&st.fov<12)continue;if(o.t==="bh"){holeMarks.push(o);continue}
+const p=pj(ap(M,o.v));if(!p||p[0]<-40||p[0]>W+40||p[1]<-40||p[1]>H+40)continue;o.p=p;hits.push(o);const c=col(o);o.dim=!!st.hl&&!hlM(o);if(o===st.sel&&st.fov<12)continue;if(o.t==="bh"){holeMarks.push(o);continue}if(o.t==="qso"){quasarMarks.push(o);continue}
 if(o.dim){cx.fillStyle="rgba(120,128,145,.4)";cx.beginPath();cx.arc(p[0],p[1],o.t=="star"?Math.max(.7,(6.8-Math.min(o.mag,6.5))*.35)*zoomK:2.5,0,7);cx.fill();continue}
 if(st.hl&&o!=st.sel){cx.strokeStyle="rgba(95,224,255,.55)";cx.lineWidth=1.2;cx.beginPath();cx.arc(p[0],p[1],(o.t=="star"?Math.max(.9,(6.8-Math.min(o.mag,6.5))*.62)*zoomK:6)+8,0,7);cx.stroke()}
 if(o.t=="star"||o.t=="sun"){const r=o.t=="sun"?9*zoomK:Math.max(.9,(6.8-Math.min(o.mag,6.5))*.62)*zoomK;
 if(SYS[o.name]&&o.t=="star"&&o!=st.sel&&(o.mag<5||st.fov<40)){cx.strokeStyle="rgba(255,217,138,.5)";cx.setLineDash([2,3]);cx.lineWidth=1;cx.beginPath();cx.arc(p[0],p[1],r+5,0,7);cx.stroke();cx.setLineDash([])}
 if(o.mag<2.2||o.t=="sun"){const gl=cx.createRadialGradient(p[0],p[1],0,p[0],p[1],r*4);gl.addColorStop(0,rgba(c,.5));gl.addColorStop(1,rgba(c,0));cx.fillStyle=gl;cx.beginPath();cx.arc(p[0],p[1],r*4,0,7);cx.fill()}
 cx.fillStyle=c;cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill()}
-else{const s=5+(REDUCED.matches?0:1.0*Math.sin(tw*2+o.ra));cx.strokeStyle=c;cx.lineWidth=1.4;cx.beginPath();cx.moveTo(p[0]-s-3,p[1]);cx.lineTo(p[0]+s+3,p[1]);cx.moveTo(p[0],p[1]-s-3);cx.lineTo(p[0],p[1]+s+3);cx.stroke();cx.fillStyle="#fff";cx.beginPath();cx.arc(p[0],p[1],2.2,0,7);cx.fill()}}
+}
 if(st.sel){const q=ap(M,st.sel.v);st.sel.q=q;st.sel.p=pj(q)}
-if(!sysFull){drawSkyBodies(day);drawGround();holeMarks.forEach(drawBlackHoleMarker)}
+if(!sysFull){drawSkyBodies(day);drawGround();holeMarks.forEach(drawBlackHoleMarker);for(const o of quasarMarks){const under=st.lay.ground&&altaz(o.v)[0]<0,r=o===st.sel?7:5;drawQuasarMarker(cx,o.p[0],o.p[1],r,o.dim?"rgba(120,128,145,.65)":col(o),under)}}
 const cl=Math.max(0,Math.min(1,(12-st.fov)/9));if(st.sel&&cl>0&&(SYS[st.sel.name]||st.sel.p)){if(SYS[st.sel.name])drawSys(st.sel,st.track?[CX,CY]:(st.sel.p||[CX,CY]),cl,tw);else if(st.sel.t!=="skybody"){
   const s=cl*Math.min(W,H)*.24*Math.min(3,sysZ);
   closeup(st.sel,st.sel.p,st.sel.t==="bh"?Math.max(s,bhOverviewRadius(W,H)/.42):s,tw);
@@ -233,14 +281,26 @@ cx.restore();
 cx.font="600 14px Sora,sans-serif";cx.textAlign="center";cx.textBaseline="top";
 ["N","NO","O","SO","S","SW","W","NW"].forEach((n,i)=>{const p=h(i*45);if(p&&p[2]>.05&&p[0]>0&&p[0]<W){cx.fillStyle=i%2?"rgba(170,185,220,.7)":"#ffd98a";cx.fillText(n,p[0],Math.min(H-110,p[1]+6))}});
 cx.textAlign="left"}
-function closeup(o,p,s,t,pitch=.29,roll=-.20){const[x,y]=p;cx.save();cx.translate(x,y);
+function stellarUploadedDesign(o){
+ const spectrum=String(o.sp||"").replace(/\s+/g,"").toUpperCase();
+ if(/^D[ABCOQXZ]/.test(spectrum))return "Weißer Zwerg";
+ const match=/^([OBAFGKM])[0-9.]*(III|II|IV|I[AB]?|V)/.exec(spectrum);
+ if(!match)return null;
+ const [,letter,kind]=match;
+ if(letter==="M"&&kind==="V")return "Roter Zwerg";
+ if(letter==="K"&&kind==="V")return "Orangener Zwerg";
+ if((letter==="M"||letter==="K")&&/^I[AB]?$/.test(kind))return "Roter Überriese";
+ if((letter==="O"||letter==="B")&&/^I(?:I{0,2}|[AB])$/.test(kind))return "Blauer Riese";
+ return null;
+}
+function closeup(o,p,s,t,pitch=.29,roll=-.20){const[x,y]=p;
+ if(o.t==="qso"){cx.save();cx.translate(x,y);drawQuasarVisual(cx,o,s*.78,pitch,roll,REDUCED.matches?0:t);cx.restore();return}
+ if(o.t==="star"&&s>=13&&drawHighDetailStar(cx,o,x,y,s,t,roll,pitch))return;
+ cx.save();cx.translate(x,y);
 if(o.t=="star"||o.t=="sun"){const c=col(o);const gl=cx.createRadialGradient(0,0,s*.6,0,0,s*1.9);gl.addColorStop(0,rgba(c,.55));gl.addColorStop(1,rgba(c,0));cx.fillStyle=gl;cx.beginPath();cx.arc(0,0,s*1.9,0,7);cx.fill();
 const g=cx.createRadialGradient(-s*.25,-s*.25,s*.05,0,0,s);g.addColorStop(0,"#fff");g.addColorStop(.55,c);g.addColorStop(1,rgba(c,.75));cx.fillStyle=g;cx.beginPath();cx.arc(0,0,s,0,7);cx.fill();
 cx.globalCompositeOperation="multiply";const ld=cx.createRadialGradient(0,0,s*.5,0,0,s);ld.addColorStop(0,"rgba(255,255,255,1)");ld.addColorStop(1,"rgba(120,60,30,1)");cx.fillStyle=ld;cx.beginPath();cx.arc(0,0,s,0,7);cx.fill();cx.globalCompositeOperation="source-over";
 let sd=11;for(let i=0;i<70;i++){sd=(sd*9301+49297)%233280;const a=sd/233280*7;sd=(sd*9301+49297)%233280;const r=Math.sqrt(sd/233280)*s*.9;cx.fillStyle=`rgba(255,255,255,${.06+.05*Math.sin(t*2+i)})`;cx.beginPath();cx.arc(Math.cos(a+t*.05)*r,Math.sin(a+t*.05)*r,s*.06,0,7);cx.fill()}}
 else if(o.t=="bh"){drawBHVisual(cx,o,s*.42,pitch,roll,REDUCED.matches?0:t)}
-else{const pu=1+.06*Math.sin(t*2.5);cx.rotate(-.5);const hg=cx.createRadialGradient(0,0,0,0,0,s*1.3);hg.addColorStop(0,"rgba(150,170,230,.45)");hg.addColorStop(1,"rgba(150,170,230,0)");cx.fillStyle=hg;cx.beginPath();cx.ellipse(0,0,s*1.4,s*.7,0,0,7);cx.fill();
-for(const dir of[1,-1]){const jg=cx.createLinearGradient(0,0,0,dir*s*2.2);jg.addColorStop(0,"rgba(160,240,255,.95)");jg.addColorStop(1,"rgba(95,224,255,0)");cx.fillStyle=jg;cx.beginPath();cx.moveTo(-s*.07,0);cx.lineTo(0,dir*s*2.3);cx.lineTo(s*.07,0);cx.fill()}
-const cg=cx.createRadialGradient(0,0,0,0,0,s*.6*pu);cg.addColorStop(0,"#fff");cg.addColorStop(.25,"rgba(200,245,255,.95)");cg.addColorStop(1,"rgba(95,224,255,0)");cx.fillStyle=cg;cx.beginPath();cx.arc(0,0,s*.6*pu,0,7);cx.fill()}
 cx.restore()}
 

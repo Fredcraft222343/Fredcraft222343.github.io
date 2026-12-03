@@ -30,7 +30,8 @@ const earth=()=>{const eg=mx.createRadialGradient(c[0]-2,c[1]-2,1,c[0],c[1],8);e
 let drawn=false;
 for(const{o,p}of objs){if(!drawn&&p[2]>=0){earth();drawn=true}const cc=col(o),vis=altaz(o.v)[0]>=0,k=.6+.4*Math.max(0,Math.min(1,(p[2]/R+1)/2)),s=(o.t=="qso"?(o.mass?3+Math.log10(o.mass)-8:3):2.5)*(.8+.4*k);
 mx.globalAlpha=k;mx.strokeStyle=rgba(cc,.2);mx.beginPath();mx.moveTo(c[0],c[1]);mx.lineTo(p[0],p[1]);mx.stroke();
-mx.beginPath();mx.arc(p[0],p[1],Math.max(2.5,s),0,7);if(vis){mx.fillStyle=cc;mx.fill()}else{mx.strokeStyle=cc;mx.lineWidth=1.5;mx.stroke();mx.lineWidth=1}
+if(o.t==="qso")drawQuasarMarker(mx,p[0],p[1],Math.max(3.2,s+1.15),cc,!vis);
+else{mx.beginPath();mx.arc(p[0],p[1],Math.max(2.5,s),0,7);if(vis){mx.fillStyle=cc;mx.fill()}else{mx.strokeStyle=cc;mx.lineWidth=1.5;mx.stroke();mx.lineWidth=1}}
 lab(o.name,p[0],p[1],o.t=="qso"?"#bff3ff":"#ffc7a6",(o.t=="qso"?60:20)+k*10,1);OBS.push([p[0]-5,p[1]-5,p[0]+5,p[1]+5]);mx.globalAlpha=1;mhits.push([p[0],p[1],o])}
 if(!drawn)earth();
 const ml=pl(R*.55,la);lab("dein Meridian",ml[0]+6,ml[1],"#ffd98a",55);
@@ -57,8 +58,8 @@ function renderMlist(){setup();for(const [kind,id] of [["qso","mlist"],["bh","mb
 d.className="dot";d.style.background=vis?col(o):"transparent";d.style.border="1.5px solid "+col(o);n.append(d,o.name);m.textContent=kind==="qso"?`z ${nf(o.z,2)} · ${fly(o.dist)}`:`${fly(o.dist)} · ${vis?"über":"unter"} dem Horizont`;b.append(n,m);b.onclick=()=>{closeMap();select(o)};return b}))}}
 function openMap(){closePanels();mapEl.hidden=false;mv.auto=!REDUCED.matches;drawMap(0);renderMlist()}
 function closeMap(){mapEl.hidden=true}
-document.getElementById("openMap").onclick=openMap;document.getElementById("home").onclick=()=>{closeMap();closeSize();closeGal();closeCon();closePanels();vel=[0,0];openSolar()};document.getElementById("closeMap").onclick=closeMap;
-function returnSky(){closeMap();closeSize();closeGal();closeCon();closePanels();diveSt=ascSt=null;deselect();st.az=180;st.alt=35;st.tfov=95;camClear();}
+document.getElementById("openMap").onclick=openMap;document.getElementById("home").onclick=()=>{closeMap();closeSize();closeGal();closeCon();closePanels();vel=[0,0];if(diveSt||ascSt)return;if(st.sel===SUN&&st.fov<12)openSolar();else ascend()};document.getElementById("closeMap").onclick=closeMap;
+function returnSky(){closeMap();closeSize();closeGal();closeCon();closePanels();if(diveSt||ascSt)return;if(st.sel)sceneBegin("sky",()=>sceneSky(false));else{sceneSky(false);camClear()}}
 $("skyBack").onclick=returnSky;
 addEventListener("keydown",e=>{if(e.key=="Escape"&&!BH3.full){if(!$("lab").hidden){closeLab();return}if(!tourEl.hidden)endTour();else if(!cvEl.hidden)closeCon();else if(!galEl.hidden)closeGal();else if(!szEl.hidden)closeSize();else if(!mapEl.hidden)closeMap();else if(focus)unfocus(true);else if(st.sel)deselect();else closePanels()}});
 

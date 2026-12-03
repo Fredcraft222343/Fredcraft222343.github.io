@@ -1,10 +1,15 @@
 const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 function cvFacts(parts,nodes){const c=parts[0],ra=c.p[0],dec=c.p[1],mi=Math.round(((ra+2)/2)%12),mo=MON[(8+mi)%12],alt=90-Math.abs(st.lat-dec),circ=st.lat>=0?dec>90-st.lat:dec<-90-st.lat;
 const vis=alt<=0?`von ${locName} aus nie zu sehen`:circ?`von ${locName} aus das ganze Jahr (geht nie unter)`:`von ${locName} aus bis ${nf(alt)}° hoch`;
-const br=nodes.filter(n=>n.name).sort((a,b)=>a.mag-b.mag)[0];const lys=nodes.map(n=>n.ly).filter(x=>x>0);
-const rows=[["Lateinisch",c.la],["Abkürzung",c.id],["Hellster Stern",br?`${br.name} (${nf(br.mag,1)} mag)`:"–"],["Am besten zu sehen",`${mo}, abends`],["Sichtbarkeit",vis],["Entfernungen",`${fly(Math.min(...lys))} bis ${fly(Math.max(...lys))}`]];
-const f=CFACT[c.id];
-document.getElementById("cvF").innerHTML=`<h3>Daten & Fakten</h3><dl>${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>${f?`<ul>${f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="nt" style="margin:0">Die Sterne eines Sternbilds wirken nah beieinander, sind aber oft Hunderte Lichtjahre voneinander entfernt – dreh die Ansicht und sieh selbst.</p>`}`}
+const br=CON_BRIGHTEST[c.id],lys=nodes.map(n=>n.ly).filter(x=>x>0),meta=CON_NOTES_META[c.id];
+const figureNodes=new Set(parts.flatMap(p=>p.l.flatMap(line=>line.map(point=>point.join(","))))).size;
+const rows=[["Lateinisch",c.la],["Abkürzung",c.id],["Hellster Stern im Katalog",br?`${br[0]} (${nf(br[1],2)} mag)`:"–"]];
+if(alt>0)rows.push(["Günstiger Abendmonat",mo+" (ungefähr)"]);
+rows.push(["Sichtbarkeit der Sternbildmitte",vis],["Sterne im hier gezeichneten Linienbild",String(figureNodes)],["Entfernungen der 3D-Auswahl",`${fly(Math.min(...lys))} bis ${fly(Math.max(...lys))}`]);
+if(meta)rows.push(["Flächenrang",`${meta[0]} von 88 (1 = größtes)`],["Historisch belegt","Teil der 48 Sternbilder bei Ptolemäus"],["Nachbarn mit gemeinsamer Grenze",`${meta[1].length}: ${meta[1].map(conName).join(", ")}`]);
+const f=[...(CFACT[c.id]||[]),...(CON_NOTES_EXTRA[c.id]||[])];
+const refs=meta||br?`<p class="nt">${br?`<a href="https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+${br[2]}" target="_blank" rel="noopener noreferrer">Stern im CDS/SIMBAD</a>`:""}${meta?` · <a href="https://cdsarc.cds.unistra.fr/vizier/VizieR/constellations.htx" target="_blank" rel="noopener noreferrer">Sternbildgrenzen</a> · <a href="https://assets.press.princeton.edu/chapters/i11144.pdf#page=2" target="_blank" rel="noopener noreferrer">Flächenrang</a>`:""}</p>`:"";
+document.getElementById("cvF").innerHTML=`<h3>Daten & Fakten</h3><dl>${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>${f.length?`<ul>${f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="nt" style="margin:0">Die Sterne eines Sternbilds wirken nah beieinander, sind aber oft Hunderte Lichtjahre voneinander entfernt.</p>`}${refs}`}
 function cvSelUpd(){const box=document.getElementById("cvSel"),S=CV.sel||[];if(!S.length){box.hidden=true;return}box.hidden=false;
 if(S.length==1){const n=S[0];box.innerHTML=`<canvas width="128" height="128"></canvas><div><b>${esc(n.name||"Stern ohne Eigennamen")}</b><div>${esc(fly(n.ly))} von der Erde · ${esc(nf(n.mag,1))} mag</div><div class="mut">Tippe einen zweiten Stern an, um den Abstand zu messen.</div><div class="act">${n.o?'<button class="chip" data-a="sky">Am Himmel zeigen</button>':""}</div></div><button class="cvx" aria-label="Auswahl schließen">×</button>`;
 const g=box.querySelector("canvas").getContext("2d");starBall(g,`#${n.col.split(",").map(v=>(+v).toString(16).padStart(2,"0")).join("")}`,64,64,26)}
@@ -25,20 +30,32 @@ function cvRenderPairs(edges,idx,nodes){
    name.textContent=label(e.a,e.u)+" / "+label(e.b,e.v);distance.textContent=conDistText(e.d);
    li.append(name,distance);return li});
  if(!rows.length){const li=document.createElement("li");li.textContent="Für dieses Sternbild sind keine Verbindungslinien hinterlegt.";rows.push(li)}
+ const missing=edges.filter(e=>e.d==null).length;
+ if(missing){const note=document.createElement("li");note.textContent=`${missing} ohne sichere räumliche Distanz: Die Linien bleiben auf der Himmelskarte sichtbar.`;rows.unshift(note)}
  list.replaceChildren(...rows);
 }
 document.getElementById("cvEdgeToggle").onclick=function(){CV.edgeLabels=!CV.edgeLabels;this.classList.toggle("on",CV.edgeLabels);this.setAttribute("aria-pressed",String(CV.edgeLabels))};
 function closeCon(){cvBallEnd();cvStopDragging();CV.auto=false;CV.ty=null;cvAutoBtn();cvEl.hidden=true}
 function drawCon(dt){const r=cvc.getBoundingClientRect(),dp=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height;if(!w)return;
 if(cvc.width!==Math.round(w*dp)||cvc.height!==Math.round(h*dp)){cvc.width=Math.round(w*dp);cvc.height=Math.round(h*dp)}cvx.setTransform(dp,0,0,dp,0,0);
-if(CV.ty!=null&&dt){const k=Math.min(1,dt*.006);CV.yaw+=(CV.ty[0]-CV.yaw)*k;CV.pitch+=(CV.ty[1]-CV.pitch)*k;CV.zoom+=(CV.ty[2]-CV.zoom)*k;if(Math.abs(CV.ty[0]-CV.yaw)<.002&&Math.abs(CV.ty[1]-CV.pitch)<.002)CV.ty=null}
+if(CV.ty!=null&&dt){const k=Math.min(1,dt*.006);CV.yaw+=(CV.ty[0]-CV.yaw)*k;CV.pitch+=(CV.ty[1]-CV.pitch)*k;CV.zoom+=(CV.ty[2]-CV.zoom)*k;if(Math.abs(CV.ty[0]-CV.yaw)<.002&&Math.abs(CV.ty[1]-CV.pitch)<.002&&Math.abs(CV.ty[2]-CV.zoom)<.002){[CV.yaw,CV.pitch,CV.zoom]=CV.ty;CV.ty=null}}
 if(CV.auto&&!CV.drag&&dt&&CV.ty==null)CV.yaw+=dt*.00035;
 
 cvBallSync();
 let dir=rotAx(CV.u0,CV.up,CV.yaw);const rt=v3.norm(v3.cross(CV.up,dir));dir=rotAx(dir,rt,CV.pitch);
 const ang=Math.acos(Math.max(-1,Math.min(1,v3.dot(dir,CV.u0)))),bl=Math.min(1,ang/.3),bs=bl*bl*(3-2*bl);CV.dist=CV.d0+(CV.R0-CV.d0)*bs;const cam=v3.add(CV.C,v3.mul(dir,CV.dist)),f=v3.norm(v3.sub(CV.C,cam)),rr=v3.norm(v3.cross(f,rotAx(CV.up,rt,CV.pitch))),uu=v3.cross(rr,f);
 const P0=p=>{const q=v3.sub(p,cam),z=v3.dot(q,f);if(z<=1e-3*CV.d0)return null;return[v3.dot(q,rr)/z,v3.dot(q,uu)/z,z]};let ext=1e-9;for(const n of CV.nodes){const q=P0(n.p);if(q)ext=Math.max(ext,Math.abs(q[0])/(w/2),Math.abs(q[1])/(h/2))}
-if(!CV.F0)CV.F0=.8/ext;const ff=.8/ext;CV.Ff=CV.Ff?CV.Ff+(ff-CV.Ff)*Math.min(1,(dt||16)*.005):ff;const F=(CV.F0*(CV.dist/CV.d0)*(1-bs)+CV.Ff*bs)*CV.zoom;if(document.activeElement!==cvRot)cvRot.value=(((CV.yaw/D)%360)+540)%360-180;
+let earthF=Math.min(w,h)/(2*Math.tan(45*D));
+const forward=v3.mul(CV.u0,-1),right=v3.norm(v3.cross(forward,CV.up)),up=v3.cross(right,forward);
+const halfW=Math.max(1,w/2-12),halfH=Math.max(1,h/2-12);
+for(const [a,b] of CV.lines)for(const i of [a,b]){
+ const pos=CV.nodes[i].p,z=v3.dot(pos,forward);
+ if(z<=0)continue;
+ const x=Math.abs(v3.dot(pos,right)),y=Math.abs(v3.dot(pos,up));
+ if(x>0)earthF=Math.min(earthF,halfW*z/x);
+ if(y>0)earthF=Math.min(earthF,halfH*z/y);
+}
+const ff=.8/ext;CV.Ff=CV.Ff?CV.Ff+(ff-CV.Ff)*Math.min(1,(dt||16)*.005):ff;const F=(earthF*(CV.dist/CV.d0)*(1-bs)+CV.Ff*bs)*CV.zoom;if(document.activeElement!==cvRot)cvRot.value=(((CV.yaw/D)%360)+540)%360-180;
 const P=p=>{const q=P0(p);if(!q||(bs>.04&&q[2]<CV.dist*.2*bs))return null;return[w/2+q[0]*F,h/2-q[1]*F,q[2]]};
 cvx.fillStyle="#03050b";cvx.fillRect(0,0,w,h);
 const pts=CV.nodes.map(n=>P(n.p));

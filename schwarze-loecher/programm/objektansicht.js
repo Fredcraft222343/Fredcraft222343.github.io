@@ -367,7 +367,6 @@ return createBlackHole};
 
 const BH3={st:0,dop:true,disk:true,full:false,o:null,px:matchMedia("(pointer: coarse)").matches?384:512,src:"./schwarze-loecher/design/vendor/three-r128.min.js",wait:[],rendering:false};
 function bhParams(o){const n=o.name||"";
-if(o.t=="qso")return{disk:true,temperature:9000,brightness:1.5,glow:.8,speed:.5,state:"Extrem helle, heiße Scheibe – deshalb leuchtet ein Quasar heller als seine ganze Galaxie."};
 if(/^Gaia/.test(n))return{disk:false,temperature:3600,brightness:1,glow:0,speed:1,state:"Ruhend: Es frisst gerade kein Gas, darum gibt es keine leuchtende Scheibe. Sichtbar ist nur, wie es das Licht der Sterne dahinter verbiegt."};
 if(n=="Sagittarius A*")return{disk:true,temperature:4300,brightness:.75,glow:.5,speed:.6,state:"Frisst nur wenig Gas; seine Scheibe ist schwach und hier zur Anschauung hervorgehoben."};
 if(n=="A0620-00")return{disk:true,temperature:3000,brightness:.6,glow:.3,speed:1,state:"Ruhige Phase: Die Scheibe aus Gas des Begleitsterns ist nur schwach."};
@@ -509,25 +508,34 @@ addEventListener("blur",bhInputClear);
 function bhSay(s){bhGet("bhMode").textContent=s}
 function bhFallbackClose(){cancelAnimationFrame(BF.raf);if(BF.canvas){BF.canvas.remove();BF.canvas=null}}
 function bhFallbackOpen(o){
- bhFallbackClose();
+ bhFallbackClose();const qso=o.t==="qso";
  const c=document.createElement("canvas"),g=c.getContext("2d");
  if(!g){
    const el=document.createElement("div");el.className="bh-static";
-   el.innerHTML='<svg viewBox="0 0 480 320" width="100%" height="100%" role="img" aria-label="Schematische Ansicht eines Schwarzen Lochs"><rect width="480" height="320" fill="#080d20"/><ellipse cx="240" cy="145" rx="116" ry="29" fill="none" stroke="#ffa167" stroke-width="9"/><circle cx="240" cy="145" r="36" fill="#02040a" stroke="#ffe0a2" stroke-width="3"/><path d="M125 146a115 28 0 0 0 230 0" fill="none" stroke="#ffab70" stroke-width="7"/></svg>';
+   el.innerHTML=qso?QUASAR_STATIC:'<svg viewBox="0 0 480 320" width="100%" height="100%" role="img" aria-label="Schematische Ansicht eines Schwarzen Lochs"><rect width="480" height="320" fill="#080d20"/><ellipse cx="240" cy="145" rx="116" ry="29" fill="none" stroke="#ffa167" stroke-width="9"/><circle cx="240" cy="145" r="36" fill="#02040a" stroke="#ffe0a2" stroke-width="3"/><path d="M125 146a115 28 0 0 0 230 0" fill="none" stroke="#ffab70" stroke-width="7"/></svg>';
    b3El.prepend(el);BF.canvas=el;
    bhSay("Statische Darstellung: Diese Ansicht unterstützt kein Canvas.");return;
  }
- c.className="b3fallback";c.setAttribute("aria-label","Schematische, drehbare Darstellung eines Schwarzen Lochs");b3El.prepend(c);BF.canvas=c;bhInputLayer(c);
+ c.className="b3fallback";if(qso)c.setAttribute("role","img");c.setAttribute("aria-label",qso?"Drehbare 3D-Darstellung eines Quasars":"Schematische, drehbare Darstellung eines Schwarzen Lochs");b3El.prepend(c);BF.canvas=c;bhInputLayer(c);
+const scene=qso?quasarScene(o):null;
 const stars=Array.from({length:260},(_,i)=>{const r=seeded(i+19);return[r(),r(),.4+r()*1.1,.15+r()*.6]});
+let lastQ=-Infinity,keyQ="";
 function render(now){
  if(!BH3.full||BF.canvas!==c)return;
  const w=innerWidth,h=innerHeight,dp=Math.min(devicePixelRatio||1,1.5);
+ if(qso){
+   const key=[w,h,dp,BC.yaw,BC.pitch,BC.zoom].join(":");
+   if(key===keyQ&&(REDUCED.matches||now-lastQ<32)){BF.raf=requestAnimationFrame(render);return}
+   lastQ=now;keyQ=key;
+ }
  if(c.width!==Math.round(w*dp)||c.height!==Math.round(h*dp)){c.width=Math.round(w*dp);c.height=Math.round(h*dp)}
  g.setTransform(dp,0,0,dp,0,0);g.fillStyle="#02040a";g.fillRect(0,0,w,h);
  for(const [x,y,r,a] of stars){g.fillStyle=`rgba(210,225,255,${a})`;g.beginPath();const sx=((x+BC.yaw*.19)%1+1)%1,sy=((y+BC.pitch*.14)%1+1)%1;g.arc(sx*w,sy*h,r,0,Math.PI*2);g.fill()}
- g.save();g.translate(w/2,h*(h<500?.42:.43));
- drawBHVisual(g,o,Math.max(12,Math.min(w,h)*.155*BC.zoom),BC.pitch,Math.sin(BC.yaw)*.50-.18,REDUCED.matches?0:now/1000,BH3.disk,BH3.dop);
- g.restore();BF.raf=requestAnimationFrame(render);
+ const t=REDUCED.matches?0:now/1000;
+ if(qso)drawQuasarScene(g,scene,w,h,BC,t);
+ else{g.save();g.translate(w/2,h*(h<500?.42:.43));
+   drawBHVisual(g,o,Math.max(12,Math.min(w,h)*.155*BC.zoom),BC.pitch,Math.sin(BC.yaw)*.50-.18,t,BH3.disk,BH3.dop);g.restore()}
+ BF.raf=requestAnimationFrame(render);
 }
 
 render(performance.now());
@@ -539,16 +547,23 @@ function bh3Open(o){
  BH3.restoreFocus=active&&active!==document.body&&!active.closest("[hidden]")?active:bhGet("b3b");
  BH3.token=(BH3.token||0)+1;BH3.o=o;BH3.full=true;BH3.pending=false;
  b3El.hidden=false;BH3.disk=BH3.dop=true;bhReset();bhInputClear();
- const p=bhParams(o),qso=o.t==="qso";
- bhGet("b3k").textContent=qso?"Zentrum des Quasars":o.mass>1e5?"Supermassereiches Schwarzes Loch":"Stellares Schwarzes Loch";
+ const qso=o.t==="qso",p=qso?null:bhParams(o),jet=qso?quasarJetMode(o):null;
+ bhGet("b3k").textContent=qso?jet==="blazar"?"Blazar · aktiver Galaxienkern":"Quasar · aktiver Galaxienkern":o.mass>1e5?"Supermassereiches Schwarzes Loch":"Stellares Schwarzes Loch";
+ bhGet("b3k").style.color=qso?"var(--qs)":"";
  bhGet("b3n").textContent=o.name;
- bhGet("b3d").textContent=o.mass?`${fmass(o.mass)} · Ereignishorizont-Ø ${fkm(2*RS_KM*o.mass)}`:"Masse nicht genau bekannt";
- bhGet("b3s").textContent=p.state;
- bhGet("bhRay").setAttribute("aria-pressed","false");
- bhGet("bhRay").disabled=BH3.st===-1;
- for(const b of b3El.querySelectorAll("[data-k]")){b.disabled=!p.disk;b.setAttribute("aria-pressed",String(p.disk&&BH3[b.dataset.k]))}
- bhSay("Schematisches Modell · Ziehen zum Drehen, zwei Finger oder +/− zum Zoomen."+(p.disk?"":" Der helle Rand markiert den Schatten, keine Gasscheibe."));
+ bhGet("b3d").textContent=o.mass?`${qso?"Zentrales Schwarzes Loch: ":""}${fmass(o.mass)} · Ereignishorizont-Ø ${fkm(2*RS_KM*o.mass)}`:qso?"Masse des zentralen Schwarzen Lochs hier nicht hinterlegt":"Masse nicht genau bekannt";
+ bhGet("b3s").textContent=qso?`Blau-weiß markiert das Licht des aktiven Galaxienkerns. Das Schwarze Loch selbst leuchtet nicht.${jet==="blazar"?" Der Jet zeigt ungefähr in Richtung Erde.":jet==="jet"?" Der markante Jet ist schematisch angedeutet.":""}` :p.state;
+ if(qso&&o.name==="Einsteinkreuz"){
+   const lens=document.createElement("a");
+   lens.href="https://science.nasa.gov/asset/hubble/the-gravitational-lens-g2237-0305/";
+   lens.target="_blank";lens.rel="noopener noreferrer";lens.textContent="Hubble-Aufnahme: vier Bilder desselben Quasars";
+   bhGet("b3s").append(" Die Simulation zeigt den Kern selbst, nicht das vervierfachte Linsenbild. ",lens);
+ }
+ const ray=bhGet("bhRay");ray.setAttribute("aria-pressed","false");ray.hidden=qso;ray.disabled=qso||BH3.st===-1;
+ for(const b of b3El.querySelectorAll("[data-k]")){b.hidden=qso;b.disabled=qso||!p.disk;b.setAttribute("aria-pressed",String(!qso&&p.disk&&BH3[b.dataset.k]))}
+ bhSay(qso?"3D-Modell, keine Aufnahme; Größe, Farbe und Blickwinkel sind illustrativ. Ziehen zum Drehen, zwei Finger oder +/− zum Zoomen.":"Schematisches Modell · Ziehen zum Drehen, zwei Finger oder +/− zum Zoomen."+(p.disk?"":" Der helle Rand markiert den Schatten, keine Gasscheibe."));
  bhFallbackOpen(o);bhGet("b3x").focus({preventScroll:true});
+ if(qso)return;
  // Die 2D-Ansicht bleibt sichtbar und bedienbar, bis WebGL wirklich zeichnet.
  if(BH3.st===-1)bhSay("WebGL ist hier nicht verfügbar. Das schematische Modell bleibt aktiv.");
  else bhToggleRay();
@@ -584,7 +599,7 @@ function bhUse2D(reason,failed=false){
 }
 function bhToggleRay(){
  if(BH3.rendering){bhUse2D("Schematisches Modell · Ziehen zum Drehen, zwei Finger oder +/− zum Zoomen.");return}
- if(BH3.pending||!BH3.full)return;
+ if(BH3.pending||!BH3.full||BH3.o?.t==="qso")return;
  const token=BH3.token,o=BH3.o;
  BH3.pending=true;bhGet("bhRay").setAttribute("aria-busy","true");bhSay("3D wird geladen. Das schematische Modell bleibt solange bedienbar.");
  const ready=()=>{
@@ -610,7 +625,7 @@ function bhToggleRay(){
 }
 function bh3Close(){
  if(!BH3.full)return;BH3.full=false;BH3.token++;b3El.hidden=true;
- try{bhUnplug()}catch(e){BH3.st=-1}
+ if(BH3.o?.t!=="qso")try{bhUnplug()}catch(e){BH3.st=-1}
  bhFallbackClose();bhInputClear();BH3.o=null;
  BH3.restoreFocus?.focus?.({preventScroll:true});
 }

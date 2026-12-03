@@ -6,6 +6,8 @@
     "quasare/fakten/objekte.js",
     "sternkarte/fakten/02-systeme-planeten.js",
     "quasare/programm/kosmologie.js",
+    "quasare/programm/objektansicht.js",
+    "sternkarte/programm/himmelskoerper-designs.js",
     "sternkarte/programm/01-katalog-und-zeichnen.js",
     "gemeinsam/programm/02-formatierung.js",
     "schwarze-loecher/programm/objektansicht.js",
@@ -21,7 +23,8 @@
     "sternkarte/programm/3d-modelle.js",
     "sternkarte/programm/guertel.js",
     "sternkarte/fakten/planeten-steckbriefe.js",
-    "sternkarte/programm/planeten-steckbriefe.js"
+    "sternkarte/programm/planeten-steckbriefe.js",
+    "sternkarte/programm/erdgeschichte.js"
   ],
   "wissen": [
     "sternkarte/fakten/04-wissen-sterne.html",

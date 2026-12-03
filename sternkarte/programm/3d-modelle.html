@@ -1,7 +1,42 @@
 <section id="modelView" hidden aria-labelledby="modelTitle">
-  <header class="modelhead"><div><h2 id="modelTitle">3D-Modelle im Sonnensystem</h2><p>Künstlerische Modelle nach den eingesandten Vorlagen.</p></div><button class="btn" type="button" id="modelClose">Zurück</button></header>
-  <div class="modelnav" role="group" aria-label="Ansicht"><button class="chip" type="button" data-model-tab="orbit">Satelliten um die Erde</button><button class="chip" type="button" data-model-tab="sat">Satellit im Detail</button><button class="chip" type="button" data-model-tab="sun">Sonne mit Gesicht</button></div>
+  <header class="modelhead"><div><h2 id="modelTitle">3D-Modelle im Sonnensystem</h2><p>Reale Satellitenbahnen und drehbare Modelle nach den eingesandten Vorlagen.</p></div><button class="btn" type="button" id="modelClose">Zurück</button></header>
+  <div class="modelnav" role="group" aria-label="Ansicht"><button class="chip" type="button" data-model-tab="live">Satelliten live</button><button class="chip" type="button" data-model-tab="orbit">Sechs Beispielbahnen</button><button class="chip" type="button" data-model-tab="sat">Satellit im Detail</button><button class="chip" type="button" data-model-tab="sun">Sonne mit Gesicht</button><button class="chip" type="button" data-model-tab="designs">Sterne &amp; Zwergplaneten</button></div>
+  <div class="modelnav" id="uploadedDesignControls" hidden><label for="uploadedDesignTarget">Darstellung</label><select id="uploadedDesignTarget"><optgroup label="Sterne"><option>Sonne</option><option>Roter Zwerg</option><option>Orangener Zwerg</option><option>Weißer Zwerg</option><option>Blauer Riese</option><option>Roter Überriese</option></optgroup><optgroup label="Zwergplaneten"><option>Pluto</option><option>Eris</option><option>Haumea</option><option>Makemake</option><option>Ceres</option></optgroup></select></div>
+  <div class="modelnav" id="modelOrbitControls" role="group" aria-label="Satellitenbahnen">
+    <label for="modelOrbitFilter">Satellit</label>
+    <select id="modelOrbitFilter"><option value="0">Alle 6 Satelliten</option></select>
+    <button class="chip" type="button" id="modelOrbitScale" aria-pressed="false" aria-label="Echte Abstände anzeigen">Abstände gestaucht</button>
+    <span class="nt" id="modelOrbitClock"></span>
+  </div>
+  <div id="modelLiveControls" hidden>
+    <div class="modelnav" role="group" aria-label="Satelliten live">
+      <label for="modelLiveSearch">Satellit suchen</label> <input id="modelLiveSearch" type="search" placeholder="z. B. ISS oder 25544">
+      <select id="modelLiveSelect" aria-label="Satellit auswählen"><option value="">Alle Positionen</option></select>
+      <button class="chip" type="button" id="modelLiveScale" aria-pressed="false">Abstände gestaucht</button>
+    </div>
+    <p class="nt" id="modelLiveMatches"></p>
+    <p id="modelLiveStatus" role="status"></p><p class="nt" id="modelLiveClock"></p>
+    <p class="nt" id="modelLiveSelected"></p>
+  </div>
   <div id="modelStage"><canvas id="modelCanvas" tabindex="0" aria-label="Drehbare 3D-Ansicht"></canvas><div id="modelNote"></div></div>
   <div class="modelnav" role="group" aria-label="Kamera"><button class="chip" type="button" data-model-key="left" aria-label="Links drehen">←</button><button class="chip" type="button" data-model-key="right" aria-label="Rechts drehen">→</button><button class="chip" type="button" data-model-key="up" aria-label="Nach oben drehen">↑</button><button class="chip" type="button" data-model-key="down" aria-label="Nach unten drehen">↓</button><button class="chip" type="button" data-model-key="more" aria-label="Hineinzoomen">+</button><button class="chip" type="button" data-model-key="less" aria-label="Herauszoomen">−</button><button class="chip" type="button" data-model-key="reset">Zurücksetzen</button><button class="chip" type="button" id="modelPause">Pause</button></div>
+  <details id="modelLiveDetails" hidden>
+    <summary>Datenquelle und Genauigkeit</summary>
+    <p>Die Positionen werden jede Sekunde für die aktuelle UTC-Zeit aus öffentlich verfügbaren Bahnelementen der Gruppe <a href="https://celestrak.org/NORAD/elements/index.php?FORMAT=csv" target="_blank" rel="noopener noreferrer">CelesTrak Active</a> mit SGP4 vorausberechnet, nicht gemessen. Nicht öffentliche, inaktive oder nicht katalogisierte Objekte und Weltraumschrott sind nicht vollständig erfasst. Nach Manövern können Positionen abweichen.</p>
+    <p>Der Katalog wird erst beim Öffnen geladen, lokal zwischengespeichert und höchstens alle zwei Stunden neu abgefragt. Wenn die Abfrage fehlschlägt, zeigt die Karte den letzten verfügbaren oder mitgelieferten Stand mit sichtbarem Datum. Für neuere Bahnen lässt sich eine <a href="https://celestrak.org/NORAD/elements/gp.php?GROUP=active&amp;FORMAT=csv" target="_blank" rel="noopener noreferrer">Bahndaten-CSV</a> lokal öffnen. Diese Datei wird nicht hochgeladen.</p>
+    <label for="modelLiveFile">CelesTrak-CSV öffnen</label> <input type="file" id="modelLiveFile" accept=".csv,text/csv">
+  </details>
+  <details id="modelOrbitDetails">
+    <summary>Bahndaten, Quellen und Anzahl</summary>
+    <p>Gezeigt werden <strong>6 reale Satelliten</strong> als Auswahl. Die
+      <a href="https://sdup.esoc.esa.int/discosweb/statistics/" target="_blank" rel="noopener noreferrer">ESA</a>
+      zählte am 17. November 2026 rund <strong>19.770 Satelliten im All</strong>, davon etwa
+      <strong>15.800 funktionsfähig</strong>. Die Gesamtzahl enthält auch inaktive Satelliten, aber keine Bruchstücke, Raketenstufen oder den Mond.</p>
+    <p>Die Bahnen beruhen auf veröffentlichten <a href="https://celestrak.org/NORAD/documentation/gp-data-formats.php" target="_blank" rel="noopener noreferrer">CelesTrak-Katalogelementen</a>.
+      Das vereinfachte Kepler-Modell zeigt keine Live-Positionen und dient nicht der Beobachtungsplanung.
+      Die Standardansicht hebt niedrige Bahnen hervor und staucht die hohen; der Maßstab ist umschaltbar.
+      Die Markierungen sind für die Lesbarkeit vergrößert.</p>
+    <ul id="modelOrbitFacts"></ul>
+  </details>
   <div class="modelnav"><button class="chip" type="button" id="modelSunToggle" aria-pressed="true">Gesichtssonne im Sonnensystem</button><a class="chip" href="./sternkarte/design/3d-modelle/satellit.glb" download>Satellit · GLB</a><a class="chip" href="./sternkarte/design/3d-modelle/sonne.glb" download>Sonne · GLB</a></div>
 </section>

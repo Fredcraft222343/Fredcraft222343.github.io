@@ -13,9 +13,9 @@
 | Was | Wo |
 |---|---|
 | Szene wechseln | Hauptleiste unten: **Himmel**, **Sonnensystem** |
-| Zeitpunkt, Zeitraffer, Zeitreise, Beobachtungsort | **Zeit & Ort** in der Hauptleiste; oben Uhrzeit oder Ort antippen |
-| Darstellung der aktuellen Szene | **Ansicht**: öffnet passend zur Szene den Reiter **Sternenhimmel** (Atlas/Beobachtung, Ebenen, Hervorheben, Legende) oder **Sonnensystem** (Maßstab, Bahnhöhen, Gesichtssonne, Gürtel, Bedienung, Planeten-Designs) |
-| Weitere Ansichten und Wissen | **Entdecken**: Astrokarte, Milchstraße, Größenvergleich, 3D-Modelle, Physik-Labor, Heute Nacht, Weltraumwissen |
+| Zeitpunkt, Zeitraffer, Tempo, Zeitreise, Entstehung der Erde, Beobachtungsort | **Zeit & Ort** in der Hauptleiste; oben Uhrzeit oder Ort antippen |
+| Darstellung der aktuellen Szene | **Ansicht** zeigt passend zur Szene die Einstellungen für den **Sternenhimmel** (Atlas/Beobachtung, Lichtverschmutzung, Ebenen, Hervorheben, Legende) oder das **Sonnensystem** (Kompakte Abstände, Bahnneigungen, Drehen/Verschieben, Gesichtssonne, Gürtel, Planeten-Designs). „Zum Sonnensystem“ bzw. „Zum Sternenhimmel“ wechselt die Szene. |
+| Weitere Ansichten und Wissen | **Entdecken**, je nach Szene: Astrokarte, Milchstraße, Größenvergleich, Satelliten und 3D-Modelle, Stern- und Zwergplanetendesigns, Physik-Labor, Heute Nacht, Entstehung der Erde, Weltraumwissen |
 | Musik, Anleitung, Legende, Tastenkürzel, Quellen | **Einstellungen & Hilfe** (Zahnrad oben rechts) |
 | Kamera im Sonnensystem | direkt auf der Karte: Objekte, Draufsicht, Innere Planeten, Zurücksetzen |
 
@@ -37,7 +37,7 @@ In jedem der neun Themen-Unterordner gibt es **UMSETZUNG.txt**. DXF-Dateien enth
 - Bei einer öffentlichen Veröffentlichung die Quellenverzeichnisse und Lizenzhinweise nicht entfernen. Historisch übernommene Werte ohne sicher zugeordneten Einzelbeleg sind als solche gekennzeichnet.
 
 ## 3D-Modelle und Gürtel
-**Entdecken → 3D-Modelle** oder in der Infokarte der Erde **Satelliten um die Erde** öffnet die drehbare Ansicht.
+**Entdecken → Satelliten und 3D-Modelle** (im Sonnensystem) oder in der Infokarte der Erde **Satelliten live** öffnet die drehbare Ansicht.
 GlTF-Binärdateien liegen unter `sternkarte/design/3d-modelle/`. Die gezeichneten Erdbahnen sind Demonstrationen, keine Live-Positionen.
 Der Hauptasteroidengürtel ist sichtbar; alle Gürtel lassen sich unter **Ansicht → Sonnensystem → Gürtel** getrennt umschalten.
 Die Sonne mit Gesicht lässt sich unter **Ansicht → Sonnensystem** oder im Modellbereich auf die Standarddarstellung umschalten. Das Vorlagenbild ist Teil dieses Pakets; vor öffentlichem Hochladen die Rechte prüfen.

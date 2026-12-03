@@ -6,3 +6,10 @@
 - [Wang et al., J0313−1806](https://doi.org/10.3847/2041-8213/abd8c6) als Beleg zum damaligen Rekord. [Planck 2018: kosmologische Parameter](https://doi.org/10.1051/0004-6361/201833910) als Referenz für die Größenordnung. Die Website verwendet ein festes vereinfachtes flaches ΛCDM-Modell (H₀ 67,7; Ωm 0,31) und ist keine Planck-Nachrechnung.
 
 Alle Einzelwerte in objekte.js bleiben als gerundeter Katalogstand erhalten, sofern nicht explizit korrigiert. Variable Helligkeiten sind ohne einheitlichen Filter oder Beobachtungszeitpunkt nicht direkt vergleichbar. Die CSV-Suchlinks sollen beim Nachprüfen helfen, aber belegen nicht pauschal jede historische Aussage.
+
+- 3C 279: [Marshall Cohen, Historie der frühen VLBI-Nachweise, NASA/IPAC NED](https://ned.ipac.caltech.edu/level5/ESSAYS/Cohen/cohen.html).
+- APM 08279+5255: [NASA/JPL, Wasserdampf-Fund, 2011](https://www.jpl.nasa.gov/news/astronomers-find-largest-most-distant-reservoir-of-water/).
+
+### Schematische Quasar-Ansicht
+Die blau-weiße Darstellung zeigt illustrativ den leuchtenden aktiven Kern und seine Umgebung, nicht das Schwarze Loch als Lichtquelle. Bei 3C 273 wird der [optisch beobachtete Jet (Hubble/NASA)](https://science.nasa.gov/missions/hubble/nasas-hubble-takes-the-closest-ever-look-at-a-quasar/) illustriert; bei Blazaren verweist das Modell auf die typischerweise fast auf die Erde gerichtete Jet-Achse ([NASA](https://science.nasa.gov/mission/webb/science-overview/science-explainers/what-are-active-galactic-nuclei/)). Beispiele: [3C 279](https://science.nasa.gov/universe/stories/quick-reads/the-universes-brightest-lights-have-some-dark-origins/) und [Markarian 421](https://science.nasa.gov/universe/galaxies/types/). Die Farben, Größen und Blickwinkel sind keine Messdaten. Bei den übrigen Objekten bedeutet ein nicht gezeichneter Jet nicht, dass es keinen gibt.
+- Einsteinkreuz (G2237+0305): [Hubble/ESA-Aufnahme mit vier Bildern eines einzigen Quasars](https://science.nasa.gov/asset/hubble/the-gravitational-lens-g2237-0305/). Das drehbare Modell zeigt den Kern, nicht die Vordergrundlinse oder ihre vier Bilder.
