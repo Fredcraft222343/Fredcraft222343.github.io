@@ -352,7 +352,7 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
   .panel[data-anchor=top]{left:auto;right:var(--edge-r);width:min(440px,calc(100% - 24px))}
   .panel .ui-panel-head::before{display:none}
   .panel:not([data-anchor=top]) .ui-panel-head{touch-action:auto;cursor:default}
-  #info{left:auto;right:var(--edge-r);top:var(--ui-top);bottom:auto;width:360px;max-height:calc(100dvh - var(--ui-top) - var(--barH) - 26px);padding:18px}
+  #info{left:auto;right:var(--edge-r);top:var(--ui-top);bottom:auto;width:360px;max-height:calc(100dvh - var(--ui-top) - var(--barH) - var(--solar-ui-h) - 26px);padding:18px}
   body:has(#info:not([hidden])) .evCard,body.ui-panel-open .evCard{display:block}
   /* Seitenleiste links offen: Minikarte und Kamera-Leiste weichen, die Ereigniskarte rückt in den freien Bereich */
   body:has(.panel[data-anchor=side]:not([hidden])) :is(#mm,#viewStatus,#orbitControls,#sysBack,#sysbar){visibility:hidden}
@@ -383,7 +383,7 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
   #mm{width:72px;height:72px}
   #viewStatus{top:calc(var(--ui-top) + 78px)}
   .panel,.panel[data-anchor=side],.panel[data-anchor=top]{max-height:calc(100dvh - var(--ui-top) - var(--barH) - 14px)}
-  #info{max-height:calc(100dvh - var(--ui-top) - var(--barH) - 14px);width:min(320px,42vw)}
+  #info{max-height:calc(100dvh - var(--ui-top) - var(--barH) - var(--solar-ui-h) - 14px);width:min(320px,42vw)}
   .evCard{width:min(460px,calc(100% - 24px))}
 }
 /* Handy hochkant */
