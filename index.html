@@ -28,6 +28,7 @@
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.8" cy="7" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.8" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.8" cy="17" r="1.1" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-top" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></symbol>
+<symbol id="i-qsim" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9.5" ry="3.2"/><circle cx="12" cy="12" r="1.7"/><path d="M12 2.5v6.2M12 15.3v6.2"/></symbol>
 <symbol id="i-quasar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/><path d="M6.3 6.3l1.6 1.6M16.1 16.1l1.6 1.6M6.3 17.7l1.6-1.6M16.1 7.9l1.6-1.6" opacity=".55"/></symbol>
 <symbol id="i-galaxy" viewBox="0 0 24 24"><path d="M12 12.6c1.2 0 1.8-1.4.9-2.3-1.2-1.2-3.5-.4-3.7 1.6-.3 2.6 2.6 4.4 5.2 3.6 3.4-1 4.4-5.2 2.3-7.9C14.6 4.8 9.4 4.6 6.6 7.6c-3 3.2-2.2 8.6 1.6 11"/></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.2 6.2 0 0 0 10.1 10.1z"/></symbol>
@@ -239,6 +240,8 @@
   <h3 class="navHead" id="navViewsTitle">Ansichten</h3>
   <div class="cardGrid" role="group" aria-labelledby="navViewsTitle">
     <button type="button" id="openMap"><svg class="ic" aria-hidden="true"><use href="#i-quasar"/></svg><b>Astrokarte</b><small>Die Erde im Netz der Quasare und Schwarzen Löcher</small></button>
+    <button type="button" id="openQsim"><svg class="ic" aria-hidden="true"><use href="#i-qsim"/></svg><b>Quasar-Simulation</b><small>Live gerechnet auf deiner Grafikkarte: frei drehen, Zeit und Gaszufuhr ändern</small></button>
+    <button type="button" id="openQsimV"><svg class="ic" aria-hidden="true"><use href="#i-qsim"/></svg><b>Quasar-Simulation (vorgerechnet)</b><small>Aufgezeichnet: ruckelfrei auf jedem Gerät, alle Ansichten und Erklärungen</small></button>
     <button type="button" id="openGal"><svg class="ic" aria-hidden="true"><use href="#i-galaxy"/></svg><b>Milchstraße von außen</b><small>Wo wir in unserer Galaxie stehen</small></button>
     <button type="button" id="openSize"><svg class="ic" aria-hidden="true"><use href="#i-size"/></svg><b>Größenvergleich</b><small>Größenleiter oder zwei Körper nebeneinander</small></button>
     <button type="button" data-model="live"><svg class="ic" aria-hidden="true"><use href="#i-sat"/></svg><b>Satelliten und 3D-Modelle</b><small>Satelliten live, Erdumlaufbahnen, Sonne und Satellitenmodell</small></button>
@@ -565,6 +568,9 @@
       <details><summary>Wie sieht ein Quasar aus?</summary><img src="./quasare/design/schema.png" width="180" height="180" loading="lazy" alt="Schema von Quasarkern, Scheibe und Jets"><p class="nt">Schematische Illustration, nicht maßstabsgerecht.</p></details>
     </div>
   </div>
+</section>
+<section id="qsim" hidden role="dialog" aria-modal="true" aria-label="Quasar-Simulation: Wie ein Quasar entsteht">
+  <iframe id="qsimFrame" title="Quasar-Simulation" allow="fullscreen"></iframe>
 </section>
 <audio id="skyMusic" loop preload="none" src="./gemeinsam/design/audio/sternenruhe.mp3"></audio>
 

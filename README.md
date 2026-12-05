@@ -26,6 +26,10 @@ Die Oberfläche hat drei feste Zonen: **oben** Ort, Suche und Einstellungen, **u
 
 **Himmelsereignisse:** Für jedes Jahr von 1800 bis 2050 rechnet die Seite im Browser Mondphasen, Sonnen- und Mondfinsternisse (mit Sichtbarkeit am eigenen Ort), Jahreszeiten, Perihel und Aphel, die Maxima der großen Meteorströme, Oppositionen, größte Elongationen, Planetenbegegnungen, Mond-Planet-Begegnungen sowie Merkur- und Venustransits aus. Dazu kommen historische Momente wie Neptuns Entdeckung in Berlin, die erste Fotografie einer Sonnenfinsternis oder die Mondlandung. Sonne und Mond erscheinen beim Hineinzoomen in echter Größe mit Phase; Finsternisse verdunkeln den Himmel, bei Totalität erscheint die Korona.
 
+## Quasar-Simulation
+
+**Entdecken → Quasar-Simulation** oder in der Objektkarte eines Quasars der Knopf **Simulation** öffnet die Simulation „Wie ein Quasar entsteht“ als Vollbild-Fenster. Gas und Magnetfeld werden live auf der Grafikkarte gerechnet (WebGPU, Chrome/Edge empfohlen), das Licht folgt den gekrümmten Bahnen um das Schwarze Loch. **Zurück** oder Esc schließt sie. Direkt aufrufbar unter `/quasare/simulation/`, ohne WebGPU startet automatisch eine einfachere 2D-Version. Die Datei `quasare/simulation/index.html` wird im eigenen Projekt Quasar-Simulation gebaut und hierher kopiert.
+
 ## Ordner und Bearbeitung
 
 | Bereich | Design | Fakten | Programm |
