@@ -3075,10 +3075,12 @@ addEventListener("keydown",e=>{if(e.key=="Escape"&&!BH3.full){if(!$("lab").hidde
    Dann gibt der Browser die Grafikkarte wieder frei. Die Sternkarte pausiert, solange die Simulation offen ist. */
 const QSIM={on:false};
 const qsimEl=document.getElementById("qsim"),qsimFr=document.getElementById("qsimFrame");
-function openQsim(){closePanels();closeMap();info.hidden=true;QSIM.on=true;qsimEl.hidden=false;
- qsimFr.src="./quasare/simulation/#eingebettet";qsimFr.focus()}
+// video=true: vorgerechnete Aufnahme (läuft ruckelfrei auch ohne starke Grafikkarte, alle Menüs, aber feste Kamerafahrt)
+function openQsim(video){closePanels();closeMap();info.hidden=true;QSIM.on=true;qsimEl.hidden=false;
+ qsimFr.src="./quasare/simulation/#eingebettet"+(video===true?"_video":"");qsimFr.focus()}
 function closeQsim(){if(!QSIM.on)return;QSIM.on=false;qsimEl.hidden=true;qsimFr.src="about:blank"}
-document.getElementById("openQsim").onclick=openQsim;
+document.getElementById("openQsim").onclick=()=>openQsim(false);
+document.getElementById("openQsimV").onclick=()=>openQsim(true);
 // Die Simulation meldet „Zurück“ (Knopf oder Esc) per Nachricht, weil Tasten im Rahmen nicht bei der Seite ankommen
 addEventListener("message",e=>{if(e.source===qsimFr.contentWindow&&e.data&&e.data.quasarSim==="close")closeQsim()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&QSIM.on){e.stopImmediatePropagation();closeQsim()}},true);
