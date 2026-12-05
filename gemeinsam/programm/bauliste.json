@@ -15,6 +15,7 @@
     "sternkarte/programm/02-planetarium-eingabe.js",
     "sternkarte/programm/07-sonne-mond-himmel.js",
     "quasare/programm/astrokarte.js",
+    "quasare/programm/simulation.js",
     "sternkarte/programm/03-milchstrasse-sternbilder.js",
     "sternkarte/fakten/03-sternbild-notizen.js",
     "sternkarte/programm/04-sternbild-ansicht.js",
