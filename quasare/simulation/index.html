@@ -1775,7 +1775,10 @@ sim.writeU();
  // erzeugte (~150 statt echt ~40 Einheiten pro r_s/c). Gemessen jetzt: ~15 bis t = 400, ~40 in der Quasar-Phase (t = 400–950).
  const MREF=num('mref',40),TSTAR=1.168e5,PHI0=num('phi0',13);
  const ms={S:[],H:new Map(),md:0,phi:0,last:null};
- R.onSums=(t,acc,phi)=>{const S=ms.S;if(S.length&&t<S[S.length-1][0]-1e-6){while(S.length&&S[S.length-1][0]>t)S.pop();ms.last=null}
+ R.onSums=(t,acc,phi)=>{const S=ms.S;if(S.length&&t<S[S.length-1][0]-1e-6){while(S.length&&S[S.length-1][0]>t)S.pop();ms.last=null;
+  // Zeitsprung zurück (Neustart, Aufnahme, Zurückspulen): geglätteten Einfall und Fluss vom letzten Messpunkt davor übernehmen,
+  // sonst leuchtet die Scheibe am Anfang noch mit dem Einfall des vorigen Laufs
+  const H=[...ms.H.entries()].filter(([k])=>k*2<=t).sort((a,b)=>a[0]-b[0]);const h=H.length?H[H.length-1][1]:null;ms.md=h!==null&&t>1?h:0;if(t<=1)ms.phi=0}
   if(!S.length||t>S[S.length-1][0]+0.25)S.push([t,acc]);while(S.length>400)S.shift();
   let j=S.length-1;while(j>0&&S[j][0]>t-8)j--;let md=null;if(t-S[j][0]>=4)md=Math.max(0,(acc-S[j][1])/(t-S[j][0]));
   const key=Math.round(t/2);if(md!==null)ms.H.set(key,md);else if(ms.H.has(key))md=ms.H.get(key);
