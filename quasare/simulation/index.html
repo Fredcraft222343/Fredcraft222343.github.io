@@ -171,7 +171,8 @@ void main(){
  float kk=(-f0*ln+sqrt(f0*f0*ln*ln+qa*(1.+f0)))/qa;vec3 p=kk*nk;
  vec3 col=vec3(0);float T=1.;bool esc=false;
  float bj=sqrt(1.-1./(uJetG*uJetG)),far=max(uDist*1.2,90.);
- float jit=h13(vec3(gl_FragCoord.xy,.37)); // zeitlich fest (sonst zittern die Sterne)int nCross=0;
+ float jit=h13(vec3(gl_FragCoord.xy,.37)); // zeitlich fest (sonst zittern die Sterne)
+ int nCross=0;
  for(int i=0;i<700;i++){
   if(float(i)>uMaxSteps)break;
   if(r<uRH*1.02)break;
