@@ -384,6 +384,8 @@ function start(getA){
  const tog=el('div','q-tog');foot.appendChild(tog);
  const views=el('div','q-views');views.setAttribute('role','group');views.setAttribute('aria-label','Ansicht');
  const bMess=el('button',null,'Messwerte');bMess.type='button';
+ const bFern=el('button',null,'Abstand: nah');bFern.type='button';bFern.title='Aufnahme aus der Nähe oder aus der Ferne (ganze Scheibe mit Jet)';
+ bFern.onclick=()=>{const a=getA();if(!a||!a.setFern)return;a.setFern(!a.fern());bFern.textContent='Abstand: '+(a.fern()?'fern':'nah')};
  const bQual=el('button',null,'Qualität: Hoch');bQual.type='button';bQual.title='Hoch: volle Auflösung (gute Grafikkarte nötig). Mittel/Sparsam: geringere Auflösung und langsamere Simulation, läuft auch auf schwächeren Geräten.';
  bQual.onclick=()=>{const a=getA();if(!a||!a.setQual)return;a.setQual((a.qual()+1)%3);bQual.textContent='Qualität: '+a.qualName(a.qual())};
  const bLicht=el('button',null,'Licht: alle Wellenlängen');bLicht.type='button';bLicht.title='Umschalten: Helligkeit über alle Wellenlängen (das meiste Licht eines Quasars ist UV) oder nur das sichtbare Licht';
@@ -391,7 +393,7 @@ function start(getA){
  const bLin=el('button',null,'Feldlinien');bLin.type='button';bLin.title='Magnetfeldlinien in 3D (aus dem simulierten Feld berechnet). Farbe: blau schwach, weiß stark. Die Lichtpunkte laufen in Feldrichtung.';
  const bRuhe=el('button',null,'Nur Bild');bRuhe.type='button';bRuhe.title='Alle Texte ausblenden (Taste H)';
  const busy=el('span','q-busy','rechnet …');
- tog.append(views,bLin,bLicht,bMess,bFeed,bQual,bRuhe,busy);
+ tog.append(views,bLin,bLicht,bMess,bFeed,bQual,bFern,bRuhe,busy);
  let mode=null,viewBtns=[],lastLeg=-1,itemLines=false,itemLight=false,lastPl=-1,fokus=null,pins=[],pinOn=-1,ticks=[],labs=[],dragging=false,cur=null,marks=[],lastPlay=null;
  const flat=[];INH.abschnitte.forEach(s=>s.punkte.forEach(p=>flat.push({s,p})));
  // ---------- Menü ----------
@@ -587,7 +589,7 @@ function start(getA){
   // Bildausschnitt: das Objekt in die Mitte der freien Fläche zwischen Menü und Notiz schieben (nur breite Bildschirme)
   if(a.setOffset){let ox=0;if(innerWidth>=900&&!ui.classList.contains('ruhe')){const l=menu.classList.contains('on')?menu.getBoundingClientRect().right+12:0;const r=note.classList.contains('on')?note.getBoundingClientRect().left-12:mess.classList.contains('on')?mess.getBoundingClientRect().left-12:innerWidth;ox=((l+r)/2-innerWidth/2)/innerWidth}a.setOffset(ox)}
   bLin.hidden=!a.setLines;if(a.lines)bLin.setAttribute('aria-pressed',!!a.lines());
-  bFeed.setAttribute('aria-pressed',!!a.feed());bQual.hidden=!a.setQual;if(a.qual)bQual.textContent='Qualität: '+a.qualName(a.qual());bLicht.hidden=!(a.setBolo||a.setLight)||vm!==0;if(a.light)bLicht.textContent=['Licht: alle Wellenlängen','Licht: nur sichtbar','Licht: Radio'][a.light()];else if(a.bolo)bLicht.textContent=a.bolo()?'Licht: alle Wellenlängen':'Licht: nur sichtbar';bFeed.hidden=!a.setFeed;busy.classList.toggle('on',a.seeking());
+  bFeed.setAttribute('aria-pressed',!!a.feed());bQual.hidden=!a.setQual;bFern.hidden=!a.setFern;if(a.qual)bQual.textContent='Qualität: '+a.qualName(a.qual());bLicht.hidden=!(a.setBolo||a.setLight)||vm!==0;if(a.light)bLicht.textContent=['Licht: alle Wellenlängen','Licht: nur sichtbar','Licht: Radio'][a.light()];else if(a.bolo)bLicht.textContent=a.bolo()?'Licht: alle Wellenlängen':'Licht: nur sichtbar';bFeed.hidden=!a.setFeed;busy.classList.toggle('on',a.seeking());
   recBox.style.display=location.hash.includes('aufnahme')&&a.record?'block':'none';
   drawMarks(a);if(mess.classList.contains('on')&&fN%10===0)drawMess(a)}
   requestAnimationFrame(frame)}
@@ -605,7 +607,9 @@ function startVideoPlayer(meta){
   Object.assign(e.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'contain',opacity:'0',transition:'opacity .25s'});box.appendChild(e);return e});
  let cur=0;vids[0].style.opacity='1';
  // Radiolicht ist eine eigene Aufnahme (falls vorhanden); sie ersetzt die realistische Ansicht, solange „Licht: Radio“ gewählt ist
- const RI=meta.views.findIndex(x=>x.id==='radio'),MV=meta.views.map((x,i)=>i).filter(i=>i!==RI);let radio=false,vm=0;
+ const RI=meta.views.findIndex(x=>x.id==='radio'),MV=meta.views.map((x,i)=>i).filter(i=>i!==RI&&!meta.views[i].id.endsWith('_fern'));let radio=false,vm=0,fern=false;
+ const FI=i=>{const j=meta.views.findIndex(x=>x.id===meta.views[i].id+'_fern');return fern&&j>=0?j:i}; // Fernaufnahme derselben Ansicht, falls vorhanden
+ const HASF=meta.views.some(x=>x.id.endsWith('_fern'));
  const sec2t=s=>s*meta.fps*meta.dtPerFrame,t2sec=t=>t/(meta.fps*meta.dtPerFrame);
  const setMode=m=>{if(m===cur||!vids[m])return;const v=vids[cur],n=vids[m],playing=!v.paused;n.currentTime=v.currentTime;
   const show=()=>{n.style.opacity='1';v.style.opacity='0';v.pause();cur=m;if(playing)n.play()};
@@ -618,7 +622,8 @@ function startVideoPlayer(meta){
   playing:()=>!v().paused&&!v().ended,setPlaying:b=>{b?(v().ended&&(v().currentTime=0),v().play()):v().pause()},
   cam:()=>{const f=v().currentTime*meta.fps;return{theta:meta.camera.theta,dist:meta.views[cur].dist||meta.camera.dist,az:meta.camera.az0+meta.camera.daz*f}},
   modes:MV.map(i=>({realistisch:'Realistisch',dichte:'Dichte',temperatur:'Temperatur',magnetfeld:'Magnetfeld',geschwindigkeit:'Geschwindigkeit',rotverschiebung:'Rotverschiebung'})[meta.views[i].id]||meta.views[i].id),
-  viewMode:()=>vm,setViewMode:m=>{vm=m;setMode(radio&&RI>=0&&meta.views[MV[m]].id==='realistisch'?RI:MV[m])},feed:()=>true,setFeed:null,
+  viewMode:()=>vm,setViewMode:m=>{vm=m;setMode(radio&&RI>=0&&meta.views[MV[m]].id==='realistisch'?RI:FI(MV[m]))},
+  fern:HASF?()=>fern:undefined,setFern:HASF?b=>{fern=!!b;window.__qa.setViewMode(vm)}:undefined,feed:()=>true,setFeed:null,
   light:RI>=0?()=>radio?2:0:undefined,setLight:RI>=0?k=>{radio=k===2;window.__qa.setViewMode(vm)}:undefined};
  document.addEventListener('keydown',e=>{const k=e.key.toLowerCase(),a=window.__qa;
   if(k===' '){e.preventDefault();a.setPlaying(!a.playing())}else if(k==='v')a.setViewMode((vm+1)%MV.length)
@@ -1591,7 +1596,9 @@ class FieldLines{
 async function recordAll(env,opt={}){
  const {dev,sim,R,FL,lutY,progress}=env;
  const W=opt.w||1280,H=opt.h||720,FPS=opt.fps||30,DTF=opt.dtPerFrame||0.5,TEND=opt.tEnd||1000,BITRATE=opt.bitrate||5e6;
- const VIEWS=[{id:'realistisch',mode:0},{id:'dichte',mode:1},{id:'temperatur',mode:2},{id:'geschwindigkeit',mode:4},{id:'magnetfeld',mode:3},{id:'rotverschiebung',mode:5},{id:'radio',mode:0,radio:true,dist:300}]; // Radiolicht: weit herausgezoomt, damit der Jet ganz zu sehen ist
+ const VIEWS=[{id:'realistisch',mode:0},{id:'dichte',mode:1},{id:'temperatur',mode:2},{id:'geschwindigkeit',mode:4},{id:'magnetfeld',mode:3},{id:'rotverschiebung',mode:5},{id:'radio',mode:0,radio:true,dist:300}];
+ // dieselben sechs Ansichten noch einmal aus der Ferne (120 r_s): ganze Scheibe mit Jet und Blendung im Bild
+ for(const v of VIEWS.slice(0,6))VIEWS.push({...v,id:v.id+'_fern',dist:120}); // Radiolicht: weit herausgezoomt, damit der Jet ganz zu sehen ist
  const cam={theta:opt.theta??1.2,dist:opt.dist??30,az0:opt.az??0.6,daz:opt.daz??0.0012};
  const N=Math.round(TEND/DTF);
  // Speicherort wählen (Chrome/Edge: direkt in einen Ordner), sonst Downloads
@@ -1631,8 +1638,11 @@ async function recordAll(env,opt={}){
    views:VIEWS.map(v=>({id:v.id,file:'aufnahme/'+v.id+'.mp4',dist:v.dist}))};
   const metaJs='// Automatisch erzeugt: Daten der vorgerechneten Aufnahme\nwindow.QUASAR_REC='+JSON.stringify(meta,null,1)+';\n';
   const files=outs.map(o=>({name:o.id+'.mp4',blob:new Blob([o.target.buffer],{type:'video/mp4'})})).concat([{name:'meta.js',blob:new Blob([metaJs],{type:'text/javascript'})}]);
+  window.__recMeta=metaJs;let dl=null;if(!dir&&window.claude&&window.claude.use){try{dl=await window.claude.use('downloads')}catch(e){}}
   for(const fl of files){
    if(dir){const h=await dir.getFileHandle(fl.name,{create:true});const w=await h.createWritable();await w.write(fl.blob);await w.close()}
+   else if(dl&&fl.name.endsWith('.mp4')){ // im Artefakt-Fenster: über die Download-Funktion der Seite (Bestätigung je Datei)
+    for(let k=0;k<20;k++){try{await dl.save({filename:'quasar_'+fl.name,data:fl.blob});break}catch(e){if(e&&e.code==='rate_limited'){await new Promise(r=>setTimeout(r,3000));continue}console.warn('Speichern',fl.name,e&&e.code);break}}}
    else{const a=document.createElement('a');a.href=URL.createObjectURL(fl.blob);a.download=fl.name;document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,400))}
   }
   return{saved:!!dir,files:files.map(f=>f.name+' ('+(f.blob.size/1e6).toFixed(1)+' MB)')};
@@ -1784,7 +1794,9 @@ sim.writeU();
   const key=Math.round(t/2);if(md!==null)ms.H.set(key,md);else if(ms.H.has(key))md=ms.H.get(key);
   const w=ms.last===null?1:Math.min(1,Math.abs(t-ms.last)/15+0.02);ms.last=t;
   if(md!==null)ms.md+=(md-ms.md)*w;ms.phi+=(phi-ms.phi)*Math.min(1,w*2);
-  R.Tstar=TSTAR*Math.pow(ms.md/MREF,0.25);R.jetP=Math.pow(ms.phi/PHI0,2)};
+  // Obergrenzen (1,6-faches der höchsten Werte eines normalen Laufs): Schaukelt sich die Rechnung numerisch auf,
+  // soll das Bild nicht in grelles Weiß und einen riesigen Jet kippen
+  R.Tstar=TSTAR*Math.pow(Math.min(ms.md,1.6*MREF)/MREF,0.25);R.jetP=Math.pow(Math.min(ms.phi,1.6*PHI0)/PHI0,2)};
  R.jetBoost=num('jb',0.8);
  R.env=num('env',1); // Helligkeit des einfallenden Gases außerhalb des Gitters (0 = aus)
  // Helligkeit: alle Wellenlängen (Standard) oder nur sichtbares Licht (#sichtbar). Bei 50 000 K liegt das meiste Licht im UV.
