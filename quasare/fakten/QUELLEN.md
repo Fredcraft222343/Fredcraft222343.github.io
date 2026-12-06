@@ -10,6 +10,19 @@ Alle Einzelwerte in objekte.js bleiben als gerundeter Katalogstand erhalten, sof
 - 3C 279: [Marshall Cohen, Historie der frühen VLBI-Nachweise, NASA/IPAC NED](https://ned.ipac.caltech.edu/level5/ESSAYS/Cohen/cohen.html).
 - APM 08279+5255: [NASA/JPL, Wasserdampf-Fund, 2011](https://www.jpl.nasa.gov/news/astronomers-find-largest-most-distant-reservoir-of-water/).
 
-### Schematische Quasar-Ansicht
-Die blau-weiße Darstellung zeigt illustrativ den leuchtenden aktiven Kern und seine Umgebung, nicht das Schwarze Loch als Lichtquelle. Bei 3C 273 wird der [optisch beobachtete Jet (Hubble/NASA)](https://science.nasa.gov/missions/hubble/nasas-hubble-takes-the-closest-ever-look-at-a-quasar/) illustriert; bei Blazaren verweist das Modell auf die typischerweise fast auf die Erde gerichtete Jet-Achse ([NASA](https://science.nasa.gov/mission/webb/science-overview/science-explainers/what-are-active-galactic-nuclei/)). Beispiele: [3C 279](https://science.nasa.gov/universe/stories/quick-reads/the-universes-brightest-lights-have-some-dark-origins/) und [Markarian 421](https://science.nasa.gov/universe/galaxies/types/). Die Farben, Größen und Blickwinkel sind keine Messdaten. Bei den übrigen Objekten bedeutet ein nicht gezeichneter Jet nicht, dass es keinen gibt.
-- Einsteinkreuz (G2237+0305): [Hubble/ESA-Aufnahme mit vier Bildern eines einzigen Quasars](https://science.nasa.gov/asset/hubble/the-gravitational-lens-g2237-0305/). Das drehbare Modell zeigt den Kern, nicht die Vordergrundlinse oder ihre vier Bilder.
+### Quasar-Modell (Objektansicht)
+Das drehbare Modell folgt dem vereinheitlichten Modell aktiver Galaxienkerne ([Antonucci 1993, ARA&A 31, 473](https://doi.org/10.1146/annurev.aa.31.090193.002353); [Urry & Padovani 1995, PASP 107, 803](https://doi.org/10.1086/133630)): Akkretionsscheibe, Breitlinienwolken, Staubtorus, Ionisationskegel, Wirtsgalaxie und bei radiolauten Quellen Jets mit relativistischem Beaming (δ = 1/(Γ(1−β cos θ)), Helligkeit ~ δ^2,7). Größen sind logarithmisch gestaucht, Blickwinkel gewählt, Farben illustrativ; Jets sind eingefärbt, obwohl sie meist nur im Radiobereich sichtbar sind.
+- Einordnung: Blazare 3C 279, OJ 287, Markarian 421, S5 0014+81; Jet auch im Sichtbaren: 3C 273 ([Hubble/NASA](https://science.nasa.gov/missions/hubble/nasas-hubble-takes-the-closest-ever-look-at-a-quasar/)); radiolaut: 3C 48, PG 1302-102, Twin Quasar, TON 618. Bei J0313-1806 und EUCL J1729+6410 ist der Radio-Status nicht geprüft; ein fehlender Jet heißt dort nur „nicht bekannt“.
+- OJ 287: zweites Schwarzes Loch nach dem Bahnmodell von Dey et al. 2018, ApJ 866, 11.
+- Linsenbild (Einsteinkreuz, Twin Quasar): berechnet mit der Linsengleichung für eine singuläre isotherme Kugel mit äußerer Scherung; Einstein-Radius des Einsteinkreuzes etwa 0,9″ ([Linsenmodelle, arXiv:astro-ph/9408084](https://arxiv.org/abs/astro-ph/9408084)), Bildabstand beim Twin Quasar etwa 6″. Die genaue Lage der Bilder ist nicht nachgerechnet. Vergleich: [Hubble-Aufnahme des Einsteinkreuzes](https://science.nasa.gov/asset/hubble/the-gravitational-lens-g2237-0305/).
+- schema.png in der Astrokarte ist ein beschriftetes Bild dieses Modells.
+
+### Massen der Schwarzen Löcher
+Quasarmassen sind meist indirekt bestimmt und oft nur auf einen Faktor 2–3 genau. Die Objektkarte nennt die Methode.
+- 3C 273: 2,6·10⁸ (GRAVITY Collaboration 2018, [Nature 563, 657](https://arxiv.org/abs/1811.11195)); Reverberation: 4,1·10⁸ ([10-Jahres-Reverberationskampagne, 2019](https://arxiv.org/abs/1811.03812)).
+- 3C 279: 10^(8,9±0,5) aus der Wirtsgalaxie ([Nilsson et al. 2009](https://arxiv.org/abs/0908.1618)).
+- Markarian 421: Größenordnung 10⁹ ([Gorham et al. 2000](https://arxiv.org/abs/astro-ph/9908077)).
+- PG 1302-102: etwa 10⁹, Schätzungen bis 10^9,4 ([Graham et al. 2015](https://arxiv.org/abs/1501.01375)).
+- Twin Quasar: (1,5 ± 0,5)·10⁹ aus Gravitationsrotverschiebung ([Fian et al. 2022, A&A 667, A67](https://doi.org/10.1051/0004-6361/202140977)).
+- Einsteinkreuz: umstritten, Schätzungen von 10⁷ bis über 10⁹; daher kein Wert eingetragen.
+- Übrige Massen aus dem bisherigen Katalogstand (TON 618, S5 0014+81, OJ 287, APM 08279+5255, SDSS J0100+2802, ULAS J1342+0928, J0313-1806).

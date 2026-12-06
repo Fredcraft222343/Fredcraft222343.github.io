@@ -478,10 +478,10 @@ function bh3Set(o){const p=bhParams(o);BH3.o=o;BH3.bh.set({temperature:p.tempera
 // Vollbild: frei drehbar und zoombar
 const b3El=document.createElement("div");b3El.id="bh3";b3El.hidden=true;
 b3El.setAttribute("role","dialog");b3El.setAttribute("aria-modal","true");b3El.setAttribute("aria-labelledby","b3n");
-b3El.innerHTML='<div class="b3h"><div class="kind" id="b3k"></div><h2 id="b3n"></h2><p id="b3d"></p></div><button type="button" class="x" id="b3x" aria-label="Schließen">×</button><div class="b3f"><div class="b3controls" role="group" aria-label="Kamera"><button type="button" data-cam="left" aria-label="Nach links drehen">←</button><button type="button" data-cam="up" aria-label="Blickwinkel anheben">↑</button><button type="button" data-cam="in" aria-label="Hineinzoomen">+</button><button type="button" data-cam="right" aria-label="Nach rechts drehen">→</button><button type="button" data-cam="down" aria-label="Blickwinkel absenken">↓</button><button type="button" data-cam="out" aria-label="Herauszoomen">−</button><button type="button" data-cam="reset">Kamera zurücksetzen</button></div><div class="b3copy"><p id="b3s"></p><div class="b3t"><button type="button" data-k="dop" aria-pressed="true">Doppler</button><button type="button" data-k="disk" aria-pressed="true">Scheibe</button><button type="button" id="bhRay" aria-pressed="false">3D-WebGL</button></div><p class="b3i" id="bhMode" role="status"></p></div></div>';
+b3El.innerHTML='<div class="b3h"><div class="kind" id="b3k"></div><h2 id="b3n"></h2><p id="b3d"></p></div><button type="button" class="x" id="b3x" aria-label="Schließen">×</button><div class="b3f"><div class="b3controls" role="group" aria-label="Kamera"><button type="button" data-cam="left" aria-label="Nach links drehen">←</button><button type="button" data-cam="up" aria-label="Blickwinkel anheben">↑</button><button type="button" data-cam="in" aria-label="Hineinzoomen">+</button><button type="button" data-cam="right" aria-label="Nach rechts drehen">→</button><button type="button" data-cam="down" aria-label="Blickwinkel absenken">↓</button><button type="button" data-cam="out" aria-label="Herauszoomen">−</button><button type="button" data-cam="reset">Kamera zurücksetzen</button></div><div class="b3copy"><p id="b3s"></p><div class="b3t"><button type="button" data-k="dop" aria-pressed="true">Doppler</button><button type="button" data-k="disk" aria-pressed="true">Scheibe</button><button type="button" id="bhRay" aria-pressed="false">3D-WebGL</button><button type="button" data-q="scheibe" aria-pressed="true">Scheibe</button><button type="button" data-q="torus" aria-pressed="true">Torus</button><button type="button" data-q="kegel" aria-pressed="true">Kegel</button><button type="button" data-q="jet" aria-pressed="true">Jet</button><button type="button" data-q="galaxie" aria-pressed="true">Galaxie</button><button type="button" id="qLens" aria-pressed="false">Linsenbild</button></div><p class="b3i" id="bhMode" role="status"></p></div></div>';
 document.body.appendChild(b3El);
 const bhGet=id=>document.getElementById(id);
-const BF={canvas:null,raf:0},BC={yaw:0,pitch:.30,zoom:1,ptr:new Map(),pair:0};
+const BF={canvas:null,raf:0},BC={yaw:0,pitch:.30,zoom:1,ptr:new Map(),pair:0,q:{},lens:false};
 const bhClamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function bhReset(){BC.yaw=0;BC.pitch=.30;BC.zoom=1}
 function bhMove(dx,dy){BC.yaw=(BC.yaw-dx+Math.PI*3)%(Math.PI*2)-Math.PI;BC.pitch=bhClamp(BC.pitch+dy,-1.47,1.47)}
@@ -517,14 +517,14 @@ function bhFallbackOpen(o){
    bhSay("Statische Darstellung: Diese Ansicht unterstützt kein Canvas.");return;
  }
  c.className="b3fallback";if(qso)c.setAttribute("role","img");c.setAttribute("aria-label",qso?"Drehbare 3D-Darstellung eines Quasars":"Schematische, drehbare Darstellung eines Schwarzen Lochs");b3El.prepend(c);BF.canvas=c;bhInputLayer(c);
-const scene=qso?quasarScene(o):null;
+const scene=qso?quasarScene(o):null,lensCache={};
 const stars=Array.from({length:260},(_,i)=>{const r=seeded(i+19);return[r(),r(),.4+r()*1.1,.15+r()*.6]});
 let lastQ=-Infinity,keyQ="";
 function render(now){
  if(!BH3.full||BF.canvas!==c)return;
  const w=innerWidth,h=innerHeight,dp=Math.min(devicePixelRatio||1,1.5);
  if(qso){
-   const key=[w,h,dp,BC.yaw,BC.pitch,BC.zoom].join(":");
+   const key=[w,h,dp,BC.yaw,BC.pitch,BC.zoom,JSON.stringify(BC.q),BC.lens].join(":");
    if(key===keyQ&&(REDUCED.matches||now-lastQ<32)){BF.raf=requestAnimationFrame(render);return}
    lastQ=now;keyQ=key;
  }
@@ -532,7 +532,8 @@ function render(now){
  g.setTransform(dp,0,0,dp,0,0);g.fillStyle="#02040a";g.fillRect(0,0,w,h);
  for(const [x,y,r,a] of stars){g.fillStyle=`rgba(210,225,255,${a})`;g.beginPath();const sx=((x+BC.yaw*.19)%1+1)%1,sy=((y+BC.pitch*.14)%1+1)%1;g.arc(sx*w,sy*h,r,0,Math.PI*2);g.fill()}
  const t=REDUCED.matches?0:now/1000;
- if(qso)drawQuasarScene(g,scene,w,h,BC,t);
+ if(qso&&BC.lens)drawQuasarLens(g,o,w,h,BC,lensCache);
+ else if(qso)drawQuasarScene(g,scene,w,h,BC,t);
  else{g.save();g.translate(w/2,h*(h<500?.42:.43));
    drawBHVisual(g,o,Math.max(12,Math.min(w,h)*.155*BC.zoom),BC.pitch,Math.sin(BC.yaw)*.50-.18,t,BH3.disk,BH3.dop);g.restore()}
  BF.raf=requestAnimationFrame(render);
@@ -560,6 +561,10 @@ function bh3Open(o){
    bhGet("b3s").append(" Die Simulation zeigt den Kern selbst, nicht das vervierfachte Linsenbild. ",lens);
  }
  const ray=bhGet("bhRay");ray.setAttribute("aria-pressed","false");ray.hidden=qso;ray.disabled=qso||BH3.st===-1;
+ // Quasar: Bausteine des vereinheitlichten Modells einzeln schalten; Linsenbild nur bei Gravitationslinsen
+ BC.q={};BC.lens=false;
+ for(const b of b3El.querySelectorAll("[data-q]")){b.hidden=!qso;b.disabled=false;b.setAttribute("aria-pressed","true")}
+ {const L=bhGet("qLens");L.hidden=!(qso&&quasarLens(o));L.setAttribute("aria-pressed","false")}
  for(const b of b3El.querySelectorAll("[data-k]")){b.hidden=qso;b.disabled=qso||!p.disk;b.setAttribute("aria-pressed",String(!qso&&p.disk&&BH3[b.dataset.k]))}
  bhSay(qso?"3D-Modell, keine Aufnahme; Größen logarithmisch gestaucht, Farben und Blickwinkel illustrativ. Ziehen zum Drehen, zwei Finger oder +/− zum Zoomen.":"Schematisches Modell · Ziehen zum Drehen, zwei Finger oder +/− zum Zoomen."+(p.disk?"":" Der helle Rand markiert den Schatten, keine Gasscheibe."));
  bhFallbackOpen(o);bhGet("b3x").focus({preventScroll:true});
@@ -642,5 +647,9 @@ addEventListener("keydown",e=>{if(!BH3.full||e.altKey||e.ctrlKey||e.metaKey)retu
  if(k){e.preventDefault();e.stopImmediatePropagation();bhAction(k)}
 },true);
 addEventListener("resize",()=>{if(BH3.full&&BH3.rendering){try{bh3Size()}catch(e){bhUse2D("3D ist hier nicht darstellbar. Schematisches Modell bleibt aktiv.",true)}}});
+b3El.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const k=b.dataset.q;BC.q[k]=BC.q[k]===false;b.setAttribute("aria-pressed",String(BC.q[k]))});
+bhGet("qLens").onclick=()=>{BC.lens=!BC.lens;bhGet("qLens").setAttribute("aria-pressed",String(BC.lens));
+ for(const b of b3El.querySelectorAll("[data-q]"))b.disabled=BC.lens;
+ bhSay(BC.lens?"Linsenbild: Ziehen verschiebt den Quasar hinter der Linsengalaxie; +/− zoomt. Berechnet mit der Linsengleichung (isotherme Kugel + Scherung).":"3D-Modell, keine Aufnahme; Größen logarithmisch gestaucht, Farben und Blickwinkel illustrativ. Ziehen zum Drehen, zwei Finger oder +/− zum Zoomen.")};
 b3El.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;BH3[k]=!BH3[k];b.setAttribute("aria-pressed",String(BH3[k]));if(BH3.rendering&&BH3.o)bh3Set(BH3.o)});
 

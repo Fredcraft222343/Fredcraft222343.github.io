@@ -154,15 +154,17 @@ function quasarCamera(w,h,view){
 function quasarCoreVisibility(mu){return .05+.95*Math.min(1,Math.max(0,(Math.abs(mu)-.42)/(.70-.42)))}
 function drawQuasarScene(g,scene,w,h,view,t){
  const P=quasarCamera(w,h,view),ctr=P(0,0,0),R=ctr[2],{M,n,u,v,at,sprites}=scene;
- const c=P.dir,mu=n[0]*c[0]+n[1]*c[1]+n[2]*c[2],V=quasarCoreVisibility(mu);
+ // Bausteine einzeln abschaltbar (Knöpfe der Objektansicht): view.q.scheibe/torus/kegel/jet/galaxie
+ const on=k=>!view.q||view.q[k]!==false,LAYER={star:"galaxie",dust:"torus",ir:"torus",oiii:"kegel"};
+ const c=P.dir,mu=n[0]*c[0]+n[1]*c[1]+n[2]*c[2],V=on("torus")?quasarCoreVisibility(mu):1;
  // Relativistisches Beaming: δ = 1/(Γ(1-βμ)), Helligkeit ~ δ^(2+α) mit α ≈ 0,7.
  const beam=(G,m)=>{const b=Math.sqrt(1-1/(G*G));return Math.pow(1/(G*(1-b*m)),2.7)};
- const flash=M.jet?Math.min(1,beam(M.gamma,mu)/400):0;
+ const flash=M.jet&&on("jet")?Math.min(1,beam(M.gamma,mu)/400):0;
  const items=[];
  const add=(p,k,s,a,mode)=>{const q=P(p[0],p[1],p[2]);if(!q||a<.004)return;
    if(Math.abs(q[0])>w*.7||Math.abs(q[1])>h*.75)return;items.push([q[3],q[0],q[1],Math.max(.5,Math.min(k==="star"?3.2:40,q[2]*s)),k,a,mode])};
- for(const o of scene.stat)add(o.p,o.k,o.s,o.k==="ir"?o.a*Math.max(.25,1-V*.6):o.a,o.k==="dust"?0:1);
- for(const o of scene.orb){
+ for(const o of scene.stat)if(on(LAYER[o.k]))add(o.p,o.k,o.s,o.k==="ir"?o.a*Math.max(.25,1-V*.6):o.a,o.k==="dust"?0:1);
+ if(on("scheibe"))for(const o of scene.orb){
    const a=o.a+o.w*t*.35,p=at(o.r,a,o.h);
    let f=1;
    if(o.v){// Doppler der Scheibe: Sichtlinienanteil der Bahngeschwindigkeit
@@ -171,29 +173,29 @@ function drawQuasarScene(g,scene,w,h,view,t){
    }
    add(p,o.k,o.s,Math.min(1,o.a0*f),1);
  }
- if(M.binary){// OJ 287: zweites Schwarzes Loch auf geneigter Bahn, blitzt beim Durchstoßen der Scheibe auf
+ if(M.binary&&on("scheibe")){// OJ 287: zweites Schwarzes Loch auf geneigter Bahn, blitzt beim Durchstoßen der Scheibe auf
    const a=t*.45,r=.36,p=[0,1,2].map(i=>r*Math.cos(a)*u[i]+r*Math.sin(a)*(.8*v[i]+.6*n[i])),z=Math.abs(Math.sin(a));
    add(p,"sec",.10+.25*Math.exp(-z*z*60),.9,1);
  }
- for(const J of scene.jets){
+ if(on("jet"))for(const J of scene.jets){
    const m=J.side*mu,inner=beam(M.gamma,m),outer=beam(1.3,m);
    for(const o of J.rows){
      const I=o.lobe?1:o.inner?Math.min(2.2,.30*Math.pow(inner,.38)):Math.min(1.4,.55*Math.pow(outer,.4));
      add(o.p,o.lobe?"lobe":"jet",o.s*(o.inner?Math.min(1.8,.8+.25*Math.log10(1+inner)):1),o.a*I,1);
    }
  }
- items.push([ctr[3],0,0,0,"core",1,1]);
+ if(on("scheibe")||flash>0)items.push([ctr[3],0,0,0,"core",1,1]);
  items.sort((a,b)=>b[0]-a[0]);
  g.save();g.translate(w/2,h*(h<500?.42:.43));
  const soft=(r,stops,alpha=1)=>{const a=g.createRadialGradient(0,0,0,0,0,r);for(const [p,col] of stops)a.addColorStop(p,col);
    g.globalAlpha=alpha;g.fillStyle=a;g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fill();g.globalAlpha=1};
  // Diffuses Sternlicht der Wirtsgalaxie
  g.globalCompositeOperation="lighter";
- g.save();g.scale(1,.72);soft(R*3.4,[[0,"rgba(255,226,190,.20)"],[.3,"rgba(220,190,160,.08)"],[1,"rgba(200,170,150,0)"]]);g.restore();
+ if(on("galaxie")){g.save();g.scale(1,.72);soft(R*3.4,[[0,"rgba(255,226,190,.20)"],[.3,"rgba(220,190,160,.08)"],[1,"rgba(200,170,150,0)"]]);g.restore()}
  for(const [,x,y,r,k,a,mode] of items){
    if(k==="core"){
      g.globalCompositeOperation="lighter";
-     const s=V+1.6*flash;
+     const s=(on("scheibe")?V:0)+1.6*flash;
      soft(R*(.2+.4*flash)*Math.sqrt(s),[[0,"#ffffff"],[.18,"rgba(235,247,255,.95)"],[.45,"rgba(140,205,255,.45)"],[1,"rgba(90,150,255,0)"]],Math.min(1,s));
      soft(R*1.0,[[0,"rgba(160,200,255,.14)"],[1,"rgba(120,160,255,0)"]],Math.min(1,s));
      continue;
@@ -204,7 +206,7 @@ function drawQuasarScene(g,scene,w,h,view,t){
  }
  g.globalAlpha=1;g.globalCompositeOperation="lighter";
  // Beugungskreuz der Teleskopoptik: nur bei punktförmig hellem Kern, fest im Bild (nicht am Objekt).
- const k=Math.min(1.3,V+1.4*flash);
+ const k=Math.min(1.3,(on("scheibe")?V:0)+1.4*flash);
  if(k>.15){g.rotate(-.16);g.strokeStyle=`rgba(210,240,255,${.55*Math.min(1,k)})`;g.lineWidth=Math.max(.8,R*.008);
    const L=R*.75*k;g.beginPath();g.moveTo(-L,0);g.lineTo(L,0);g.moveTo(0,-L);g.lineTo(0,L);g.stroke()}
  g.restore();
@@ -218,5 +220,40 @@ function quasarCaption(o){
  else if(M.jet==="radio")s+=" Violett: Jet und Radiokeulen, fast nur im Radiobereich sichtbar (radiolauter Quasar).";
  else s+=" Kein starker Jet bekannt, wie bei den meisten Quasaren (rund 85–90 % sind radioleise).";
  if(M.binary)s+=" Der kleine helle Punkt ist das mutmaßliche zweite Schwarze Loch; beim Durchstoßen der Scheibe blitzt es auf.";
+ if(quasarLens(o))s+=" Knopf „Linsenbild“: So erscheint er am Himmel, weil eine Vordergrundgalaxie sein Licht ablenkt ("+quasarLens(o).note+").";
  return s+" Von der Seite verdeckt der Torus den Kern (Typ-2-Quasar).";
+}
+
+/* Gravitationslinse (Einsteinkreuz, Twin Quasar): Für jeden Bildpunkt θ wird über die Linsengleichung
+   β = θ − α(θ) der Ort β in der Quellebene bestimmt und dort die Helligkeit des Quasars abgelesen
+   (Flächenhelligkeit bleibt erhalten, daher entstehen Verstärkung und Bögen von selbst).
+   Linse: singuläre isotherme Kugel (α = θ_E·θ/|θ|) plus äußere Scherung γ. Einheiten: Einstein-Radius θ_E. */
+const QUASAR_LENS={
+ "Einsteinkreuz":{thE:.9,gam:.18,phi:.35,src:[.02,.012],lensCol:[1,.78,.5],lensR:.5,lensI:1.1,note:"Linsengalaxie in z = 0,04, Einstein-Radius ≈ 0,9″"},
+ "Twin Quasar":{thE:3,gam:.16,phi:-.2,src:[.42,.12],lensCol:[1,.72,.45],lensR:.35,lensI:.6,note:"Linsengalaxie in z = 0,36 mit Galaxienhaufen, Bildabstand ≈ 6″"}};
+const quasarLens=o=>QUASAR_LENS[o.name]||null;
+function drawQuasarLens(g,o,w,h,view,cache){
+ const L=quasarLens(o);if(!L)return;
+ const sc=Math.min(w,h)/(5.2/view.zoom),W=Math.ceil(w/3),H=Math.ceil(h/3);
+ if(!cache.c||cache.c.width!==W||cache.c.height!==H){cache.c=document.createElement("canvas");cache.c.width=W;cache.c.height=H;cache.x=cache.c.getContext("2d");cache.img=cache.x.createImageData(W,H)}
+ // Quelle per Ziehen verschieben (Drehung der Kamera = Lage des Quasars hinter der Linse)
+ const bx=L.src[0]+.55*Math.sin(view.yaw),by=L.src[1]+.55*(view.pitch-.30);
+ const c2=Math.cos(2*L.phi)*L.gam,s2=Math.sin(2*L.phi)*L.gam,d=cache.img.data,px=3/sc;
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+   const tx=(i+.5-W/2)*px,ty=(H/2-j-.5)*px,r=Math.hypot(tx,ty)||1e-6;
+   const ux=tx-tx/r-(c2*tx+s2*ty)-bx,uy=ty-ty/r-(s2*tx-c2*ty)-by;
+   const q=ux*ux+uy*uy;
+   const core=4*Math.exp(-q/(2*.018*.018)),host=.035*Math.exp(-q/(2*.16*.16));
+   const lens=L.lensI*Math.exp(-Math.pow(r/L.lensR,.6)*2.2);
+   const R=core*.85+host*.55+lens*L.lensCol[0],G=core*.95+host*.62+lens*L.lensCol[1],B=core*1.05+host*1.0+lens*L.lensCol[2];
+   const k=(j*W+i)*4;d[k]=255*(1-Math.exp(-R*1.4));d[k+1]=255*(1-Math.exp(-G*1.4));d[k+2]=255*(1-Math.exp(-B*1.4));d[k+3]=255;
+ }
+ cache.x.putImageData(cache.img,0,0);
+ g.save();g.imageSmoothingEnabled=true;g.globalCompositeOperation="lighter";
+ g.drawImage(cache.c,0,0,w,h);
+ // Maßstab in Bogensekunden
+ const one=sc/L.thE,bar=one*(L.thE>2?2:.5),lab=L.thE>2?"2″":"0,5″";
+ g.globalCompositeOperation="source-over";g.strokeStyle="rgba(220,230,255,.8)";g.lineWidth=1.5;g.beginPath();g.moveTo(24,h-150);g.lineTo(24+bar,h-150);g.stroke();
+ g.fillStyle="rgba(220,230,255,.85)";g.font="13px system-ui,sans-serif";g.fillText(lab,24,h-158);
+ g.restore();
 }

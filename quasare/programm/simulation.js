@@ -5,8 +5,11 @@
 const QSIM={on:false};
 const qsimEl=document.getElementById("qsim"),qsimFr=document.getElementById("qsimFrame");
 // video=true: vorgerechnete Aufnahme (läuft ruckelfrei auch ohne starke Grafikkarte, alle Menüs, aber feste Kamerafahrt)
-function openQsim(video){closePanels();closeMap();info.hidden=true;QSIM.on=true;qsimEl.hidden=false;
- qsimFr.src="./quasare/simulation/#eingebettet"+(video===true?"_video":"");qsimFr.focus()}
+// o: Quasar aus der Objektkarte. Seine Masse geht mit; die Simulation rechnet dimensionslos (Einheit r_s)
+// und gibt Zeiten, Größen und Einfallraten dann für dieses Objekt an (qm = Masse, qn = Name).
+function openQsim(video,o){closePanels();closeMap();info.hidden=true;QSIM.on=true;qsimEl.hidden=false;
+ const obj=o&&o.t==="qso"&&o.mass?"&qm="+o.mass+"&qn="+encodeURIComponent(o.name):"";
+ qsimFr.src="./quasare/simulation/#eingebettet"+(video===true?"_video":"")+obj;qsimFr.focus()}
 function closeQsim(){if(!QSIM.on)return;QSIM.on=false;qsimEl.hidden=true;qsimFr.src="about:blank"}
 document.getElementById("openQsim").onclick=()=>openQsim(false);
 document.getElementById("openQsimV").onclick=()=>openQsim(true);

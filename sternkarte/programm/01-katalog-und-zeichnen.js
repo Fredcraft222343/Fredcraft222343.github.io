@@ -3,7 +3,7 @@ const vec=(ra,dec)=>{const a=ra*15*D,d=dec*D;return[Math.cos(d)*Math.cos(a),Math
 const OBJ=[];
 STARS.forEach(s=>OBJ.push({t:"star",name:s[0],ra:s[1],dec:s[2],mag:s[3],dist:s[4],rad:s[5],sp:s[6],con:s[7],v:vec(s[1],s[2])}));
 BHS.forEach(b=>OBJ.push({t:"bh",name:b[0],ra:b[1],dec:b[2],dist:b[3],mass:b[4],where:b[5],note:b[6],v:vec(b[1],b[2])}));
-QSOS.forEach(q=>{const c=cosmo(q[3]);OBJ.push({t:"qso",name:q[0],ra:q[1],dec:q[2],z:q[3],mag:q[4],mass:q[5],note:q[6],lt:c.lt,dist:c.dc,v:vec(q[1],q[2])})});
+QSOS.forEach(q=>{const c=cosmo(q[3]);OBJ.push({t:"qso",name:q[0],ra:q[1],dec:q[2],z:q[3],mag:q[4],mass:q[5],note:q[6],msrc:q[7]||"",lt:c.lt,dist:c.dc,v:vec(q[1],q[2])})});
 const SUN={t:"sun",name:"Sonne",v:[1,0,0],mag:-26.7};OBJ.push(SUN);
 const byName=Object.fromEntries(OBJ.map(o=>[o.name,o]));
 

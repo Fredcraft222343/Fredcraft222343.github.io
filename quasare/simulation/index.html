@@ -346,9 +346,16 @@ const CSS=`
 @media(max-width:640px){.q-lab{display:none}.q-head p{display:none}.q-time{min-width:6em}.q-menu{left:10px;right:10px;width:auto}.q-note,.q-mess{right:10px;left:10px;width:auto}}
 `;
 // Zeit für ein Loch von 10^10 Sonnenmassen: r_s/c = 2GM/c^3 ≈ 9,86·10^4 s
-const YEARS_PER_UNIT=9.86e4/3.156e7;
-const LEDD=3.29e14; // Eddington-Leuchtkraft für 10^10 Sonnenmassen in Sonnenleuchtkräften
-const AU_PER_RS=197.4;
+// Aus der Objektkarte der Website kann die Masse eines echten Quasars mitkommen (#…&qm=8.9e8&qn=3C%20273).
+// Die Simulation ist dimensionslos (Einheiten r_s und r_s/c): Zeiten, Längen, Einfall und Leuchtkraft wachsen ~M,
+// die Scheibentemperatur bei gleichem Eddington-Anteil ~M^(-1/4). Das Bild selbst bleibt das für 10^10 Sonnenmassen.
+const HM=location.hash.match(/[#&]qm=([0-9.eE+]+)/),HN=location.hash.match(/[#&]qn=([^&]+)/);
+const MSUN=HM?Math.min(1e11,Math.max(1e6,+HM[1]))||1e10:1e10,MS=MSUN/1e10,QNAME=HN?decodeURIComponent(HN[1]):'';
+const fmass=m=>m>=1e9?(m/1e9).toFixed(m<1e10?1:0).replace('.',',').replace(',0','')+' Milliarden':(m/1e6).toFixed(0)+' Millionen';
+const YEARS_PER_UNIT=9.86e4/3.156e7*MS;
+const LEDD=3.29e14*MS; // Eddington-Leuchtkraft in Sonnenleuchtkräften (3,29·10^14 bei 10^10 Sonnenmassen)
+const AU_PER_RS=197.4*MS;
+const fdur=y=>{const h=y*8766;if(h<1)return Math.max(1,Math.round(h*60))+' Minuten';if(h<10)return h.toFixed(1).replace('.',',').replace(/,0$/,'')+' Stunden';if(y*365<2)return Math.round(h)+' Stunden';if(y<1)return Math.round(y*365)+' Tage';if(y<2)return Math.round(y*12)+' Monate';return y.toFixed(1).replace('.',',')+' Jahre'};
 const TIMELINE={'3d':[[0,'Einfall'],[55,'Ring'],[125,'Scheibe'],[230,'Zündung'],[400,'Flackern'],[700,'Erlöschen']],'2d':[[0,'Einfall'],[400,'Scheibe'],[1000,'Licht'],[1700,'Jet'],[2400,'Quasar']]};
 const LEG={r:{t:'Radiolicht (Falschfarbe)',g:'linear-gradient(90deg,#000,#6e0800 22%,#ff4d00 50%,#ffc93a 75%,#fff)',a:'1',b:'30 000 (logarithmisch)',n:'Synchrotronstrahlung schneller Elektronen im Magnetfeld. Im Radio ist die Scheibe dunkel und der Jet hell. Farben wie in Radiokarten, keine echten Farben; die Skala umfasst 4,5 Zehnerpotenzen.'},0:{t:'Realistisch: Farbe = Temperatur',g:'linear-gradient(90deg,#ff7a2a,#ffc58a 25%,#fff4ea 50%,#dfe7ff 75%,#a9c0ff)',a:'3 000 K',b:'50 000 K und mehr',n:'Leuchtfarbe eines Schwarzkörpers, verschoben durch Bewegung (Doppler) und Schwerkraft. Das Lichtkreuz um helle Stellen entsteht in der Kamera, nicht am Quasar.'},1:{t:'Gasdichte',g:'linear-gradient(90deg,#000,#5a0a00 18%,#c01a00 38%,#ff7a00 60%,#ffe14d 82%,#fff)',a:'dünn',b:'dicht',n:'Wert am Ort, logarithmisch. Streifen: Strömungsrichtung. Türkise Linie: Jet-Grenze (magnetische Energie = Ruheenergie des Gases).'},
  2:{t:'Gastemperatur',g:'linear-gradient(90deg,#3e378f,#4662d7 10%,#36aaf9 24%,#1ae4b6 38%,#72fe5e 52%,#c7ef34 66%,#faba39 80%,#f66b19 92%,#db3a07)',a:'kalt',b:'heiß',n:'Wert am Ort, logarithmisch. Blass: fast leerer Raum.'},
@@ -361,6 +368,7 @@ const icon=p=>p?'<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" w
 function start(getA){
  if(document.querySelector('.q-ui'))return;
  const INH=window.QUASAR_INHALT||{abschnitte:[],ansichten:[],masse:[]};
+ if(HM)INH.masse=[['Objekt',QNAME||'–'],['Masse des Lochs',fmass(MSUN)+' Sonnenmassen'],['Spin','a* = 0,9 (angenommen)'],['Schwarzschild-Radius',(AU_PER_RS<10?AU_PER_RS.toFixed(1).replace('.',','):Math.round(AU_PER_RS))+' AE'],['Zeiteinheit r_s/c',fdur(YEARS_PER_UNIT)],['Simuliertes Gebiet','±16 r_s = ±'+Math.round(16*AU_PER_RS).toLocaleString('de-DE')+' AE'],['Hinweis','Das Bild ist für alle Massen gleich; umgerechnet werden nur die Zahlen.']];
  const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
  const ui=el('div','q-ui');document.body.appendChild(ui);
  const mk=document.createElementNS(svgNS,'svg');mk.setAttribute('class','q-mk');ui.appendChild(mk);
@@ -462,7 +470,7 @@ function start(getA){
   g1.strokeStyle='#ece8de';g1.lineWidth=2.5;g1.beginPath();let st=false;
   for(const [t,md] of inf.hist){const l=0.3*md/inf.mref;if(!st){g1.moveTo(X(t),Y(l));st=true}else g1.lineTo(X(t),Y(l))}g1.stroke();
   const tn=A.time();g1.strokeStyle='#8ceaff';g1.lineWidth=2;g1.beginPath();g1.moveTo(X(tn),y0);g1.lineTo(X(tn),y1);g1.stroke();
-  txt(g1,'100 %',x0-8,Y(1)+7,'right');txt(g1,'0',x0-8,y1+7,'right');txt(g1,'0',x0,H-8);txt(g1,(D*YEARS_PER_UNIT).toFixed(1).replace('.',',')+' Jahre',x1,H-8,'right');
+  txt(g1,'100 %',x0-8,Y(1)+7,'right');txt(g1,'0',x0-8,y1+7,'right');txt(g1,'0',x0,H-8);txt(g1,fdur(D*YEARS_PER_UNIT),x1,H-8,'right');
   // Spektrum
   const S=spectrum(Math.max(inf.Tstar,1e3),inf.risco);const mx=Math.max(...S.map(s=>s[1]))||1;const lx0=70,lx1=W-10,ly0=14,ly1=H-40;
   const LX=l=>lx0+(lx1-lx0)*(Math.log10(l)+7.6)/3.3,LY=v=>ly1-(ly1-ly0)*Math.max(0,1+Math.log10(Math.max(v/mx,1e-3))/3);
@@ -473,7 +481,7 @@ function start(getA){
   if(inf.Tstar>2e3){g2.fillStyle='#ff9b5c';g2.beginPath();g2.arc(LX(pk[0]),LY(pk[1]),6,0,7);g2.fill();txt(g2,'Maximum '+Math.round(pk[0]*1e9)+' nm (UV)',Math.min(LX(pk[0])+12,W-260),LY(pk[1])+28,'left','#ff9b5c')}
   const lam=0.3*inf.md/inf.mref,Lsun=lam*LEDD;
   const f=v=>v>=1e12?(v/1e12).toFixed(0)+' Billionen':v>=1e9?(v/1e9).toFixed(0)+' Milliarden':v.toFixed(0);
-  rw.innerHTML=`<span>Einfall ins Loch</span><span class="mono">${(lam*142).toFixed(0)} Sonnenmassen/Jahr</span><span>Leuchtkraft</span><span class="mono">${inf.md>0.5?f(Lsun)+' Sonnen':'–'}</span><span>Anteil der Eddington-Grenze</span><span class="mono">${(lam*100).toFixed(0)} %</span><span>Heißeste Stelle der Scheibe</span><span class="mono">${(inf.Tstar*.488).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,' ')} K</span><span>Jet-Leistung (relativ)</span><span class="mono">${inf.jet.toFixed(2)}</span>`}
+  rw.innerHTML=`<span>Einfall ins Loch</span><span class="mono">${(lam*142*MS).toFixed(MS<.1?2:0).replace('.',',')} Sonnenmassen/Jahr</span><span>Leuchtkraft</span><span class="mono">${inf.md>0.5?f(Lsun)+' Sonnen':'–'}</span><span>Anteil der Eddington-Grenze</span><span class="mono">${(lam*100).toFixed(0)} %</span><span>Heißeste Stelle der Scheibe</span><span class="mono">${(inf.Tstar*.488*Math.pow(MS,-.25)).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,' ')} K</span><span>Jet-Leistung (relativ)</span><span class="mono">${inf.jet.toFixed(2)}</span>`}
  // Stecknadel: Ort im Raum aus der Angabe (siehe inhalt.mjs)
  function pinPos(a,q){if(q.p)return q.p;const c=a.cam();
   if(q.disk!=null){const f=c.az+(q.a||0);return[q.disk*Math.cos(f),q.disk*Math.sin(f),0]}
@@ -540,21 +548,22 @@ function start(getA){
     [[1.6,30,'w'],[4,-30,''],[10,40,'d'],[18,-10,'d']].forEach(([r,an,c])=>ring(ringPts(a,r,0),`${kf(td(r))} bei ${String(r).replace('.',',')} r_s`,c,an))}
    if(m==='achse'){const q0=project(a,[0,0,-13]),q1=project(a,[0,0,13]);if(q0&&q1){add('line',{x1:q0.x,y1:q0.y,x2:q1.x,y2:q1.y,class:'d'});const t=add('text',{x:q1.x+8,y:q1.y+4});t.textContent='Drehachse'}}
    if(m==='scheibe'){const q=project(a,[0,0,0]),q2=project(a,[-Math.sin(a.cam().az)*9,Math.cos(a.cam().az)*9,0]);if(q&&q2){const x2=q2.x+30,y2=q2.y+40;add('line',{x1:q2.x,y1:q2.y,x2,y2});const t=add('text',{x:x2+5,y:y2+4});t.textContent='dichte Scheibe in der Ebene'}}
-   if(m==='umlauf'){[[2,'32 Tage',30],[5,'4 Monate',-25],[10,'11 Monate',45]].forEach(([r,t,an])=>ring(ringPts(a,r,0),`Umlauf bei ${r} r_s: ${t}`,'d',an))}
+   if(m==='umlauf'){[[2,31.9/365,30],[5,.33,-25],[10,.91,45]].map(([r,y,an])=>[r,fdur(y*MS),an]).forEach(([r,t,an])=>ring(ringPts(a,r,0),`Umlauf bei ${r} r_s: ${t}`,'d',an))}
    if(m==='ergo')ring(ringPts(a,1,0),'Ergosphäre (1 r_s): hier muss alles mitrotieren','w',35);
    if(m==='jet'){for(const sg of [1,-1]){const q0=project(a,[0,0,3*sg]),q1=project(a,[0,0,90*sg]);if(q0&&q1)add('line',{x1:q0.x,y1:q0.y,x2:q1.x,y2:q1.y,class:'d'})}
     const q=project(a,[0,0,40]);if(q){const t=add('text',{x:q.x+10,y:q.y});t.textContent='Jet: Plasma mit bis zu 0,995 c'}}}
   const tx=add('text',{x:22,y:innerHeight-150});tx.textContent='Markierungen ohne Lichtablenkung gezeichnet';tx.style.opacity=.6;tx.style.fontSize='11px'}
  // ---------- Zeitleiste, Ansichten ----------
  function build(a){mode=a.mode;
-  head.querySelector('p').textContent=mode==='3d'?'Schwarzes Loch mit 10 Milliarden Sonnenmassen · Magnetohydrodynamik auf 64³ Zellen · Licht auf gekrümmten Bahnen':mode==='2d'?'Schwarzes Loch mit 10 Milliarden Sonnenmassen · vereinfachte 2D-Version':'Schwarzes Loch mit 10 Milliarden Sonnenmassen · vorgerechnete Aufnahme';
+  const MH=(QNAME?QNAME+': ':'')+'Schwarzes Loch mit '+fmass(MSUN)+' Sonnenmassen'+(HM?' (Zahlen umgerechnet)':'');
+  head.querySelector('p').textContent=mode==='3d'?MH+' · Magnetohydrodynamik auf 64³ Zellen · Licht auf gekrümmten Bahnen':mode==='2d'?MH+' · vereinfachte 2D-Version':MH+' · vorgerechnete Aufnahme';
   ticks.forEach(t=>t.remove());labs.forEach(t=>t.remove());ticks=[];labs=[];range.max=a.duration;
   const T=TIMELINE[mode==='2d'?'2d':'3d'];T.forEach(([t0,n],i)=>{const t1=i<T.length-1?T[i+1][0]:a.duration;const x=Math.min(t0/a.duration,1)*100;
    if(t0>0){const k=el('div','q-tick');k.style.left=x+'%';tl.insertBefore(k,range);ticks.push(k)}
    const l=el('div','q-lab',n);l.style.left=((x+Math.min(t1,a.duration)/a.duration*100)/2)+'%';l.dataset.t0=t0;l.dataset.t1=t1;tl.insertBefore(l,range);labs.push(l)});
   views.innerHTML='';viewBtns=[];(a.modes||[]).forEach((nm,i)=>{const b=el('button',null,nm);b.type='button';b.onclick=()=>a.setViewMode(i);
    const d=(INH.ansichten||[]).find(v=>v.name===nm);if(d)b.title=d.text;views.appendChild(b);viewBtns.push(b)})}
- const fmt=t=>{const y=t*YEARS_PER_UNIT;return y<1?Math.round(y*365)+' Tage':y.toFixed(1).replace('.',',')+' Jahre'};
+ const fmt=t=>fdur(t*YEARS_PER_UNIT);
  play.onclick=()=>{const a=getA();if(a)a.setPlaying(!a.playing())};
  range.addEventListener('input',()=>{const a=getA();dragging=true;if(a)a.seek(+range.value)});
  range.addEventListener('change',()=>{dragging=false});range.addEventListener('pointerup',()=>{dragging=false});
@@ -577,7 +586,7 @@ function start(getA){
   const t=a.time(),D=a.duration,f=Math.min(t/D,1);
   if(!dragging)range.value=Math.min(t,D);fill.style.width=(f*100)+'%';knob.style.left=(f*100)+'%';
   const p=a.playing();if(p!==lastPlay){play.innerHTML=icon(p);play.setAttribute('aria-label',p?'Pause':'Abspielen');lastPlay=p}
-  time.innerHTML=`<b>${fmt(t)}</b><span class="mono">t = ${Math.round(t)} r<sub>s</sub>/c</span>`;time.title='Zeit bei einem Loch von 10¹⁰ Sonnenmassen (r_s/c ≈ 27 Stunden)';
+  time.innerHTML=`<b>${fmt(t)}</b><span class="mono">t = ${Math.round(t)} r<sub>s</sub>/c</span>`;time.title=`Zeit bei einem Loch von ${fmass(MSUN)} Sonnenmassen (r_s/c ≈ ${fdur(YEARS_PER_UNIT)})`;
   labs.forEach(l=>l.classList.toggle('on',t>=+l.dataset.t0&&t<+l.dataset.t1));
   const vm=a.viewMode?a.viewMode():0;viewBtns.forEach((b,i)=>b.setAttribute('aria-pressed',i===vm));
   let vnr=Object.keys(VNAME).find(k=>VNAME[k]===(a.modes||[])[vm]);if(vnr==='0'&&a.light&&a.light()===2)vnr='r';
@@ -603,7 +612,10 @@ window.QuasarUI={start};
 (function(){
 function startVideoPlayer(meta){
  const box=document.createElement('div');Object.assign(box.style,{position:'fixed',inset:'0',background:'#000'});document.body.appendChild(box);
- const vids=meta.views.map(v=>{const e=document.createElement('video');e.src=v.file;e.muted=true;e.playsInline=true;e.preload='auto';
+ // Kleine Bildschirme oder Datensparmodus: 480p-Fassung (etwa ein Fünftel der Datenmenge), falls vorhanden.
+ // Nur die sichtbare Ansicht wird ganz vorgeladen, die anderen erst beim Umschalten (sonst lädt das Handy über 500 MB).
+ const SD=innerWidth<900||!!(navigator.connection&&navigator.connection.saveData);
+ const vids=meta.views.map((v,i)=>{const e=document.createElement('video');e.src=SD&&v.sd?v.sd:v.file;e.muted=true;e.playsInline=true;e.preload=i===0?'auto':'metadata';
   Object.assign(e.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'contain',opacity:'0',transition:'opacity .25s'});box.appendChild(e);return e});
  let cur=0;vids[0].style.opacity='1';
  // Radiolicht ist eine eigene Aufnahme (falls vorhanden); sie ersetzt die realistische Ansicht, solange „Licht: Radio“ gewählt ist
@@ -611,7 +623,7 @@ function startVideoPlayer(meta){
  const FI=i=>{const j=meta.views.findIndex(x=>x.id===meta.views[i].id+'_fern');return fern&&j>=0?j:i}; // Fernaufnahme derselben Ansicht, falls vorhanden
  const HASF=meta.views.some(x=>x.id.endsWith('_fern'));
  const sec2t=s=>s*meta.fps*meta.dtPerFrame,t2sec=t=>t/(meta.fps*meta.dtPerFrame);
- const setMode=m=>{if(m===cur||!vids[m])return;const v=vids[cur],n=vids[m],playing=!v.paused;n.currentTime=v.currentTime;
+ const setMode=m=>{if(m===cur||!vids[m])return;const v=vids[cur],n=vids[m],playing=!v.paused;n.preload='auto';n.currentTime=v.currentTime;
   const show=()=>{n.style.opacity='1';v.style.opacity='0';v.pause();cur=m;if(playing)n.play()};
   n.readyState>=2?show():n.addEventListener('seeked',show,{once:true})};
  // Anzeigebereich des Videos (object-fit: contain), damit Karten an die richtige Stelle zeigen
@@ -1906,4 +1918,4 @@ if(location.hash.includes('2d'))go2D('gewählt');
 else if(location.hash.includes('video')&&window.QUASAR_REC)goVideo('gewählt');
 else{_g.style.display='none';_c.style.display='block';
  start3D(_c,_d).then(ok=>{if(!ok)window.__fallback('kein WebGPU')}).catch(e=>{console.error(e);window.__fallback('Fehler '+(e&&e.message||e))})}
-</script></body></html>
+</script></body></html>

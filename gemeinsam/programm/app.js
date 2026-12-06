@@ -257,22 +257,23 @@ const BHS=[
 ["M104*",12.666,-11.623,31.1e6,1e9,"Sombrerogalaxie (Jungfrau)","Supermassereiches Schwarzes Loch im Kern der markanten Sombrerogalaxie."]];
 
 /* Quelle: quasare/fakten/objekte.js */
-// [Name, RA h, Dec °, Rotverschiebung z, mag, BH-Masse M☉, Notiz]
+// [Name, RA h, Dec °, Rotverschiebung z, mag, BH-Masse M☉, Notiz, Herkunft der Masse]
+// Massen von Quasaren sind meist indirekt bestimmt und oft nur auf einen Faktor 2–3 genau.
 const QSOS=[
-["3C 273",12.485,2.052,.158,12.9,8.9e8,"Der hellste Quasar am Himmel und der erste, der 1963 als solcher erkannt wurde. Schon mit einem 20-cm-Teleskop sichtbar."],
+["3C 273",12.485,2.052,.158,12.9,2.6e8,"Der hellste Quasar am Himmel und der erste, der 1963 als solcher erkannt wurde. Schon mit einem 20-cm-Teleskop sichtbar.","Gemessen mit GRAVITY (2018): Bahnbewegung der Gaswolken direkt aufgelöst; ältere Schätzungen 4–9·10⁸"],
 ["3C 48",1.628,33.16,.367,16.2,null,"Der erste entdeckte Quasar (Radioquelle, 1960); seine Natur wurde erst nach 3C 273 verstanden."],
-["3C 279",12.9364,-5.789,.536,17.8,null,"Ein Blazar: Sein Jet zeigt fast genau auf die Erde. Eine der ersten Quellen, bei denen scheinbar überlichtschnelle Bewegung nachgewiesen wurde."],
-["OJ 287",8.9136,20.109,.306,15.4,1.835e10,"Blazar mit einem mutmaßlichen Paar Schwarzer Löcher, das sich alle 12 Jahre umkreist und dabei aufblitzt."],
-["Markarian 421",11.0742,38.209,.030,13.3,null,"Einer der nächsten Blazare, berühmte Quelle hochenergetischer Gammastrahlung."],
-["PG 1302-102",13.0925,-10.555,.278,15.2,null,"Periodisch schwankender Quasar, Kandidat für ein enges Doppel-Schwarzes-Loch."],
-["Twin Quasar",10.0225,55.897,1.41,17,null,"Q0957+561: Ein Quasar, durch eine Vordergrundgalaxie in zwei Bilder geteilt – die erste entdeckte Gravitationslinse (1979)."],
-["Einsteinkreuz",22.6751,3.359,1.695,16.8,null,"Q2237+030: Eine nahe Galaxie spaltet das Licht des Quasars in vier Bilder in Kreuzform."],
-["TON 618",12.4736,31.477,2.219,15.9,4.07e10,"Beherbergt eines der massereichsten bekannten Schwarzen Löcher – rund 40 Milliarden Sonnenmassen."],
-["S5 0014+81",.2857,81.586,3.366,16.5,4e10,"Einer der leuchtkräftigsten Quasare überhaupt, nahe dem Himmelsnordpol."],
-["APM 08279+5255",8.5283,52.755,3.911,15.2,2.3e10,"2011 meldeten Astronomen Wasserdampf in einer geschätzten Menge von rund 140 Billionen Erdozeanen; damals ein Rekord."],
-["SDSS J0100+2802",1.0036,28.04,6.3,17.6,1.2e10,"Ein extrem heller Quasar aus der Frühzeit des Kosmos mit einem riesigen Schwarzen Loch."],
-["ULAS J1342+0928",13.7023,9.477,7.54,20.5,7.8e8,"Lange Rekordhalter: Wir sehen ihn, wie er knapp 700 Millionen Jahre nach dem Urknall war."],
-["J0313-1806",3.2289,-18.11,7.64,20.9,1.6e9,"2021 als damaliger Rotverschiebungsrekord veröffentlicht; sein Licht stammt aus den ersten rund 700 Millionen Jahren nach dem Urknall."],
+["3C 279",12.9364,-5.789,.536,17.8,8e8,"Ein Blazar: Sein Jet zeigt fast genau auf die Erde. Eine der ersten Quellen, bei denen scheinbar überlichtschnelle Bewegung nachgewiesen wurde.","Aus der Helligkeit der Wirtsgalaxie, unsicher um etwa Faktor 3 (Nilsson et al. 2009)"],
+["OJ 287",8.9136,20.109,.306,15.4,1.835e10,"Blazar mit einem mutmaßlichen Paar Schwarzer Löcher, das sich alle 12 Jahre umkreist und dabei aufblitzt.","Aus dem Bahnmodell des Doppel-Schwarzen-Lochs (Dey et al. 2018)"],
+["Markarian 421",11.0742,38.209,.030,13.3,1e9,"Einer der nächsten Blazare, berühmte Quelle hochenergetischer Gammastrahlung.","Nur Größenordnung, aus der Breite der Emissionslinien (Gorham et al. 2000)"],
+["PG 1302-102",13.0925,-10.555,.278,15.2,1e9,"Periodisch schwankender Quasar, Kandidat für ein enges Doppel-Schwarzes-Loch.","Größenordnung; Schätzungen bis etwa 2,5·10⁹"],
+["Twin Quasar",10.0225,55.897,1.41,17,1.5e9,"Q0957+561: Ein Quasar, durch eine Vordergrundgalaxie in zwei Bilder geteilt – die erste entdeckte Gravitationslinse (1979).","Aus der Gravitationsrotverschiebung einer Emissionslinie, ±0,5·10⁹ (Fian et al. 2022)"],
+["Einsteinkreuz",22.6751,3.359,1.695,16.8,null,"Q2237+030: Eine nahe Galaxie spaltet das Licht des Quasars in vier Bilder in Kreuzform. Die Masse des Schwarzen Lochs ist umstritten (Schätzungen von 10⁷ bis über 10⁹ Sonnenmassen)."],
+["TON 618",12.4736,31.477,2.219,15.9,4.07e10,"Beherbergt eines der massereichsten bekannten Schwarzen Löcher – rund 40 Milliarden Sonnenmassen.","Aus der Breite der Emissionslinien (Ge et al. 2019)"],
+["S5 0014+81",.2857,81.586,3.366,16.5,4e10,"Einer der leuchtkräftigsten Quasare überhaupt, nahe dem Himmelsnordpol.","Aus der Leuchtkraft der Scheibe; möglicherweise kleiner, falls der Jet die Helligkeit verstärkt (Ghisellini et al. 2009)"],
+["APM 08279+5255",8.5283,52.755,3.911,15.2,2.3e10,"2011 meldeten Astronomen Wasserdampf in einer geschätzten Menge von rund 140 Billionen Erdozeanen; damals ein Rekord.","Aus Emissionslinien; durch Gravitationslinse verstärkt, daher unsicher"],
+["SDSS J0100+2802",1.0036,28.04,6.3,17.6,1.2e10,"Ein extrem heller Quasar aus der Frühzeit des Kosmos mit einem riesigen Schwarzen Loch.","Aus Emissionslinien (Wu et al. 2015)"],
+["ULAS J1342+0928",13.7023,9.477,7.54,20.5,7.8e8,"Lange Rekordhalter: Wir sehen ihn, wie er knapp 700 Millionen Jahre nach dem Urknall war.","Aus der Mg-II-Linie (Bañados et al. 2018)"],
+["J0313-1806",3.2289,-18.11,7.64,20.9,1.6e9,"2021 als damaliger Rotverschiebungsrekord veröffentlicht; sein Licht stammt aus den ersten rund 700 Millionen Jahren nach dem Urknall.","Aus der Mg-II-Linie (Wang et al. 2021)"],
 ["EUCL J1729+6410",17.4841,64.1717,7.77,null,null,"Im Juli 2026 als damaliger Fernrekord veröffentlicht (Euclid, z ≈ 7,77). Im November 2026 meldete ESA einen Quasar mit höherer Rotverschiebung (J1504+6252, z = 8,13)."]];
 
 /* Quelle: sternkarte/fakten/02-systeme-planeten.js */
@@ -532,15 +533,17 @@ function quasarCamera(w,h,view){
 function quasarCoreVisibility(mu){return .05+.95*Math.min(1,Math.max(0,(Math.abs(mu)-.42)/(.70-.42)))}
 function drawQuasarScene(g,scene,w,h,view,t){
  const P=quasarCamera(w,h,view),ctr=P(0,0,0),R=ctr[2],{M,n,u,v,at,sprites}=scene;
- const c=P.dir,mu=n[0]*c[0]+n[1]*c[1]+n[2]*c[2],V=quasarCoreVisibility(mu);
+ // Bausteine einzeln abschaltbar (Knöpfe der Objektansicht): view.q.scheibe/torus/kegel/jet/galaxie
+ const on=k=>!view.q||view.q[k]!==false,LAYER={star:"galaxie",dust:"torus",ir:"torus",oiii:"kegel"};
+ const c=P.dir,mu=n[0]*c[0]+n[1]*c[1]+n[2]*c[2],V=on("torus")?quasarCoreVisibility(mu):1;
  // Relativistisches Beaming: δ = 1/(Γ(1-βμ)), Helligkeit ~ δ^(2+α) mit α ≈ 0,7.
  const beam=(G,m)=>{const b=Math.sqrt(1-1/(G*G));return Math.pow(1/(G*(1-b*m)),2.7)};
- const flash=M.jet?Math.min(1,beam(M.gamma,mu)/400):0;
+ const flash=M.jet&&on("jet")?Math.min(1,beam(M.gamma,mu)/400):0;
  const items=[];
  const add=(p,k,s,a,mode)=>{const q=P(p[0],p[1],p[2]);if(!q||a<.004)return;
    if(Math.abs(q[0])>w*.7||Math.abs(q[1])>h*.75)return;items.push([q[3],q[0],q[1],Math.max(.5,Math.min(k==="star"?3.2:40,q[2]*s)),k,a,mode])};
- for(const o of scene.stat)add(o.p,o.k,o.s,o.k==="ir"?o.a*Math.max(.25,1-V*.6):o.a,o.k==="dust"?0:1);
- for(const o of scene.orb){
+ for(const o of scene.stat)if(on(LAYER[o.k]))add(o.p,o.k,o.s,o.k==="ir"?o.a*Math.max(.25,1-V*.6):o.a,o.k==="dust"?0:1);
+ if(on("scheibe"))for(const o of scene.orb){
    const a=o.a+o.w*t*.35,p=at(o.r,a,o.h);
    let f=1;
    if(o.v){// Doppler der Scheibe: Sichtlinienanteil der Bahngeschwindigkeit
@@ -549,29 +552,29 @@ function drawQuasarScene(g,scene,w,h,view,t){
    }
    add(p,o.k,o.s,Math.min(1,o.a0*f),1);
  }
- if(M.binary){// OJ 287: zweites Schwarzes Loch auf geneigter Bahn, blitzt beim Durchstoßen der Scheibe auf
+ if(M.binary&&on("scheibe")){// OJ 287: zweites Schwarzes Loch auf geneigter Bahn, blitzt beim Durchstoßen der Scheibe auf
    const a=t*.45,r=.36,p=[0,1,2].map(i=>r*Math.cos(a)*u[i]+r*Math.sin(a)*(.8*v[i]+.6*n[i])),z=Math.abs(Math.sin(a));
    add(p,"sec",.10+.25*Math.exp(-z*z*60),.9,1);
  }
- for(const J of scene.jets){
+ if(on("jet"))for(const J of scene.jets){
    const m=J.side*mu,inner=beam(M.gamma,m),outer=beam(1.3,m);
    for(const o of J.rows){
      const I=o.lobe?1:o.inner?Math.min(2.2,.30*Math.pow(inner,.38)):Math.min(1.4,.55*Math.pow(outer,.4));
      add(o.p,o.lobe?"lobe":"jet",o.s*(o.inner?Math.min(1.8,.8+.25*Math.log10(1+inner)):1),o.a*I,1);
    }
  }
- items.push([ctr[3],0,0,0,"core",1,1]);
+ if(on("scheibe")||flash>0)items.push([ctr[3],0,0,0,"core",1,1]);
  items.sort((a,b)=>b[0]-a[0]);
  g.save();g.translate(w/2,h*(h<500?.42:.43));
  const soft=(r,stops,alpha=1)=>{const a=g.createRadialGradient(0,0,0,0,0,r);for(const [p,col] of stops)a.addColorStop(p,col);
    g.globalAlpha=alpha;g.fillStyle=a;g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fill();g.globalAlpha=1};
  // Diffuses Sternlicht der Wirtsgalaxie
  g.globalCompositeOperation="lighter";
- g.save();g.scale(1,.72);soft(R*3.4,[[0,"rgba(255,226,190,.20)"],[.3,"rgba(220,190,160,.08)"],[1,"rgba(200,170,150,0)"]]);g.restore();
+ if(on("galaxie")){g.save();g.scale(1,.72);soft(R*3.4,[[0,"rgba(255,226,190,.20)"],[.3,"rgba(220,190,160,.08)"],[1,"rgba(200,170,150,0)"]]);g.restore()}
  for(const [,x,y,r,k,a,mode] of items){
    if(k==="core"){
      g.globalCompositeOperation="lighter";
-     const s=V+1.6*flash;
+     const s=(on("scheibe")?V:0)+1.6*flash;
      soft(R*(.2+.4*flash)*Math.sqrt(s),[[0,"#ffffff"],[.18,"rgba(235,247,255,.95)"],[.45,"rgba(140,205,255,.45)"],[1,"rgba(90,150,255,0)"]],Math.min(1,s));
      soft(R*1.0,[[0,"rgba(160,200,255,.14)"],[1,"rgba(120,160,255,0)"]],Math.min(1,s));
      continue;
@@ -582,7 +585,7 @@ function drawQuasarScene(g,scene,w,h,view,t){
  }
  g.globalAlpha=1;g.globalCompositeOperation="lighter";
  // Beugungskreuz der Teleskopoptik: nur bei punktförmig hellem Kern, fest im Bild (nicht am Objekt).
- const k=Math.min(1.3,V+1.4*flash);
+ const k=Math.min(1.3,(on("scheibe")?V:0)+1.4*flash);
  if(k>.15){g.rotate(-.16);g.strokeStyle=`rgba(210,240,255,${.55*Math.min(1,k)})`;g.lineWidth=Math.max(.8,R*.008);
    const L=R*.75*k;g.beginPath();g.moveTo(-L,0);g.lineTo(L,0);g.moveTo(0,-L);g.lineTo(0,L);g.stroke()}
  g.restore();
@@ -596,7 +599,42 @@ function quasarCaption(o){
  else if(M.jet==="radio")s+=" Violett: Jet und Radiokeulen, fast nur im Radiobereich sichtbar (radiolauter Quasar).";
  else s+=" Kein starker Jet bekannt, wie bei den meisten Quasaren (rund 85–90 % sind radioleise).";
  if(M.binary)s+=" Der kleine helle Punkt ist das mutmaßliche zweite Schwarze Loch; beim Durchstoßen der Scheibe blitzt es auf.";
+ if(quasarLens(o))s+=" Knopf „Linsenbild“: So erscheint er am Himmel, weil eine Vordergrundgalaxie sein Licht ablenkt ("+quasarLens(o).note+").";
  return s+" Von der Seite verdeckt der Torus den Kern (Typ-2-Quasar).";
+}
+
+/* Gravitationslinse (Einsteinkreuz, Twin Quasar): Für jeden Bildpunkt θ wird über die Linsengleichung
+   β = θ − α(θ) der Ort β in der Quellebene bestimmt und dort die Helligkeit des Quasars abgelesen
+   (Flächenhelligkeit bleibt erhalten, daher entstehen Verstärkung und Bögen von selbst).
+   Linse: singuläre isotherme Kugel (α = θ_E·θ/|θ|) plus äußere Scherung γ. Einheiten: Einstein-Radius θ_E. */
+const QUASAR_LENS={
+ "Einsteinkreuz":{thE:.9,gam:.18,phi:.35,src:[.02,.012],lensCol:[1,.78,.5],lensR:.5,lensI:1.1,note:"Linsengalaxie in z = 0,04, Einstein-Radius ≈ 0,9″"},
+ "Twin Quasar":{thE:3,gam:.16,phi:-.2,src:[.42,.12],lensCol:[1,.72,.45],lensR:.35,lensI:.6,note:"Linsengalaxie in z = 0,36 mit Galaxienhaufen, Bildabstand ≈ 6″"}};
+const quasarLens=o=>QUASAR_LENS[o.name]||null;
+function drawQuasarLens(g,o,w,h,view,cache){
+ const L=quasarLens(o);if(!L)return;
+ const sc=Math.min(w,h)/(5.2/view.zoom),W=Math.ceil(w/3),H=Math.ceil(h/3);
+ if(!cache.c||cache.c.width!==W||cache.c.height!==H){cache.c=document.createElement("canvas");cache.c.width=W;cache.c.height=H;cache.x=cache.c.getContext("2d");cache.img=cache.x.createImageData(W,H)}
+ // Quelle per Ziehen verschieben (Drehung der Kamera = Lage des Quasars hinter der Linse)
+ const bx=L.src[0]+.55*Math.sin(view.yaw),by=L.src[1]+.55*(view.pitch-.30);
+ const c2=Math.cos(2*L.phi)*L.gam,s2=Math.sin(2*L.phi)*L.gam,d=cache.img.data,px=3/sc;
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+   const tx=(i+.5-W/2)*px,ty=(H/2-j-.5)*px,r=Math.hypot(tx,ty)||1e-6;
+   const ux=tx-tx/r-(c2*tx+s2*ty)-bx,uy=ty-ty/r-(s2*tx-c2*ty)-by;
+   const q=ux*ux+uy*uy;
+   const core=4*Math.exp(-q/(2*.018*.018)),host=.035*Math.exp(-q/(2*.16*.16));
+   const lens=L.lensI*Math.exp(-Math.pow(r/L.lensR,.6)*2.2);
+   const R=core*.85+host*.55+lens*L.lensCol[0],G=core*.95+host*.62+lens*L.lensCol[1],B=core*1.05+host*1.0+lens*L.lensCol[2];
+   const k=(j*W+i)*4;d[k]=255*(1-Math.exp(-R*1.4));d[k+1]=255*(1-Math.exp(-G*1.4));d[k+2]=255*(1-Math.exp(-B*1.4));d[k+3]=255;
+ }
+ cache.x.putImageData(cache.img,0,0);
+ g.save();g.imageSmoothingEnabled=true;g.globalCompositeOperation="lighter";
+ g.drawImage(cache.c,0,0,w,h);
+ // Maßstab in Bogensekunden
+ const one=sc/L.thE,bar=one*(L.thE>2?2:.5),lab=L.thE>2?"2″":"0,5″";
+ g.globalCompositeOperation="source-over";g.strokeStyle="rgba(220,230,255,.8)";g.lineWidth=1.5;g.beginPath();g.moveTo(24,h-150);g.lineTo(24+bar,h-150);g.stroke();
+ g.fillStyle="rgba(220,230,255,.85)";g.font="13px system-ui,sans-serif";g.fillText(lab,24,h-158);
+ g.restore();
 }
 
 /* Quelle: sternkarte/programm/himmelskoerper-designs.js */
@@ -1063,7 +1101,7 @@ const vec=(ra,dec)=>{const a=ra*15*D,d=dec*D;return[Math.cos(d)*Math.cos(a),Math
 const OBJ=[];
 STARS.forEach(s=>OBJ.push({t:"star",name:s[0],ra:s[1],dec:s[2],mag:s[3],dist:s[4],rad:s[5],sp:s[6],con:s[7],v:vec(s[1],s[2])}));
 BHS.forEach(b=>OBJ.push({t:"bh",name:b[0],ra:b[1],dec:b[2],dist:b[3],mass:b[4],where:b[5],note:b[6],v:vec(b[1],b[2])}));
-QSOS.forEach(q=>{const c=cosmo(q[3]);OBJ.push({t:"qso",name:q[0],ra:q[1],dec:q[2],z:q[3],mag:q[4],mass:q[5],note:q[6],lt:c.lt,dist:c.dc,v:vec(q[1],q[2])})});
+QSOS.forEach(q=>{const c=cosmo(q[3]);OBJ.push({t:"qso",name:q[0],ra:q[1],dec:q[2],z:q[3],mag:q[4],mass:q[5],note:q[6],msrc:q[7]||"",lt:c.lt,dist:c.dc,v:vec(q[1],q[2])})});
 const SUN={t:"sun",name:"Sonne",v:[1,0,0],mag:-26.7};OBJ.push(SUN);
 const byName=Object.fromEntries(OBJ.map(o=>[o.name,o]));
 
@@ -1856,10 +1894,10 @@ function bh3Set(o){const p=bhParams(o);BH3.o=o;BH3.bh.set({temperature:p.tempera
 // Vollbild: frei drehbar und zoombar
 const b3El=document.createElement("div");b3El.id="bh3";b3El.hidden=true;
 b3El.setAttribute("role","dialog");b3El.setAttribute("aria-modal","true");b3El.setAttribute("aria-labelledby","b3n");
-b3El.innerHTML='<div class="b3h"><div class="kind" id="b3k"></div><h2 id="b3n"></h2><p id="b3d"></p></div><button type="button" class="x" id="b3x" aria-label="Schließen">×</button><div class="b3f"><div class="b3controls" role="group" aria-label="Kamera"><button type="button" data-cam="left" aria-label="Nach links drehen">←</button><button type="button" data-cam="up" aria-label="Blickwinkel anheben">↑</button><button type="button" data-cam="in" aria-label="Hineinzoomen">+</button><button type="button" data-cam="right" aria-label="Nach rechts drehen">→</button><button type="button" data-cam="down" aria-label="Blickwinkel absenken">↓</button><button type="button" data-cam="out" aria-label="Herauszoomen">−</button><button type="button" data-cam="reset">Kamera zurücksetzen</button></div><div class="b3copy"><p id="b3s"></p><div class="b3t"><button type="button" data-k="dop" aria-pressed="true">Doppler</button><button type="button" data-k="disk" aria-pressed="true">Scheibe</button><button type="button" id="bhRay" aria-pressed="false">3D-WebGL</button></div><p class="b3i" id="bhMode" role="status"></p></div></div>';
+b3El.innerHTML='<div class="b3h"><div class="kind" id="b3k"></div><h2 id="b3n"></h2><p id="b3d"></p></div><button type="button" class="x" id="b3x" aria-label="Schließen">×</button><div class="b3f"><div class="b3controls" role="group" aria-label="Kamera"><button type="button" data-cam="left" aria-label="Nach links drehen">←</button><button type="button" data-cam="up" aria-label="Blickwinkel anheben">↑</button><button type="button" data-cam="in" aria-label="Hineinzoomen">+</button><button type="button" data-cam="right" aria-label="Nach rechts drehen">→</button><button type="button" data-cam="down" aria-label="Blickwinkel absenken">↓</button><button type="button" data-cam="out" aria-label="Herauszoomen">−</button><button type="button" data-cam="reset">Kamera zurücksetzen</button></div><div class="b3copy"><p id="b3s"></p><div class="b3t"><button type="button" data-k="dop" aria-pressed="true">Doppler</button><button type="button" data-k="disk" aria-pressed="true">Scheibe</button><button type="button" id="bhRay" aria-pressed="false">3D-WebGL</button><button type="button" data-q="scheibe" aria-pressed="true">Scheibe</button><button type="button" data-q="torus" aria-pressed="true">Torus</button><button type="button" data-q="kegel" aria-pressed="true">Kegel</button><button type="button" data-q="jet" aria-pressed="true">Jet</button><button type="button" data-q="galaxie" aria-pressed="true">Galaxie</button><button type="button" id="qLens" aria-pressed="false">Linsenbild</button></div><p class="b3i" id="bhMode" role="status"></p></div></div>';
 document.body.appendChild(b3El);
 const bhGet=id=>document.getElementById(id);
-const BF={canvas:null,raf:0},BC={yaw:0,pitch:.30,zoom:1,ptr:new Map(),pair:0};
+const BF={canvas:null,raf:0},BC={yaw:0,pitch:.30,zoom:1,ptr:new Map(),pair:0,q:{},lens:false};
 const bhClamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function bhReset(){BC.yaw=0;BC.pitch=.30;BC.zoom=1}
 function bhMove(dx,dy){BC.yaw=(BC.yaw-dx+Math.PI*3)%(Math.PI*2)-Math.PI;BC.pitch=bhClamp(BC.pitch+dy,-1.47,1.47)}
@@ -1895,14 +1933,14 @@ function bhFallbackOpen(o){
    bhSay("Statische Darstellung: Diese Ansicht unterstützt kein Canvas.");return;
  }
  c.className="b3fallback";if(qso)c.setAttribute("role","img");c.setAttribute("aria-label",qso?"Drehbare 3D-Darstellung eines Quasars":"Schematische, drehbare Darstellung eines Schwarzen Lochs");b3El.prepend(c);BF.canvas=c;bhInputLayer(c);
-const scene=qso?quasarScene(o):null;
+const scene=qso?quasarScene(o):null,lensCache={};
 const stars=Array.from({length:260},(_,i)=>{const r=seeded(i+19);return[r(),r(),.4+r()*1.1,.15+r()*.6]});
 let lastQ=-Infinity,keyQ="";
 function render(now){
  if(!BH3.full||BF.canvas!==c)return;
  const w=innerWidth,h=innerHeight,dp=Math.min(devicePixelRatio||1,1.5);
  if(qso){
-   const key=[w,h,dp,BC.yaw,BC.pitch,BC.zoom].join(":");
+   const key=[w,h,dp,BC.yaw,BC.pitch,BC.zoom,JSON.stringify(BC.q),BC.lens].join(":");
    if(key===keyQ&&(REDUCED.matches||now-lastQ<32)){BF.raf=requestAnimationFrame(render);return}
    lastQ=now;keyQ=key;
  }
@@ -1910,7 +1948,8 @@ function render(now){
  g.setTransform(dp,0,0,dp,0,0);g.fillStyle="#02040a";g.fillRect(0,0,w,h);
  for(const [x,y,r,a] of stars){g.fillStyle=`rgba(210,225,255,${a})`;g.beginPath();const sx=((x+BC.yaw*.19)%1+1)%1,sy=((y+BC.pitch*.14)%1+1)%1;g.arc(sx*w,sy*h,r,0,Math.PI*2);g.fill()}
  const t=REDUCED.matches?0:now/1000;
- if(qso)drawQuasarScene(g,scene,w,h,BC,t);
+ if(qso&&BC.lens)drawQuasarLens(g,o,w,h,BC,lensCache);
+ else if(qso)drawQuasarScene(g,scene,w,h,BC,t);
  else{g.save();g.translate(w/2,h*(h<500?.42:.43));
    drawBHVisual(g,o,Math.max(12,Math.min(w,h)*.155*BC.zoom),BC.pitch,Math.sin(BC.yaw)*.50-.18,t,BH3.disk,BH3.dop);g.restore()}
  BF.raf=requestAnimationFrame(render);
@@ -1938,6 +1977,10 @@ function bh3Open(o){
    bhGet("b3s").append(" Die Simulation zeigt den Kern selbst, nicht das vervierfachte Linsenbild. ",lens);
  }
  const ray=bhGet("bhRay");ray.setAttribute("aria-pressed","false");ray.hidden=qso;ray.disabled=qso||BH3.st===-1;
+ // Quasar: Bausteine des vereinheitlichten Modells einzeln schalten; Linsenbild nur bei Gravitationslinsen
+ BC.q={};BC.lens=false;
+ for(const b of b3El.querySelectorAll("[data-q]")){b.hidden=!qso;b.disabled=false;b.setAttribute("aria-pressed","true")}
+ {const L=bhGet("qLens");L.hidden=!(qso&&quasarLens(o));L.setAttribute("aria-pressed","false")}
  for(const b of b3El.querySelectorAll("[data-k]")){b.hidden=qso;b.disabled=qso||!p.disk;b.setAttribute("aria-pressed",String(!qso&&p.disk&&BH3[b.dataset.k]))}
  bhSay(qso?"3D-Modell, keine Aufnahme; Größen logarithmisch gestaucht, Farben und Blickwinkel illustrativ. Ziehen zum Drehen, zwei Finger oder +/− zum Zoomen.":"Schematisches Modell · Ziehen zum Drehen, zwei Finger oder +/− zum Zoomen."+(p.disk?"":" Der helle Rand markiert den Schatten, keine Gasscheibe."));
  bhFallbackOpen(o);bhGet("b3x").focus({preventScroll:true});
@@ -2020,6 +2063,10 @@ addEventListener("keydown",e=>{if(!BH3.full||e.altKey||e.ctrlKey||e.metaKey)retu
  if(k){e.preventDefault();e.stopImmediatePropagation();bhAction(k)}
 },true);
 addEventListener("resize",()=>{if(BH3.full&&BH3.rendering){try{bh3Size()}catch(e){bhUse2D("3D ist hier nicht darstellbar. Schematisches Modell bleibt aktiv.",true)}}});
+b3El.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const k=b.dataset.q;BC.q[k]=BC.q[k]===false;b.setAttribute("aria-pressed",String(BC.q[k]))});
+bhGet("qLens").onclick=()=>{BC.lens=!BC.lens;bhGet("qLens").setAttribute("aria-pressed",String(BC.lens));
+ for(const b of b3El.querySelectorAll("[data-q]"))b.disabled=BC.lens;
+ bhSay(BC.lens?"Linsenbild: Ziehen verschiebt den Quasar hinter der Linsengalaxie; +/− zoomt. Berechnet mit der Linsengleichung (isotherme Kugel + Scherung).":"3D-Modell, keine Aufnahme; Größen logarithmisch gestaucht, Farben und Blickwinkel illustrativ. Ziehen zum Drehen, zwei Finger oder +/− zum Zoomen.")};
 b3El.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;BH3[k]=!BH3[k];b.setAttribute("aria-pressed",String(BH3[k]));if(BH3.rendering&&BH3.o)bh3Set(BH3.o)});
 
 /* Quelle: sternkarte/programm/02-planetarium-eingabe.js */
@@ -2037,12 +2084,12 @@ const ref=[["Berlin",40],["die Erde",12742],["die Sonne",1.39e6],["die Erdbahn",
 txt=o.note+" "+(ref?`Sein Ereignishorizont ist größer als ${ref[0]}.`:"Sein Ereignishorizont würde in eine Kleinstadt passen.");
 cmp=bars([["Erde",12742],["Sonne",1.39e6],[o.name,d,c]])}
 else if(o.t=="qso"){kind=["Markarian 421","3C 279","OJ 287"].includes(o.name)?"Blazar (aktiver Galaxienkern)":"Quasar";sub="Rotverschiebung z = "+nf(o.z,3);const d=2*RS_KM*o.mass;
-dl=[["Lichtlaufdistanz",fly(o.lt)],["Heutige Entfernung",fly(o.dist)],["Licht ausgesandt vor",nf(o.lt/1e9,2)+" Mrd. Jahren"],...(o.mass?[["Zentrales Schwarzes Loch",fmass(o.mass)],["Ereignishorizont-Ø des Schwarzen Lochs",fkm(d)]]:[["Zentrales Schwarzes Loch","Masse hier nicht hinterlegt"]]),...(o.mag!=null?[["Helligkeit",nf(o.mag,1)+" mag"]]:[])];
+dl=[["Lichtlaufdistanz",fly(o.lt)],["Heutige Entfernung",fly(o.dist)],["Licht ausgesandt vor",nf(o.lt/1e9,2)+" Mrd. Jahren"],...(o.mass?[["Zentrales Schwarzes Loch",fmass(o.mass)],...(o.msrc?[["Wie die Masse bestimmt wurde",o.msrc]]:[]),["Ereignishorizont-Ø des Schwarzen Lochs",fkm(d)]]:[["Zentrales Schwarzes Loch","Masse hier nicht hinterlegt"]]),...(o.mag!=null?[["Helligkeit",nf(o.mag,1)+" mag"]]:[])];
 txt=o.note+` Das Licht, das heute ankommt, startete, als das Universum ${nf((13.8e9-o.lt)/1e9,2)} Mrd. Jahre alt war.`;
 cmp=o.mass?bars([["Sonnensystem",60*AU_KM],[o.name,d,c]]):""}
 else{kind="Stern";sub="Unser Heimatstern";dl=[["Entfernung","8,3 Lichtminuten"],["In km","149,6 Mio. km"],["Radius","696.000 km"],["Spektraltyp","G2V"],["Helligkeit","−26,7 mag"]];txt="Unser nächster Stern. Andere Sterne sind tagsüber in der Regel nicht mit bloßem Auge sichtbar; die Atlasansicht zeigt sie dennoch."}
 info.innerHTML=`<button class="x" id="ix" aria-label="Schließen">×</button><div class="head" id="ih"><button type="button" class="tog" id="infoToggle" aria-label="Details ein- oder ausklappen" aria-expanded="false"></button><div class="kind" style="color:${c}">${esc(kind)}</div><h2>${esc(o.name)}</h2><div class="sub">${esc(sub+(dl[0]?" · "+dl[0][1]:""))}</div>${o.t==="bh"?'<div class="bhPosition" id="bhPosition"></div>':""}${o.t==="bh"||o.t==="qso"?`<button class="b3btn" id="b3b">${o.t==="qso"?"Quasar-Modell":"◉ 3D-Ansicht"}</button>${o.t==="qso"?'<button class="b3btn" id="qsimB" title="Wie ein Quasar entsteht, live gerechnet">Simulation</button>':""}`:isStellarDetail(o)?'<button type="button" class="b3btn" id="stellarDetailButton">Stern im Detail</button>':""}</div><div class="sd" id="sd"></div><div id="infoPrimary"><dl>${dl.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}<dt>Jetzt am Himmel</dt><dd id="now"></dd></dl><p>${esc(txt)}</p>${cmp}</div>${o.t==="skybody"?'<button class="chip" id="bodyOrbit" style="margin-top:14px">Im Sonnensystem ansehen</button>':sysHtml(o)}`;
-if(o.t==="skybody"){const vals=info.querySelectorAll("dl dd");vals[0].id="skyDist";vals[1].id="skyPhase";document.getElementById("bodyOrbit").onclick=()=>{select(SUN);selBody(o.i)}}delete info.dataset.h2;delete info.dataset.kd;info.dataset.sub=sub+(dl[0]?" · "+dl[0][1]:"");info.hidden=false;info.classList.add("min");info.scrollTop=0;document.getElementById("ix").onclick=()=>{info.hidden=true};{const b=document.getElementById("b3b");if(b){b.onclick=()=>bh3Open(o)}const qs=document.getElementById("qsimB");if(qs)qs.onclick=openQsim;const star=document.getElementById("stellarDetailButton");if(star)star.onclick=()=>stellarDetailOpen(o)}nowLine()}
+if(o.t==="skybody"){const vals=info.querySelectorAll("dl dd");vals[0].id="skyDist";vals[1].id="skyPhase";document.getElementById("bodyOrbit").onclick=()=>{select(SUN);selBody(o.i)}}delete info.dataset.h2;delete info.dataset.kd;info.dataset.sub=sub+(dl[0]?" · "+dl[0][1]:"");info.hidden=false;info.classList.add("min");info.scrollTop=0;document.getElementById("ix").onclick=()=>{info.hidden=true};{const b=document.getElementById("b3b");if(b){b.onclick=()=>bh3Open(o)}const qs=document.getElementById("qsimB");if(qs)qs.onclick=()=>openQsim(false,o);const star=document.getElementById("stellarDetailButton");if(star)star.onclick=()=>stellarDetailOpen(o)}nowLine()}
 function compactInfo(min){info.classList.toggle("min",min);document.getElementById("infoToggle")?.setAttribute("aria-expanded",String(!min))}
 let infoPress=null;
 info.addEventListener("pointerdown",e=>{infoPress=null;if(e.isPrimary&&e.button===0&&e.target.closest("#ih")&&!e.target.closest("button"))infoPress={id:e.pointerId,x:e.clientX,y:e.clientY}});
@@ -3169,8 +3216,11 @@ addEventListener("keydown",e=>{if(e.key=="Escape"&&!BH3.full){if(!$("lab").hidde
 const QSIM={on:false};
 const qsimEl=document.getElementById("qsim"),qsimFr=document.getElementById("qsimFrame");
 // video=true: vorgerechnete Aufnahme (läuft ruckelfrei auch ohne starke Grafikkarte, alle Menüs, aber feste Kamerafahrt)
-function openQsim(video){closePanels();closeMap();info.hidden=true;QSIM.on=true;qsimEl.hidden=false;
- qsimFr.src="./quasare/simulation/#eingebettet"+(video===true?"_video":"");qsimFr.focus()}
+// o: Quasar aus der Objektkarte. Seine Masse geht mit; die Simulation rechnet dimensionslos (Einheit r_s)
+// und gibt Zeiten, Größen und Einfallraten dann für dieses Objekt an (qm = Masse, qn = Name).
+function openQsim(video,o){closePanels();closeMap();info.hidden=true;QSIM.on=true;qsimEl.hidden=false;
+ const obj=o&&o.t==="qso"&&o.mass?"&qm="+o.mass+"&qn="+encodeURIComponent(o.name):"";
+ qsimFr.src="./quasare/simulation/#eingebettet"+(video===true?"_video":"")+obj;qsimFr.focus()}
 function closeQsim(){if(!QSIM.on)return;QSIM.on=false;qsimEl.hidden=true;qsimFr.src="about:blank"}
 document.getElementById("openQsim").onclick=()=>openQsim(false);
 document.getElementById("openQsimV").onclick=()=>openQsim(true);
