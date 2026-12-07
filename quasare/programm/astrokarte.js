@@ -56,7 +56,7 @@ document.getElementById("mapReset").onclick=()=>{mv.yaw=0;mv.pitch=1;mv.zoom=1;m
 document.getElementById("mapTop").onclick=()=>{mv.pitch=Math.PI/2-.001;mv.vy=mv.vp=0;mv.auto=false};
 function renderMlist(){setup();for(const [kind,id] of [["qso","mlist"],["bh","mbhlist"]]){const l=OBJ.filter(o=>o.t===kind).sort((a,b)=>a.dist-b.dist);document.getElementById(id).replaceChildren(...l.map(o=>{const b=document.createElement("button"),n=document.createElement("span"),m=document.createElement("small"),d=document.createElement("span"),vis=altaz(o.v)[0]>=0;
 d.className="dot";d.style.background=vis?col(o):"transparent";d.style.border="1.5px solid "+col(o);n.append(d,o.name);m.textContent=kind==="qso"?`z ${nf(o.z,2)} · ${fly(o.dist)}`:`${fly(o.dist)} · ${vis?"über":"unter"} dem Horizont`;b.append(n,m);b.onclick=()=>{closeMap();select(o)};return b}))}}
-function openMap(){closePanels();mapEl.hidden=false;mv.auto=!REDUCED.matches;drawMap(0);renderMlist()}
+function openMap(){if(mapEl.hidden)playSceneTheme("quasar-karte");closePanels();mapEl.hidden=false;mv.auto=!REDUCED.matches;drawMap(0);renderMlist()}
 function closeMap(){mapEl.hidden=true}
 document.getElementById("openMap").onclick=openMap;document.getElementById("home").onclick=()=>{closeMap();closeSize();closeGal();closeCon();closePanels();vel=[0,0];if(diveSt||ascSt)return;if(st.sel===SUN&&st.fov<12)openSolar();else ascend()};document.getElementById("closeMap").onclick=closeMap;
 function returnSky(){closeMap();closeSize();closeGal();closeCon();closePanels();if(diveSt||ascSt)return;if(st.sel)sceneBegin("sky",()=>sceneSky(false));else{sceneSky(false);camClear()}}

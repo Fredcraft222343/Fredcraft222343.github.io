@@ -7,7 +7,7 @@
 <meta name="description" content="Interaktives Planetarium im Browser: Sternenhimmel live, Sonnensystem, Finsternisse und Himmelsereignisse von 1800 bis 2050.">
 <title>Sternhimmel live – Planetarium</title>
 <!-- Lokale Systemschriften: die Sternkarte funktioniert auch ohne Netzwerk. -->
-<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=3d1c3f55">
+<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=8270d1a5">
 <link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=49f19570">
 </head>
 <body>
@@ -263,9 +263,22 @@
   <section class="viewCard" aria-labelledby="setSoundTitle">
     <h3 id="setSoundTitle">Ton</h3>
     <div class="viewToggles viewToggles1">
-      <button type="button" class="viewToggle" id="skyMusicToggle" aria-pressed="false"><span>Hintergrundmusik<small id="skyMusicStatus">Aus · Sternenruhe</small></span><i aria-hidden="true" class="viewSwitch"></i></button>
+      <button type="button" class="viewToggle" id="skyMusicToggle" aria-pressed="false"><span>Hintergrundmusik<small id="skyMusicStatus">Aus</small></span><i aria-hidden="true" class="viewSwitch"></i></button>
     </div>
     <div class="sky-music-volume"><label for="skyMusicVolume">Lautstärke <output id="skyMusicNumber">25 %</output></label><input id="skyMusicVolume" type="range" min="0" max="100" step="1" value="25"></div>
+    <div class="sky-music-options">
+      <label for="skyMusicChoice">Hintergrund nach Zarathustra</label>
+      <select id="skyMusicChoice"><option value="floating">Floating Cities</option><option value="clair">Clair de lune</option><option value="original">Sternenruhe (bisher)</option></select>
+      <p class="nt">Zarathustra erklingt zuerst und kann beim Erdanflug und in der Quasarkarte je einmal wiederkehren.</p>
+      <details class="sky-music-credits">
+        <summary>Musik-Credits</summary>
+        <ul>
+          <li>Richard Strauss: „Also sprach Zarathustra“ · <a href="https://ende.app/de/song/5730-also-sprach-zarathustra">Sascha Ende (Aufnahme)</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a> · gekürzter Ausschnitt mit Ausblendung, Lautstärke angepasst.</li>
+          <li><a href="https://incompetech.com/music/royalty-free/index.html?Search=Search&amp;isrc=USUAN1600018">„Floating Cities“ · Kevin MacLeod (Incompetech)</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a> · für Web neu kodiert, Lautstärke angepasst.</li>
+          <li>Claude Debussy: „Clair de lune“ · <a href="https://commons.wikimedia.org/wiki/File%3AClair_de_lune_%28Claude_Debussy%29_Suite_bergamasque.ogg">Laurens Goedhart (Klavier)</a> · <a href="https://creativecommons.org/licenses/by/3.0/deed.de">CC BY 3.0</a> · für Web neu kodiert, Lautstärke angepasst.</li>
+        </ul>
+      </details>
+    </div>
     <p class="nt viewFootnote">Startet nur auf Klick. Die Lautstärke wird auf diesem Gerät gespeichert.</p>
   </section>
   <section class="viewCard" aria-labelledby="setHelpTitle">
@@ -572,12 +585,12 @@
 <section id="qsim" hidden role="dialog" aria-modal="true" aria-label="Quasar-Simulation: Wie ein Quasar entsteht">
   <iframe id="qsimFrame" title="Quasar-Simulation" allow="fullscreen"></iframe>
 </section>
-<audio id="skyMusic" loop preload="none" src="./gemeinsam/design/audio/sternenruhe.mp3"></audio>
+<audio id="skyMusic" preload="none"></audio>
 
 <script src="./sternkarte/fakten/sternkatalog.js?v=c9534e7c"></script>
 <script src="./sternkarte/fakten/sternbild-katalog.js?v=87ea5766"></script>
 <script src="./sternkarte/design/bildpfade.js"></script>
 <script src="./sternkarte/design/3d-modelle/satellit-geometrie.js"></script>
-<script src="./gemeinsam/programm/app.js?v=da047e16"></script>
+<script src="./gemeinsam/programm/app.js?v=ac69c6d2"></script>
 </body>
 </html>

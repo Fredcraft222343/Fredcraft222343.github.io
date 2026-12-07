@@ -72,6 +72,7 @@ function sceneBegin(kind,atMiddle,approach=false){
 }
 function dive(){
  if(diveSt||ascSt)return;
+ playSceneTheme("erdanflug");
  const i=SYS.Sonne.b.findIndex(b=>b[0]==="Erde");
  if(st.sel!==SUN)select(SUN);
  if(!(focus&&focus.i===i))selBody(i);

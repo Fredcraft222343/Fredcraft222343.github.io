@@ -2108,6 +2108,9 @@ function deselect(){solarArrival=null;evFollow=null;st.track=false;st.goto=null;
 
 /* ---------- Planeten-Texturen (prozedural) ---------- */
 const J2000=946728000000,simDays=()=>(st.simT-J2000)/864e5;
+const SUN_EQUATOR_DAYS=25.4, VIEW_SUN_EPOCH=st.simT;
+const solarSpin=()=>((st.simT-VIEW_SUN_EPOCH)/864e5/SUN_EQUATOR_DAYS%1)*2*Math.PI;
+const textureSpin=nm=>nm==="Sonne"?-solarSpin():simDays()/(ROTP[nm]||1)*2*Math.PI;
 const L0={Mond:218.32,Merkur:252.25,Venus:181.98,Erde:100.46,Mars:355.45,Jupiter:34.4,Saturn:49.94,Uranus:313.23,Neptun:304.88};
 const ROTP={Mond:27.32,Merkur:58.65,Venus:-243,Erde:.9973,Mars:1.026,Jupiter:.4135,Saturn:.444,Uranus:-.718,Neptun:.671};
 function h3(i,j,k,s){let n=Math.imul(i,374761393)+Math.imul(j,668265263)+Math.imul(k,1440662683)+Math.imul(s,2246822519);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296}
@@ -2169,7 +2172,7 @@ px[o]=R*l;px[o+1]=Gc*l;px[o+2]=B*l;px[o+3]=255}
 if(oc.width!==N){oc.width=N;oc.height=N}ocx.putImageData(G.img,0,0);cx.imageSmoothingEnabled=true;cx.drawImage(oc,x-r,y-r,2*r,2*r)}
 function texSphereRaw(nm,x,y,r,L3,tl,yaw,alpha=0){const skin=designSkin(nm);if(nm=="Erde"&&SYSV.on&&!skin)return earthTrue(x,y,r);let T=skin||TEX[nm];if(!T){loadTex(nm);T=PROC[nm]||(PROC[nm]=genTex(nm))}const TW=T.w,TH=T.h,N=TXN.find(v=>v>=r*2)||TXN[TXN.length-1],G=geo(N),px=G.img.data,LL=llGrid(N,tl);
 const[Lx,Ly,Lz]=L3,ct=Math.cos(tl),stl=Math.sin(tl),isE=nm=="Erde",ss=isE?subsolar(st.simT):null,sd=isE?Math.sin(ss[0]*D):0,cd=isE?Math.cos(ss[0]*D):0;
-const rot=isE?(ss[1]+180)*D-Math.atan2(Lx,Ly*stl+Lz*ct):simDays()/(ROTP[nm]||(nm==="Sonne"?25.4:1))*2*Math.PI-yaw,crot=rot+(isE?simDays()*.3:rot*.07+.5);
+const rot=isE?(ss[1]+180)*D-Math.atan2(Lx,Ly*stl+Lz*ct):textureSpin(nm)-yaw,crot=rot+(isE?simDays()*.3:rot*.07+.5);
 const P2=2*Math.PI,fr=a=>{a/=P2;return a-Math.floor(a)},ro=fr(rot),rc=fr(crot),ca=Math.cos(rot-ss1(ss)),sa=Math.sin(rot-ss1(ss)),d=T.d,cld=T.cld,{lu,vf,sla,cla,clo,slo,idx}=LL,nx=G.nx,ny=G.ny,nz=G.nz;
 if(!G.clr){G.clr=1;px.fill(0)}
 for(let j=0,n=idx.length;j<n;j++){const k=idx[j],o=k*4,tu=((lu[k]+ro)*TW|0)%TW,tv=vf[k]*TH|0,row=tv*TW,ti=(row+tu)*3;
@@ -2179,7 +2182,7 @@ let l,al=255;if(isE){const cz=sla[k]*sd-cla[k]*cd*(clo[k]*ca-slo[k]*sa),f=Math.m
 px[o]=R*l;px[o+1]=Gc*l;px[o+2]=B*l;px[o+3]=al}
 if(oc.width!==N){oc.width=N;oc.height=N}ocx.putImageData(G.img,0,0);cx.imageSmoothingEnabled=true;cx.drawImage(oc,x-r,y-r,2*r,2*r)}
 const planetCache=new Map();
-function texSphere(nm,x,y,r,L3,tl,yaw,alpha=0){const skin=designSkin(nm);if(!skin&&!TEX[nm]&&TEXF[nm]){loadTex(nm);if(alpha)return false;starBall(cx,({Erde:"#568ce8",Mars:"#d6744c",Venus:"#c4a978",Jupiter:"#bfa184",Saturn:"#d4bc8d",Uranus:"#9ddbe3",Neptun:"#5379cb",Mond:"#b8bdc8"})[nm]||"#c7b9a3",x,y,r);return}const N=TXN.find(v=>v>=r*2)||TXN[TXN.length-1],q=v=>Math.round(v*70),earth=nm==="Erde"&&SYSV.on,rot=simDays()/(ROTP[nm]||1),phase=earth?Math.round(st.simT/60000):Math.round((rot-Math.floor(rot))*180),key=[N,q(tl),q(yaw),...L3.map(q),phase,skin?.id||0,TEX[nm]?.cld?1:0,earth?SYSV.sx.map(q).join(","):0,earth?SYSV.sy.map(q).join(","):0,Math.round(alpha*40)].join("|");const ck=alpha?nm+"#a":nm,old2=planetCache.get(ck);if(old2&&old2.key===key){cx.drawImage(old2.c,x-r,y-r,2*r,2*r);return true}texSphereRaw(nm,x,y,r,L3,tl,yaw,alpha);const c=old2?.c||document.createElement("canvas");if(c.width!==oc.width||c.height!==oc.height){c.width=oc.width;c.height=oc.height}const g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);g.drawImage(oc,0,0);planetCache.set(ck,{key,c});return true}
+function texSphere(nm,x,y,r,L3,tl,yaw,alpha=0){const skin=designSkin(nm);if(!skin&&!TEX[nm]&&TEXF[nm]){loadTex(nm);if(alpha)return false;starBall(cx,({Erde:"#568ce8",Mars:"#d6744c",Venus:"#c4a978",Jupiter:"#bfa184",Saturn:"#d4bc8d",Uranus:"#9ddbe3",Neptun:"#5379cb",Mond:"#b8bdc8"})[nm]||"#c7b9a3",x,y,r);return}const N=TXN.find(v=>v>=r*2)||TXN[TXN.length-1],q=v=>Math.round(v*70),earth=nm==="Erde"&&SYSV.on,rot=textureSpin(nm)/(2*Math.PI),phase=earth?Math.round(st.simT/60000):Math.round((rot-Math.floor(rot))*180),key=[N,q(tl),q(yaw),...L3.map(q),phase,skin?.id||0,TEX[nm]?.cld?1:0,earth?SYSV.sx.map(q).join(","):0,earth?SYSV.sy.map(q).join(","):0,Math.round(alpha*40)].join("|");const ck=alpha?nm+"#a":nm,old2=planetCache.get(ck);if(old2&&old2.key===key){cx.drawImage(old2.c,x-r,y-r,2*r,2*r);return true}texSphereRaw(nm,x,y,r,L3,tl,yaw,alpha);const c=old2?.c||document.createElement("canvas");if(c.width!==oc.width||c.height!==oc.height){c.width=oc.width;c.height=oc.height}const g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);g.drawImage(oc,0,0);planetCache.set(ck,{key,c});return true}
 const ss1=ss=>ss?ss[1]*D:0;
 {const pre=()=>{let i=0;const step=dl=>{while(i<TXN.length&&(!dl||dl.timeRemaining()>4)){if(TXN[i]<=128)llGrid(TXN[i],.32);i++}if(i<TXN.length)(window.requestIdleCallback||setTimeout)(step)};(window.requestIdleCallback||setTimeout)(step)};setTimeout(pre,1500)}
 
@@ -2336,7 +2339,7 @@ let R;if(nm=="Erde"&&SYSV.on){const[sx,sy,sz]=[SYSV.sx,SYSV.sy,SYSV.sz],ce=Math.
 const wx=[sx[0],sy[0],sz[0]],wy=[sx[1],sy[1],sz[1]],wz=[sx[2],sy[2],sz[2]],ey=wy.map((v,i)=>v*ce-wz[i]*se),ez=wy.map((v,i)=>v*se+wz[i]*ce);
 R=[wx.map((v,i)=>v*c-ey[i]*s),wx.map((v,i)=>v*s+ey[i]*c),ez];const ss=subsolar(st.simT),de=ss[0]*D,la=ss[1]*D+Math.PI,sb=[Math.cos(de)*Math.cos(la),Math.cos(de)*Math.sin(la),Math.sin(de)];
 L3=[0,1,2].map(j=>R[0][j]*sb[0]+R[1][j]*sb[1]+R[2][j]*sb[2])}
-else{const ct=Math.cos(tl),stl=Math.sin(tl);let rot=nm=="Erde"?(subsolar(st.simT)[1]+180)*D-Math.atan2(L3[0],L3[1]*stl+L3[2]*ct):simDays()/(ROTP[nm]||(nm=="Sonne"?25.4:1))*2*Math.PI-yaw;const c=Math.cos(rot),s=Math.sin(rot);
+else{const ct=Math.cos(tl),stl=Math.sin(tl);let rot=nm=="Erde"?(subsolar(st.simT)[1]+180)*D-Math.atan2(L3[0],L3[1]*stl+L3[2]*ct):textureSpin(nm)-yaw;const c=Math.cos(rot),s=Math.sin(rot);
 R=[[-s,c*stl,c*ct],[c,s*stl,s*ct],[0,-ct,stl]]}
 // Liegt der Körper ganz im Bild, hängt das Ergebnis nicht von der Position ab: zwischenspeichern
 const whole=x-r*ext>=0&&y-r*ext>=0&&x+r*ext<=W&&y+r*ext<=H,qz=v=>Math.round(v*(motion?105:220)),cache=motion?GLP.flightCache:GLP.cache;let key=null;
@@ -2400,6 +2403,13 @@ function solarRenderRadius(radius,ppa,base,mix,earthPx){
  // Die kompakte Ansicht wendet dieselbe Kompression auf Sonne und Planeten an.
  const readable=earthPx*Math.sqrt(radius/AU_RE)*(ppa/base);
  return proportional+(readable-proportional)*mix;
+}
+function compactSunRadius(ppa,mix,wanted){
+ const [a,,e]=EL.Merkur,perihelion=a*(1-e);
+ // Der dargestellte Sonnenradius bleibt deutlich unter der engsten Merkurbahn.
+ const compressedLimit=compactR(perihelion)*.24*ppa;
+ const limit=AU_RS*ppa+(compressedLimit-AU_RS*ppa)*mix;
+ return Math.min(wanted,limit);
 }
 function solarOcclusion(body,x,y,r){
  if(!r||body.depth<=0)return 0;
@@ -2471,20 +2481,23 @@ const solarSkin=o===SUN?designSkin("Sonne"):null;
 
 const solarMix=o===SUN?compactMix:0;
 const solarSize=radius=>solarRenderRadius(radius,ppa,base,solarMix,earthPx);
-const rc=o===SUN?Math.max(focus?1:2.4,solarSize(cR(o))):Math.max(9,cR(o)*ppa);
+const rc=o===SUN?Math.max(focus?1:2.4,compactSunRadius(ppa,solarMix,solarSize(cR(o)))):Math.max(9,cR(o)*ppa);
 const bhRadius=o.t==="bh"&&!focus?Math.max(rc,bhOverviewRadius(avW,H)):rc;
 if((!focus||o===SUN)&&cl>.5&&systemFade>.55)centralInfoHit=[x,y,Math.max(17,bhRadius),o,o===SUN?rc:0];
 const pidx=b=>b[8]?S.b.findIndex(z=>z[0]==b[8]):-1;
 const POS=S.b.map((b,i)=>{const q=bodyQ(S,i);return{bx:x+q[0]*ppa,by:y+q[1]*ppa,depth:q[2],br:Math.max(b[6]=="h"?6:b[6]=="w"?2.5:2,o===SUN?solarSize(bRAU(b)):bRAU(b)*ppa)}});
-const gap=b=>{const pi=pidx(b);if(o===SUN&&!focus&&((compactMix>.01&&pi>=0)||(orbitInner&&b[1]>2&&pi<0)))return -1;return pi>=0?b[1]*ppa-POS[pi].br:(b[1]+(o===SUN?compactMix*(compactR(b[1])-b[1]):0))*ppa-rc};
+const hideBody=b=>o===SUN&&!focus&&((compactMix>.01&&b[8])||(orbitInner&&b[1]>2&&!b[8]));
+const gap=b=>{const pi=pidx(b);if(hideBody(b))return -1;return pi>=0?b[1]*ppa-POS[pi].br:(b[1]+(o===SUN?compactMix*(compactR(b[1])-b[1]):0))*ppa-rc};
 S.b.forEach((b,i)=>{const[nm,a,P,e]=b,w=i*2.4+1,alpha=earthClose&&b[8]!=="Erde"?systemFade:1;if(alpha<.002||gap(b)<4||a*(1-e)*ppa>big)return;cx.globalAlpha=cl*alpha;const pi=pidx(b),ox=pi>=0?POS[pi].bx:x,oy=pi>=0?POS[pi].by:y;
 cx.strokeStyle=i===sysSel?"rgba(255,217,138,.85)":inspect&&Object.hasOwn(EL,nm)?rgba(b[7],.86):inspect?"rgba(150,175,230,.30)":"rgba(150,175,230,.38)";cx.lineWidth=i===sysSel||inspect&&Object.hasOwn(EL,nm)?1.6:1;cx.setLineDash(b[6]==="d"?[2,4]:b[6]==="c"?[4,4]:[]);cx.beginPath();
 const op=orbPts(S,i),pp=b[8]?body3(S,parI(S,b)):[0,0,0];for(let k=0;k<=128;k++){const q=P3([op[k*3]+pp[0],op[k*3+1]+pp[1],op[k*3+2]+pp[2]]);k?cx.lineTo(x+q[0]*ppa,y+q[1]*ppa):cx.moveTo(x+q[0]*ppa,y+q[1]*ppa)}cx.stroke();cx.setLineDash([])});
 cx.globalAlpha=cl*systemFade;
-if(systemFade>.002&&Math.hypot(x-W/2,y-H/2)-bhRadius*2.6<Math.hypot(W,H)/2){if(o.t=="qso")closeup(o,[x,y],Math.max(14,rc),t);else if(o.t=="bh")closeup(o,[x,y],bhRadius/.42,t,.13+Math.abs(KT)*.37,ROT-.16);else{closeup(o,[x,y],rc,t);if(o===SUN){if(solarSkin){if(rc>=10&&!glDraw("Sonne",x,y,rc,[0,0,1],.32,0))texSphere("Sonne",x,y,rc,[0,0,1],.32,0)}else if(!modelReferenceSun(x,y,rc,ORBY-.38,(KT-.55)*1.12)&&rc>=10&&!drawUploadedSkyDesign(cx,"Sonne",x,y,rc,t,ORBY-.38,(KT-.55)*1.12))glDraw("Sonne",x,y,rc,[0,0,1],.32,0)}}}
+if(systemFade>.002&&Math.hypot(x-W/2,y-H/2)-bhRadius*2.6<Math.hypot(W,H)/2){if(o.t=="qso")closeup(o,[x,y],Math.max(14,rc),t);else if(o.t=="bh")closeup(o,[x,y],bhRadius/.42,t,.13+Math.abs(KT)*.37,ROT-.16);else{closeup(o,[x,y],rc,t);if(o===SUN){const yaw=ORBY-.38,pitch=(KT-.55)*1.12;
+if(solarSkin){if(rc>=6&&!glDraw("Sonne",x,y,rc,[0,0,1],.32+pitch,yaw))texSphere("Sonne",x,y,rc,[0,0,1],.32+pitch,yaw)}
+else if(!modelReferenceSun(x,y,rc,yaw+solarSpin(),pitch)&&rc>=6&&!drawUploadedSkyDesign(cx,"Sonne",x,y,rc,t,-yaw-solarSpin(),pitch))glDraw("Sonne",x,y,rc,[0,0,1],.32+pitch,yaw)}}}
 const sorted=POS.map((p,i)=>i).sort((a,b)=>POS[b].depth-POS[a].depth),labelRects=o===SUN||!focus&&o.t==="bh"?[[x-bhRadius-3,y-bhRadius-3,x+bhRadius+3,y+bhRadius+3]]:[];
 if(eclipticLabel)labelRects.push(eclipticLabel.rect);
-sorted.forEach(i=>{const b=S.b[i],alpha=earthClose&&i!==focus.i&&b[8]!=="Erde"?systemFade:1;if(alpha<.002||gap(b)<4)return;cx.globalAlpha=cl*alpha;const pos=POS[i],{bx,by,br,depth}=pos;
+sorted.forEach(i=>{const b=S.b[i],alpha=earthClose&&i!==focus.i&&b[8]!=="Erde"?systemFade:1;if(alpha<.002||(o===SUN?hideBody(b):gap(b)<4))return;cx.globalAlpha=cl*alpha;const pos=POS[i],{bx,by,br,depth}=pos;
 const bodyExtent=b[0]==="Saturn"?br*2.35:b[0]==="Haumea"&&br>=8?br*1.52:br*1.12;
 const occ=o===SUN&&systemFade>.99?solarOcclusion({...pos,br:bodyExtent},x,y,rc):0;
 if(occ===2||bx+bodyExtent<-40||bx-bodyExtent>W+40||by+bodyExtent<-40||by-bodyExtent>H+40)return;
@@ -2653,8 +2666,8 @@ if(sysMode()&&st.fov<12){
   for(let i=sysHits.length-1;i>=0;i--){const h=sysHits[i];if(h[4]<=0&&Math.hypot(h[0]-x,h[1]-y)<=h[3]){selBody(h[2]);return}}
   if(info.hidden&&!focus)showInfo(st.sel);return;
  }
- if(info.hidden&&c&&cd<=c[2]){showInfo(st.sel);return}
  let b=null,bd=22;for(const h of sysHits){const d=Math.hypot(h[0]-x,h[1]-y)-h[3];if(d<bd){bd=d;b=h[2]}}
+ if(info.hidden&&c&&cd<=c[2]&&(!c[4]||b===null||bd>Math.max(0,cd-c[4]))){showInfo(st.sel);return}
  if(b!==null){selBody(b);return}if(focus)unfocus(true);return
 }
 let best=null,bd=22;for(const o of hits){if(st.real&&altaz(o.v)[0]<0)continue;const d=Math.hypot(o.p[0]-x,o.p[1]-y)-(o.t!="star"?4:0)+(o.t=="star"&&o.mag>4?6:0)+(o.dim?10:st.hl?-6:0);if(d<bd){bd=d;best=o}}if(best)select(best);else if(st.sel)deselect();else if(st.lay.lines||st.lay.cnames){const id=conAt(x,y);if(id)openCon(id)}}
@@ -3201,7 +3214,7 @@ document.getElementById("mapReset").onclick=()=>{mv.yaw=0;mv.pitch=1;mv.zoom=1;m
 document.getElementById("mapTop").onclick=()=>{mv.pitch=Math.PI/2-.001;mv.vy=mv.vp=0;mv.auto=false};
 function renderMlist(){setup();for(const [kind,id] of [["qso","mlist"],["bh","mbhlist"]]){const l=OBJ.filter(o=>o.t===kind).sort((a,b)=>a.dist-b.dist);document.getElementById(id).replaceChildren(...l.map(o=>{const b=document.createElement("button"),n=document.createElement("span"),m=document.createElement("small"),d=document.createElement("span"),vis=altaz(o.v)[0]>=0;
 d.className="dot";d.style.background=vis?col(o):"transparent";d.style.border="1.5px solid "+col(o);n.append(d,o.name);m.textContent=kind==="qso"?`z ${nf(o.z,2)} · ${fly(o.dist)}`:`${fly(o.dist)} · ${vis?"über":"unter"} dem Horizont`;b.append(n,m);b.onclick=()=>{closeMap();select(o)};return b}))}}
-function openMap(){closePanels();mapEl.hidden=false;mv.auto=!REDUCED.matches;drawMap(0);renderMlist()}
+function openMap(){if(mapEl.hidden)playSceneTheme("quasar-karte");closePanels();mapEl.hidden=false;mv.auto=!REDUCED.matches;drawMap(0);renderMlist()}
 function closeMap(){mapEl.hidden=true}
 document.getElementById("openMap").onclick=openMap;document.getElementById("home").onclick=()=>{closeMap();closeSize();closeGal();closeCon();closePanels();vel=[0,0];if(diveSt||ascSt)return;if(st.sel===SUN&&st.fov<12)openSolar();else ascend()};document.getElementById("closeMap").onclick=closeMap;
 function returnSky(){closeMap();closeSize();closeGal();closeCon();closePanels();if(diveSt||ascSt)return;if(st.sel)sceneBegin("sky",()=>sceneSky(false));else{sceneSky(false);camClear()}}
@@ -3303,6 +3316,7 @@ function sceneBegin(kind,atMiddle,approach=false){
 }
 function dive(){
  if(diveSt||ascSt)return;
+ playSceneTheme("erdanflug");
  const i=SYS.Sonne.b.findIndex(b=>b[0]==="Erde");
  if(st.sel!==SUN)select(SUN);
  if(!(focus&&focus.i===i))selBody(i);
@@ -3949,10 +3963,17 @@ addEventListener("keydown",e=>{
 });
 
 /* Quelle: gemeinsam/programm/musik.js */
-/* Musik startet nur unmittelbar auf Benutzeraktion; keine Dienste, kein Upload. */
-const musicEl=$("skyMusic"),musicToggle=$("skyMusicToggle"),musicVolume=$("skyMusicVolume"),musicNumber=$("skyMusicNumber"),musicStatus=$("skyMusicStatus");
-let musicRequested=false,musicToken=0;
+const musicEl=$("skyMusic"),musicToggle=$("skyMusicToggle"),musicVolume=$("skyMusicVolume"),musicNumber=$("skyMusicNumber"),musicStatus=$("skyMusicStatus"),musicChoice=$("skyMusicChoice");
+const tracks={
+ intro:{title:"Also sprach Zarathustra",file:"zarathustra-intro.mp3"},
+ floating:{title:"Floating Cities",file:"floating-cities.mp3"},
+ clair:{title:"Clair de lune",file:"clair-de-lune.mp3"},
+ original:{title:"Sternenruhe",file:"sternenruhe.mp3"}
+};
+let musicRequested=false,musicToken=0,musicTrack=null,introFinished=false,lastThemeEnd=-Infinity;
+const playedThemeScenes=new Set(),backgroundPositions=new Map();
 try{const saved=localStorage.getItem("sky-music-volume");if(saved!==null&&Number.isFinite(+saved))musicVolume.value=String(Math.max(0,Math.min(100,+saved)))}catch(e){}
+try{const saved=localStorage.getItem("sky-music-choice");if(saved&&saved!=="intro"&&Object.hasOwn(tracks,saved))musicChoice.value=saved}catch(e){}
 function setMusicVolume(save=false){
  const v=Number(musicVolume.value);musicEl.volume=v/100;musicNumber.textContent=v+" %";
  if(save)try{localStorage.setItem("sky-music-volume",String(v))}catch(e){}
@@ -3960,20 +3981,60 @@ function setMusicVolume(save=false){
 function updateMusic(text){
  const on=musicRequested&&!musicEl.paused;
  musicToggle.classList.toggle("on",on);musicToggle.setAttribute("aria-pressed",String(on));
- musicStatus.textContent=text||(on?"An · Sternenruhe":"Aus · Sternenruhe");
+ musicStatus.textContent=text||(on?(musicTrack==="intro"?"Intro · ":"An · ")+tracks[musicTrack].title:musicRequested?"Wird gestartet …":"Aus");
+}
+function selectTrack(key){
+ if(musicTrack===key&&!musicEl.error)return;
+ if(musicTrack&&musicTrack!=="intro"&&Number.isFinite(musicEl.currentTime))backgroundPositions.set(musicTrack,musicEl.currentTime);
+ musicTrack=key;
+ musicEl.loop=key!=="intro";
+ const src="./gemeinsam/design/audio/"+tracks[key].file;
+ musicEl.src=src;
+ const resume=backgroundPositions.get(key);
+ if(resume>0){
+  musicEl.addEventListener("loadedmetadata",()=>{
+   if(musicTrack===key&&musicEl.getAttribute("src")===src&&musicEl.currentTime<.5&&resume<musicEl.duration-1)musicEl.currentTime=resume;
+  },{once:true});
+ }
+}
+async function playMusic(key){
+ const token=++musicToken;
+ musicRequested=true;
+ selectTrack(key);
+ updateMusic("Wird gestartet …");
+ try{await musicEl.play();if(musicToken===token)updateMusic()}
+ catch(e){
+  if(musicToken!==token)return;
+  if(key==="intro"&&e.name==="NotSupportedError"){introFinished=true;void playMusic(musicChoice.value);return}
+  musicRequested=false;updateMusic("Musik konnte nicht starten. Erneut tippen.");
+ }
+}
+function playSceneTheme(scene){
+ if(!musicRequested||!introFinished||musicTrack==="intro"||playedThemeScenes.has(scene)||performance.now()-lastThemeEnd<45000)return;
+ playedThemeScenes.add(scene);
+ void playMusic("intro");
 }
 setMusicVolume();
 musicVolume.addEventListener("input",()=>setMusicVolume(true));
-musicToggle.addEventListener("click",async()=>{
- const token=++musicToken;
- if(musicRequested){musicRequested=false;musicEl.pause();updateMusic();return}
- musicRequested=true;updateMusic("Wird gestartet …");
- try{await musicEl.play();if(musicToken===token)updateMusic()}
- catch(e){if(musicToken===token){musicRequested=false;updateMusic("Musik konnte hier nicht starten.")}}
+musicToggle.addEventListener("click",()=>{
+ if(musicRequested){++musicToken;musicRequested=false;musicEl.pause();updateMusic();return}
+ void playMusic(introFinished?musicChoice.value:"intro");
 });
-musicEl.addEventListener("play",()=>updateMusic());
-musicEl.addEventListener("pause",()=>updateMusic());
-musicEl.addEventListener("error",()=>{musicRequested=false;++musicToken;updateMusic("Audiodatei nicht erreichbar.")});
+musicChoice.addEventListener("change",()=>{
+ try{localStorage.setItem("sky-music-choice",musicChoice.value)}catch(e){}
+ if(musicRequested&&musicTrack!=="intro")void playMusic(musicChoice.value);
+});
+musicEl.addEventListener("playing",()=>updateMusic());
+musicEl.addEventListener("ended",()=>{
+ if(musicTrack!=="intro")return;
+ introFinished=true;lastThemeEnd=performance.now();
+ if(musicRequested)void playMusic(musicChoice.value);else updateMusic();
+});
+musicEl.addEventListener("error",()=>{
+ if(!musicRequested||!musicEl.error)return;
+ if(musicTrack==="intro"){introFinished=true;lastThemeEnd=performance.now();void playMusic(musicChoice.value);return}
+ ++musicToken;musicRequested=false;updateMusic("Audiodatei nicht erreichbar. Erneut tippen.");
+});
 
 /* Quelle: sternkarte/programm/3d-modelle.js */
 /* Reference Sun, original satellite mesh and educational orbital demonstration. */

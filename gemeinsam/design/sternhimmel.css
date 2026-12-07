@@ -388,3 +388,12 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--qs);outline-off
 /* Einstellungen & Hilfe */
 /* Kamera-Leiste im Sonnensystem: auf schmalen Bildschirmen einzeilig, Zurücksetzen nur als Symbol */
 /* Sehr schmale Geräte: Suche nur als Symbol, damit Uhrzeit und Ort lesbar bleiben; Kamera-Leiste bleibt einzeilig. */
+
+.sky-music-options{padding:0 10px 11px;color:#d9e7fc;font-size:13px}
+.sky-music-options label{display:block;margin-bottom:5px}
+.sky-music-options select{box-sizing:border-box;width:100%;padding:7px;background:#121a38;color:#eef6ff;border:1px solid #39466a;border-radius:8px;font:inherit}
+.sky-music-credits{margin-top:9px}
+.sky-music-credits summary{cursor:pointer;color:#a8bedf}
+.sky-music-credits ul{margin:8px 0 2px;padding-left:17px}
+.sky-music-credits li{margin:0 0 7px;line-height:1.45;overflow-wrap:anywhere}
+.sky-music-credits a{color:#8ceaff}

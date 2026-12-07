@@ -6,7 +6,7 @@
 - Für dieses Paket mit vielen Dateien ist GitHub Desktop oder Git zuverlässiger als einzeln im Browser hochzuladen. Das Repository zuerst klonen, dann den ZIP-Inhalt hinein kopieren, committen und pushen. [GitHub: Dateien hinzufügen](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository).
 - Unter **Settings → Pages → Deploy from a branch** den hochgeladenen Branch und **/(root)** wählen. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site). Vor Veröffentlichungen Berechtigungen und die Herkunft etwaiger eigener Designs prüfen.
 - Lokaler Start mit `python -m http.server 8000` aus diesem Ordner, dann `http://localhost:8000` öffnen. Damit funktionieren auch PNG-Texturen und der gemeinsame Designordner. Kein Passwort, keine Backend-App und keine API-Schlüssel nötig.
-- **Sternbild-Bilder** schaltest du unter **Ansicht → Sternenhimmel → Sternbilder**, die **Hintergrundmusik** unter **Einstellungen & Hilfe** (Zahnrad oben rechts). 26 Sternbilder haben ein gezeichnetes Motiv. Linienkarten gibt es für alle 88. Die Musik „Sternenruhe“ startet nur nach Klick, Lautstärke bleibt lokal gespeichert.
+- **Sternbild-Bilder** schaltest du unter **Ansicht → Sternenhimmel → Sternbilder**, die **Hintergrundmusik** unter **Einstellungen & Hilfe** (Zahnrad oben rechts). 26 Sternbilder haben ein gezeichnetes Motiv. Linienkarten gibt es für alle 88. Musik startet nur nach Klick. Das Zarathustra-Hauptthema, die Hintergrundmusik und ihre Credits sind im Musikmenü zu finden; Lautstärke und Auswahl bleiben lokal gespeichert.
 
 ## Bedienung: wo was liegt
 
