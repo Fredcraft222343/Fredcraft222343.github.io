@@ -344,6 +344,26 @@ function solarOcclusion(body,x,y,r){
  const d=Math.hypot(body.bx-x,body.by-y);
  return d+body.br<=r?2:d<r+body.br?1:0;
 }
+function mercuryMarker(pos,x,y,drawSun,drawPlanet,trueSun,truePlanet){
+ const dx=pos.bx-x,dy=pos.by-y,d=Math.hypot(dx,dy);
+ if(drawSun<=trueSun||d>=drawSun+drawPlanet)return null;
+ if(solarOcclusion({...pos,br:truePlanet},x,y,trueSun)===2)return false;
+ const ux=dx/(d||1),uy=dy/(d||1);
+ const side=x>W/2?-1:1;
+ return {x:x+side*(drawSun+24),y:y+Math.max(-10,Math.min(10,uy*12)),
+  sx:x+ux*(drawSun+2),sy:y+uy*(drawSun+2),side};
+}
+function drawMercuryMarker(m,labelRects,color){
+ cx.save();cx.strokeStyle=rgba(color,.58);cx.fillStyle=color;cx.lineWidth=1;
+ cx.beginPath();cx.moveTo(m.sx,m.sy);cx.lineTo(m.x,m.y);cx.stroke();
+ cx.beginPath();cx.arc(m.x,m.y,2.4,0,Math.PI*2);cx.fill();
+ cx.font="500 12px Inter,sans-serif";const tw=cx.measureText("Merkur").width;
+ const lx=m.side>0?m.x+6:m.x-6-tw,ly=m.y+4,rr=[lx,ly-12,lx+tw,ly+3];
+ if(lx>6&&lx+tw<W-6&&ly>90&&ly<H-58&&!labelRects.some(q=>rr[0]<q[2]&&rr[2]>q[0]&&rr[1]<q[3]&&rr[3]>q[1])){
+  labelRects.push(rr);cx.fillText("Merkur",lx,ly);
+ }
+ cx.restore();
+}
 function drawEclipticReference(x,y,ppa,outer){
  const q=P3([outer*1.3*Math.cos(ORBY),-outer*1.3*Math.sin(ORBY),0]);
  const dx=q[0]*ppa,dy=q[1]*ppa;
@@ -427,6 +447,15 @@ const sorted=POS.map((p,i)=>i).sort((a,b)=>POS[b].depth-POS[a].depth),labelRects
 if(eclipticLabel)labelRects.push(eclipticLabel.rect);
 sorted.forEach(i=>{const b=S.b[i],alpha=earthClose&&i!==focus.i&&b[8]!=="Erde"?systemFade:1;if(alpha<.002||(o===SUN?hideBody(b):gap(b)<4))return;cx.globalAlpha=cl*alpha;const pos=POS[i],{bx,by,br,depth}=pos;
 const bodyExtent=b[0]==="Saturn"?br*2.35:b[0]==="Haumea"&&br>=8?br*1.52:br*1.12;
+if(o===SUN&&solarMix<.01&&!focus&&b[0]==="Merkur"){
+ const marker=mercuryMarker(pos,x,y,rc,bodyExtent,AU_RS*ppa,bRAU(b)*ppa);
+ if(marker===false)return;
+ if(marker&&marker.x>=8&&marker.x<=W-8&&marker.y>=8&&marker.y<=H-8){
+  drawMercuryMarker(marker,labelRects,b[7]);
+  if(alpha>.55)sysHits.push([marker.x,marker.y,i,8,depth]);
+  return;
+ }
+}
 const occ=o===SUN&&systemFade>.99?solarOcclusion({...pos,br:bodyExtent},x,y,rc):0;
 if(occ===2||bx+bodyExtent<-40||bx-bodyExtent>W+40||by+bodyExtent<-40||by-bodyExtent>H+40)return;
 if(occ===1){cx.save();cx.beginPath();cx.rect(0,0,W,H);cx.moveTo(x+rc,y);cx.arc(x,y,rc,0,Math.PI*2);cx.clip("evenodd")}
