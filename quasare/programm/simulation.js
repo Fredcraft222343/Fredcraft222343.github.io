@@ -7,12 +7,19 @@ const qsimEl=document.getElementById("qsim"),qsimFr=document.getElementById("qsi
 // video=true: vorgerechnete Aufnahme (läuft ruckelfrei auch ohne starke Grafikkarte, alle Menüs, aber feste Kamerafahrt)
 // o: Quasar aus der Objektkarte. Seine Masse geht mit; die Simulation rechnet dimensionslos (Einheit r_s)
 // und gibt Zeiten, Größen und Einfallraten dann für dieses Objekt an (qm = Masse, qn = Name).
-function openQsim(video,o){closePanels();closeMap();info.hidden=true;QSIM.on=true;qsimEl.hidden=false;
+function openQsim(video,o){closePanels();closeMap();info.hidden=true;QSIM.on=true;qsimEl.hidden=false;qsimFr.title="Quasar-Simulation";
  const obj=o&&o.t==="qso"&&o.mass?"&qm="+o.mass+"&qn="+encodeURIComponent(o.name):"";
  qsimFr.src="./quasare/simulation/#eingebettet"+(video===true?"_video":"")+obj;qsimFr.focus()}
 function closeQsim(){if(!QSIM.on)return;QSIM.on=false;qsimEl.hidden=true;qsimFr.src="about:blank"}
 document.getElementById("openQsim").onclick=()=>openQsim(false);
 document.getElementById("openQsimV").onclick=()=>openQsim(true);
+// Erklärmodelle (erklaermodelle/, WebGL 2): künstlerische 3D-Darstellung mit Erklärkarten, als Ergänzung zur
+// physikalischen Simulation. which = "quasar" (6 Phasen der Entstehung) oder "sonne" (Oberfläche und Aufbau).
+// Sie nutzen dasselbe Vollbild-Fenster und melden „Zurück“ genauso wie die Simulation.
+function openModel3d(which){closePanels();closeMap();info.hidden=true;QSIM.on=true;qsimEl.hidden=false;
+ const sun=which==="sonne";qsimFr.title=sun?"Die Sonne in 3D":"Quasar-Erklärmodell";
+ qsimFr.src="./erklaermodelle/?eingebettet#"+(sun?"sonne":"quasar");qsimFr.focus()}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-model3d]");if(b)openModel3d(b.dataset.model3d)});
 // Die Simulation meldet „Zurück“ (Knopf oder Esc) per Nachricht, weil Tasten im Rahmen nicht bei der Seite ankommen
 addEventListener("message",e=>{if(e.source===qsimFr.contentWindow&&e.data&&e.data.quasarSim==="close")closeQsim()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&QSIM.on){e.stopImmediatePropagation();closeQsim()}},true);
