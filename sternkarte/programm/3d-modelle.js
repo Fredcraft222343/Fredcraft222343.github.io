@@ -59,7 +59,7 @@ function modelReferenceSun(x,y,r,yaw,pitch){
 }
 function mrotate(v,a,b){const x=v[0]*Math.cos(a)+v[2]*Math.sin(a),z=v[2]*Math.cos(a)-v[0]*Math.sin(a);return [x,v[1]*Math.cos(b)-z*Math.sin(b),v[1]*Math.sin(b)+z*Math.cos(b)]}
 function modelPixels(kind,size,yaw,pitch){
- const isSun=kind==="sun"||kind==="plainSun",im=isSun?null:earthData,texture=kind==="sun"?sunTexture:null;
+ const isSun=kind==="sun",im=isSun?null:earthData,texture=isSun?sunTexture:null;
  let cache;
  if(isSun){cache=modelSunCaches.get(size);if(!cache){cache={key:"",layer:null};modelSunCaches.set(size,cache)}}
  else cache=modelBack||(modelBack={key:"",layer:null});
@@ -313,13 +313,6 @@ function modelDraw(){
  const x=w/2,y=h*.49,B=Math.min(w,h);
  if(MS.mode==="designs"){const n=$("uploadedDesignTarget").value, isSun=n==="Sonne";drawUploadedSkyDesign(g,n,x,y,B*.30*MS.zoom,0,isSun?-MS.yaw:MS.yaw,isSun?-MS.pitch:MS.pitch);return}
  if(MS.mode==="sat"){modelSat(g,x,y,B*.127*MS.zoom,MS.yaw+.48,MS.pitch+.16);return}
- if(MS.mode==="sun"){
-  const r=B*.285*MS.zoom;
-  if(drawUploadedSkyDesign(g,"Sonne",x,y,r,0,-MS.yaw,-MS.pitch))return;
-  modelCorona(g,x,y,r);
-  g.drawImage(modelPixels("plainSun",144,MS.yaw,MS.pitch),x-r,y-r,2*r,2*r);
-  return;
- }
  if(MS.mode==="live"){liveDraw(g,w,h,x,y,B);return}
  satDraw(g,w,h,x,y,B);
 }
@@ -344,7 +337,7 @@ function modelFrame(now){
 }
 function modelSelect(mode){
  const previous=MS.mode;
- MS.mode=mode;MS.target=null;MS.zoom=1;MS.yaw=0;MS.pitch=mode==="sun"?0:.42;MS.dirty=true;
+ MS.mode=mode;MS.target=null;MS.zoom=1;MS.yaw=0;MS.pitch=.42;MS.dirty=true;
  if(previous!==mode&&!REDUCED.matches&&MC.animate){
   MS.fade?.cancel();MS.fade=MC.animate([{opacity:.16},{opacity:1}],{duration:220,easing:"ease-out"});
  }
@@ -356,7 +349,7 @@ function modelSelect(mode){
  $("modelOrbitDetails").hidden=mode!=="orbit";
  $("uploadedDesignControls").hidden=mode!=="designs";
  for(const el of MODEL.querySelectorAll("[data-model-tab]")){const yes=el.dataset.modelTab===mode;el.classList.toggle("on",yes);el.setAttribute("aria-pressed",String(yes))}
- $("modelNote").textContent=mode==="live"?"Blau: niedrige Bahn · Orange: höhere Bahnen · Violett: etwa geosynchron. Nahe Punkte können zusammenfallen; die Erde verdeckt dahinterliegende Punkte.":mode==="orbit"?"6 reale Satelliten · Referenzbahnen aus CelesTrak-Katalogdaten vom 1.–2. Dezember 2026. Keine Live-Ortung.":mode==="designs"?"Elf drehbare Vorlagen für Sterne und Zwergplaneten. Farben, Relief und Größen in dieser Ansicht sind schematisch.":mode==="sun"?"Drehbares Sonnenmodell. Die Oberfläche ist eine Darstellung, keine astronomische Aufnahme.":"3D-Geometrie nach eurer Vorlage: dunkler Zylinder, Metallstreben und blaue Solarzellen.";
+ $("modelNote").textContent=mode==="live"?"Blau: niedrige Bahn · Orange: höhere Bahnen · Violett: etwa geosynchron. Nahe Punkte können zusammenfallen; die Erde verdeckt dahinterliegende Punkte.":mode==="orbit"?"6 reale Satelliten · Referenzbahnen aus CelesTrak-Katalogdaten vom 1.–2. Dezember 2026. Keine Live-Ortung.":mode==="designs"?"Elf drehbare Vorlagen für Sterne und Zwergplaneten. Farben, Relief und Größen in dieser Ansicht sind schematisch.":"3D-Geometrie nach eurer Vorlage: dunkler Zylinder, Metallstreben und blaue Solarzellen.";
  $("modelPause").hidden=mode!=="orbit"&&mode!=="live";
 }
 $("uploadedDesignTarget").onchange=()=>{MS.yaw=0;MS.pitch=.42;MS.zoom=1;MS.dirty=true};
@@ -377,7 +370,7 @@ function modelZoom(z,ease=false){
  v.zoom=MCL(v.zoom*z,.48,2.4);MS.dirty=true;
 }
 function modelKey(k){
- if(k==="reset"){MS.target={yaw:0,pitch:MS.mode==="sun"?0:.42,zoom:1};return}
+ if(k==="reset"){MS.target={yaw:0,pitch:.42,zoom:1};return}
  if(k==="left")modelTurn(-.2,0,true);if(k==="right")modelTurn(.2,0,true);
  if(k==="up")modelTurn(0,.16,true);if(k==="down")modelTurn(0,-.16,true);
  if(k==="more")modelZoom(1.2,true);if(k==="less")modelZoom(1/1.2,true);
