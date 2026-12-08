@@ -2782,7 +2782,7 @@ const panelButtons=[...document.querySelectorAll("button[data-p]")];
 /* Hauptfenster hängen an einem Knopf der Leisten. Unterseiten haben ein Zuhause,
    merken sich aber, aus welchem Fenster sie geöffnet wurden, damit „Zurück“ dorthin führt. */
 const PANEL_ROOTS=new Set(["p-search","p-time","p-loc","p-events","p-layers","p-menu","p-settings"]);
-const PANEL_HOME={"p-hl":"p-layers","p-legend":"p-layers","p-design":"p-layers","p-tonight":"p-menu","p-wissen":"p-menu","p-planeten":"p-menu","p-about":"p-settings","p-keys":"p-settings"};
+const PANEL_HOME={"p-hl":"p-layers","p-legend":"p-layers","p-design":"p-layers","p-tonight":"p-menu","p-wissen":"p-menu","p-lernen":"p-menu","p-planeten":"p-menu","p-about":"p-settings","p-keys":"p-settings"};
 const PANEL_SHORT={"p-layers":"Ansicht","p-menu":"Entdecken","p-settings":"Einstellungen","p-time":"Zeit","p-loc":"Ort","p-events":"Ereignisse","p-wissen":"Weltraumwissen","p-legend":"Legende","p-hl":"Hervorheben"};
 const panelParent={...PANEL_HOME};
 let lastPanelTrigger=null;
