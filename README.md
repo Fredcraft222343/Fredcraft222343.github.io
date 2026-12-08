@@ -41,7 +41,7 @@ Neben der Simulation gibt es die **Erklärungsmodelle** (WebGL 2, läuft auf pra
 
 ## Erklärungsmodelle: Himmelsmechanik und Horizontsystem (Sek II)
 
-Sieben interaktive 2D-Modelle (Canvas, läuft auf jedem Gerät) mit Reglern, Messwerten, Formeln, Erklärung, Modellgrenzen und „Prüfe dich“-Aufgaben mit Lösungen. Geöffnet über **Entdecken → Himmelsmechanik und Horizontsystem**, über die Knöpfe in den Lerntexten (Weltraumwissen) oder in den 3D-Erklärungsmodellen oben mit **Himmelsmechanik**.
+Sieben interaktive 2D-Modelle (Canvas, läuft auf jedem Gerät) mit Reglern, Messwerten, Formeln, Erklärung, Modellgrenzen und „Prüfe dich“-Aufgaben mit Lösungen. Geöffnet über **Entdecken → Himmelsmechanik und Horizontsystem**, über die Knöpfe in den Lerntexten (Astronomie lernen) oder in den 3D-Erklärungsmodellen oben mit **Himmelsmechanik**.
 
 | Modell | Adresse | Inhalt |
 |---|---|---|

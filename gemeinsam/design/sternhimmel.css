@@ -53,10 +53,10 @@
 #p-wissen summary{padding:9px 12px;min-height:44px;cursor:pointer;font-weight:650;font-size:14px}
 #p-wissen .know p{margin:0;padding:0 12px 8px;font-size:13px;color:#d9e3f7}
 #p-wissen a{color:#8ceaff;text-underline-offset:2px}
-#p-wissen .knowModels{display:flex;flex-wrap:wrap;gap:6px}
-#p-wissen .knowModel{min-height:36px;padding:0 12px;border:1px solid #2f4a6e;border-radius:18px;background:#102036;color:#8ceaff;font:inherit;font-size:13px;cursor:pointer}
-#p-wissen .knowModel:hover{background:#17384c;border-color:#4aa3bb}
-#p-wissen .knowModel:focus-visible{outline:2px solid #8ceaff;outline-offset:2px}
+#p-lernen .knowModels{display:flex;flex-wrap:wrap;gap:6px}
+#p-lernen .knowModel{min-height:36px;padding:0 12px;border:1px solid #2f4a6e;border-radius:18px;background:#102036;color:#8ceaff;font:inherit;font-size:13px;cursor:pointer}
+#p-lernen .knowModel:hover{background:#17384c;border-color:#4aa3bb}
+#p-lernen .knowModel:focus-visible{outline:2px solid #8ceaff;outline-offset:2px}
 #p-wissen summary:focus-visible,#p-wissen a:focus-visible{outline:2px solid #8ceaff;outline-offset:2px}
 #p-legend h3{margin:12px 0 7px;font-size:13px;color:#dbe7fd}
 #p-legend .lg-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;list-style:none;padding:0;margin:0}

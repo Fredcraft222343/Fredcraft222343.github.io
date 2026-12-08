@@ -3408,7 +3408,9 @@ function openModel3d(which){closePanels();closeMap();info.hidden=true;QSIM.on=tr
  qsimFr.src="./erklaerungsmodelle/?eingebettet#"+(sun?"sonne":"quasar");qsimFr.focus()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-model3d]");if(b)openModel3d(b.dataset.model3d)});
 // Die Simulation meldet „Zurück“ (Knopf oder Esc) per Nachricht, weil Tasten im Rahmen nicht bei der Seite ankommen
-addEventListener("message",e=>{if(e.source===qsimFr.contentWindow&&e.data&&e.data.quasarSim==="close")closeQsim()});
+// Nachrichten aus dem Vollbild-Fenster: "close" schließt es; "title" meldet ein anderes Erklärungsmodell (Fenstertitel für Screenreader)
+addEventListener("message",e=>{if(e.source!==qsimFr.contentWindow||!e.data)return;const d=e.data;
+ if(d.quasarSim==="close")closeQsim();else if(d.quasarSim==="title"&&typeof d.title==="string"&&QSIM.on)qsimFr.title=d.title.slice(0,120)});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&QSIM.on){e.stopImmediatePropagation();closeQsim()}},true);
 
 /* Quelle: sternkarte/programm/03-milchstrasse-sternbilder.js */

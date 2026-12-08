@@ -157,7 +157,9 @@ function hms(h){const s=Math.round(h*3600),H=Math.floor(s/3600),M=Math.floor(s%3
 const FONT='Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const cv=$("#cv"),ctx=cv.getContext("2d");
 let W=300,H=300;
-function resize(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);W=Math.max(50,r.width);H=Math.max(50,r.height);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
+// sizeGen zählt Größenänderungen: Neues Setzen von cv.width leert den Canvas, also muss danach neu gezeichnet werden
+let sizeGen=0;
+function resize(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);W=Math.max(50,r.width);H=Math.max(50,r.height);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);sizeGen++;}
 new ResizeObserver(resize).observe(cv);resize();
 const C_SUN="#ffd08a",C_PL="#8ceaff",C_V="#7dffa8",C_F="#ff9d6b",C_AX="#36466c",C_TX="#c9d3e8",C_MUT="#7f8aa6";
 function line(x1,y1,x2,y2,c,w=1,dash){ctx.save();ctx.strokeStyle=c;ctx.lineWidth=w;if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();}
@@ -359,8 +361,8 @@ MODELS.push({id:"kepler3",tab:"3. Kepler: Perioden",name:"3. Keplersches Gesetz 
       if(Math.abs(s.M-1)>.01)poly([[P.X(-.7),P.Y(1.5*-.7)],[P.X(1.85),P.Y(1.5*1.85)]],"#9fc4ff55",1.2,[5,4]);
       poly([[P.X(-.7),P.Y(1.5*-.7-.5*lg(s.M))],[P.X(1.85),P.Y(1.5*1.85-.5*lg(s.M))]],C_SUN,1.6);
       for(const p of PLAN){const x=P.X(lg(p[1])),y=P.Y(lg(T(p[1])));dot(x,y,3.6,"#9fc4ff");}
+      planetDot(P.X(lg(s.ua)),P.Y(lg(T(s.ua))),4.5,"#ffb37a");// innerhalb des Rahmens (Clip), nie über den Achsenzahlen
       ctx.restore();
-      planetDot(P.X(lg(s.ua)),P.Y(lg(T(s.ua))),4.5,"#ffb37a");
       rt("Steigung 3/2  ⇔  T² ∝ a³",dx+dw-6,dy+12,{size:11.5,c:C_SUN,align:"right"});
       if(Math.abs(s.M-1)>.01)rt("gestrichelt: Sonnenmasse",dx+dw-6,dy+28,{size:10.5,c:"#9fc4ff",align:"right"});
     }else{
@@ -370,8 +372,8 @@ MODELS.push({id:"kepler3",tab:"3. Kepler: Perioden",name:"3. Keplersches Gesetz 
       const P=plot({x:dx,y:dy,w:dw,h:dh},{x0:0,x1,y0:0,y1,xl:"a³ in AE³",yl:"T² in Jahren²",xt,yt});
       P.clip();poly([[P.X(0),P.Y(0)],[P.X(x1),P.Y(x1/s.M)]],C_SUN,1.6);
       for(const p of PLAN)if(p[1]<=amx)dot(P.X(p[1]**3),P.Y(p[1]**3/s.M),3.6,"#9fc4ff");
-      ctx.restore();
       if(s.ua<=amx)planetDot(P.X(s.ua**3),P.Y(s.ua**3/s.M),4.5,"#ffb37a");
+      ctx.restore();
       rt("Ursprungsgerade: T²/a³ = konstant",dx+8,dy+12,{size:11.5,c:C_SUN});
     }
   },
@@ -594,12 +596,12 @@ MODELS.push({id:"erde",tab:"Erde",name:"Die Erde: Rotation, Sterntag und Gestalt
     C.seg("mode","Ansicht",[["tag","Sterntag und Sonnentag"],["form","Gestalt der Erde"]]);
     if(this.s.mode==="tag"){
       C.slider("X","Bahnbewegung übertrieben",{min:1,max:30,step:1,fmt:v=>v+"×"});
-      C.slider("t","Zeit seit Mittag",{min:0,max:28,step:.01,fmt:v=>hms(v)});
+      C.slider("t","Zeit seit Mittag",{min:0,max:this.tsol()+1,step:.01,fmt:v=>hms(v)});// Ende = Ende der Zeitleiste
       C.play("play");C.button("Zum Sterntag",()=>{this.s.play=false;this.refs.play.show();this.refs.t.set(T_SID_H);});
       C.button("Zum Sonnentag",()=>{this.s.play=false;this.refs.play.show();this.refs.t.set(this.tsol());});C.button("Neu",()=>this.refs.t.set(0));
     }else C.slider("Xg","Abplattung übertrieben",{min:1,max:100,step:1,fmt:v=>v+"×"});
   },
-  change(k){if(k==="mode")rebuild();if(k==="X"&&this.s.t>this.tsol()+1)this.refs.t.set(0);if(k==="play"&&this.s.play&&this.s.t>=this.tsol()+.9)this.refs.t.set(0);},
+  change(k){if(k==="mode")rebuild();if(k==="X"){const end=this.tsol()+1;this.refs.t.max(end);this.refs.t.set(this.s.t>end?0:this.s.t);}if(k==="play"&&this.s.play&&this.s.t>=this.tsol()+.9)this.refs.t.set(0);},
   step(dt){const s=this.s;if(s.mode==="tag"&&s.play){s.t+=dt*3.2;const end=this.tsol()+1;if(s.t>=end){s.t=end;s.play=false;this.refs.play.show();}this.refs.t.set(s.t);}},
   draw(){
     const s=this.s;
@@ -632,7 +634,9 @@ MODELS.push({id:"erde",tab:"Erde",name:"Die Erde: Rotation, Sterntag und Gestalt
       line(X(T_SID_H),ty-8,X(T_SID_H),ty+8,"#c9d3e8",1.5);rt("Sterntag",X(T_SID_H),ty-16,{size:11,align:"right"});
       line(X(ts),ty-8,X(ts),ty+8,C_SUN,1.5);rt("Sonnentag",X(ts)+4,ty+18,{size:11,c:C_SUN,align:"right"});
       dot(X(s.t),ty,5,"#fff");
-      const dd2=Math.abs(s.t-T_SID_H)<.08?"Sterntag: Der Meridian zeigt wieder zum fernen Stern, aber noch nicht zur Sonne.":Math.abs(s.t-ts)<.08?"Sonnentag: Die Sonne steht wieder im Meridian (Mittag).":"";
+      // Toleranz höchstens halber Abstand der Marken (bei 1× nur 3 min 56 s), dann gewinnt die nähere Marke
+      const tol=Math.min(.08,(ts-T_SID_H)/2),dS=Math.abs(s.t-T_SID_H),dO=Math.abs(s.t-ts);
+      const dd2=dS<tol&&dS<=dO?"Sterntag: Der Meridian zeigt wieder zum fernen Stern, aber noch nicht zur Sonne.":dO<tol?"Sonnentag: Die Sonne steht wieder im Meridian (Mittag).":"";
       if(dd2)rt(dd2,12,18,{size:12.5,c:"#fff",bold:1});
     }else{
       const f=(6378-6357)/6378,a=Math.min(W,H)*.34,b=a*(1-f*s.Xg),cx=W/2,cy=H/2;
@@ -733,7 +737,8 @@ MODELS.push({id:"horizont",tab:"Horizontsystem",name:"Das Horizontsystem",
     const v=this.vec(),A=Math.atan2(v[0],v[1]),h=Math.asin(cl(v[2],-1,1));
     if(s.mode==="lauf"){
       const p=s.phi*D2R,d=s.dec*D2R,pole=[0,Math.cos(p),Math.sin(p)],pp=P(pole),pn=P(pole.map(x=>-x));
-      line(pn[0],pn[1],pp[0],pp[1],"#c9d3e844",1,[6,4]);dot(pp[0],pp[1],3,"#fff");rt(p>=0?"Himmelsnordpol":"Himmelssüdpol",pp[0]+8,pp[1]-8,{size:11});
+      // pole zeigt zum Himmelsnordpol; beschriftet wird der Pol über dem Horizont (Südhalbkugel: Himmelssüdpol über dem Südpunkt)
+      line(pn[0],pn[1],pp[0],pp[1],"#c9d3e844",1,[6,4]);const pv=p>=0?pp:pn;dot(pv[0],pv[1],3,"#fff");rt(p>=0?"Himmelsnordpol":"Himmelssüdpol",pv[0]+8,pv[1]-8,{size:11});
       curve(gc(t=>hzEq(p,0,t)),(m,dd)=>({c:dd<=0?"#c9a7ff88":"#c9a7ff44",w:1.1,d:m[2]<0?[3,5]:null}));
       const eq=P(hzEq(p,0,-1.1));rt("Himmelsäquator",eq[0]+6,eq[1]+10,{size:10.5,c:"#c9a7ff"});
       curve(gc(t=>hzEq(p,d,t)),(m,dd)=>m[2]>=0?{c:dd<=0?"#ffd08a":"#ffd08a99",w:2.2}:{c:"#ffd08a55",w:1.2,d:[3,4]});
@@ -767,11 +772,11 @@ MODELS.push({id:"horizont",tab:"Horizontsystem",name:"Das Horizontsystem",
     return out;},
   info(){const lauf=this.s.mode==="lauf";return{lead:"Für jeden Standort lässt sich ein Koordinatensystem am Himmel festlegen. Jeder Beobachter hat sein <b>eigenes</b> Horizontsystem; die Gestirne werden auf eine gedachte Himmelskugel projiziert.",
     formula:`<div class="fm">Ort am Himmel: (<i>a</i>, <i>h</i>)<small><i>a</i>: Azimut entlang des Horizonts, 0° ≤ <i>a</i> &lt; 360° · <i>h</i>: Höhe über dem Horizont, −90° ≤ <i>h</i> ≤ 90°</small></div>
-      <div class="fm"><i>z</i> = 90° − <i>h</i><small>Zenitdistanz</small></div>`+(lauf?`<div class="fm"><i>h</i><sub>max</sub> = 90° − φ + δ<small>obere Kulmination (Gestirn südlich des Zenits); Polhöhe = φ</small></div>
-      <div class="fm">zirkumpolar, wenn δ &gt; 90° − φ</div>
+      <div class="fm"><i>z</i> = 90° − <i>h</i><small>Zenitdistanz</small></div>`+(lauf?`<div class="fm"><i>h</i><sub>max</sub> = 90° − φ + δ<small>obere Kulmination auf der Nordhalbkugel (Gestirn südlich des Zenits); allgemein <i>h</i><sub>max</sub> = 90° − |φ − δ|; Polhöhe = |φ|</small></div>
+      <div class="fm">zirkumpolar, wenn δ &gt; 90° − φ<small>Nordhalbkugel; auf der Südhalbkugel: δ &lt; −(90° − |φ|)</small></div>
       <div class="fm">sin <i>h</i> = sin φ sin δ + cos φ cos δ cos <i>t</i><small>Umrechnung aus dem Äquatorsystem (Ergänzung)</small></div>`:""),
     text:(lauf?`<p>Die Erde rotiert von <b>West nach Osten</b>. Weil sich der Beobachter mit derselben Winkelgeschwindigkeit ω mitdreht, scheinen alle Gestirne von <b>Osten nach Westen</b> zu wandern. Sie bewegen sich auf Kreisen parallel zum Himmelsäquator um den Himmelspol (gelb: Tagbogen über dem Horizont, gestrichelt: Nachtbogen).</p>
-      <p>Der Himmelspol steht genau in der Höhe der geografischen Breite φ über dem Nordpunkt (<b>Polhöhe = φ</b>). Gestirne nahe am Pol gehen nie unter (<b>zirkumpolar</b>). Im Meridian (<i>t</i> = 0 h) erreicht ein Gestirn seine größte Höhe, die <b>obere Kulmination</b>.</p>
+      <p>Der Himmelspol steht genau in der Höhe der geografischen Breite φ über dem Nordpunkt (<b>Polhöhe = φ</b>); auf der Südhalbkugel steht der Himmelssüdpol in der Höhe |φ| über dem Südpunkt. Gestirne nahe am Pol gehen nie unter (<b>zirkumpolar</b>). Im Meridian (<i>t</i> = 0 h) erreicht ein Gestirn seine größte Höhe, die <b>obere Kulmination</b>.</p>
       <p>Probiere: Sonne am Sommer- und Winteranfang in Berlin, den Polarstern, und den Ort Nordpol oder Äquator.</p>
       <p class="grenze">Der Stundenwinkel läuft in Sternzeit (24 h = ein Sterntag). Die Lichtbrechung der Atmosphäre (Refraktion, am Horizont ≈ 0,6°) ist nicht berücksichtigt.</p>`
       :`<p><b>Elemente des Horizontsystems:</b> Die Grundebene ist der (mathematische) <b>Horizont</b> mit den Himmelsrichtungen N, O, S, W. Senkrecht über dem Beobachter liegt der <b>Zenit</b>, darunter der <b>Nadir</b>. Der Großkreis durch Nord, Zenit und Süd heißt <b>Meridian</b>; Großkreise durch den Zenit heißen Vertikalkreise.</p>
@@ -797,7 +802,7 @@ function mkControls(m){
       inp.min=o.log?0:o.min;inp.max=o.log?1000:o.max;inp.step=o.log?1:o.step;inp.value=toU(m.s[k]);inp.setAttribute("aria-label",label);
       const show=()=>{out.textContent=o.fmt(m.s[k]);};show();
       inp.oninput=()=>{m.s[k]=fromU(inp.value);show();m.change&&m.change.call(m,k);};
-      m.refs[k]={set(v){m.s[k]=v;inp.value=toU(v);show();},show};ctlEl.append(w);},
+      m.refs[k]={set(v){m.s[k]=v;inp.value=toU(v);show();},show,max(v){o.max=v;if(!o.log)inp.max=v;}};ctlEl.append(w);},
     seg(k,label,opts){brk();const p=document.createElement("div");p.className="cnote";p.textContent=label;ctlEl.append(p);
       const g=document.createElement("div");g.className="seg ctlseg";g.setAttribute("role","group");g.setAttribute("aria-label",label);
       const bs=opts.map(([v,t])=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{set(k,v);upd();};g.append(b);return[b,v];});
@@ -825,6 +830,7 @@ function show(id){
   const m=MODELS.find(x=>x.id===id)||MODELS[0];cur=m;
   tabs.querySelectorAll("button").forEach(b=>{const on=b.dataset.id===m.id;b.setAttribute("aria-pressed",on);b.setAttribute("aria-selected",on);if(on)b.scrollIntoView({block:"nearest",inline:"nearest"});});
   rebuild();$("#side").scrollTop=0;document.title="Erklärungsmodell: "+m.name;
+  if(EMB)try{window.parent.postMessage({quasarSim:"title",title:"Erklärungsmodelle: Himmelsmechanik – "+m.name},"*");}catch(e){}
   try{if(location.hash!=="#"+m.id)history.replaceState(null,"",location.pathname+location.search+"#"+m.id);}catch(e){}
 }
 addEventListener("hashchange",()=>{const id=location.hash.slice(1);if(cur&&cur.id!==id&&MODELS.some(m=>m.id===id))show(id);});
@@ -844,16 +850,21 @@ const endDrag=()=>{drag=null;cv.style.cursor="";};
 cv.addEventListener("pointerup",endDrag);cv.addEventListener("pointercancel",endDrag);
 
 /* ---------- Zeichenschleife ---------- */
-let last=performance.now(),lastRead="",readT=0;
+// Die Zeichnung hängt nur vom Modellzustand s und der Canvasgröße ab. Ändert sich beides nicht
+// (Pause, nichts bedient), wird weder gezeichnet noch gemessen: spart auf Handy und Tablet Akku.
+let last=performance.now(),lastKey="",readKey="",lastRead="",readT=0;
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!document.hidden&&cur){
     cur.step&&cur.step(dt);
-    ctx.clearRect(0,0,W,H);ctx.save();cur.draw();ctx.restore();
-    if(now-readT>100){readT=now;const r=cur.read()+"\u0001"+(cur.read2?cur.read2():"");if(r!==lastRead){lastRead=r;const [a,b]=r.split("\u0001");$("#read").innerHTML=a;$("#read2").innerHTML=b;}}
+    const key=cur.id+"|"+sizeGen+"|"+JSON.stringify(cur.s);
+    if(key!==lastKey){lastKey=key;ctx.clearRect(0,0,W,H);ctx.save();cur.draw();ctx.restore();}
+    if(key!==readKey&&now-readT>100){readT=now;readKey=key;const r=cur.read()+"\u0001"+(cur.read2?cur.read2():"");
+      if(r!==lastRead){lastRead=r;const [a,b]=r.split("\u0001");$("#read").innerHTML=a;$("#read2").innerHTML=b;}}
   }
   requestAnimationFrame(frame);
 }
+document.fonts&&document.fonts.ready.then(()=>{sizeGen++;});
 show(location.hash.slice(1));
 requestAnimationFrame(frame);
 </script>

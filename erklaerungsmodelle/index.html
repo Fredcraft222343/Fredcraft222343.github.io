@@ -1667,6 +1667,8 @@ function show(k){
     else{el.hidden=true;if(A.inst)A.inst.stop();}
   }
   document.querySelectorAll(".appsw button[data-app]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.app===k));
+  // Der Sternkarte den passenden Fenstertitel melden (z. B. nach dem Wechsel von Himmelsmechanik zurück zum Quasar)
+  if(EMB)try{window.parent.postMessage({quasarSim:"title",title:"Erklärungsmodelle: "+(k==="s"?"Die Sonne in 3D":"Wie ein Quasar entsteht")},"*");}catch(e){}
   // Adresse anpassen, ohne einen Eintrag im Verlauf anzulegen (sonst springt „Zurück“ im Browser nur zwischen den Modellen)
   try{if(location.hash!=="#"+APPS[k].hash)history.replaceState(null,"",location.pathname+location.search+"#"+APPS[k].hash);}catch(e){}
 }
