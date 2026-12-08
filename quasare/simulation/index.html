@@ -452,8 +452,8 @@ function start(getA){
  const bMess=el('button',null,'Messwerte');bMess.type='button';
  const bFern=el('button',null,'Abstand: nah');bFern.type='button';bFern.title='Aufnahme aus der Nähe oder aus der Ferne (ganze Scheibe mit Jet)';
  bFern.onclick=()=>{const a=getA();if(!a||!a.setFern)return;a.setFern(!a.fern());bFern.textContent='Abstand: '+(a.fern()?'fern':'nah')};
- const bQual=el('button',null,'Qualität: Hoch');bQual.type='button';bQual.title='Hoch: volle Auflösung (gute Grafikkarte nötig). Mittel/Sparsam: geringere Auflösung und langsamere Simulation, läuft auch auf schwächeren Geräten.';
- bQual.onclick=()=>{const a=getA();if(!a||!a.setQual)return;a.setQual((a.qual()+1)%3);bQual.textContent='Qualität: '+a.qualName(a.qual())};
+ const bQual=el('button',null,'Qualität: Hoch');bQual.type='button';bQual.title='Hoch: volle Auflösung (gute Grafikkarte nötig). Mittel/Sparsam: geringere Auflösung, die Zeit läuft langsamer. Schwaches Gerät: kleines Bild, 30 Bilder pro Sekunde, Rechentempo nach der Leistung der Grafikkarte – schont Grafikkarte und Akku. Die Simulation rechnet in jeder Stufe gleich genau.';
+ bQual.onclick=()=>{const a=getA();if(!a||!a.setQual)return;a.setQual((a.qual()+1)%(a.nQual?a.nQual():3));bQual.textContent='Qualität: '+a.qualName(a.qual())};
  const bLicht=el('button',null,'Licht: alle Wellenlängen');bLicht.type='button';bLicht.title='Umschalten: Helligkeit über alle Wellenlängen (das meiste Licht eines Quasars ist UV) oder nur das sichtbare Licht';
  const bFeed=el('button',null,'Gaszufuhr');bFeed.type='button';bFeed.title='Zufluss von Gas an- oder abschalten (Taste E)';
  const bLin=el('button',null,'Feldlinien');bLin.type='button';bLin.title='Magnetfeldlinien in 3D (aus dem simulierten Feld berechnet). Farbe: blau schwach, weiß stark. Die Lichtpunkte laufen in Feldrichtung.';
@@ -567,7 +567,11 @@ function start(getA){
  function shadowPts(a){const p0=project(a,[0,0,0]);if(!p0)return null;const P=[];
   for(const [al,be] of kerrShadow(a.cam().theta)){const p=project(a,[0,1,2].map(k=>al*p0.rt[k]+be*p0.up[k]));if(!p)return null;P.push(p)}return P}
  const toD=P=>P.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join('');
- function drawMarks(a){mk.innerHTML='';if(!a.cam)return;
+ let mkKey='';
+ function drawMarks(a){const vm0=a.viewMode?a.viewMode():0,sl0=a.L&&vm0>=1&&vm0<=4;
+  const key=sl0||fokus||pins.length||marks.length?JSON.stringify([a.cam&&a.cam(),a.viewport&&a.viewport(),vm0,a.plane&&a.plane(),fokus,cur,pinOn,marks,innerWidth,innerHeight]):'leer';
+  if(key===mkKey)return;mkKey=key;
+  mk.innerHTML='';if(!a.cam)return;
   const vm=a.viewMode?a.viewMode():0,isSl=a.L&&vm>=1&&vm<=4;
   if(isSl){const c=a.cam(),Rm=.8*a.L,pl=a.plane?a.plane():0,P=pl!==2?[0,0,Rm]:[-Math.cos(c.az)*Rm,-Math.sin(c.az)*Rm,0],q=project(a,P);
    if(q){const e=document.createElementNS(svgNS,'text');e.setAttribute('x',q.x+8);e.setAttribute('y',q.y-8);e.textContent='Rand der Simulation (13 r_s) · außerhalb: Modell';e.style.opacity=.75;e.style.fontSize='11.5px';mk.appendChild(e)}}
@@ -638,15 +642,17 @@ function start(getA){
   try{const r=await a.record({w,h,bitrate:w>1500?9e6:5e6},(p,rest)=>{recBar.style.width=(p*100).toFixed(1)+'%';recSt.textContent=`${(p*100).toFixed(0)} % · noch ca. ${Math.ceil(rest/60)} min`});
    recSt.textContent=r?('Fertig: '+r.files.join(', ')+(r.saved?' – im Ordner build/aufnahme gespeichert.':' – als Downloads gespeichert. Bitte nach build/aufnahme verschieben.')):'Abgebrochen.'}
   catch(e){recSt.textContent='Fehler: '+(e&&e.message||e)}recBtn.disabled=false};
- let fN=0;
+ let fN=0;const ui$={};
+ const setT=(e,k,v)=>{if(ui$[k]!==v){ui$[k]=v;e.textContent=v}},setH=(e,k,v)=>{if(ui$[k]!==v){ui$[k]=v;e.innerHTML=v}},setA=(e,a,v)=>{v=String(v);if(e.getAttribute(a)!==v)e.setAttribute(a,v)},setHid=(e,v)=>{if(e.hidden!==v)e.hidden=v};
+ time.title=`Zeit bei einem Loch von ${fmass(MSUN)} Sonnenmassen (r_s/c ≈ ${fdur(YEARS_PER_UNIT)})`;
  function frame(){const a=getA();if(a){if(a.mode!==mode)build(a);fN++;
   if(fN%15===1){ui.style.setProperty('--fh',foot.offsetHeight+'px');ui.style.setProperty('--hh',Math.round(head.getBoundingClientRect().bottom)+'px')}
   const t=a.time(),D=a.duration,f=Math.min(t/D,1);
-  if(!dragging)range.value=Math.min(t,D);fill.style.width=(f*100)+'%';knob.style.left=(f*100)+'%';
+  if(!dragging&&+range.value!==Math.round(Math.min(t,D)))range.value=Math.min(t,D);const fp=(f*100).toFixed(2)+'%';if(ui$.fp!==fp){ui$.fp=fp;fill.style.width=fp;knob.style.left=fp}
   const p=a.playing();if(p!==lastPlay){play.innerHTML=icon(p);play.setAttribute('aria-label',p?'Pause':'Abspielen');play.classList.toggle('on',p);lastPlay=p}
-  time.innerHTML=`<b>${fmt(t)}</b><span class="mono">t = ${Math.round(t)} r<sub>s</sub>/c</span>`;time.title=`Zeit bei einem Loch von ${fmass(MSUN)} Sonnenmassen (r_s/c ≈ ${fdur(YEARS_PER_UNIT)})`;
+  setH(time,'time',`<b>${fmt(t)}</b><span class="mono">t = ${Math.round(t)} r<sub>s</sub>/c</span>`);
   labs.forEach(l=>l.classList.toggle('on',t>=+l.dataset.t0&&t<+l.dataset.t1));
-  const vm=a.viewMode?a.viewMode():0;viewBtns.forEach((b,i)=>b.setAttribute('aria-pressed',i===vm));
+  const vm=a.viewMode?a.viewMode():0;viewBtns.forEach((b,i)=>setA(b,'aria-pressed',i===vm));
   let vnr=Object.keys(VNAME).find(k=>VNAME[k]===(a.modes||[])[vm]);if(vnr==='0'&&a.light&&a.light()===2)vnr='r';
   const sl=a.setPlane&&vnr>=1&&vnr<=4;
   if(vnr!==lastLeg){lastLeg=vnr;lastPl=-1;const L=LEG[vnr];leg.classList.toggle('on',!!L);if(L){leg.innerHTML=`<div class="t">${L.t}</div>`+(sl?'<div class="pl"><span>Schnitt</span><button type="button" data-p="0">beide</button><button type="button" data-p="1">senkrecht</button><button type="button" data-p="2">Scheibenebene</button></div>':'')+`<div class="bar" style="background:${L.g}"></div><div class="ab"><span>${L.a}</span><span>${L.b}</span></div><div class="n">${L.n}${sl?' Gleiche Farbe bedeutet in beiden Ebenen den gleichen Wert. Außerhalb des gestrichelten Rands: Fortsetzung nach Modell (Potenzgesetze), nicht simuliert.':''}</div>`;
@@ -662,11 +668,11 @@ function start(getA){
    let qx=Math.round((L+R)/2-innerWidth/2),qy=Math.round(Math.min(0,(T+B)/2-innerHeight/2));
    if(a.setOffset){a.setOffset(qx/innerWidth);qx=0}
    if(qx!==lastQ[0]||qy!==lastQ[1]){lastQ=[qx,qy];document.documentElement.style.setProperty('--qx',qx+'px');document.documentElement.style.setProperty('--qy',qy+'px')}}
-  bLin.hidden=!a.setLines;if(a.lines)bLin.setAttribute('aria-pressed',!!a.lines());
-  bFeed.setAttribute('aria-pressed',!!a.feed());bQual.hidden=!a.setQual;bFern.hidden=!a.setFern;if(a.qual)bQual.textContent='Qualität: '+a.qualName(a.qual());bLicht.hidden=!(a.setBolo||a.setLight)||vm!==0;if(a.light)bLicht.textContent=['Licht: alle Wellenlängen','Licht: nur sichtbar','Licht: Radio'][a.light()];else if(a.bolo)bLicht.textContent=a.bolo()?'Licht: alle Wellenlängen':'Licht: nur sichtbar';bFeed.hidden=!a.setFeed;busy.classList.toggle('on',a.seeking());
-  recBox.style.display=location.hash.includes('aufnahme')&&a.record?'block':'none';
+  setHid(bLin,!a.setLines);if(a.lines)setA(bLin,'aria-pressed',!!a.lines());
+  setA(bFeed,'aria-pressed',!!a.feed());setHid(bQual,!a.setQual);setHid(bFern,!a.setFern);if(a.qual)setT(bQual,'q','Qualität: '+a.qualName(a.qual()));setHid(bLicht,!(a.setBolo||a.setLight)||vm!==0);if(a.light)setT(bLicht,'l',['Licht: alle Wellenlängen','Licht: nur sichtbar','Licht: Radio'][a.light()]);else if(a.bolo)setT(bLicht,'l',a.bolo()?'Licht: alle Wellenlängen':'Licht: nur sichtbar');setHid(bFeed,!a.setFeed);busy.classList.toggle('on',a.seeking());
+  const rd=location.hash.includes('aufnahme')&&a.record?'block':'none';if(recBox.style.display!==rd)recBox.style.display=rd;
   drawMarks(a);if(mess.classList.contains('on')&&fN%10===0)drawMess(a)}
-  requestAnimationFrame(frame)}
+  if(a&&a.idle&&a.idle()&&!dragging)setTimeout(()=>requestAnimationFrame(frame),100);else requestAnimationFrame(frame)}
  requestAnimationFrame(frame);
 }
 window.QuasarUI={start};
@@ -1030,7 +1036,7 @@ fn F1(d:u32,i:i32,j:i32,k:i32)->f32{return FL[(d*2u+1u)*P.nf+ix(i,j,k)].x;}
 `;
 class MHD{
  constructor(device,n=128,L=16,sg=2.0,sigmax=5){
-  this.d=device;this.n=n;this.L=L;this.sg=sg;this.nf=(n+1)**3;this.time=0;
+  this.d=device;this.n=n;this.L=L;this.sg=sg;this.nf=(n+1)**3;this.time=0;this.ver=0;
   // gestrecktes Gitter: fein im Zentrum (Scheibe, Horizont), grob am Rand
   this.xf=new Float32Array(132);for(let i=0;i<=n;i++)this.xf[i]=sg>1e-3?L*Math.sinh(sg*(2*i/n-1))/Math.sinh(sg):L*(2*i/n-1);
   this.dxs=[];for(let i=0;i<n;i++)this.dxs.push(this.xf[i+1]-this.xf[i]);this.dx=Math.min(...this.dxs);
@@ -1057,7 +1063,7 @@ class MHD{
   u[0]=this.n;u[1]=this.nf;f[2]=this.dx;f[3]=this.L;f[4]=this.dt;f[5]=s?0.5:0;f[6]=s?0.5:1;f[7]=this.time;
   f[8]=this.rH;f[9]=this.beta;f[10]=this.risco;f[11]=p.gam;f[12]=p.rin;f[13]=p.rinj;f[14]=p.rc;f[15]=p.h0;f[16]=p.bcool;f[17]=p.rhoin;f[18]=this.feedOn()?1:(p.rest??0.05);f[19]=p.B0;f[20]=p.sigmax;f[21]=s;f[22]=this.sg;f[23]=this.par.bz?this.omH:0;f[24]=p.wlat;f.set(this.xf,28);
   this.d.queue.writeBuffer(this.ub[s],0,a)}}
- reset(){this.time=0;this.writeU();const e=this.d.createCommandEncoder(),c=e.beginComputePass(),w=Math.ceil((this.n+1)/4);
+ reset(){this.time=0;this.ver++;this.writeU();const e=this.d.createCommandEncoder(),c=e.beginComputePass(),w=Math.ceil((this.n+1)/4);
   c.setPipeline(this.pp.init);c.setBindGroup(0,this.bg[0]);c.dispatchWorkgroups(w,w,w);c.end();this.d.queue.submit([e.finish()])}
  encodeStep(enc){const n=this.n,w=Math.ceil(n/4),w1=Math.ceil((n+1)/4);const c=enc.beginComputePass();
   c.setPipeline(this.pp.copy);c.setBindGroup(0,this.bg[0]);c.dispatchWorkgroups(Math.ceil(this.nf/64));
@@ -1066,7 +1072,7 @@ class MHD{
    if(this.fused){c.setPipeline(this.pp.fluxAll);c.dispatchWorkgroups(w1,w1,w1)}
    else{c.setPipeline(this.pp.fluxX);c.dispatchWorkgroups(w1,w,w);c.setPipeline(this.pp.fluxY);c.dispatchWorkgroups(w,w1,w);c.setPipeline(this.pp.fluxZ);c.dispatchWorkgroups(w,w,w1)}
    c.setPipeline(this.pp.emf);c.dispatchWorkgroups(w1,w1,w1);c.setPipeline(this.pp.update);c.dispatchWorkgroups(w,w,w)}
-  c.end();this.time+=this.dt}
+  c.end();this.time+=this.dt;this.ver++}
  step(k=1){this.writeU();const e=this.d.createCommandEncoder();for(let i=0;i<k;i++)this.encodeStep(e);this.d.queue.submit([e.finish()])}
  async read(buf){const s=this.nf*16,rb=this.d.createBuffer({size:s,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
   const e=this.d.createCommandEncoder();e.copyBufferToBuffer(buf,0,rb,0,s);this.d.queue.submit([e.finish()]);await rb.mapAsync(GPUMapMode.READ);const out=new Float32Array(rb.getMappedRange().slice(0));rb.unmap();rb.destroy();return out}
@@ -1542,7 +1548,7 @@ class Render3D{
   const uc=ub();
   const cb=d.createBindGroup({layout:this.pC.getBindGroupLayout(0),entries:[{binding:0,resource:hdr.createView()},{binding:1,resource:this.smp},{binding:2,resource:{buffer:uc}},{binding:3,resource:a1.createView()},{binding:4,resource:a2.createView()},{binding:5,resource:gs.createView()}]});
   const bpr=Math.ceil(mw*8/256)*256;this.targets={w,h,hdr,passes:P,cb,uc,meas,mw,mh,bpr,mbuf:d.createBuffer({size:bpr*mh,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ}),mBusy:false}}
- exportFields(enc,t){const d=this.d;d.queue.writeBuffer(this.MX,0,new Uint32Array(8));this.expT=t;
+ exportFields(enc,t){const d=this.d;this.expVer=this.m.ver;d.queue.writeBuffer(this.MX,0,new Uint32Array(8));this.expT=t;
   const c=enc.beginComputePass();c.setPipeline(this.eP);c.setBindGroup(0,this.eB);const w=Math.ceil(this.m.n/4);c.dispatchWorkgroups(w,w,w);c.end();
   const i=this.mxi;if(!this.mxBusy[i]){enc.copyBufferToBuffer(this.MX,0,this.MXr[i],0,32);this.pending=i;this.pendT=this.expT}else this.pending=-1}
  // automatische Belichtung: das hellste Hundertstel des Bildes soll knapp über Weiß liegen (wie eine Kamera)
@@ -1552,7 +1558,7 @@ class Render3D{
    const L=[];for(let y=0;y<T.mh;y++)for(let x=0;x<T.mw;x++){const o=y*T.bpr/2+x*4;L.push(.2126*h2f(u[o])+.7152*h2f(u[o+1])+.0722*h2f(u[o+2]))}
    L.sort((a,b)=>a-b);const p95=L[Math.floor(L.length*.99)];this.p95=p95; // eigentlich p99
    if(p95>1e-4){const f=Math.min(Math.max(Math.pow((this.expTarget||1.1)/p95,0.25),0.8),1.25);this.expo=Math.min(Math.max(this.expo*f,0.05),this.expoMax||8)}}).catch(()=>{T.mBusy=false})}
- afterSubmit(){this.measure();const i=this.pending;if(i<0)return;this.mxBusy[i]=true;this.mxi=1-i;
+ afterSubmit(){this.measure();const i=this.pending;if(i<0)return;this.pending=-1;this.mxBusy[i]=true;this.mxi=1-i;
   const tq=this.pendT;this.MXr[i].mapAsync(GPUMapMode.READ).then(()=>{const buf=this.MXr[i].getMappedRange().slice(0),f=new Float32Array(buf),uq=new Uint32Array(buf);this.MXr[i].unmap();this.mxBusy[i]=false;
    if(this.onSums&&tq!=null)this.onSums(tq,uq[3]/100,uq[4]/1000);
    if(f[0]>0)this.rhoMax=f[0];if(f[2]>0)this.b2Max=this.b2Max?this.b2Max*0.9+f[2]*0.1:f[2];if(f[1]>0)this.lumMax=f[1]>this.lumMax?f[1]:this.lumMax*0.97+f[1]*0.03}).catch(()=>{this.mxBusy[i]=false})}
@@ -1563,14 +1569,19 @@ class Render3D{
   await buf.mapAsync(GPUMapMode.READ);const src=new Uint8Array(buf.getMappedRange()),out=new Uint8Array(w*h*4),bgr=this.fmt.startsWith('bgra');
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*bpr+x*4,o=(y*w+x)*4;out[o]=src[i+(bgr?2:0)];out[o+1]=src[i+1];out[o+2]=src[i+(bgr?0:2)];out[o+3]=255}
   buf.unmap();buf.destroy();return{w,h,data:out}}
- draw(enc,time,a,rH){this.build();const d=this.d,T=this.targets,v=this.view;
-  const u=new Float32Array(32);u.set([T.w,T.h,v.theta,v.az,v.dist,a,rH,this.m.L,this.rhoMax,this.lumRef||this.lumMax,this.Tref,this.Yref,time,this.kabs||0.05,this.ksyn||0,this.maxSteps,this.m.sg,this.kp||2,this.expo,(this.mode|0),this.kdisk??0.3,this.thin===false?0:1,this.b2Max||1,this.Tstar||0,this.m.risco||1.16,this.jetP??1,this.jetBoost??1,this.radio?-(this.krad||2)*this.radioGain(v.theta):(this.bolo||0),v.ox||0,this.plane||0,this.dimCtx??.45,this.m.feedOn()?(this.env??1):-1]);d.queue.writeBuffer(this.rU,0,u);
+ draw(enc,time,a,rH,lazy){this.build();const d=this.d,T=this.targets,v=this.view;
+  const u=new Float32Array(32);u.set([T.w,T.h,v.theta,v.az,v.dist,a,rH,this.m.L,this.rhoMax,this.lumRef||this.lumMax,this.Tref,this.Yref,time,this.kabs||0.05,this.ksyn||0,this.maxSteps,this.m.sg,this.kp||2,this.expo,(this.mode|0),this.kdisk??0.3,this.thin===false?0:1,this.b2Max||1,this.Tstar||0,this.m.risco||1.16,this.jetP??1,this.jetBoost??1,this.radio?-(this.krad||2)*this.radioGain(v.theta):(this.bolo||0),v.ox||0,this.plane||0,this.dimCtx??.45,this.m.feedOn()?(this.env??1):-1]);
+  // lazy: nur zeichnen, wenn sich etwas geändert hat (Kamera, Ansicht, Felder, Belichtung, Bildgröße). Die Leinwand behält
+  // das letzte Bild, solange kein neues abgeholt wird: Angehalten und ohne Bedienung rechnet die Grafikkarte nichts.
+  const cu=[this.cv.width,this.cv.height,2,1,this.radio&&(this.mode|0)===0?(this.rdec||4.5):0,(this.mode|0)===0?(this.spikes??0):0,this.white||30,this.bloom??1];
+  const key=u.join()+'|'+cu.join()+'|'+this.expVer;if(lazy&&T===this.lastT&&key===this.lastKey)return false;this.lastT=T;this.lastKey=key;
+  d.queue.writeBuffer(this.rU,0,u);
   let p=enc.beginRenderPass({colorAttachments:[{view:T.hdr.createView(),loadOp:'clear',storeOp:'store',clearValue:[0,0,0,1]}]});p.setPipeline(this.rP);p.setBindGroup(0,this.rB);p.draw(3);p.end();
   for(const q of T.passes){p=enc.beginRenderPass({colorAttachments:[{view:q.dst.createView(),loadOp:'clear',storeOp:'store',clearValue:[0,0,0,1]}]});p.setPipeline(this.pP);p.setBindGroup(0,q.b);p.draw(3);p.end()}
   this.frameN=(this.frameN||0)+1;this.measPending=false;
   if(this.autoExp&&!T.mBusy&&this.frameN%6===0){enc.copyTextureToBuffer({texture:T.meas},{buffer:T.mbuf,bytesPerRow:T.bpr},[T.mw,T.mh]);this.measPending=true}
-  d.queue.writeBuffer(T.uc,0,new Float32Array([this.cv.width,this.cv.height,2,1,this.radio&&(this.mode|0)===0?(this.rdec||4.5):0,(this.mode|0)===0?(this.spikes??0):0,this.white||30,this.bloom??1]));
-  p=enc.beginRenderPass({colorAttachments:[{view:this.ctx.getCurrentTexture().createView(),loadOp:'clear',storeOp:'store',clearValue:[0,0,0,1]}]});p.setPipeline(this.pC);p.setBindGroup(0,T.cb);p.draw(3);p.end()}
+  d.queue.writeBuffer(T.uc,0,new Float32Array(cu));
+  p=enc.beginRenderPass({colorAttachments:[{view:this.ctx.getCurrentTexture().createView(),loadOp:'clear',storeOp:'store',clearValue:[0,0,0,1]}]});p.setPipeline(this.pC);p.setBindGroup(0,T.cb);p.draw(3);p.end();return true}
 }
 
 // Magnetfeldlinien als Überlagerung: Das Feld wird regelmäßig von der Grafikkarte gelesen, Feldlinien werden
@@ -1841,8 +1852,12 @@ sim.writeU();
  // schwaches Streulicht: stärker hellte es den Schatten grau auf (EHT- und Forschungsbilder: Schatten schwarz) // (nach T_ref)
  R.view.theta=num('th',1.2);R.view.az=num('az',R.view.az);R.view.dist=num('dist',40);
  let errs=[];dev.onuncapturederror=e=>{errs.push(e.error.message);console.error(e.error.message)};
- const resize=()=>{const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(canvas.clientWidth*dpr);canvas.height=Math.round(canvas.clientHeight*dpr);R.targets=null};
- new ResizeObserver(resize).observe(canvas);resize();
+ let dprMax=2;const resize=()=>{const dpr=Math.min(devicePixelRatio||1,dprMax);canvas.width=Math.round(canvas.clientWidth*dpr);canvas.height=Math.round(canvas.clientHeight*dpr);R.targets=null};
+ new ResizeObserver(()=>{resize();wake()}).observe(canvas);resize();
+ // Ruhe: angehalten, nichts zu zeichnen, keine Bedienung -> die Schleife läuft nur noch 10-mal pro Sekunde (schont den Prozessor).
+ // Jede Bedienung (Zeigen, Ziehen, Rad, Tasten, Knöpfe über __qa) weckt sie sofort.
+ let idleN=0,sleepT=0;function wake(){idleN=0;if(sleepT){clearTimeout(sleepT);sleepT=0;requestAnimationFrame(loop)}}
+ for(const ev of ['pointerdown','pointermove','wheel'])canvas.addEventListener(ev,wake,{passive:true});document.addEventListener('keydown',wake);
  // Bedienung
  const ptr=new Map();let pinch=0,playing=true;
  // Ende der Zeitleiste: danach hält die Simulation an. Das Gitter (±16 r_s) ist zu klein für sehr lange Läufe:
@@ -1900,36 +1915,65 @@ sim.writeU();
  const takeSnap=()=>{const k=Math.floor(sim.time/SNAPDT+1e-6);if(snaps[k])return;const mk=()=>dev.createBuffer({size:snapBytes,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC});
   const b=[mk(),mk(),mk()],e=dev.createCommandEncoder();[sim.bUA,sim.bUB,sim.bAX].forEach((s,i)=>e.copyBufferToBuffer(s,0,b[i],0,snapBytes));dev.queue.submit([e.finish()]);snaps[k]={t:sim.time,b,feed:sim.par.feed}};
  const dropAfter=t=>{snaps.forEach((s,k)=>{if(s&&s.t>t+1e-6){s.b.forEach(x=>x.destroy());snaps[k]=undefined}})};
- const restore=s=>{const e=dev.createCommandEncoder();[sim.bUA,sim.bUB,sim.bAX].forEach((d,i)=>e.copyBufferToBuffer(s.b[i],0,d,0,snapBytes));dev.queue.submit([e.finish()]);sim.time=s.t;sim.par.feed=s.feed;sim.writeU()};
+ const restore=s=>{const e=dev.createCommandEncoder();[sim.bUA,sim.bUB,sim.bAX].forEach((d,i)=>e.copyBufferToBuffer(s.b[i],0,d,0,snapBytes));dev.queue.submit([e.finish()]);sim.time=s.t;sim.ver++;sim.par.feed=s.feed;sim.writeU()};
  const seek=t=>{t=Math.max(0,t);if(t<FE)sim.par.feedEnd=FE;dg.p=null;if(t<sim.time-0.5*sim.dt){let best=null;for(const s of snaps)if(s&&s.t<=t+1e-6&&(!best||s.t>best.t))best=s;if(best)restore(best);else{sim.reset();sim.par.feed=1;sim.writeU()}}
   seekT=t>sim.time+sim.dt?t:null;acc=0};
  takeSnap();
- // Schleife: Simulationsgeschwindigkeit an die Grafikleistung angepasst
- // Qualitätsstufen: höchste Bildauflösung (Anteil) und Simulationstempo (r_s/c pro Sekunde). Weniger Auflösung und
- // weniger Rechenschritte pro Sekunde sparen Grafikleistung; „Sparsam“ läuft dafür langsamer und unschärfer.
- const QL=[{n:'Hoch',s:1,r:14},{n:'Mittel',s:.65,r:9},{n:'Sparsam',s:.45,r:5}];let qual=hash.includes('sparsam')?2:hash.includes('mittel')?1:0;
- let slow=0,last=performance.now(),acc=0,rate=hash.includes('fast')?60:QL[qual].r,fps=0,ft=[],stepsLast=0,frame=0;
+ // Schleife
+ // Qualitätsstufen bestimmen nur, wie fein und wie oft das Bild gezeichnet wird und wie schnell die Zeit abläuft (r = r_s/c pro Sekunde).
+ // Gitter, Zeitschritt (CFL) und Lichtwege sind in jeder Stufe gleich: Die Simulation rechnet überall dieselben Schritte und
+ // kommt zum selben Ergebnis, eine niedrigere Stufe zeigt es nur langsamer und gröber. s = höchster Anteil der Bildauflösung.
+ // „Schwaches Gerät“ (ältere Laptops, Tablets, digitale Tafeln) schont vor allem die Grafikkarte: Pixeldichte 1, höchstens px
+ // Bildpunkte, höchstens fps Bilder pro Sekunde. Bildgröße und Rechentempo richten sich nach der gemessenen Rechenzeit der
+ // Grafikkarte: höchstens gSim der Zeit für die Simulation, gImg für das Bild. Liefe die Zeit dabei langsamer als rMin,
+ // ist das Gerät zu schwach für die Live-Rechnung -> vorgerechnete Aufnahme (dieselbe Simulation) bzw. 2D-Version.
+ const QL=[{n:'Hoch',s:1,r:14},{n:'Mittel',s:.65,r:9},{n:'Sparsam',s:.45,r:5},{n:'Schwaches Gerät',s:1,r:5,px:12e4,dpr:1,fps:30,gSim:.4,gImg:.25,rMin:1}];
+ const QK='quasarQualitaet';let qs=null;try{qs=localStorage.getItem(QK)}catch(e){}
+ let qual=hash.includes('schwach')?3:hash.includes('sparsam')?2:hash.includes('mittel')?1:hash.includes('hoch')?0:Math.max(0,QL.findIndex(q=>q.n===qs));
+ let slow=0,slowQ=0,last=performance.now(),acc=0,rate=0,fps=0,ft=[],ftS=0,ftD=0,drewLast=false,stepsLast=0,frame=0;
+ // höchster Bildanteil der Stufe (mit px: so, dass höchstens px Bildpunkte gerechnet werden)
+ const smax=()=>{const q=QL[qual];return q.px?Math.min(q.s,Math.sqrt(q.px/Math.max(1,canvas.width*canvas.height))):q.s};
+ // gemessene Rechenzeit der Grafikkarte in ms (gleitender Mittelwert): je Simulationsschritt und je Bild
+ const gp={step:0,img:0,busy:false},ema=(o,v)=>o?o*.7+v*.3:v;
+ const setQual=(k,auto)=>{qual=k;const q=QL[k];rate=hash.includes('fast')?60:q.r;dprMax=q.dpr||2;resize();
+  R.scale=q.px?smax():Math.min(R.scale,smax());R.targets=null;ft=[];ftS=0;slow=0;slowQ=0;if(!auto)try{localStorage.setItem(QK,q.n)}catch(e){}};
+ setQual(qual,true);
  const loop=now=>{if(lost){dbg.textContent='WebGPU-Gerät verloren';return}
   if(window.__hold||window.__rec){requestAnimationFrame(loop);return} // Tests/Aufnahme: Schleife anhalten
+  const q=QL[qual];
+  if(q.fps&&now-last<1000/q.fps-4){requestAnimationFrame(loop);return} // Bildrate begrenzt: dieses Bildschirmbild auslassen
   const raw=(now-last)/1000,dt=Math.min(raw,0.05);last=now;frame++;
-  ft.push(raw);if(ft.length>30){const avg=ft.reduce((a,b)=>a+b,0)/ft.length;ft=[];fps=1/avg;
-   if(avg>0.04&&R.scale>0.3){R.scale*=0.85;R.targets=null}else if(avg<0.02&&R.scale<QL[qual].s){R.scale=Math.min(QL[qual].s,R.scale*1.1);R.targets=null}
-   if(R.scale>QL[qual].s+1e-3){R.scale=QL[qual].s;R.targets=null}}
-  // zu schwache Grafik (z. B. digitale Tafel): trotz kleinster Auflösung unter ~14 fps -> auf die 2D-Version umschalten
-  if(ft.length===0&&R.scale<=0.41&&fps<12&&!hash.includes('force3d')){slow++;if(slow>=10&&window.__fallback){lost=true;canvas.style.display='none';window.__fallback('Grafik zu langsam');return}}else if(ft.length===0)slow=0;
-  let k=0;if(seekT!==null){k=Math.min(Math.ceil((seekT-sim.time)/sim.dt),110);if(k<=0){seekT=null;k=0}}
+  // Auswertung etwa alle 30 Bilder, bei langsamer Grafik spätestens nach 1,5 s. Die Bildgröße wird nur nach Abschnitten
+  // angepasst, in denen jedes Bild gezeichnet wurde (angehalten ohne Bedienung wird nichts gezeichnet, die Bildfolge sagt dann nichts)
+  ft.push(raw);ftS+=raw;if(drewLast)ftD++;if(ft.length>30||ftS>1.5){const avg=ftS/ft.length,full=ftD===ft.length;ft=[];ftS=0;ftD=0;fps=1/avg;
+   if(q.gImg){ // Bildgröße nach der gemessenen Zeichenzeit, Rechentempo nach der gemessenen Schrittzeit
+    if(gp.img>0){const ns=cl(R.scale*cl(Math.sqrt(q.gImg*1000/q.fps/gp.img),.8,1.15),.15,smax());if(Math.abs(ns-R.scale)>.01){R.scale=ns;R.targets=null}}
+    if(gp.step>0&&!hash.includes('fast'))rate=Math.min(q.r,q.gSim*1000*sim.dt/gp.step)}
+   else if(full&&avg>0.04&&R.scale>0.3){R.scale*=0.85;R.targets=null}else if(full&&avg<0.02&&R.scale<smax()){R.scale=Math.min(smax(),R.scale*1.1);R.targets=null}
+   if(R.scale>smax()+1e-3){R.scale=smax();R.targets=null}
+   // zu schwache Grafik: zuerst auf „Schwaches Gerät“ wechseln; reicht auch das nicht, auf die Aufnahme bzw. 2D umschalten
+   if(!hash.includes('force3d')){
+    if(!q.gImg){if(full&&((R.scale<=0.41&&fps<20)||fps<6)){if(++slowQ>=3)setQual(3,true)}else if(full)slowQ=0}
+    else{const weak=(R.scale<=0.16&&gp.img>2*q.gImg*1000/q.fps)||(gp.step>0&&q.gSim*1000*sim.dt/gp.step<q.rMin);
+     if(weak){if(++slow>=4&&window.__fallback){lost=true;canvas.style.display='none';window.__fallback('Grafik zu langsam');return}}else slow=0}}}
+  let k=0;if(seekT!==null){k=Math.min(Math.ceil((seekT-sim.time)/sim.dt),q.gImg&&gp.step?Math.max(2,Math.floor(25/gp.step)):110);if(k<=0){seekT=null;k=0}}
   else if(playing&&sim.time>=DUR&&!hash.includes('endlos')){playing=false}
   else if(playing&&!hash.includes('nosim')){acc+=dt*rate/sim.dt;k=Math.min(Math.floor(acc),24);acc=Math.min(acc-k,4)}stepsLast=k;
-  if(k>0){sim.writeU()}
-  const enc=dev.createCommandEncoder();for(let i=0;i<k;i++)sim.encodeStep(enc);
-  if(!hash.includes('norender')){R.exportFields(enc,sim.time);R.Yref=lutY(R.Tref*1.6);R.draw(enc,sim.time,0.9,sim.rH)}
-  dev.queue.submit([enc.finish()]);if(!hash.includes('norender'))R.afterSubmit();
-  camStep(now);R.view.ox+=(oxT-R.view.ox)*Math.min(1,dt*5);FL.draw(now);
+  // Simulation und Bild getrennt abschicken: so lässt sich die Rechenzeit beider messen (Stufe „Schwaches Gerät“)
+  let meas=!!q.gImg&&!gp.busy&&k>0;const t0=performance.now();let tS=0;if(meas)gp.busy=true;
+  if(k>0){sim.writeU();const e=dev.createCommandEncoder();for(let i=0;i<k;i++)sim.encodeStep(e);dev.queue.submit([e.finish()]);
+   if(meas){const kk=k;dev.queue.onSubmittedWorkDone().then(()=>{tS=performance.now();gp.step=ema(gp.step,(tS-t0)/kk)})}}
+  let drawn=false;
+  if(!hash.includes('norender')){const e=dev.createCommandEncoder(),ex=R.expVer!==sim.ver;if(ex)R.exportFields(e,sim.time);R.Yref=lutY(R.Tref*1.6);
+   drawn=R.draw(e,sim.time,0.9,sim.rH,true);if(ex||drawn){dev.queue.submit([e.finish()]);R.afterSubmit();if(!meas&&drawn&&q.gImg&&!gp.busy){meas=true;gp.busy=true}}}
+  if(meas)dev.queue.onSubmittedWorkDone().then(()=>{if(drawn)gp.img=ema(gp.img,performance.now()-(tS||t0));gp.busy=false});drewLast=drawn;
+  camStep(now);R.view.ox+=(oxT-R.view.ox)*Math.min(1,dt*5);if(Math.abs(oxT-R.view.ox)<1e-4)R.view.ox=oxT;FL.draw(now);
   if(k>0&&!snaps[Math.floor(sim.time/SNAPDT+1e-6)])takeSnap();
+  idleN=!playing&&k===0&&!drawn&&seekT===null&&!cam.to&&!FL.on&&!ptr.size?idleN+1:0;
   if(frame%15===0){const on=hash.includes('debug')||location.hash.includes('debug');dbg.style.display=on?'block':'none';
-   if(on&&!hash.includes('stats'))dbg.textContent=`WebGPU 3D-MHD · Gitter ${N}³ · ${Math.round(fps)} fps · Auflösung ${Math.round(R.scale*100)} % · ${stepsLast} Schritte/Bild\nt = ${sim.time.toFixed(0)} r_s/c · rho_max ${R.rhoMax.toExponential(2)} · Leistung_max ${R.lumMax.toExponential(2)} · Einfall ${sim.par.feed?'an':'aus'} · Belichtung ${R.expo.toFixed(2)}${R.autoExp?" auto":" fest"} (p95 ${(R.p95||0).toFixed(2)})\nEinfall (geglättet) ${ms.md.toFixed(1)}/τ = ${(30*ms.md/MREF).toFixed(0)} % Eddington · T* ${(R.Tstar||0).toExponential(2)} K · Fluss Φ ${ms.phi.toFixed(2)} · Jet ${(R.jetP||0).toFixed(2)}${dg.txt}\n${errs.slice(-2).join(' | ')}`;
-   if(!dg.busy&&performance.now()-dg.last>2500){dg.busy=true;dg.last=performance.now();sim.diag().then(d=>{if(dg.p&&d.t-dg.p.t<40){const dt=Math.max(d.t-dg.p.t,1e-6);dg.txt=`\nMasse ${d.mass.toFixed(0)} · Einfall ins Loch ${((d.acc-dg.p.acc)/dt).toFixed(3)}/τ · Massenänderung ${((d.mass-dg.p.mass)/dt).toFixed(3)}/τ · Leistung gesamt ${d.lum.toExponential(2)}`;dg.hist.push([d.t|0,d.mass|0])}dg.p=d;dg.busy=false}).catch(()=>{dg.busy=false})}}
-  requestAnimationFrame(loop)};
+   if(on&&!hash.includes('stats'))dbg.textContent=`WebGPU 3D-MHD · Gitter ${N}³ · ${Math.round(fps)} fps · Auflösung ${Math.round(R.scale*100)} % · ${stepsLast} Schritte/Bild · Stufe ${QL[qual].n} · ${rate.toFixed(2)} r_s/c pro s${gp.step?` · GPU ${gp.step.toFixed(1)} ms/Schritt, ${gp.img.toFixed(1)} ms/Bild`:''}\nt = ${sim.time.toFixed(0)} r_s/c · rho_max ${R.rhoMax.toExponential(2)} · Leistung_max ${R.lumMax.toExponential(2)} · Einfall ${sim.par.feed?'an':'aus'} · Belichtung ${R.expo.toFixed(2)}${R.autoExp?" auto":" fest"} (p95 ${(R.p95||0).toFixed(2)})\nEinfall (geglättet) ${ms.md.toFixed(1)}/τ = ${(30*ms.md/MREF).toFixed(0)} % Eddington · T* ${(R.Tstar||0).toExponential(2)} K · Fluss Φ ${ms.phi.toFixed(2)} · Jet ${(R.jetP||0).toFixed(2)}${dg.txt}\n${errs.slice(-2).join(' | ')}`;
+   if(on&&!dg.busy&&performance.now()-dg.last>2500){dg.busy=true;dg.last=performance.now();sim.diag().then(d=>{if(dg.p&&d.t-dg.p.t<40){const dt=Math.max(d.t-dg.p.t,1e-6);dg.txt=`\nMasse ${d.mass.toFixed(0)} · Einfall ins Loch ${((d.acc-dg.p.acc)/dt).toFixed(3)}/τ · Massenänderung ${((d.mass-dg.p.mass)/dt).toFixed(3)}/τ · Leistung gesamt ${d.lum.toExponential(2)}`;dg.hist.push([d.t|0,d.mass|0])}dg.p=d;dg.busy=false}).catch(()=>{dg.busy=false})}}
+  if(idleN>20)sleepT=setTimeout(()=>{sleepT=0;requestAnimationFrame(loop)},100);else requestAnimationFrame(loop)};
  if(hash.includes('bench')){(async()=>{const out=[];const T=()=>performance.now();const done=()=>dev.queue.onSubmittedWorkDone();
   const show=()=>{dbg.style.display='block';dbg.textContent='BENCH '+N+'³ '+canvas.width+'x'+canvas.height+'\n'+out.join('\n')};
   const runSim=async k=>{sim.writeU();const e=dev.createCommandEncoder();for(let i=0;i<k;i++)sim.encodeStep(e);await done();const t0=T();dev.queue.submit([e.finish()]);await done();return T()-t0};
@@ -1961,12 +2005,13 @@ sim.writeU();
   const d=await s.diag();L.push('Masse '+d.mass.toFixed(0)+' akkretiert '+d.acc.toFixed(1)+' L '+d.lum.toExponential(2)+' divB '+d.div.toExponential(1)+' vmax '+d.vmax.toFixed(2));
   dbg.style.display='block';dbg.textContent=L.join('\n');window.__hold=true}
  window.__qa={mode:'3d',canvas,axis:'z',duration:DUR,time:()=>sim.time,seek,seeking:()=>seekT!==null,playing:()=>playing,setPlaying:play,
-  qual:()=>qual,qualName:k=>QL[k].n,setQual:k=>{qual=k;rate=QL[k].r;R.scale=Math.min(R.scale,QL[k].s);R.targets=null},
+  qual:()=>qual,qualName:k=>QL[k].n,nQual:()=>QL.length,setQual:k=>setQual(k),idle:()=>idleN>20,
   cam:()=>R.view,modes:['Realistisch','Dichte','Temperatur','Magnetfeld','Geschwindigkeit','Rotverschiebung'],viewMode:()=>R.mode,setViewMode:setMode,
   record:(o,progress)=>recordAll({dev,sim,R,FL,lutY,progress,makeRenderer:cv=>{const r=new Render3D(dev,cv,sim,L.d);
-   for(const k of ['expo','Tref','lumRef','kabs','ksyn','kp','white','kdisk','thin','maxSteps','bolo','env','bloom','spikes','radio','krad'])r[k]=R[k];return r}},o),feed:()=>sim.feedOn(),setFeed:b=>{sim.par.feed=b?1:0;if(b&&sim.time>=sim.par.feedEnd)sim.par.feedEnd=1e9;dropAfter(sim.time)},setCam,bolo:()=>R.bolo>0,setBolo:b=>{R.bolo=b?BOLO:0},light:()=>R.radio?2:(R.bolo>0?0:1),setLight:k=>{R.radio=k===2;R.bolo=k===0?BOLO:0},lines:()=>FL.on,setLines:b=>FL.setOn(b),plane:()=>R.plane,setPlane:k=>{R.plane=k|0},setOffset:x=>{oxT=x},
+   for(const k of ['expo','Tref','lumRef','kabs','ksyn','kp','white','kdisk','thin','maxSteps','bolo','env','bloom','spikes','radio','krad'])r[k]=R[k];return r}},o),feed:()=>sim.feedOn(),setFeed:b=>{sim.par.feed=b?1:0;if(b&&sim.time>=sim.par.feedEnd)sim.par.feedEnd=1e9;dropAfter(sim.time)},setCam,bolo:()=>R.bolo>0,setBolo:b=>{R.bolo=b?BOLO:0},light:()=>R.radio?2:(R.bolo>0?0:1),setLight:k=>{R.radio=k===2;R.bolo=k===0?BOLO:0},lines:()=>FL.on,setLines:b=>FL.setOn(b),plane:()=>R.plane,setPlane:k=>{R.plane=k|0},setOffset:x=>{if(x!==oxT){oxT=x;wake()}},
   viewport:()=>({x:R.view.ox*innerWidth,y:0,w:innerWidth,h:innerHeight}),L:sim.L,
   info:()=>({md:ms.md,mref:MREF,Tstar:R.Tstar||0,risco:sim.risco,rH:sim.rH,phi:ms.phi,jet:R.jetP||0,hist:[...ms.H.entries()].sort((a,b)=>a[0]-b[0]).map(([k,v])=>[k*2,v])})};
+ for(const k of Object.keys(window.__qa))if(/^(set[A-Z]|seek$|record$)/.test(k)&&k!=='setOffset'&&typeof window.__qa[k]==='function'){const f=window.__qa[k];window.__qa[k]=(...a)=>{wake();return f(...a)}}
  if(hash.includes('verlauf')){window.__hold=true;runVerlauf({dev,sim,R,ms,MREF,hash})}
  if(hash.includes('pruef')){window.__hold=true;R.scale=num('ps',.75);R.targets=null;FL.setOn(false);runPruef({dev,sim,R,lutY,snaps,restore,hash,info:()=>`${Math.round(30*ms.md/MREF)} % Edd · Φ ${ms.phi.toFixed(1)}`})}
  requestAnimationFrame(loop);

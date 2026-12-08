@@ -1,0 +1,83 @@
+{
+ "root": "Stand vor der Änderung (Commit 0b5c50f)",
+ "viewport": "1280x800@1",
+ "datum": "2026-12-08T19:15:48.743Z",
+ "einzelkosten": "BENCH 64³ 1280x800\nsim fused 33.56 ms/Schritt (Latenz -10 ms) t=19\nsim 3x 35.93 ms/Schritt (Latenz -3 ms) t=25\nexport 1.36 ms\nrender 1: 2207.91 ms\nrender 0.75: 828.68 ms\nrender 0.5: 368.81 ms\nrhoMax 9.91e-1 lumMax 9.70e-7",
+ "gpu": "intel | gen-9 | ",
+ "dauerlast": {
+  "Hoch": {
+   "laeuft": {
+    "bilderProSek": 0.7,
+    "gpuBelegtProzent": 96,
+    "renderPaesseProSek": 13,
+    "computeDispatchesProSek": 152,
+    "simZeitProSek": 0.44,
+    "cpuSkriptMsProSek": 1,
+    "cpuGesamtMsProSek": 2,
+    "aufloesung": "75 % von 1280x800"
+   },
+   "pausiert": {
+    "bilderProSek": 1.2,
+    "gpuBelegtProzent": 116.1,
+    "renderPaesseProSek": 22,
+    "computeDispatchesProSek": 1,
+    "simZeitProSek": 0,
+    "cpuSkriptMsProSek": 2,
+    "cpuGesamtMsProSek": 4,
+    "aufloesung": "64 % von 1280x800"
+   }
+  },
+  "Mittel": {
+   "laeuft": {
+    "bilderProSek": 0.9,
+    "gpuBelegtProzent": 100.1,
+    "renderPaesseProSek": 17,
+    "computeDispatchesProSek": 140,
+    "simZeitProSek": 0.4,
+    "cpuSkriptMsProSek": 1,
+    "cpuGesamtMsProSek": 2,
+    "aufloesung": "65 % von 1280x800"
+   },
+   "pausiert": {
+    "bilderProSek": 1.2,
+    "gpuBelegtProzent": 99.5,
+    "renderPaesseProSek": 22,
+    "computeDispatchesProSek": 1,
+    "simZeitProSek": 0,
+    "cpuSkriptMsProSek": 1,
+    "cpuGesamtMsProSek": 4,
+    "aufloesung": "55 % von 1280x800"
+   }
+  },
+  "Sparsam": {
+   "laeuft": {
+    "bilderProSek": 1.2,
+    "gpuBelegtProzent": 105.9,
+    "renderPaesseProSek": 23,
+    "computeDispatchesProSek": 105,
+    "simZeitProSek": 0.3,
+    "cpuSkriptMsProSek": 2,
+    "cpuGesamtMsProSek": 5,
+    "aufloesung": "45 % von 1280x800"
+   },
+   "pausiert": {
+    "bilderProSek": 3.7,
+    "gpuBelegtProzent": 96,
+    "renderPaesseProSek": 69,
+    "computeDispatchesProSek": 4,
+    "simZeitProSek": 0,
+    "cpuSkriptMsProSek": 17,
+    "cpuGesamtMsProSek": 141,
+    "aufloesung": "33 % von 1280x800"
+   }
+  }
+ },
+ "fehler": [
+  "ReferenceError: GPUQueue is not defined\n    at <anonymous>:1:15\n    at <anonymous>:4:182",
+  "ReferenceError: GPUQueue is not defined\n    at <anonymous>:1:15\n    at <anonymous>:4:182",
+  "ReferenceError: GPUQueue is not defined\n    at <anonymous>:1:15\n    at <anonymous>:4:182",
+  "ReferenceError: GPUQueue is not defined\n    at <anonymous>:1:15\n    at <anonymous>:4:182",
+  "ReferenceError: GPUQueue is not defined\n    at <anonymous>:1:15\n    at <anonymous>:4:182"
+ ],
+ "warnungen": []
+}
