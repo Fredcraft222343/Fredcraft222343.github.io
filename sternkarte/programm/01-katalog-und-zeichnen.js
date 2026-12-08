@@ -21,6 +21,12 @@ const st={az:180,alt:30,fov:95,tfov:95,simT:Date.now(),speed:1,live:true,real:fa
 try{const s=JSON.parse(localStorage.getItem("sky-loc")||"null");if(Array.isArray(s)&&Number.isFinite(s[0])&&Number.isFinite(s[1])&&Math.abs(s[0])<=90&&Math.abs(s[1])<=180){st.lat=s[0];st.lon=s[1]}}catch(e){}
 
 const cv=document.getElementById("sky"),cx=cv.getContext("2d");let W=0,H=0,DPR=1;
+// Freie Fläche neben bzw. über der Objektkarte. Die Karte wird gemessen statt mit festen Werten gerechnet,
+// weil ihre Größe vom Bildschirm abhängt: rechts als Seitenkarte (Tablet, Computer, Handy quer), sonst als Blatt unten.
+// Himmel und Planet zentrieren sich in diesem Bereich; side=true heißt Seitenkarte.
+let IFR={x0:0,x1:0,y0:0,y1:0,side:false};
+function infoFrame(){const f={x0:0,x1:W,y0:0,y1:H,side:false};if(info.hidden)return f;const r=info.getBoundingClientRect();if(!r.width||!r.height)return f;
+if(r.left>W*.35&&r.top<H*.35){f.x1=Math.max(W*.4,r.left-8);f.side=true}else{f.y0=Math.min(64,r.top);f.y1=Math.max(f.y0+H*.2,r.top)}return f}
 let DPRC=9;function size(){DPR=Math.min(devicePixelRatio||1,2,DPRC);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
 addEventListener("resize",()=>{size();if(!mapEl.hidden)drawMap()});size();
 
@@ -234,7 +240,7 @@ function drawBlackHoleMarker(o){
  cx.restore();
 }
 function frame(){
-setup();SC=(H/2)/(2*Math.tan((st.fov+zoomEdgeFrame(performance.now(),FDT))*D/4));const io=!info.hidden;if(!CX){CX=W/2;CY=H/2}CX+=((io&&W>820?W/2-190:W/2)-CX)*ek(.15);const mn=info.classList.contains("min");CY+=((io&&W<=820?(mn?H*.42:H*.28):H/2)-CY)*ek(.15);sysHits=[];centralInfoHit=null;
+setup();SC=(H/2)/(2*Math.tan((st.fov+zoomEdgeFrame(performance.now(),FDT))*D/4));IFR=infoFrame();if(!CX){CX=W/2;CY=H/2}CX+=((IFR.x0+IFR.x1)/2-CX)*ek(.15);CY+=((IFR.y0+IFR.y1)/2-CY)*ek(.15);sysHits=[];centralInfoHit=null;
 const zoomK=Math.min(3.2,Math.sqrt(95/st.fov));
 SUN.v=astSunJ2000(st.simT);sunAlt=altaz(SUN.v)[0];updateSkyBodies();skyEclipse=skyEclipseState();const day=Math.max(0,Math.min(1,(sunAlt+12)/18))*skyEclipse.dim,limit=st.real?Math.max(-1.6,[6.5,5,4,3][st.pollution]-day*8):7;
 const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgb(${3+18*day},${5+48*day},${14+105*day})`);g.addColorStop(1,`rgb(${9+80*day+(st.real?st.pollution*3:0)},${14+100*day},${32+105*day})`);
@@ -267,9 +273,9 @@ for(const o of order){const big=o===st.sel;if(big&&st.fov<12&&o.t!=="skybody")co
 const label=o.name,twid=cx.measureText(label).width,xx=o.p[0],yy=o.p[1],opts=[[xx+10,yy-10],[xx-twid-10,yy-10],[xx+10,yy+12]];for(const [x,y] of opts){const r=[x-2,y-8,x+twid+2,y+8];if(r[0]<5||r[2]>W-5||r[1]<46||r[3]>H-72||!big&&placed.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1]))continue;placed.push(r);cx.globalAlpha=under?.4:.94;cx.fillStyle=big?"#8ceaff":o.t==="bh"?"#ffb48a":o.t==="qso"?"#9becff":"#dfe6f7";cx.fillText(label,x,y);break}}
 cx.globalAlpha=1}
 if(!sysFull&&st.sel&&st.sel.p&&st.fov>=12){const [x,y]=st.sel.p;if(x>0&&x<W&&y>0&&y<H){cx.strokeStyle="rgba(140,234,255,.85)";cx.lineWidth=1.4;cx.setLineDash([5,5]);cx.beginPath();cx.arc(x,y,14+(REDUCED.matches?0:2*Math.sin(tw*2)),0,Math.PI*2);cx.stroke();cx.setLineDash([])}}
-arrowHit=null;if(st.sel&&st.fov>=12){const pp=st.sel.p,q=st.sel.q,mob=W<=820,mT=mob?64:60,mB=mob?(info.hidden?100:info.classList.contains("min")?230:H*.55):100;
-if(!pp||pp[0]<24||pp[0]>W-24||pp[1]<mT||pp[1]>H-mB){let dx=q[0],dy=-q[1];if(pp&&pp[2]>-.7){dx=pp[0]-CX;dy=pp[1]-CY}const n=Math.hypot(dx,dy);if(n<1e-6){dx=0;dy=1}else{dx/=n;dy/=n}
-let tt=1e9;if(dx>1e-6)tt=Math.min(tt,(W-30-CX)/dx);if(dx<-1e-6)tt=Math.min(tt,(30-CX)/dx);if(dy>1e-6)tt=Math.min(tt,(H-mB-10-CY)/dy);if(dy<-1e-6)tt=Math.min(tt,(mT+10-CY)/dy);tt=Math.max(0,tt);
+arrowHit=null;if(st.sel&&st.fov>=12){const pp=st.sel.p,q=st.sel.q,mob=W<=820,mT=mob?64:60,mB=IFR.side||info.hidden?100:Math.max(100,H-IFR.y1+10),xR=IFR.x1;
+if(!pp||pp[0]<24||pp[0]>xR-24||pp[1]<mT||pp[1]>H-mB){let dx=q[0],dy=-q[1];if(pp&&pp[2]>-.7){dx=pp[0]-CX;dy=pp[1]-CY}const n=Math.hypot(dx,dy);if(n<1e-6){dx=0;dy=1}else{dx/=n;dy/=n}
+let tt=1e9;if(dx>1e-6)tt=Math.min(tt,(xR-30-CX)/dx);if(dx<-1e-6)tt=Math.min(tt,(30-CX)/dx);if(dy>1e-6)tt=Math.min(tt,(H-mB-10-CY)/dy);if(dy<-1e-6)tt=Math.min(tt,(mT+10-CY)/dy);tt=Math.max(0,tt);
 const ax=CX+dx*tt,ay=CY+dy*tt,c=col(st.sel);cx.save();cx.translate(ax,ay);cx.rotate(Math.atan2(dy,dx));cx.fillStyle=rgba(c,.95);cx.beginPath();cx.moveTo(15,0);cx.lineTo(-8,-11);cx.lineTo(-3,0);cx.lineTo(-8,11);cx.closePath();cx.fill();cx.restore();
 cx.font="500 12px Inter,sans-serif";cx.fillStyle="rgba(235,240,250,.92)";cx.textBaseline="middle";cx.textAlign=ax>W/2?"right":"left";cx.fillText(st.sel.name+" – antippen",ax+(ax>W/2?-20:20),ay+(ay>H/2?-18:18));cx.textAlign="left";arrowHit=[ax,ay]}}
 drawMM()}

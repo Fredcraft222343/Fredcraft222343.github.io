@@ -21,6 +21,7 @@
   --barH:120px;--solar-ui-h:0px;
   --edge-l:max(12px,env(safe-area-inset-left));--edge-r:max(12px,env(safe-area-inset-right));
   --sheet-w:400px;
+  --info-w:360px;--info-h:0px;
 }
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
@@ -138,10 +139,9 @@ body.solar #hlChip{display:none}
 .pchip[data-family=dwarf]{color:#bcc6dc}
 
 /* ---------- Objektkarte ---------- */
-#info{position:fixed;z-index:4;left:8px;right:8px;bottom:calc(var(--barH) + var(--solar-ui-h) + 6px);max-height:min(46dvh,calc(100dvh - var(--barH) - var(--solar-ui-h) - var(--ui-top) - 12px));overflow:auto;overscroll-behavior:contain;padding:12px 16px 16px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--card);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:var(--shadow);scrollbar-width:thin;animation:ui-in .2s ease-out}
+#info{position:fixed;z-index:4;left:8px;right:8px;bottom:calc(var(--barH) + var(--solar-ui-h) + 6px);max-height:min(46dvh,calc(100dvh - var(--barH) - var(--solar-ui-h) - var(--ui-top) - 12px));overflow:auto;overscroll-behavior:contain;padding:12px 16px 16px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--card);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:var(--shadow);scrollbar-width:thin;animation:ui-in .2s ease-out;container:info/inline-size}
 #info.min{overflow:hidden}
-#info dl{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:10px}
-#info :is(dt,dd){overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+/* Inhalt der Karte (Datenzeilen, Text, zweispaltig auf breiten Karten): sternhimmel.css */
 
 /* ---------- Ereigniskarte ---------- */
 .evCard{position:fixed;z-index:5;left:8px;right:8px;bottom:calc(var(--barH) + var(--solar-ui-h) + 8px);padding:10px 12px 12px;border:1px solid var(--line2);border-radius:var(--r-l);background:rgba(9,14,28,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:var(--shadow);animation:ui-in .22s ease-out}
@@ -346,19 +346,36 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
   .evCard{left:50%;right:auto;width:min(560px,calc(100% - 250px));transform:translateX(-50%);bottom:calc(var(--barH) + var(--solar-ui-h) + 18px);animation:none}
 }
 @media(min-width:761px) and (max-width:900px){.tab .full{display:none}.tab .short{display:inline}}
+/* Objektkarte als Blatt unten (bis 820 px Breite, außer Handy quer): Die Zoom-Knöpfe schweben über dem Blatt statt auf dem Text.
+   --info-h ist die gemessene Höhe der Karte (02-planetarium-eingabe.js). */
+@media(max-width:820px) and (orientation:portrait),(max-width:820px) and (min-height:501px){
+  body:has(#info:not([hidden])) .zoomctl{bottom:calc(var(--barH) + var(--solar-ui-h) + var(--info-h) + 12px);flex-direction:row}
+}
 /* Ab Tabletbreite: Fenster als Karte links, Objektkarte rechts, Himmel dazwischen sichtbar */
 @media(min-width:821px){
+  /* Die Objektkarte wächst mit dem Bildschirm, damit Beschriftungen und Text nicht in eine schmale Spalte gedrückt werden. */
+  :root{--info-w:clamp(360px,41vw,440px)}
   .panel,.panel[data-anchor=side]{left:var(--edge-l);right:auto;top:var(--ui-top);bottom:auto;width:min(var(--sheet-w),calc(100% - 24px));max-height:calc(100dvh - var(--ui-top) - var(--barH) - 26px);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow);animation:ui-in .18s ease-out}
   .panel[data-anchor=top]{left:auto;right:var(--edge-r);width:min(440px,calc(100% - 24px))}
   .panel .ui-panel-head::before{display:none}
   .panel:not([data-anchor=top]) .ui-panel-head{touch-action:auto;cursor:default}
-  #info{left:auto;right:var(--edge-r);top:var(--ui-top);bottom:auto;width:360px;max-height:calc(100dvh - var(--ui-top) - var(--barH) - var(--solar-ui-h) - 26px);padding:18px}
+  #info{left:auto;right:var(--edge-r);top:var(--ui-top);bottom:auto;width:var(--info-w);max-height:calc(100dvh - var(--ui-top) - var(--barH) - var(--solar-ui-h) - 26px);padding:18px}
   body:has(#info:not([hidden])) .evCard,body.ui-panel-open .evCard{display:block}
   /* Seitenleiste links offen: Minikarte und Kamera-Leiste weichen, die Ereigniskarte rückt in den freien Bereich */
   body:has(.panel[data-anchor=side]:not([hidden])) :is(#mm,#viewStatus,#orbitControls,#sysBack,#sysbar){visibility:hidden}
   body:has(.panel[data-anchor=side]:not([hidden])) .evCard{left:calc(var(--sheet-w) + 24px + (100% - var(--sheet-w) - 24px)/2);width:min(520px,calc(100% - var(--sheet-w) - 48px))}
-  body:has(#info:not([hidden])) .evCard{left:calc((100% - 384px)/2);width:min(520px,calc(100% - 408px))}
+  body:has(#info:not([hidden])) .evCard{left:calc((100% - var(--info-w) - 24px)/2);width:min(520px,calc(100% - var(--info-w) - 48px))}
   body:has(#info:not([hidden])):has(.panel[data-anchor=side]:not([hidden])) .evCard{display:none}
+}
+/* Tablets: Die Zoom-Knöpfe stünden unten rechts auf der Objektkarte, daher rücken sie links neben sie;
+   die Ereigniskarte nutzt den Platz links davon. Ab 1240 px stehen sie neben dem Dock, unter der Karte. */
+@media(min-width:821px) and (max-width:1239px) and (min-height:501px){
+  body:has(#info:not([hidden])) .zoomctl{right:calc(var(--edge-r) + var(--info-w) + 10px)}
+  body:has(#info:not([hidden])) .evCard{left:calc((100% - var(--info-w) - 136px)/2);width:min(520px,calc(100% - var(--info-w) - 160px))}
+}
+/* Schmale Tablets mit Seitenfenster und Objektkarte: Dazwischen bleibt kaum Himmel, die Zoom-Knöpfe weichen wie Minikarte und Kamera-Leiste. */
+@media(min-width:821px) and (max-width:940px){
+  body:has(#info:not([hidden])):has(.panel[data-anchor=side]:not([hidden])) .zoomctl{display:none}
 }
 /* Große Bildschirme: Dock in einer Zeile – Zeit links, Navigation rechts */
 @media(min-width:1240px){
@@ -371,7 +388,7 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
 }
 /* Niedrige Querformate (Handy quer): kompakter */
 @media(max-height:500px) and (orientation:landscape){
-  :root{--ui-top:calc(env(safe-area-inset-top) + 56px)}
+  :root{--ui-top:calc(env(safe-area-inset-top) + 56px);--info-w:min(320px,42vw)}
   .top{padding-top:calc(env(safe-area-inset-top) + 6px)}
   .dock{flex-direction:row;align-items:center;gap:4px;width:auto;max-width:calc(100% - 140px);bottom:calc(env(safe-area-inset-bottom) + 6px)}
   .dockTime{flex:1 1 auto;min-width:250px}
@@ -379,11 +396,12 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
   .tab{height:42px;padding:0 9px}
   .dock .tab span{display:none!important}
   .tab .ic{width:20px;height:20px}
-  .zoomctl{bottom:calc(env(safe-area-inset-bottom) + 6px)}
+  .zoomctl{bottom:calc(env(safe-area-inset-bottom) + 6px);flex-direction:row}
   #mm{width:72px;height:72px}
   #viewStatus{top:calc(var(--ui-top) + 78px)}
   .panel,.panel[data-anchor=side],.panel[data-anchor=top]{max-height:calc(100dvh - var(--ui-top) - var(--barH) - 14px)}
-  #info{max-height:calc(100dvh - var(--ui-top) - var(--barH) - var(--solar-ui-h) - 14px);width:min(320px,42vw)}
+  /* Objektkarte rechts oben wie auf Tablets: unten ist kein Platz, und links liegt der „Zurück“-Knopf. */
+  #info{left:auto;right:var(--edge-r);top:var(--ui-top);bottom:auto;max-height:calc(100dvh - var(--ui-top) - var(--barH) - var(--solar-ui-h) - 14px);width:var(--info-w)}
   .evCard{width:min(460px,calc(100% - 24px))}
 }
 /* Handy hochkant */

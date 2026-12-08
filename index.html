@@ -7,8 +7,8 @@
 <meta name="description" content="Interaktives Planetarium im Browser: Sternenhimmel live, Sonnensystem, Finsternisse und Himmelsereignisse von 1800 bis 2050.">
 <title>Sternhimmel live – Planetarium</title>
 <!-- Lokale Systemschriften: die Sternkarte funktioniert auch ohne Netzwerk. -->
-<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=8270d1a5">
-<link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=49f19570">
+<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=26a2a4d0">
+<link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=8b2d1018">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -243,7 +243,7 @@
     <button type="button" id="openQsimV"><svg class="ic" aria-hidden="true"><use href="#i-qsim"/></svg><b>Quasar-Simulation (vorgerechnet)</b><small>Aufgezeichnet: ruckelfrei auf jedem Gerät, alle Ansichten und Erklärungen</small></button>
     <button type="button" id="openGal"><svg class="ic" aria-hidden="true"><use href="#i-galaxy"/></svg><b>Milchstraße von außen</b><small>Wo wir in unserer Galaxie stehen</small></button>
     <button type="button" id="openSize"><svg class="ic" aria-hidden="true"><use href="#i-size"/></svg><b>Größenvergleich</b><small>Größenleiter oder zwei Körper nebeneinander</small></button>
-    <button type="button" data-model="live"><svg class="ic" aria-hidden="true"><use href="#i-sat"/></svg><b>Satelliten und 3D-Modelle</b><small>Satelliten live, Erdumlaufbahnen, Sonne und Satellitenmodell</small></button>
+    <button type="button" data-model="live"><svg class="ic" aria-hidden="true"><use href="#i-sat"/></svg><b>Satelliten und 3D-Modelle</b><small>Satelliten live, Erdumlaufbahnen und Satellitenmodell</small></button>
     <button type="button" data-model="designs"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><b>Stern- und Zwergplanetendesigns</b><small>Elf drehbare Darstellungen</small></button>
     <button type="button" id="openLab"><svg class="ic" aria-hidden="true"><use href="#i-lab"/></svg><b>Physik-Labor</b><small>Pulsare, Sternentwicklung, Planet X, Gravitationslinsen, Universum, Relativität</small></button>
     <button type="button" data-earth-history><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><b>Entstehung der Erde</b><small>4,56 Milliarden Jahre mit eigenem Zeitschieber</small></button>
@@ -451,7 +451,7 @@
 <section id="lab" hidden aria-labelledby="labTitle"><div class="labWrap"><header class="labHead"><div><div class="labEyebrow">Interaktives Physik-Labor</div><h2 id="labTitle">Pulsare</h2><div class="nt" id="labSub"></div></div><button class="btn" id="labClose">Zurück</button></header><nav id="labTabs" aria-label="Simulationsmodi"></nav><div class="labGrid"><div class="labScene"><canvas id="labCanvas" tabindex="0" aria-label="Interaktive physikalische Simulation"></canvas></div><div class="labAside"><div class="labCard"><h3>Experiment</h3><div id="labControls"></div><div class="labActions"><button class="chip" id="labPause">Pause</button><button class="chip" id="labReset">Zurücksetzen</button></div></div><div class="labCard"><h3>Messwerte</h3><div class="labRead" id="labRead"></div><p id="labExplain"></p></div></div></div><p class="labNote" id="labNote"></p></div></section>
 <section id="modelView" hidden aria-labelledby="modelTitle">
   <header class="modelhead"><div><h2 id="modelTitle">3D-Modelle im Sonnensystem</h2><p>Reale Satellitenbahnen und drehbare Modelle nach den eingesandten Vorlagen.</p></div><button class="btn" type="button" id="modelClose">Zurück</button></header>
-  <div class="modelnav" role="group" aria-label="Ansicht"><button class="chip" type="button" data-model-tab="live">Satelliten live</button><button class="chip" type="button" data-model-tab="orbit">Sechs Beispielbahnen</button><button class="chip" type="button" data-model-tab="sat">Satellit im Detail</button><button class="chip" type="button" data-model-tab="sun">Sonne im Detail</button><button class="chip" type="button" data-model-tab="designs">Sterne &amp; Zwergplaneten</button></div>
+  <div class="modelnav" role="group" aria-label="Ansicht"><button class="chip" type="button" data-model-tab="live">Satelliten live</button><button class="chip" type="button" data-model-tab="orbit">Sechs Beispielbahnen</button><button class="chip" type="button" data-model-tab="sat">Satellit im Detail</button><button class="chip" type="button" data-model-tab="designs">Sterne &amp; Zwergplaneten</button></div>
   <div class="modelnav" id="uploadedDesignControls" hidden><label for="uploadedDesignTarget">Darstellung</label><select id="uploadedDesignTarget"><optgroup label="Sterne"><option>Sonne</option><option>Roter Zwerg</option><option>Orangener Zwerg</option><option>Weißer Zwerg</option><option>Blauer Riese</option><option>Roter Überriese</option></optgroup><optgroup label="Zwergplaneten"><option>Pluto</option><option>Eris</option><option>Haumea</option><option>Makemake</option><option>Ceres</option></optgroup></select></div>
   <div class="modelnav" id="modelOrbitControls" role="group" aria-label="Satellitenbahnen">
     <label for="modelOrbitFilter">Satellit</label>
@@ -650,6 +650,6 @@
 <script src="./sternkarte/fakten/sternbild-katalog.js?v=87ea5766"></script>
 <script src="./sternkarte/design/bildpfade.js"></script>
 <script src="./sternkarte/design/3d-modelle/satellit-geometrie.js"></script>
-<script src="./gemeinsam/programm/app.js?v=dd904ec1"></script>
+<script src="./gemeinsam/programm/app.js?v=009009d8"></script>
 </body>
 </html>
