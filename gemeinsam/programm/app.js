@@ -2202,6 +2202,7 @@ const ss1=ss=>ss?ss[1]*D:0;
 /* ---------- Systemansicht ---------- */
 let solarArrival=null;
 let sysZ=1,sysZt=1,sysOff=[0,0],sysOffT=[0,0],sysSel=null,focus=null,sysHits=[],arrowHit=null,centralInfoHit=null;
+const sunTurn={yaw:0,pitch:0};
 const sysBack=document.getElementById("sysBack");
 let KT=.55,ROT=-.12,ORBY=.38,orbitInspection=null,orbitDrag=true,orbitInner=false,orbitTarget=null,orbitCompact=true,compactMix=1;const AU_RE=4.26e-5,AU_RS=.00465;
 function kep(M,e){M%=2*Math.PI;let E=e>.8?Math.PI:M;for(let i=0;i<12;i++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));return E}
@@ -2397,7 +2398,8 @@ let bgSys=null,mwCv=null,sysBgCanvas=document.createElement("canvas"),sysBgKey="
 function bgPrep(){const n=BG.length,mwn=MW.length,X=new Float32Array(n+mwn),Y=new Float32Array(n+mwn),Z=new Float32Array(n+mwn),ce=Math.cos(EPS),se=Math.sin(EPS);
 const put=(i,v)=>{X[i]=v[0];Y[i]=v[1]*ce+v[2]*se;Z[i]=-v[1]*se+v[2]*ce};BG.forEach((b,i)=>put(i,b));MW.forEach((m,i)=>put(n+i,m));return bgSys={n,X,Y,Z}}
 function drawSysBg(cl){cx.fillStyle=`rgba(1,2,6,${Math.min(1,cl*1.15)})`;cx.fillRect(0,0,W,H);
-let e=Math.asin(Math.max(-1,Math.min(1,KT))),A=-Math.PI/2-ORBY;if(focus){e+=(focus.pitch!=null?focus.pitch:.32)-.32;A-=focus.yaw||0}
+let e=Math.asin(Math.max(-1,Math.min(1,KT))),A=-Math.PI/2-ORBY;
+if(focus&&!focus.sun){e+=(focus.pitch??.32)-.32;A-=focus.yaw||0}
 e=Math.max(-1.5,Math.min(1.5,e));const dx=-Math.cos(e)*Math.cos(A),dy=-Math.cos(e)*Math.sin(A),dz=-Math.sin(e);
 let rx=dy,ry=-dx;const rl=Math.hypot(rx,ry)||1;rx/=rl;ry/=rl;const ux=dy*0-dz*ry,uy=dz*rx-dx*0,uz=dx*ry-dy*rx;
 const f=Math.max(W,H)*.62,cr=Math.cos(ROT),sr=Math.sin(ROT),ox=W/2,oy=H/2,ga=cx.globalAlpha;
@@ -2539,7 +2541,7 @@ cx.strokeStyle=i===sysSel?"rgba(255,217,138,.85)":inspect&&Object.hasOwn(EL,nm)?
 const op=orbPts(S,i),pp=b[8]?body3(S,parI(S,b)):[0,0,0];for(let k=0;k<=128;k++){const q=P3([op[k*3]+pp[0],op[k*3+1]+pp[1],op[k*3+2]+pp[2]]);k?cx.lineTo(x+q[0]*ppa,y+q[1]*ppa):cx.moveTo(x+q[0]*ppa,y+q[1]*ppa)}cx.stroke();cx.setLineDash([])});
 cx.globalAlpha=cl*systemFade;
 if(systemFade>.002&&Math.hypot(x-W/2,y-H/2)-bhRadius*2.6<Math.hypot(W,H)/2){if(o.t=="qso")closeup(o,[x,y],Math.max(14,rc),t);else if(o.t=="bh")closeup(o,[x,y],bhRadius/.42,t,.13+Math.abs(KT)*.37,ROT-.16);else{closeup(o,[x,y],rc,t);if(o===SUN){const yaw=ORBY-.38,pitch=(KT-.55)*1.12;
-const y0=yaw+(sunClose?focus.yaw:0),p0=pitch+(sunClose?focus.pitch-.32:0);
+const y0=yaw+sunTurn.yaw+(sunClose?focus.yaw:0),p0=pitch+sunTurn.pitch+(sunClose?focus.pitch-.32:0);
 const face=sunClose&&focus.sunTaps>=10&&modelReferenceSun(x,y,rc,focus.yaw+solarSpin()-focus.faceSpin,focus.pitch-.32);
 if(!face&&rc>=6){
  if(solarSkin||!drawUploadedSkyDesign(cx,"Sonne",x,y,rc,t,-y0-solarSpin(),-p0)){
@@ -2670,12 +2672,27 @@ function readPair(){
   const dx=b[0]-a[0],dy=b[1]-a[1];
   return {x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,d:Math.hypot(dx,dy),a:Math.atan2(dy,dx)};
 }
+function solarDiscAt(x,y){
+  const c=centralInfoHit;
+  return st.sel===SUN&&c?.[3]===SUN&&c[4]>0&&Math.hypot(x-c[0],y-c[1])<=c[4];
+}
+function solarForegroundAt(x,y){
+  for(let i=sysHits.length-1;i>=0;i--){
+    const h=sysHits[i];
+    if(h[4]<=0&&Math.hypot(h[0]-x,h[1]-y)<=h[3])return h[2];
+  }
+  return null;
+}
 function mainCameraActive(){return !BH3.full&&[$("lab"),$("modelView"),mapEl,galEl,szEl,cvEl,tourEl].every(el=>el.hidden)}
 cv.addEventListener("pointerdown",e=>{
   if(!mainCameraActive()||e.button!==0||ptr.size>=2)return;
   closePanels();st.goto=null;camStop();lastMv=performance.now();
   cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);
-  if(ptr.size===1){resetZoomEdge();down={x:e.clientX,y:e.clientY,limit:CAM_THRESHOLD[e.pointerType]??6,drag:false,multi:false}}
+  if(ptr.size===1){
+    resetZoomEdge();
+    const sun=!focus&&!e.shiftKey&&solarDiscAt(e.clientX,e.clientY)&&solarForegroundAt(e.clientX,e.clientY)===null;
+    down={x:e.clientX,y:e.clientY,limit:CAM_THRESHOLD[e.pointerType]??6,drag:false,multi:false,sun};
+  }
   else{down.multi=true;down.drag=true;pair0=readPair()}
 });
 cv.addEventListener("pointermove",e=>{
@@ -2703,6 +2720,11 @@ cv.addEventListener("pointermove",e=>{
   }
   if(e.shiftKey&&sysMode()&&st.fov<12&&!focus){
     camStop();if(Math.abs(dy)>.15)leaveOrbitInspection(false);if(!orbitInspection)orbitTarget=null;KT=clampCam(KT+dy*.004,-.98,1);ORBY+=dx*.009;return;
+  }
+  if(down.sun&&!down.multi&&st.sel===SUN&&!focus&&!diveSt&&!ascSt){
+    sunTurn.yaw=turnDelta(sunTurn.yaw+dx*.009);
+    sunTurn.pitch=clampCam(sunTurn.pitch+dy*.009,-1.35,1.35);
+    return;
   }
   pan(dx,dy);
   const now=performance.now(),dt=clampCam(now-lastMv,8,90);lastMv=now;
@@ -2747,7 +2769,7 @@ if(diveSt||ascSt)return;if(arrowHit&&Math.hypot(arrowHit[0]-x,arrowHit[1]-y)<36)
 if(sysMode()&&st.fov<12){
  const c=centralInfoHit?.[3]===st.sel?centralInfoHit:null,cd=c?Math.hypot(x-c[0],y-c[1]):Infinity,onSun=!!(c?.[4]&&cd<=c[4]);
  if(onSun){
-  for(let i=sysHits.length-1;i>=0;i--){const h=sysHits[i];if(h[4]<=0&&Math.hypot(h[0]-x,h[1]-y)<=h[3]){selBody(h[2]);return}}
+  const front=solarForegroundAt(x,y);if(front!==null){selBody(front);return}
   tapSun(c[4]);return;
  }
  let b=null,bd=22;for(const h of sysHits){const d=Math.hypot(h[0]-x,h[1]-y)-h[3];if(d<bd){bd=d;b=h[2]}}
