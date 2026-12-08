@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Erklärmodelle: Quasar und Sonne in 3D</title>
+<title>Erklärungsmodelle: Quasar, Schwarzes Loch und Sonne in 3D</title>
 <!--
-  Erklärmodelle in 3D (WebGL 2): „Wie ein Quasar entsteht“ und „Die Sonne in 3D“.
+  Erklärungsmodelle in 3D (WebGL 2): „Wie ein Quasar entsteht“ (mit Ansicht Schwarzes Loch) und „Die Sonne in 3D“.
   Künstlerische Darstellung mit Erklärungen, als Ergänzung zur physikalischen Quasar-Simulation (quasare/simulation/).
   Die Sternkarte öffnet die Seite im Vollbild-Fenster mit ?eingebettet#quasar bzw. ?eingebettet#sonne;
   „Zurück“ und Esc melden sich dann per Nachricht {quasarSim:'close'} bei der Sternkarte.
-  Direkt aufrufbar unter /erklaermodelle/#quasar oder /erklaermodelle/#sonne.
+  Direkt aufrufbar unter /erklaerungsmodelle/#quasar oder /erklaerungsmodelle/#sonne.
   Gestaltung wie die Sternkarte (Farben, Schrift, Knöpfe, Karten). Schriften kommen vom Gerät, nichts wird von fremden Servern geladen.
 -->
 <style>
@@ -136,7 +136,7 @@ body{margin:0;background:#04030a;overflow:hidden;color:var(--ink);font:14px/1.5 
 <header class="ui">
   <div class="hrow">
     <button type="button" class="btn back" data-back title="Zurück zur Sternkarte (Esc)" hidden>Zurück</button>
-    <div class="seg appsw" role="group" aria-label="Modell"><button type="button" data-app="q" aria-pressed="true">Quasar</button><button type="button" data-app="s" aria-pressed="false">Sonne</button></div>
+    <div class="seg appsw" role="group" aria-label="Erklärungsmodell wählen"><button type="button" data-app="q" aria-pressed="true">Quasar</button><button type="button" data-app="s" aria-pressed="false">Sonne</button></div>
   </div>
   <h1>Wie ein Quasar entsteht</h1>
   <div class="bar">
@@ -174,7 +174,7 @@ body{margin:0;background:#04030a;overflow:hidden;color:var(--ink);font:14px/1.5 
 <header class="ui">
   <div class="hrow">
     <button type="button" class="btn back" data-back title="Zurück zur Sternkarte (Esc)" hidden>Zurück</button>
-    <div class="seg appsw" role="group" aria-label="Modell"><button type="button" data-app="q" aria-pressed="false">Quasar</button><button type="button" data-app="s" aria-pressed="true">Sonne</button></div>
+    <div class="seg appsw" role="group" aria-label="Erklärungsmodell wählen"><button type="button" data-app="q" aria-pressed="false">Quasar</button><button type="button" data-app="s" aria-pressed="true">Sonne</button></div>
   </div>
   <h1>Die Sonne in 3D</h1>
   <div class="bar">
