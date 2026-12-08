@@ -123,3 +123,19 @@ Hinweise:
 - Für die alte Fassung den Stand von Commit 0b5c50f in einen eigenen Ordner legen, z. B. mit `git worktree add ../alt 0b5c50f`.
 
 **Hinweis zur Quelle:** `quasare/simulation/index.html` wird im Projekt Quasar-Simulation gebaut und hierher kopiert. Diese Änderungen müssen dort übernommen werden, sonst überschreibt sie die nächste Kopie.
+
+## Wiederholung (8. 12. 2026, Stand Commit fad915f)
+
+Ein zweiter Lauf mit `werkzeug/messen.mjs` und neuem Chrome-Profil (`wiederholung.json`). Ein erster Versuch mit dem frischen Profil lieferte ungültige Werte (0 ms pro Schritt, keine Stufen) und wurde verworfen; vermutlich ein Kaltstart des Profils. Gleiches Gerät, gleiche Einstellungen.
+
+| | vorher | nachher | Wiederholung |
+|---|---|---|---|
+| 1 Simulationsschritt | 33,6 ms | 34,1 ms | 33,6 ms |
+| 1 Bild, 50 % | 369 ms | 366 ms | 369 ms |
+| Hoch, läuft: GPU / Bilder/s | 96 % / 0,7 | 100 % / 1,2 | 99 % / 0,8 |
+| Sparsam, läuft: GPU / Bilder/s | 106 % / 1,2 | 97 % / 2,2 | 99 % / 2,2 |
+| Schwaches Gerät, läuft: GPU / Bilder/s | – | 78 % / 14,8 | 81 % / 15,0 |
+| angehalten, alle Stufen: GPU | 96–116 % | 0 % | 0 % |
+| angehalten: Prozessor (ohne Oberfläche) | 4–141 ms/s | 10–11 ms/s | 8–10 ms/s |
+
+Die Wiederholung bestätigt die Messung nach der Änderung. Die Abweichungen von wenigen Prozent liegen im Messrauschen.
