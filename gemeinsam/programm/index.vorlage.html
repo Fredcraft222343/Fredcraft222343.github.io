@@ -67,6 +67,11 @@
 <header class="top">
   <h1 class="brand">Sternhimmel live</h1>
   <button type="button" class="pillbtn" id="locBtn" data-p="p-loc" aria-controls="p-loc" aria-expanded="false" aria-keyshortcuts="O" title="Beobachtungsort ändern (Taste O)"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span id="locl"></span><svg class="ic pillMore" aria-hidden="true"><use href="#i-down"/></svg></button>
+  <!-- Die zwei Orte der Seite: ein Umschalter oben, getrennt von den Werkzeugen in der unteren Leiste. -->
+  <div class="modeSwitch" id="modeSwitch" role="group" aria-label="Ort wechseln">
+    <button type="button" class="modeBtn" id="skyBack" aria-pressed="false" title="Sternenhimmel über deinem Ort (Taste H)"><svg class="ic" aria-hidden="true"><use href="#i-sky"/></svg><span>Himmel</span></button>
+    <button type="button" class="modeBtn" id="home" aria-pressed="false" title="Sonnensystem mit den echten Planetenpositionen"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span class="full">Sonnensystem</span><span class="short">System</span></button>
+  </div>
   <button type="button" class="searchbtn" id="searchBtn" data-p="p-search" aria-controls="p-search" aria-expanded="false" aria-keyshortcuts="/" aria-label="Objekt suchen" title="Objekt suchen (Taste /)">
     <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="sl">Objekt suchen …</span><kbd aria-hidden="true">/</kbd>
   </button>
@@ -88,9 +93,7 @@
     <button type="button" class="timeBtn" id="timeBtn" data-p="p-time" aria-controls="p-time" aria-expanded="false" aria-keyshortcuts="Z" title="Zeit einstellen: Datum, Zeitraffer, Springen (Taste Z)"><span class="timeMain" id="clock"></span><span class="timeSub" id="tSpeed"></span></button>
     <button type="button" class="nowBtn" id="tNow" hidden title="Zur aktuellen Zeit zurückkehren (Taste J)">Jetzt</button>
   </div>
-  <nav class="dockNav" aria-label="Hauptnavigation">
-    <button type="button" class="tab" id="skyBack" title="Sternenhimmel über deinem Ort (Taste H)"><svg class="ic" aria-hidden="true"><use href="#i-sky"/></svg><span>Himmel</span></button>
-    <button type="button" class="tab" id="home" title="Sonnensystem mit den echten Planetenpositionen"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span class="full">Sonnensystem</span><span class="short">System</span></button>
+  <nav class="dockNav" aria-label="Werkzeuge">
     <button type="button" class="tab" id="tabEvents" data-p="p-events" aria-controls="p-events" aria-expanded="false" aria-keyshortcuts="E" title="Finsternisse, Mondphasen, Sternschnuppen, Planeten und Geschichte (Taste E)"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span>Ereignisse</span></button>
     <button type="button" class="tab" id="tabView" data-p="p-layers" aria-controls="p-layers" aria-expanded="false" title="Einstellungen für das, was du gerade siehst"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span>Ansicht</span></button>
     <button type="button" class="tab" id="tabExplore" data-p="p-menu" aria-controls="p-menu" aria-expanded="false" title="Weitere Ansichten, 3D-Modelle, Physik-Labor und Wissen"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg><span>Entdecken</span></button>
@@ -217,7 +220,7 @@
       <button type="button" class="viewToggle" id="orbitTilt" aria-pressed="false"><span>Bahnneigungen<small>Seitenansicht der Ekliptik</small></span><i class="viewSwitch" aria-hidden="true"></i></button>
       <button type="button" class="viewToggle on" id="orbitRotate" aria-pressed="true"><span>Drehen statt verschieben<small>Wirkt beim Ziehen</small></span><i class="viewSwitch" aria-hidden="true"></i></button>
     </div>
-    <p class="nt viewFootnote" id="orbitHint">Ziehen: 3D drehen · Zwei Finger: Zoom · Körper vergrößert</p>
+    <p class="nt viewFootnote" id="orbitHint">Ziehen: drehen und kippen · Zwei Finger: zoomen und verschieben · Körper vergrößert</p>
     <p class="nt viewFootnote">Die Schalter gelten für die Sonnensystem-Übersicht. Objekte, Draufsicht, „Innere Planeten“ und Zurücksetzen stehen direkt auf der Karte.</p>
   </section>
   <section class="viewCard" data-view-scope="solar" aria-labelledby="viewOrbitTitle">
@@ -389,17 +392,20 @@
 
 <section id="galaxy" hidden>
   <div class="mhead">
-    <div><h2>Die Milchstraße von außen</h2><p>Schematische Draufsicht auf unsere Galaxie mit Balken und Spiralarmen. Die Sonne liegt rund 27.000 Lichtjahre vom Zentrum entfernt im Orion-Arm. Sterne und Schwarze Löcher aus der Karte stehen an ihren geschätzten, auf die galaktische Ebene projizierten Positionen. Ziehen verschiebt, zwei Finger oder Mausrad zoomen, Antippen springt zum Objekt.</p></div>
-    <button class="btn" id="closeGal">Zurück zum Himmel</button>
+    <div><h2>Die Milchstraße von außen</h2><p>Schematische Draufsicht auf unsere Galaxie mit Balken und Spiralarmen. Die Sonne liegt rund 27.000 Lichtjahre vom Zentrum entfernt im Orion-Arm. Sterne und Schwarze Löcher aus der Karte stehen an ihren geschätzten, auf die galaktische Ebene projizierten Positionen. Ziehen verschiebt, zwei Finger, Mausrad oder + und − zoomen. Antippen zeigt Name und Entfernung.</p></div>
+    <button class="btn" id="closeGal">Zurück<span class="wide"> zum Himmel</span></button>
   </div>
-  <div class="gfig"><canvas id="galc" aria-label="Milchstraße von oben"></canvas></div>
-  <div class="row" style="max-width:1240px;margin:10px auto 0"><button class="chip" id="galAll">Ganze Galaxie</button><button class="chip" id="galSun">Sonnenumgebung</button></div>
+  <div class="gfig"><canvas id="galc" aria-label="Milchstraße von oben"></canvas>
+    <div class="gsel" id="gsel" role="status" aria-live="polite" hidden></div>
+    <div class="figzoom" role="group" aria-label="Zoom"><button type="button" id="galMinus" aria-label="Herauszoomen"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><button type="button" id="galPlus" aria-label="Hineinzoomen"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+  </div>
+  <div class="row grow"><button class="chip" id="galAll">Ganze Galaxie</button><button class="chip" id="galSun">Sonnenumgebung</button></div>
 </section>
 
 <section id="size" hidden>
   <div class="mhead">
     <div><h2>Größenvergleich</h2><p>Alle Körper im selben Maßstab, nebeneinander auf einer Linie. Wischen, Schieber oder Pfeile führen zum nächstgrößeren.</p></div>
-    <button class="btn" id="closeSize">Zurück zum Himmel</button>
+    <button class="btn" id="closeSize">Zurück<span class="wide"> zum Himmel</span></button>
   </div>
   <div class="row" id="szTabs" style="max-width:1240px;margin:12px auto 0"><button class="chip on" data-m="lad">Größenleiter</button><button class="chip" data-m="cmp">Zwei vergleichen</button></div>
   <div id="ladBox"><div class="szfig"><canvas id="szc" aria-label="Größenvergleich"></canvas></div>

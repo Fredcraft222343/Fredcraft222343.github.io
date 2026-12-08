@@ -551,7 +551,7 @@ if(same&&st.sel===SUN&&SYS.Sonne.b[i][0]==="Erde"){dive();return}
 if(info.hidden)showInfo(st.sel);if(same){showStats();return}solarArrival=null;sysSel=i;focus={i,t0:performance.now(),flight:{age:0,z:sysZ,anchor:null,earth:st.sel===SUN&&SYS.Sonne.b[i][0]==="Erde",mix:compactMix},mul:1,yaw:0,pitch:.32};
 const S=SYS[st.sel.name],b=S.b[i],sd=document.getElementById("sd");
 {const sb=info.querySelector(".head .sub"),h2=info.querySelector(".head h2"),kd=info.querySelector(".head .kind");if(h2){info.dataset.h2=info.dataset.h2||h2.textContent;info.dataset.kd=info.dataset.kd||kd.textContent;h2.textContent=b[0];kd.textContent=KL[b[6]]+" · "+(b[8]||st.sel.name)}if(sb)sb.textContent=`${fdi(b)} · Umlauf ${fP(b[2])} · ${b[5]}`}
-info.querySelectorAll(".sys button").forEach(x=>x.classList.toggle("on",+x.dataset.i===i));
+info.querySelectorAll(".sys button").forEach(x=>x.classList.toggle("on",+x.dataset.i===i));info.querySelectorAll("#ih>.b3btn").forEach(x=>x.hidden=true);
 if(sd){sd.innerHTML=bodyHtml(S,b);info.scrollTop=0}const primary=document.getElementById("infoPrimary");if(primary)primary.hidden=true;sysBack.hidden=false;if(S!==SYS.Sonne)externalBodyOpen(st.sel,b)}
 function tapSun(radius){
  if(!focus?.sun){
@@ -570,7 +570,7 @@ function tapSun(radius){
  }
  compactInfo(false);
 }
-function unfocus(anim){focus=null;sysSel=null;sysBack.hidden=true;info.querySelectorAll(".sys button").forEach(x=>x.classList.remove("on"));const sd=document.getElementById("sd");if(sd)sd.innerHTML="";const primary=document.getElementById("infoPrimary");if(primary)primary.hidden=false;
+function unfocus(anim){focus=null;sysSel=null;sysBack.hidden=true;info.querySelectorAll("#ih>.b3btn").forEach(x=>x.hidden=false);info.querySelectorAll(".sys button").forEach(x=>x.classList.remove("on"));const sd=document.getElementById("sd");if(sd)sd.innerHTML="";const primary=document.getElementById("infoPrimary");if(primary)primary.hidden=false;
 const sb=info.querySelector(".head .sub");if(sb&&info.dataset.sub)sb.textContent=info.dataset.sub;const h2=info.querySelector(".head h2"),kd=info.querySelector(".head .kind");if(h2&&info.dataset.h2){h2.textContent=info.dataset.h2;kd.textContent=info.dataset.kd}delete info.dataset.h2;delete info.dataset.kd;
 if(anim){sysZt=1;sysOffT=[0,0]}else{sysZt=sysZ;sysOffT=[...sysOff]}}
 function leaveSys(){unfocus(false);sysZt=sysZ;sysOffT=[...sysOff];st.track=false;st.tfov=18}
@@ -638,8 +638,10 @@ cv.addEventListener("pointerdown",e=>{
   cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);
   if(ptr.size===1){
     resetZoomEdge();
-    const sun=!focus&&!e.shiftKey&&solarDiscAt(e.clientX,e.clientY)&&solarForegroundAt(e.clientX,e.clientY)===null;
-    down={x:e.clientX,y:e.clientY,limit:CAM_THRESHOLD[e.pointerType]??6,drag:false,multi:false,sun};
+    // Nur die Sonne drehen, wenn man sichtbar auf sie zielt: mit dem Finger erst ab einer großen Scheibe,
+    // sonst dreht ein Wisch in der Bildmitte unbemerkt die kleine Sonne statt des Systems.
+    const sun=!focus&&!e.shiftKey&&solarDiscAt(e.clientX,e.clientY)&&solarForegroundAt(e.clientX,e.clientY)===null&&(e.pointerType!=="touch"||centralInfoHit[4]>=SUN_TOUCH_R);
+    down={x:e.clientX,y:e.clientY,limit:CAM_THRESHOLD[e.pointerType]??6,drag:false,multi:false,sun,touch:e.pointerType==="touch",lock:null};
   }
   else{down.multi=true;down.drag=true;pair0=readPair()}
 });
@@ -650,13 +652,11 @@ cv.addEventListener("pointermove",e=>{
   if(ptr.size===2){
     const p=readPair(),q=pair0;pair0=p;
     if(!q||q.d<10||p.d<10)return;
-    const solar=sysMode()&&st.fov<12&&!focus;
+    // Im Sonnensystem verschieben zwei Finger nur und zoomen. Früher kippten und rollten sie die Ansicht mit,
+    // sodass schon ein leicht gedrehter Zoom das ganze System verdrehte. In der Nahansicht zoomen sie nur.
     const mx=p.x-q.x,my=p.y-q.y;
-    if(solar&&orbitDrag){
-      const twist=turnDelta(p.a-q.a);
-      if(Math.abs(twist)<.25)ROT+=twist;
-      if(Math.abs(my)>.15){leaveOrbitInspection(false);orbitTarget=null;KT=clampCam(KT+my*.0035,-.98,1)}
-    }else if(mx||my){pan(mx,my)}
+    if(sysMode()&&st.fov<12){if(!focus&&(mx||my))sysShift(mx,my)}
+    else if(mx||my){pan(mx,my)}
     if(Math.abs(p.d-q.d)>.12)zoomBy(clampCam(p.d/q.d,.78,1.28),p.x,p.y,"pinch");
     return;
   }
@@ -665,9 +665,13 @@ cv.addEventListener("pointermove",e=>{
     dx=e.clientX-down.x;dy=e.clientY-down.y;
     const d=Math.hypot(dx,dy);if(d<=down.limit)return;
     const keep=(d-down.limit)/d;dx*=keep;dy*=keep;down.drag=true;
+    // Mit dem Finger rastet ein klar waagrechter Wisch aufs Drehen und ein klar senkrechter aufs Kippen ein;
+    // schräge Wische bleiben frei. So verstellt ein leicht schiefer Daumen nicht beides zugleich.
+    if(down.touch&&rotDrag()){const ax=Math.abs(e.clientX-down.x),ay=Math.abs(e.clientY-down.y);down.lock=ax>=ay*1.8?"x":ay>=ax*1.8?"y":null}
   }
+  if(down.lock==="x")dy=0;else if(down.lock==="y")dx=0;
   if(e.shiftKey&&sysMode()&&st.fov<12&&!focus){
-    camStop();if(Math.abs(dy)>.15)leaveOrbitInspection(false);if(!orbitInspection)orbitTarget=null;KT=clampCam(KT+dy*.004,-.98,1);ORBY+=dx*.009;return;
+    camStop();orbitBy(dx,dy);return;
   }
   if(down.sun&&!down.multi&&st.sel===SUN&&!focus&&!diveSt&&!ascSt){
     sunTurn.yaw=turnDelta(sunTurn.yaw+dx*.009);
@@ -676,7 +680,7 @@ cv.addEventListener("pointermove",e=>{
   }
   pan(dx,dy);
   const now=performance.now(),dt=clampCam(now-lastMv,8,90);lastMv=now;
-  if(e.pointerType==="touch"&&!down.multi&&!sysMode()&&!REDUCED.matches)
+  if(e.pointerType==="touch"&&!down.multi&&!REDUCED.matches)
     vel=[vel[0]*.55+clampCam(dx/dt,-.7,.7)*.45,vel[1]*.55+clampCam(dy/dt,-.7,.7)*.45];
 });
 function releaseCamera(e,cancelled){
@@ -700,7 +704,18 @@ cv.addEventListener("wheel",e=>{
   const unit=e.deltaMode===1?16:e.deltaMode===2?Math.max(1,H):1;
   zoomBy(Math.exp(clampCam(-e.deltaY*unit,-115,115)*.00165),e.clientX,e.clientY,"wheel");
 },{passive:false});
-function pan(dx,dy){if(diveSt||ascSt)return;if(solarArrival){solarArrival=null;sysZt=sysZ;}if(sysMode()&&st.fov<12){if(focus){focus.yaw+=dx*.009;focus.pitch=Math.max(-1.35,Math.min(1.35,focus.pitch+dy*.009));return}if(st.sel===SUN&&orbitDrag){if(Math.abs(dy)>.15)leaveOrbitInspection(false);if(!orbitInspection)orbitTarget=null;ORBY+=dx*.006;KT=Math.max(-.98,Math.min(.99,KT+dy*.0035));return}sysOff=[sysOff[0]+dx,sysOff[1]+dy];sysOffT=[sysOffT[0]+dx,sysOffT[1]+dy];return}
+/* Kamera im Sonnensystem: Drehen um die Sonne (waagrecht) und Kippen zwischen Bahnebene und Draufsicht (senkrecht).
+   Das Kippen läuft gleichmäßig im Winkel und hält bei 0° (Blick auf die Bahnebene) und 90° (Draufsicht) an,
+   statt wie früher nahe der Draufsicht zu beschleunigen und unter die Bahnebene zu kippen. */
+const SUN_TOUCH_R=44,ORBIT_RATE=.006;
+function rotDrag(){return sysMode()&&st.fov<12&&(!!focus||st.sel===SUN&&orbitDrag)}
+function orbitBy(dx,dy){
+ if(Math.abs(dy)>.15)leaveOrbitInspection(false);if(!orbitInspection)orbitTarget=null;
+ ORBY+=dx*ORBIT_RATE;
+ if(dy){const e=Math.asin(Math.max(-1,Math.min(1,KT)));KT=Math.sin(Math.max(0,Math.min(Math.PI/2,e+dy*ORBIT_RATE*.85)))}
+}
+function sysShift(dx,dy){sysOff=[sysOff[0]+dx,sysOff[1]+dy];sysOffT=[sysOffT[0]+dx,sysOffT[1]+dy]}
+function pan(dx,dy){if(diveSt||ascSt)return;if(solarArrival){solarArrival=null;sysZt=sysZ;}if(sysMode()&&st.fov<12){if(focus){focus.yaw+=dx*.009;focus.pitch=Math.max(-1.35,Math.min(1.35,focus.pitch+dy*.009));return}if(st.sel===SUN&&orbitDrag){orbitBy(dx,dy);return}sysShift(dx,dy);return}
 if(st.sel)st.track=false;st.goto=null;evFollow=null;const k=st.fov/H;st.az=(st.az-dx*k+360)%360;st.alt=Math.max(-85,Math.min(89.5,st.alt+dy*k))}
 function zoomBy(f,px,py,source="step"){if(!mapEl.hidden||diveSt||ascSt)return;
 if(solarArrival){solarArrival=null;sysZt=sysZ;}
@@ -1080,11 +1095,11 @@ $("openSize").onclick=openSize;$("closeSize").onclick=closeSize;
 /* Anleitung */
 const TOUR=[["Willkommen","Du startest im Sonnensystem – mit den echten Planetenpositionen von heute. Diese kurze Tour zeigt dir in einer Minute die Bedienung.",null],
 ["Zur Erde fliegen","Tippe einmal auf die Erde für die Nahansicht und erneut für den Sternenhimmel über deinem Ort. Am Sternenhimmel ganz herauszoomen bringt dich zurück ins Sonnensystem. Die Quasar-Karte findest du unter Entdecken.",null],
-["Umsehen und zoomen","Mit einem Finger wischen dreht den Blick – mit Schwung gleitet er weiter. Zwei Finger auseinander oder das Mausrad zoomen genau an die Stelle, auf die du zeigst.",null],
+["Umsehen und zoomen","Mit einem Finger wischen dreht das Sonnensystem oder am Sternenhimmel den Blick – mit Schwung gleitet er weiter. Zwei Finger auseinander oder das Mausrad zoomen genau an die Stelle, auf die du zeigst. Im Sonnensystem verschieben zwei Finger außerdem die Ansicht.",null],
 ["Objekte antippen","Tippe einen Stern, ein Schwarzes Loch (Ring) oder einen Quasar (Kreuz) an: Die Ansicht fliegt hin und unten erscheint die Infokarte. Nach oben wischen zeigt alle Details.",null],
 ["Sternbilder","Tippe auf die Linien oder in das Feld eines Sternbilds: Es öffnet sich räumlich, und du kannst es drehen und sehen, wie weit seine Sterne wirklich entfernt sind.",null],
 ["Planetensysteme","Sterne mit gestricheltem Ring haben Planeten oder Begleiter. Zoome weiter hinein, um die Bahnen zu sehen – ein Tipp auf einen Planeten zeigt ihn groß mit allen Daten.",null],
-["Himmel und Sonnensystem","Diese beiden Knöpfe wechseln jederzeit zwischen dem Sternenhimmel über deinem Ort und dem Sonnensystem.","#home"],
+["Himmel und Sonnensystem","Mit diesem Umschalter oben wechselst du jederzeit zwischen dem Sternenhimmel über deinem Ort und dem Sonnensystem. Die Leiste unten enthält die Werkzeuge für beide.","#modeSwitch"],
 ["Zeitleiste","Unten läuft die Zeit: ▶ startet den Zeitraffer, ◀◀ und ▶▶ ändern Tempo und Richtung. Ein Tipp auf Datum und Uhrzeit öffnet alle Zeit-Einstellungen – Springen, Zeitreise und genaues Datum.","#timeBtn"],
 ["Ereignisse","Finsternisse, Mondphasen, Sternschnuppen, Planetenbegegnungen und historische Momente von 1800 bis 2050. Ein Tipp springt hin – mit passender Zeit, Blickrichtung und auf Wunsch vom besten Beobachtungsort aus.","#tabEvents"],
 ["Ort","Hier wählst du, von wo aus du den Himmel siehst: aus der Liste, per Koordinaten oder mit deinem eigenen Standort.","#locBtn"],

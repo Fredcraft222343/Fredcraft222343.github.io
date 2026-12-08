@@ -10,11 +10,11 @@
 
 ## Bedienung: wo was liegt
 
-Die Oberfläche hat drei feste Zonen: **oben** Ort, Suche und Einstellungen, **unten** ein Dock mit Zeitleiste und Hauptnavigation, dazwischen der Himmel. Fenster öffnen sich am Computer als Karte links (der Himmel bleibt sichtbar), auf dem Handy als Blatt über dem Dock. Die Objektkarte steht rechts bzw. unten.
+Die Oberfläche hat drei feste Zonen: **oben** Ort, der Umschalter **Himmel / Sonnensystem**, Suche und Einstellungen, **unten** ein Dock mit Zeitleiste und den Werkzeugen Ereignisse, Ansicht und Entdecken, dazwischen der Himmel. Fenster öffnen sich am Computer als Karte links (der Himmel bleibt sichtbar), auf dem Handy als Blatt über dem Dock. Die Objektkarte steht rechts bzw. unten.
 
 | Was | Wo |
 |---|---|
-| Szene wechseln | Dock: **Himmel**, **Sonnensystem** |
+| Szene wechseln | Umschalter oben: **Himmel**, **Sonnensystem** (Taste H: Himmel) |
 | Zeit laufen lassen, Tempo, Richtung | Zeitleiste im Dock: ▶ startet den Zeitraffer, ◀◀/▶▶ ändern Tempo und Richtung, **Jetzt** kehrt zur aktuellen Zeit zurück |
 | Springen (Stunde bis Jahr), Zeitreise-Schieber, genaues Datum, Entstehung der Erde | **Zeit**: Datum und Uhrzeit in der Zeitleiste antippen (Taste Z) |
 | Finsternisse, Mondphasen, Jahreszeiten, Sternschnuppen, Planetenbegegnungen, Transits, Geschichte | **Ereignisse** im Dock (Taste E): Jahr wählen, filtern, antippen – Zeit, Blickrichtung und auf Wunsch der beste Beobachtungsort werden eingestellt |
