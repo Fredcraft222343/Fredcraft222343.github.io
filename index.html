@@ -7,7 +7,7 @@
 <meta name="description" content="Interaktives Planetarium im Browser: Sternenhimmel live, Sonnensystem, Finsternisse und Himmelsereignisse von 1800 bis 2050.">
 <title>Sternhimmel live – Planetarium</title>
 <!-- Lokale Systemschriften: die Sternkarte funktioniert auch ohne Netzwerk. -->
-<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=035f0998">
+<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=0e889d7e">
 <link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=86182906">
 </head>
 <body>
@@ -245,6 +245,7 @@
     <button type="button" id="openQsim"><svg class="ic" aria-hidden="true"><use href="#i-qsim"/></svg><b>Quasar-Simulation</b><small>Live gerechnet auf deiner Grafikkarte: frei drehen, Zeit und Gaszufuhr ändern</small></button>
     <button type="button" id="openQsimV"><svg class="ic" aria-hidden="true"><use href="#i-qsim"/></svg><b>Quasar-Simulation (vorgerechnet)</b><small>Aufgezeichnet: ruckelfrei auf jedem Gerät, alle Ansichten und Erklärungen</small></button>
     <button type="button" data-model3d="quasar"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><b>Erklärungsmodelle</b><small>Quasar, Schwarzes Loch und Sonne in 3D, Schritt für Schritt erklärt</small></button>
+    <button type="button" data-model3d="kepler1"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><b>Himmelsmechanik und Horizontsystem</b><small>Kepler, Gravitation, Zentripetalkraft, Erdrotation und Horizontsystem zum Ausprobieren</small></button>
     <button type="button" id="openGal"><svg class="ic" aria-hidden="true"><use href="#i-galaxy"/></svg><b>Milchstraße von außen</b><small>Wo wir in unserer Galaxie stehen</small></button>
     <button type="button" id="openSize"><svg class="ic" aria-hidden="true"><use href="#i-size"/></svg><b>Größenvergleich</b><small>Größenleiter oder zwei Körper nebeneinander</small></button>
     <button type="button" data-model="live"><svg class="ic" aria-hidden="true"><use href="#i-sat"/></svg><b>Satelliten und 3D-Modelle</b><small>Satelliten live, Erdumlaufbahnen und Satellitenmodell</small></button>
@@ -369,6 +370,7 @@
     <div><dt>Die Erde in Zahlen</dt><dd>Äquatorradius ca. 6.378 km, Polradius ca. 6.357 km. Die Abplattung beträgt rund 0,34 %. Der Sonnenumlauf dauert rund 365,26 Tage. Eine Astronomische Einheit (AE) entspricht rund 149,6 Mio. km.</dd></div>
   </dl>
   <p><b>Auf der Karte:</b> Standort einstellen, zum Himmel wechseln und auf die Anzeige für Azimut und Höhe achten. Ändere die Uhrzeit und beobachte, wie sich beide Winkel ändern.</p>
+  <p class="knowModels"><button type="button" class="knowModel" data-model3d="horizont">Interaktiv: Horizontsystem</button><button type="button" class="knowModel" data-model3d="erde">Interaktiv: Sterntag und Abplattung</button></p>
 </details>
 <details class="know" id="lernen-kepler"><summary>Keplersche Gesetze</summary>
   <h3>1. Ellipsensatz</h3>
@@ -381,6 +383,7 @@
   <p>Für Planeten um dieselbe Sonne gilt näherungsweise <i>T</i>² ∝ <i>a</i>³. Verdoppelt sich die große Halbachse, dauert der Umlauf ungefähr 2,83-mal so lang.</p>
   <p>Für eine Kreisbahn mit einer kleinen Umlaufmasse ergibt sich das aus Gravitation und Zentripetalkraft: <i>GM</i> / <i>r</i>² = 4π²<i>r</i> / <i>T</i>². Also <i>r</i>³ / <i>T</i>² = <i>GM</i> / (4π²). Für eine Ellipse steht <i>a</i> anstelle von <i>r</i>. Ist die Umlaufmasse <i>m</i> nicht vernachlässigbar, setzt man im Zweikörpermodell <i>M</i> + <i>m</i> ein.</p>
   <p><a href="https://science.nasa.gov/solar-system/orbits-and-keplers-laws/" target="_blank" rel="noopener noreferrer">NASA: Umlaufbahnen und Keplersche Gesetze</a></p>
+  <p class="knowModels"><button type="button" class="knowModel" data-model3d="kepler1">Interaktiv: 1. Gesetz</button><button type="button" class="knowModel" data-model3d="kepler2">2. Gesetz</button><button type="button" class="knowModel" data-model3d="kepler3">3. Gesetz</button></p>
 </details>
 <details class="know" id="lernen-gravitation"><summary>Newtonsches Gravitationsgesetz</summary>
   <p>Zwei Massen ziehen sich entlang der Linie zwischen ihren Mittelpunkten an. Bei Punktmassen oder kugelsymmetrischen Körpern außerhalb ihrer Oberfläche gilt für den Betrag der Kraft:</p>
@@ -389,6 +392,7 @@
   <h3>Warum an der Erdoberfläche etwa 9,81 m/s²?</h3>
   <p>Setzt man <i>F</i><sub>G</sub> = <i>mg</i>, erhält man <i>g</i> ≈ <i>GM</i><sub>E</sub> / <i>R</i><sub>E</sub>². Mit einer Erdmasse von rund 5,97 · 10<sup>24</sup> kg und einem mittleren Erdradius von 6.371 km ergibt das näherungsweise 9,81 m/s². Der tatsächliche Wert variiert etwas mit Standort und Höhe.</p>
   <p><a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter3-3/" target="_blank" rel="noopener noreferrer">NASA: Gravitation und Mechanik</a></p>
+  <p class="knowModels"><button type="button" class="knowModel" data-model3d="gravitation">Interaktiv: Gravitationsgesetz</button></p>
 </details>
 <details class="know" id="lernen-zentripetalkraft"><summary>Zentripetalkraft</summary>
   <p>Auch bei gleichbleibendem Tempo ändert sich auf einer Kreisbahn ständig die Richtung der Geschwindigkeit. Dafür braucht es eine zum Mittelpunkt gerichtete Beschleunigung.</p>
@@ -396,6 +400,7 @@
   <p><b><i>F</i><sub>Z</sub> = <i>ma</i><sub>Z</sub></b> ist keine zusätzliche Kraft, sondern die resultierende Kraft nach innen. Auf einer kreisförmigen Satellitenbahn liefert sie die Gravitation, beim Auto in der Kurve die Haftreibung und beim Stein an der Schnur die Zugkraft.</p>
   <p><b>Unterschied zur Zentrifugalkraft:</b> Die nach außen gerichtete Zentrifugalkraft ist eine Scheinkraft im mitrotierenden Bezugssystem. Sie ist nicht die Gegenkraft zur Zentripetalkraft nach Newtons drittem Gesetz.</p>
   <p><a href="https://openstax.org/books/university-physics-volume-1/pages/6-3-centripetal-force" target="_blank" rel="noopener noreferrer">OpenStax: Zentripetalkraft</a></p>
+  <p class="knowModels"><button type="button" class="knowModel" data-model3d="zentripetal">Interaktiv: Zentripetalkraft</button></p>
 </details>
 
 <h3 class="navHead">Objekte am Himmel</h3>
@@ -656,6 +661,6 @@
 <script src="./sternkarte/fakten/sternbild-katalog.js?v=87ea5766"></script>
 <script src="./sternkarte/design/bildpfade.js"></script>
 <script src="./sternkarte/design/3d-modelle/satellit-geometrie.js"></script>
-<script src="./gemeinsam/programm/app.js?v=2412b18a"></script>
+<script src="./gemeinsam/programm/app.js?v=ae4aab47"></script>
 </body>
 </html>

@@ -136,7 +136,7 @@ body{margin:0;background:#04030a;overflow:hidden;color:var(--ink);font:14px/1.5 
 <header class="ui">
   <div class="hrow">
     <button type="button" class="btn back" data-back title="Zurück zur Sternkarte (Esc)" hidden>Zurück</button>
-    <div class="seg appsw" role="group" aria-label="Erklärungsmodell wählen"><button type="button" data-app="q" aria-pressed="true">Quasar</button><button type="button" data-app="s" aria-pressed="false">Sonne</button></div>
+    <div class="seg appsw" role="group" aria-label="Erklärungsmodell wählen"><button type="button" data-app="q" aria-pressed="true">Quasar</button><button type="button" data-app="s" aria-pressed="false">Sonne</button><button type="button" data-goto="himmelsmechanik.html#kepler1">Himmelsmechanik</button></div>
   </div>
   <h1>Wie ein Quasar entsteht</h1>
   <div class="bar">
@@ -174,7 +174,7 @@ body{margin:0;background:#04030a;overflow:hidden;color:var(--ink);font:14px/1.5 
 <header class="ui">
   <div class="hrow">
     <button type="button" class="btn back" data-back title="Zurück zur Sternkarte (Esc)" hidden>Zurück</button>
-    <div class="seg appsw" role="group" aria-label="Erklärungsmodell wählen"><button type="button" data-app="q" aria-pressed="false">Quasar</button><button type="button" data-app="s" aria-pressed="true">Sonne</button></div>
+    <div class="seg appsw" role="group" aria-label="Erklärungsmodell wählen"><button type="button" data-app="q" aria-pressed="false">Quasar</button><button type="button" data-app="s" aria-pressed="true">Sonne</button><button type="button" data-goto="himmelsmechanik.html#kepler1">Himmelsmechanik</button></div>
   </div>
   <h1>Die Sonne in 3D</h1>
   <div class="bar">
@@ -1666,11 +1666,13 @@ function show(k){
     if(a===k){el.hidden=false;if(!A.inst)A.inst=A.make()||NOOP;A.inst.start();}
     else{el.hidden=true;if(A.inst)A.inst.stop();}
   }
-  document.querySelectorAll(".appsw button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.app===k));
+  document.querySelectorAll(".appsw button[data-app]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.app===k));
   // Adresse anpassen, ohne einen Eintrag im Verlauf anzulegen (sonst springt „Zurück“ im Browser nur zwischen den Modellen)
   try{if(location.hash!=="#"+APPS[k].hash)history.replaceState(null,"",location.pathname+location.search+"#"+APPS[k].hash);}catch(e){}
 }
-document.querySelectorAll(".appsw button").forEach(b=>{b.onclick=()=>show(b.dataset.app);});
+document.querySelectorAll(".appsw button[data-app]").forEach(b=>{b.onclick=()=>show(b.dataset.app);});
+// Himmelsmechanik ist eine eigene Seite (2D); ?eingebettet bleibt erhalten, ohne neuen Verlaufseintrag
+document.querySelectorAll(".appsw [data-goto]").forEach(b=>{b.setAttribute("aria-pressed","false");b.onclick=()=>{const [f,h]=b.dataset.goto.split("#");location.replace(f+location.search+"#"+h);};});
 const fromHash=()=>location.hash==="#sonne"?"s":"q";
 addEventListener("hashchange",()=>{const k=fromHash();if(!document.getElementById(APPS[k].id).hidden)return;show(k);});
 show(fromHash());

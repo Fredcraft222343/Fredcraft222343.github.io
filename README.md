@@ -39,13 +39,29 @@ Neben der Simulation gibt es die **Erklärungsmodelle** (WebGL 2, läuft auf pra
 
 **Zurück** oder Esc führt zur Sternkarte. Direkt aufrufbar unter `/erklaerungsmodelle/#quasar` und `/erklaerungsmodelle/#sonne`. Alles steckt in der einen Datei `erklaerungsmodelle/index.html`.
 
+## Erklärungsmodelle: Himmelsmechanik und Horizontsystem (Sek II)
+
+Sieben interaktive 2D-Modelle (Canvas, läuft auf jedem Gerät) mit Reglern, Messwerten, Formeln, Erklärung, Modellgrenzen und „Prüfe dich“-Aufgaben mit Lösungen. Geöffnet über **Entdecken → Himmelsmechanik und Horizontsystem**, über die Knöpfe in den Lerntexten (Weltraumwissen) oder in den 3D-Erklärungsmodellen oben mit **Himmelsmechanik**.
+
+| Modell | Adresse | Inhalt |
+|---|---|---|
+| 1. Kepler: Ellipse | `#kepler1` | Brennpunkte, r₁ + r₂ = 2a, Exzentrizität, Perihel/Aphel; echte Bahnen von Merkur bis Halley |
+| 2. Kepler: Flächen | `#kepler2` | gleiche Flächen in gleichen Zeiten, Geschwindigkeitspfeil, r_min·v_max = r_max·v_min, Drehimpuls |
+| 3. Kepler: Perioden | `#kepler3` | Planeten im Umlauf, T² über a³ und doppelt-logarithmisch, veränderbare Zentralmasse, Kepler-Konstante |
+| Gravitation | `#gravitation` | F ∝ m₁m₂/r² mit F(r)-Diagramm, actio = reactio, Ortsfaktor g(h) für Erde, Mond, Mars, Jupiter, Sonne |
+| Zentripetalkraft | `#zentripetal` | Stein an der Schnur (Δv-Konstruktion, Loslassen, mitrotierendes System), Satellit mit F_G = F_Z bis zur geostationären Bahn |
+| Erde | `#erde` | Sterntag und Sonnentag in der Draufsicht, Abplattung und Äquatorwulst |
+| Horizontsystem | `#horizont` | Himmelskugel mit Horizont, Zenit, Nadir, Meridian, Azimut a und Höhe h (ab Nord oder ab Süd gezählt), Tageslauf für beliebige Breite und Deklination |
+
+Direkt aufrufbar unter `/erklaerungsmodelle/himmelsmechanik.html#kepler1` usw. Alles steckt in der Datei `erklaerungsmodelle/himmelsmechanik.html`.
+
 ## Ordner und Bearbeitung
 
 | Bereich | Design | Fakten | Programm |
 |---|---|---|---|
 | `sternkarte/` | PNG-Texturen, PNG-Motive, DXF-Linienkarten und -Motive | Sternkataloge, Sterne/Planeten, Notizen und Quellen | Sternkarte, 3D-Sternbilder, Sonnensystem, Physiklabor |
 | `quasare/` | PNG/DXF-Schema | Objektliste, Quellen und Glossar | interaktive Astrokarte, vereinfachte Kosmologie |
-| `erklaerungsmodelle/` | — | Erklärtexte in der Seite | Erklärungsmodelle Quasar, Schwarzes Loch und Sonne (WebGL 2) |
+| `erklaerungsmodelle/` | — | Erklärtexte in der Seite | Erklärungsmodelle Quasar, Schwarzes Loch und Sonne (WebGL 2); Himmelsmechanik und Horizontsystem (2D) |
 | `schwarze-loecher/` | PNG/DXF-Schema | Objektliste, Quellen und Grundlagen | Kamera, Offline-Modell und optionales WebGL |
 | `gemeinsam/` | Styles und lokale Ambient-Musik | — | HTML-Vorlage, gemeinsam genutztes Programm, Bauplan und fertiges Browser-Skript |
 
