@@ -73,8 +73,8 @@ function syncSolarUI(solar){
  if(solar!==uiSolarMode){
   uiSolarMode=solar;
   uiRail.hidden=!solar;
-  $("home").setAttribute("aria-current",String(solar));
-  $("skyBack").setAttribute("aria-current",String(!solar));
+  $("home").setAttribute("aria-pressed",String(solar));
+  $("skyBack").setAttribute("aria-pressed",String(!solar));
   if(solar)requestAnimationFrame(uiRailArrows);
  }
  if(!solar){if(uiRailHeight!==0){uiRailHeight=0;document.documentElement.style.setProperty("--solar-ui-h","0px")}return}

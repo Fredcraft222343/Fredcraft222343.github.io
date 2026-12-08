@@ -67,6 +67,11 @@
 <header class="top">
   <h1 class="brand">Sternhimmel live</h1>
   <button type="button" class="pillbtn" id="locBtn" data-p="p-loc" aria-controls="p-loc" aria-expanded="false" aria-keyshortcuts="O" title="Beobachtungsort ändern (Taste O)"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span id="locl"></span><svg class="ic pillMore" aria-hidden="true"><use href="#i-down"/></svg></button>
+  <!-- Die zwei Orte der Seite: ein Umschalter oben, getrennt von den Werkzeugen in der unteren Leiste. -->
+  <div class="modeSwitch" id="modeSwitch" role="group" aria-label="Ort wechseln">
+    <button type="button" class="modeBtn" id="skyBack" aria-pressed="false" title="Sternenhimmel über deinem Ort (Taste H)"><svg class="ic" aria-hidden="true"><use href="#i-sky"/></svg><span>Himmel</span></button>
+    <button type="button" class="modeBtn" id="home" aria-pressed="false" title="Sonnensystem mit den echten Planetenpositionen"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span class="full">Sonnensystem</span><span class="short">System</span></button>
+  </div>
   <button type="button" class="searchbtn" id="searchBtn" data-p="p-search" aria-controls="p-search" aria-expanded="false" aria-keyshortcuts="/" aria-label="Objekt suchen" title="Objekt suchen (Taste /)">
     <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="sl">Objekt suchen …</span><kbd aria-hidden="true">/</kbd>
   </button>
@@ -88,9 +93,7 @@
     <button type="button" class="timeBtn" id="timeBtn" data-p="p-time" aria-controls="p-time" aria-expanded="false" aria-keyshortcuts="Z" title="Zeit einstellen: Datum, Zeitraffer, Springen (Taste Z)"><span class="timeMain" id="clock"></span><span class="timeSub" id="tSpeed"></span></button>
     <button type="button" class="nowBtn" id="tNow" hidden title="Zur aktuellen Zeit zurückkehren (Taste J)">Jetzt</button>
   </div>
-  <nav class="dockNav" aria-label="Hauptnavigation">
-    <button type="button" class="tab" id="skyBack" title="Sternenhimmel über deinem Ort (Taste H)"><svg class="ic" aria-hidden="true"><use href="#i-sky"/></svg><span>Himmel</span></button>
-    <button type="button" class="tab" id="home" title="Sonnensystem mit den echten Planetenpositionen"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span class="full">Sonnensystem</span><span class="short">System</span></button>
+  <nav class="dockNav" aria-label="Werkzeuge">
     <button type="button" class="tab" id="tabEvents" data-p="p-events" aria-controls="p-events" aria-expanded="false" aria-keyshortcuts="E" title="Finsternisse, Mondphasen, Sternschnuppen, Planeten und Geschichte (Taste E)"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span>Ereignisse</span></button>
     <button type="button" class="tab" id="tabView" data-p="p-layers" aria-controls="p-layers" aria-expanded="false" title="Einstellungen für das, was du gerade siehst"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span>Ansicht</span></button>
     <button type="button" class="tab" id="tabExplore" data-p="p-menu" aria-controls="p-menu" aria-expanded="false" title="Weitere Ansichten, 3D-Modelle, Physik-Labor und Wissen"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg><span>Entdecken</span></button>

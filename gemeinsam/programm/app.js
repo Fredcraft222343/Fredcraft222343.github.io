@@ -3181,7 +3181,7 @@ const TOUR=[["Willkommen","Du startest im Sonnensystem – mit den echten Planet
 ["Objekte antippen","Tippe einen Stern, ein Schwarzes Loch (Ring) oder einen Quasar (Kreuz) an: Die Ansicht fliegt hin und unten erscheint die Infokarte. Nach oben wischen zeigt alle Details.",null],
 ["Sternbilder","Tippe auf die Linien oder in das Feld eines Sternbilds: Es öffnet sich räumlich, und du kannst es drehen und sehen, wie weit seine Sterne wirklich entfernt sind.",null],
 ["Planetensysteme","Sterne mit gestricheltem Ring haben Planeten oder Begleiter. Zoome weiter hinein, um die Bahnen zu sehen – ein Tipp auf einen Planeten zeigt ihn groß mit allen Daten.",null],
-["Himmel und Sonnensystem","Diese beiden Knöpfe wechseln jederzeit zwischen dem Sternenhimmel über deinem Ort und dem Sonnensystem.","#home"],
+["Himmel und Sonnensystem","Mit diesem Umschalter oben wechselst du jederzeit zwischen dem Sternenhimmel über deinem Ort und dem Sonnensystem. Die Leiste unten enthält die Werkzeuge für beide.","#modeSwitch"],
 ["Zeitleiste","Unten läuft die Zeit: ▶ startet den Zeitraffer, ◀◀ und ▶▶ ändern Tempo und Richtung. Ein Tipp auf Datum und Uhrzeit öffnet alle Zeit-Einstellungen – Springen, Zeitreise und genaues Datum.","#timeBtn"],
 ["Ereignisse","Finsternisse, Mondphasen, Sternschnuppen, Planetenbegegnungen und historische Momente von 1800 bis 2050. Ein Tipp springt hin – mit passender Zeit, Blickrichtung und auf Wunsch vom besten Beobachtungsort aus.","#tabEvents"],
 ["Ort","Hier wählst du, von wo aus du den Himmel siehst: aus der Liste, per Koordinaten oder mit deinem eigenen Standort.","#locBtn"],
@@ -3924,8 +3924,8 @@ function syncSolarUI(solar){
  if(solar!==uiSolarMode){
   uiSolarMode=solar;
   uiRail.hidden=!solar;
-  $("home").setAttribute("aria-current",String(solar));
-  $("skyBack").setAttribute("aria-current",String(!solar));
+  $("home").setAttribute("aria-pressed",String(solar));
+  $("skyBack").setAttribute("aria-pressed",String(!solar));
   if(solar)requestAnimationFrame(uiRailArrows);
  }
  if(!solar){if(uiRailHeight!==0){uiRailHeight=0;document.documentElement.style.setProperty("--solar-ui-h","0px")}return}
