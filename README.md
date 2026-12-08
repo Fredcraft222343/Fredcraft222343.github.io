@@ -20,7 +20,7 @@ Die Oberfläche hat drei feste Zonen: **oben** Ort, Suche und Einstellungen, **u
 | Finsternisse, Mondphasen, Jahreszeiten, Sternschnuppen, Planetenbegegnungen, Transits, Geschichte | **Ereignisse** im Dock (Taste E): Jahr wählen, filtern, antippen – Zeit, Blickrichtung und auf Wunsch der beste Beobachtungsort werden eingestellt |
 | Beobachtungsort, eigener Standort, Koordinaten, Tag-und-Nacht-Karte | **Ort** oben links (Taste O) |
 | Darstellung der aktuellen Szene | **Ansicht** zeigt passend zur Szene die Einstellungen für den **Sternenhimmel** (Atlas/Beobachtung, Lichtverschmutzung, Ebenen, Hervorheben, Legende) oder das **Sonnensystem** (Kompakte Abstände, Bahnneigungen, Drehen/Verschieben, Gesichtssonne, Gürtel, Planeten-Designs) |
-| Weitere Ansichten und Wissen | **Entdecken**: Astrokarte, Milchstraße, Größenvergleich, Satelliten und 3D-Modelle, Stern- und Zwergplanetendesigns, Physik-Labor, Entstehung der Erde, Himmelsereignisse, Heute Nacht, Weltraumwissen, Planeten-Steckbriefe, Licht im All |
+| Weitere Ansichten und Wissen | **Entdecken**: Astrokarte, Milchstraße, Größenvergleich, Satelliten und 3D-Modelle, Stern- und Zwergplanetendesigns, Physik-Labor, Entstehung der Erde, Himmelsereignisse, Heute Nacht, Weltraumwissen, Planeten-Steckbriefe, Quasar-Simulation, Erklärmodelle Quasar und Sonne in 3D |
 | Musik, Anleitung, Legende, Tastenkürzel, Quellen | **Einstellungen & Hilfe** (Zahnrad oben rechts) |
 | Kamera im Sonnensystem | direkt auf der Karte: Objekte, Draufsicht, Innere Planeten, Zurücksetzen; darüber die Reihe der Himmelskörper |
 
@@ -30,12 +30,22 @@ Die Oberfläche hat drei feste Zonen: **oben** Ort, Suche und Einstellungen, **u
 
 **Entdecken → Quasar-Simulation** oder in der Objektkarte eines Quasars der Knopf **Simulation** öffnet die Simulation „Wie ein Quasar entsteht“ als Vollbild-Fenster. Gas und Magnetfeld werden live auf der Grafikkarte gerechnet (WebGPU, Chrome/Edge empfohlen), das Licht folgt den gekrümmten Bahnen um das Schwarze Loch. **Zurück** oder Esc schließt sie. Direkt aufrufbar unter `/quasare/simulation/`, ohne WebGPU startet automatisch eine einfachere 2D-Version. Die Datei `quasare/simulation/index.html` wird im eigenen Projekt Quasar-Simulation gebaut und hierher kopiert.
 
+## Erklärmodelle: Quasar und Sonne in 3D
+
+Neben der Simulation gibt es zwei Erklärmodelle (WebGL 2, läuft auf praktisch jedem Gerät). Sie zeigen nicht die gerechnete Physik, sondern eine künstlerische 3D-Darstellung mit Erklärkarten direkt im Bild:
+
+- **Quasar-Erklärmodell** (**Entdecken** oder Objektkarte eines Quasars → **Erklärmodell**): wie ein Quasar entsteht, in 6 Phasen von der ruhenden Galaxie über Kollision, Gaseinstrom und Zündung bis zum Erlöschen. Zeitschieber, Abspielen, Ansicht Galaxie oder Schwarzes Loch aus der Nähe.
+- **Die Sonne in 3D** (**Entdecken** oder Objektkarte der Sonne → **Sonne in 3D**): Granulation, Sonnenflecken, Magnetbögen, Protuberanzen, Korona und Eruptionen; in der Ansicht **Aufbau** wird die Sonne aufgeschnitten (Kern, Strahlungszone, Konvektionszone).
+
+Oben lässt sich zwischen Quasar und Sonne wechseln, **Zurück** oder Esc führt zur Sternkarte. Direkt aufrufbar unter `/erklaermodelle/#quasar` und `/erklaermodelle/#sonne`. Alles steckt in der einen Datei `erklaermodelle/index.html`.
+
 ## Ordner und Bearbeitung
 
 | Bereich | Design | Fakten | Programm |
 |---|---|---|---|
 | `sternkarte/` | PNG-Texturen, PNG-Motive, DXF-Linienkarten und -Motive | Sternkataloge, Sterne/Planeten, Notizen und Quellen | Sternkarte, 3D-Sternbilder, Sonnensystem, Physiklabor |
 | `quasare/` | PNG/DXF-Schema | Objektliste, Quellen und Glossar | interaktive Astrokarte, vereinfachte Kosmologie |
+| `erklaermodelle/` | — | Erklärtexte in der Seite | Erklärmodelle Quasar und Sonne (WebGL 2) |
 | `schwarze-loecher/` | PNG/DXF-Schema | Objektliste, Quellen und Grundlagen | Kamera, Offline-Modell und optionales WebGL |
 | `gemeinsam/` | Styles und lokale Ambient-Musik | — | HTML-Vorlage, gemeinsam genutztes Programm, Bauplan und fertiges Browser-Skript |
 
