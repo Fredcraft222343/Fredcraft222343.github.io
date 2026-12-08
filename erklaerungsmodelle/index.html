@@ -48,6 +48,9 @@ body{margin:0;background:#04030a;overflow:hidden;color:var(--ink);font:14px/1.5 
 .app .dock{width:min(980px,100%);box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .app .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 #app-q .row{flex-wrap:nowrap}
+/* Ansicht Schwarzes Loch: kein Zeitmenü (Abspielen, Zeitschieber, Phasen) – das Loch wird im Quasar-Zustand gezeigt */
+#app-q.bh .dock .row,#app-q.bh #q-phases,#app-q.bh .dock .info{display:none}
+#app-q.bh .dock .note{margin-top:0}
 .app .play{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border:0;border-radius:12px;background:var(--acc);color:var(--acc-ink);font-weight:600;cursor:pointer;transition:background .15s,transform .15s}
 .app .play:hover{background:#b8f3ff}
 .app .play:disabled{opacity:.5;cursor:default}
@@ -889,7 +892,14 @@ function sync(){
 }
 $("time").oninput=e=>{S.playing=false;goal=null;S.u=+e.target.value;sync();};
 $("play").onclick=()=>{goal=null;if(!S.playing&&S.u>4.99)S.u=0;else if(!S.playing&&Math.abs(S.u-4)<.001)S.u=0;S.playing=!S.playing;sync();};
-function view(v){S.view=v;$("vGal").setAttribute("aria-pressed",v==="gal");$("vBH").setAttribute("aria-pressed",v==="bh");}
+// Schwarzes Loch: Zeitmenü ausblenden und anhalten; vor der Zündung (Phase 1–3) wäre dort nichts zu sehen, dann Phase „Quasar“.
+// Zurück in der Galaxie gilt wieder der vorige Zeitpunkt.
+let uGal=null;
+function view(v){if(v===S.view)return;S.view=v;$("vGal").setAttribute("aria-pressed",v==="gal");$("vBH").setAttribute("aria-pressed",v==="bh");
+  ROOT.classList.toggle("bh",v==="bh");
+  if(v==="bh"){S.playing=false;goal=null;if(S.u<3){uGal=S.u;S.u=4;}else uGal=null;}
+  else if(uGal!==null){S.u=uGal;uGal=null;}
+  sync();measure();}
 $("vGal").onclick=()=>view("gal");$("vBH").onclick=()=>view("bh");
 $("tNote").onclick=e=>{S.notes=!S.notes;e.currentTarget.setAttribute("aria-pressed",S.notes);};
 $("tLab").onclick=e=>{S.labels=!S.labels;e.currentTarget.setAttribute("aria-pressed",S.labels);};
@@ -980,7 +990,7 @@ sync();
 let running=false;
 function start(){if(running)return;running=true;measure();perf.skip=10;last=performance.now();requestAnimationFrame(tick);}
 function stop(){running=false;}
-return {start,stop};
+return {start,stop,view};
 }
 
 
@@ -1675,8 +1685,10 @@ function show(k){
 document.querySelectorAll(".appsw button[data-app]").forEach(b=>{b.onclick=()=>show(b.dataset.app);});
 // Himmelsmechanik ist eine eigene Seite (2D); ?eingebettet bleibt erhalten, ohne neuen Verlaufseintrag
 document.querySelectorAll(".appsw [data-goto]").forEach(b=>{b.setAttribute("aria-pressed","false");b.onclick=()=>{const [f,h]=b.dataset.goto.split("#");location.replace(f+location.search+"#"+h);};});
+// #schwarzes-loch öffnet den Quasar gleich in der Ansicht Schwarzes Loch (z. B. aus dem Physik-Labor der Sternkarte)
 const fromHash=()=>location.hash==="#sonne"?"s":"q";
-addEventListener("hashchange",()=>{const k=fromHash();if(!document.getElementById(APPS[k].id).hidden)return;show(k);});
-show(fromHash());
+const open=()=>{const bh=location.hash==="#schwarzes-loch",k=fromHash();if(document.getElementById(APPS[k].id).hidden||!APPS[k].inst)show(k);if(bh&&APPS.q.inst&&APPS.q.inst.view)APPS.q.inst.view("bh");};
+addEventListener("hashchange",open);
+open();
 </script>
 </body></html>

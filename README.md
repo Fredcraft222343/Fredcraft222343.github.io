@@ -20,7 +20,7 @@ Die Oberfläche hat drei feste Zonen: **oben** Ort, der Umschalter **Himmel / So
 | Finsternisse, Mondphasen, Jahreszeiten, Sternschnuppen, Planetenbegegnungen, Transits, Geschichte | **Ereignisse** im Dock (Taste E): Jahr wählen, filtern, antippen – Zeit, Blickrichtung und auf Wunsch der beste Beobachtungsort werden eingestellt |
 | Beobachtungsort, eigener Standort, Koordinaten, Tag-und-Nacht-Karte | **Ort** oben links (Taste O) |
 | Darstellung der aktuellen Szene | **Ansicht** zeigt passend zur Szene die Einstellungen für den **Sternenhimmel** (Atlas/Beobachtung, Lichtverschmutzung, Ebenen, Hervorheben, Legende) oder das **Sonnensystem** (Kompakte Abstände, Bahnneigungen, Drehen/Verschieben, Gesichtssonne, Gürtel, Planeten-Designs) |
-| Weitere Ansichten und Wissen | **Entdecken**: Astrokarte, Milchstraße, Größenvergleich, Satelliten und 3D-Modelle, Stern- und Zwergplanetendesigns, Physik-Labor, Entstehung der Erde, Himmelsereignisse, Heute Nacht, Weltraumwissen, Planeten-Steckbriefe, Quasar-Simulation, Erklärungsmodelle (Quasar, Schwarzes Loch, Sonne) |
+| Weitere Ansichten und Wissen | **Entdecken**: Astrokarte, Milchstraße, Größenvergleich, Satelliten und 3D-Modelle, Stern- und Zwergplanetendesigns, Physik-Labor, Entstehung der Erde, Himmelsereignisse, Heute Nacht, Weltraumwissen, Planeten-Steckbriefe, Quasar-Simulation; die Erklärungsmodelle (Quasar, Schwarzes Loch, Sonne) liegen im Physik-Labor |
 | Musik, Anleitung, Legende, Tastenkürzel, Quellen | **Einstellungen & Hilfe** (Zahnrad oben rechts) |
 | Kamera im Sonnensystem | direkt auf der Karte: Objekte, Draufsicht, Innere Planeten, Zurücksetzen; darüber die Reihe der Himmelskörper |
 
@@ -32,16 +32,16 @@ Die Oberfläche hat drei feste Zonen: **oben** Ort, der Umschalter **Himmel / So
 
 ## Erklärungsmodelle: Quasar, Schwarzes Loch und Sonne in 3D
 
-Neben der Simulation gibt es die **Erklärungsmodelle** (WebGL 2, läuft auf praktisch jedem Gerät). Sie zeigen nicht die gerechnete Physik, sondern eine künstlerische 3D-Darstellung mit Erklärkarten direkt im Bild. Geöffnet werden sie über **Entdecken → Erklärungsmodelle** oder in der Objektkarte eines Quasars oder der Sonne mit dem Knopf **Erklärungsmodell**. Oben lässt sich zwischen Quasar und Sonne wechseln:
+Neben der Simulation gibt es die **Erklärungsmodelle** (WebGL 2, läuft auf praktisch jedem Gerät). Sie zeigen nicht die gerechnete Physik, sondern eine künstlerische 3D-Darstellung mit Erklärkarten direkt im Bild. Geöffnet werden sie über **Entdecken → Physik-Labor** (Reihe „Erklärungsmodelle in 3D“: Wie ein Quasar entsteht, Schwarzes Loch, Die Sonne in 3D) oder in der Objektkarte eines Quasars oder der Sonne mit dem Knopf **Erklärungsmodell**. Oben lässt sich zwischen Quasar und Sonne wechseln:
 
-- **Quasar**: wie ein Quasar entsteht, in 6 Phasen von der ruhenden Galaxie über Kollision, Gaseinstrom und Zündung bis zum Erlöschen. Zeitschieber, Abspielen, Ansicht **Galaxie** oder **Schwarzes Loch** aus der Nähe mit Akkretionsscheibe, Lichtablenkung und Jet.
+- **Quasar**: wie ein Quasar entsteht, in 6 Phasen von der ruhenden Galaxie über Kollision, Gaseinstrom und Zündung bis zum Erlöschen. Zeitschieber, Abspielen, Ansicht **Galaxie** oder **Schwarzes Loch** aus der Nähe mit Akkretionsscheibe, Lichtablenkung und Jet. In der Ansicht Schwarzes Loch ist das Zeitmenü ausgeblendet; das Loch erscheint im Quasar-Zustand.
 - **Sonne**: Granulation, Sonnenflecken, Magnetbögen, Protuberanzen, Korona und Eruptionen; in der Ansicht **Aufbau** wird die Sonne aufgeschnitten (Kern, Strahlungszone, Konvektionszone).
 
-**Zurück** oder Esc führt zur Sternkarte. Direkt aufrufbar unter `/erklaerungsmodelle/#quasar` und `/erklaerungsmodelle/#sonne`. Alles steckt in der einen Datei `erklaerungsmodelle/index.html`.
+**Zurück** oder Esc führt zur Sternkarte. Direkt aufrufbar unter `/erklaerungsmodelle/#quasar`, `/erklaerungsmodelle/#schwarzes-loch` und `/erklaerungsmodelle/#sonne`. Alles steckt in der einen Datei `erklaerungsmodelle/index.html`.
 
 ## Erklärungsmodelle: Himmelsmechanik und Horizontsystem (Sek II)
 
-Sieben interaktive 2D-Modelle (Canvas, läuft auf jedem Gerät) mit Reglern, Messwerten, Formeln, Erklärung, Modellgrenzen und „Prüfe dich“-Aufgaben mit Lösungen. Geöffnet über **Entdecken → Himmelsmechanik und Horizontsystem**, über die Knöpfe in den Lerntexten (Astronomie lernen) oder in den 3D-Erklärungsmodellen oben mit **Himmelsmechanik**.
+Sieben interaktive 2D-Modelle (Canvas, läuft auf jedem Gerät) mit Reglern, Messwerten, Formeln, Erklärung, Modellgrenzen und „Prüfe dich“-Aufgaben mit Lösungen. Geöffnet über **Entdecken → Himmelsmechanik und Horizontsystem**, über die Knöpfe in den Lerntexten (Astronomie lernen; die Formeln dort setzt KaTeX, lokal in gemeinsam/bibliotheken/) oder in den 3D-Erklärungsmodellen oben mit **Himmelsmechanik**.
 
 | Modell | Adresse | Inhalt |
 |---|---|---|

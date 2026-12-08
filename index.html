@@ -7,8 +7,8 @@
 <meta name="description" content="Interaktives Planetarium im Browser: Sternenhimmel live, Sonnensystem, Finsternisse und Himmelsereignisse von 1800 bis 2050.">
 <title>Sternhimmel live – Planetarium</title>
 <!-- Lokale Systemschriften: die Sternkarte funktioniert auch ohne Netzwerk. -->
-<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=6ebc96cc">
-<link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=86182906">
+<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=172e7a80">
+<link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=d83935c4">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -96,7 +96,7 @@
   <nav class="dockNav" aria-label="Werkzeuge">
     <button type="button" class="tab" id="tabEvents" data-p="p-events" aria-controls="p-events" aria-expanded="false" aria-keyshortcuts="E" title="Finsternisse, Mondphasen, Sternschnuppen, Planeten und Geschichte (Taste E)"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span>Ereignisse</span></button>
     <button type="button" class="tab" id="tabView" data-p="p-layers" aria-controls="p-layers" aria-expanded="false" title="Einstellungen für das, was du gerade siehst"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span>Ansicht</span></button>
-    <button type="button" class="tab" id="tabExplore" data-p="p-menu" aria-controls="p-menu" aria-expanded="false" title="Weitere Ansichten, 3D-Modelle, Physik-Labor und Wissen"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg><span>Entdecken</span></button>
+    <button type="button" class="tab" id="tabExplore" data-p="p-menu" aria-controls="p-menu" aria-expanded="false" title="Weitere Ansichten, 3D-Modelle, Physik-Labor mit Erklärungsmodellen und Wissen"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg><span>Entdecken</span></button>
   </nav>
 </div>
 <div class="zoomctl" id="zoomCtl" role="group" aria-label="Zoom">
@@ -244,13 +244,12 @@
     <button type="button" id="openMap"><svg class="ic" aria-hidden="true"><use href="#i-quasar"/></svg><b>Astrokarte</b><small>Die Erde im Netz der Quasare und Schwarzen Löcher</small></button>
     <button type="button" id="openQsim"><svg class="ic" aria-hidden="true"><use href="#i-qsim"/></svg><b>Quasar-Simulation</b><small>Live gerechnet auf deiner Grafikkarte: frei drehen, Zeit und Gaszufuhr ändern</small></button>
     <button type="button" id="openQsimV"><svg class="ic" aria-hidden="true"><use href="#i-qsim"/></svg><b>Quasar-Simulation (vorgerechnet)</b><small>Aufgezeichnet: ruckelfrei auf jedem Gerät, alle Ansichten und Erklärungen</small></button>
-    <button type="button" data-model3d="quasar"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><b>Erklärungsmodelle</b><small>Quasar, Schwarzes Loch und Sonne in 3D, Schritt für Schritt erklärt</small></button>
     <button type="button" data-model3d="kepler1"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><b>Himmelsmechanik und Horizontsystem</b><small>Kepler, Gravitation, Zentripetalkraft, Erdrotation und Horizontsystem zum Ausprobieren</small></button>
     <button type="button" id="openGal"><svg class="ic" aria-hidden="true"><use href="#i-galaxy"/></svg><b>Milchstraße von außen</b><small>Wo wir in unserer Galaxie stehen</small></button>
     <button type="button" id="openSize"><svg class="ic" aria-hidden="true"><use href="#i-size"/></svg><b>Größenvergleich</b><small>Größenleiter oder zwei Körper nebeneinander</small></button>
     <button type="button" data-model="live"><svg class="ic" aria-hidden="true"><use href="#i-sat"/></svg><b>Satelliten und 3D-Modelle</b><small>Satelliten live, Erdumlaufbahnen und Satellitenmodell</small></button>
     <button type="button" data-model="designs"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><b>Stern- und Zwergplanetendesigns</b><small>Elf drehbare Darstellungen</small></button>
-    <button type="button" id="openLab"><svg class="ic" aria-hidden="true"><use href="#i-lab"/></svg><b>Physik-Labor</b><small>Pulsare, Sternentwicklung, Planet X, Gravitationslinsen, Universum, Relativität</small></button>
+    <button type="button" id="openLab"><svg class="ic" aria-hidden="true"><use href="#i-lab"/></svg><b>Physik-Labor</b><small>Pulsare, Sternentwicklung, Planet X, Gravitationslinsen, Universum, Relativität – dazu Quasar, Schwarzes Loch und Sonne in 3D</small></button>
     <button type="button" data-earth-history><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><b>Entstehung der Erde</b><small>4,56 Milliarden Jahre mit eigenem Zeitschieber</small></button>
   </div>
   <h3 class="navHead" id="navLearnTitle">Beobachten und Wissen</h3>
@@ -374,30 +373,36 @@
 </details>
 <details class="know" id="lernen-kepler"><summary>Keplersche Gesetze</summary>
   <h3>1. Ellipsensatz</h3>
-  <p>Die Planetenbahn ist im idealisierten Zweikörpermodell eine Ellipse. Die Sonne steht in einem Brennpunkt, nicht in der Mitte. Die Summe der Abstände zu den beiden Brennpunkten beträgt 2<i>a</i>, wobei <i>a</i> die große Halbachse ist.</p>
-  <p><b>Exzentrizität:</b> <i>e</i> = √(<i>a</i>² − <i>b</i>²) / <i>a</i>. <i>b</i> ist die kleine Halbachse. Bei <i>e</i> = 0 ist die Bahn kreisförmig.</p>
-  <p><b>Perihel:</b> <i>r</i><sub>min</sub> = <i>a</i>(1 − <i>e</i>) · <b>Aphel:</b> <i>r</i><sub>max</sub> = <i>a</i>(1 + <i>e</i>).</p>
+  <p>Die Planetenbahn ist im idealisierten Zweikörpermodell eine Ellipse. Die Sonne steht in einem Brennpunkt, nicht in der Mitte. Die Summe der Abstände zu den beiden Brennpunkten beträgt <span class="tex" data-tex="2a">2<i>a</i></span>, wobei <span class="tex" data-tex="a"><i>a</i></span> die große Halbachse ist.</p>
+  <p><b>Exzentrizität:</b></p>
+  <p class="texP"><span class="tex texD" data-tex="e=\frac{\sqrt{a^2-b^2}}{a}"><i>e</i> = √(<i>a</i>² − <i>b</i>²) / <i>a</i></span></p>
+  <p><span class="tex" data-tex="b"><i>b</i></span> ist die kleine Halbachse. Bei <span class="tex" data-tex="e=0"><i>e</i> = 0</span> ist die Bahn kreisförmig.</p>
+  <p><b>Perihel:</b> <span class="tex" data-tex="r_\text{min}=a\,(1-e)"><i>r</i><sub>min</sub> = <i>a</i>(1 − <i>e</i>)</span> · <b>Aphel:</b> <span class="tex" data-tex="r_\text{max}=a\,(1+e)"><i>r</i><sub>max</sub> = <i>a</i>(1 + <i>e</i>)</span>.</p>
   <h3>2. Flächensatz</h3>
-  <p>Die Linie von der Sonne zum Planeten überstreicht in gleichen Zeiten gleich große Flächen. Deshalb ist der Planet in Sonnennähe schneller als in Sonnenferne. Bei einer Zentralkraft bleibt der Drehimpuls erhalten. Im Perihel und Aphel gilt <i>r</i><sub>min</sub> · <i>v</i><sub>max</sub> = <i>r</i><sub>max</sub> · <i>v</i><sub>min</sub>.</p>
+  <p>Die Linie von der Sonne zum Planeten überstreicht in gleichen Zeiten gleich große Flächen. Deshalb ist der Planet in Sonnennähe schneller als in Sonnenferne. Bei einer Zentralkraft bleibt der Drehimpuls erhalten. Im Perihel und Aphel gilt:</p>
+  <p class="texP"><span class="tex texD" data-tex="r_\text{min}\cdot v_\text{max}=r_\text{max}\cdot v_\text{min}"><i>r</i><sub>min</sub> · <i>v</i><sub>max</sub> = <i>r</i><sub>max</sub> · <i>v</i><sub>min</sub></span></p>
   <h3>3. Periodensatz</h3>
-  <p>Für Planeten um dieselbe Sonne gilt näherungsweise <i>T</i>² ∝ <i>a</i>³. Verdoppelt sich die große Halbachse, dauert der Umlauf ungefähr 2,83-mal so lang.</p>
-  <p>Für eine Kreisbahn mit einer kleinen Umlaufmasse ergibt sich das aus Gravitation und Zentripetalkraft: <i>GM</i> / <i>r</i>² = 4π²<i>r</i> / <i>T</i>². Also <i>r</i>³ / <i>T</i>² = <i>GM</i> / (4π²). Für eine Ellipse steht <i>a</i> anstelle von <i>r</i>. Ist die Umlaufmasse <i>m</i> nicht vernachlässigbar, setzt man im Zweikörpermodell <i>M</i> + <i>m</i> ein.</p>
+  <p>Für Planeten um dieselbe Sonne gilt näherungsweise <span class="tex" data-tex="T^2\propto a^3"><i>T</i>² ∝ <i>a</i>³</span>. Verdoppelt sich die große Halbachse, dauert der Umlauf ungefähr 2,83-mal so lang.</p>
+  <p>Für eine Kreisbahn mit einer kleinen Umlaufmasse ergibt sich das aus Gravitation und Zentripetalkraft:</p>
+  <p class="texP"><span class="tex texD" data-tex="\frac{GM}{r^2}=\frac{4\pi^2 r}{T^2}\quad\Rightarrow\quad\frac{r^3}{T^2}=\frac{GM}{4\pi^2}"><i>GM</i> / <i>r</i>² = 4π²<i>r</i> / <i>T</i>². Also <i>r</i>³ / <i>T</i>² = <i>GM</i> / (4π²).</span></p>
+  <p>Für eine Ellipse steht <span class="tex" data-tex="a"><i>a</i></span> anstelle von <span class="tex" data-tex="r"><i>r</i></span>. Ist die Umlaufmasse <span class="tex" data-tex="m"><i>m</i></span> nicht vernachlässigbar, setzt man im Zweikörpermodell <span class="tex" data-tex="M+m"><i>M</i> + <i>m</i></span> ein.</p>
   <p><a href="https://science.nasa.gov/solar-system/orbits-and-keplers-laws/" target="_blank" rel="noopener noreferrer">NASA: Umlaufbahnen und Keplersche Gesetze</a></p>
   <p class="knowModels"><button type="button" class="knowModel" data-model3d="kepler1">Interaktiv: 1. Gesetz</button><button type="button" class="knowModel" data-model3d="kepler2">2. Gesetz</button><button type="button" class="knowModel" data-model3d="kepler3">3. Gesetz</button></p>
 </details>
 <details class="know" id="lernen-gravitation"><summary>Newtonsches Gravitationsgesetz</summary>
   <p>Zwei Massen ziehen sich entlang der Linie zwischen ihren Mittelpunkten an. Bei Punktmassen oder kugelsymmetrischen Körpern außerhalb ihrer Oberfläche gilt für den Betrag der Kraft:</p>
-  <p><b><i>F</i><sub>G</sub> = <i>Gm</i><sub>1</sub><i>m</i><sub>2</sub> / <i>r</i>²</b></p>
-  <p><i>m</i><sub>1</sub> und <i>m</i><sub>2</sub> sind die Massen, <i>r</i> ist ihr Mittelpunktabstand und <i>G</i> ≈ 6,674 · 10<sup>−11</sup> m³/(kg · s²). Verdoppelt sich der Abstand, sinkt die Kraft auf ein Viertel. Die Kräfte auf beide Körper sind gleich groß und entgegengesetzt gerichtet.</p>
+  <p class="texP"><span class="tex texD" data-tex="F_G=G\,\frac{m_1\,m_2}{r^2}"><b><i>F</i><sub>G</sub> = <i>Gm</i><sub>1</sub><i>m</i><sub>2</sub> / <i>r</i>²</b></span></p>
+  <p><span class="tex" data-tex="m_1"><i>m</i><sub>1</sub></span> und <span class="tex" data-tex="m_2"><i>m</i><sub>2</sub></span> sind die Massen, <span class="tex" data-tex="r"><i>r</i></span> ist ihr Mittelpunktabstand und <span class="tex" data-tex="G\approx 6{,}674\cdot 10^{-11}\,\mathrm{\frac{m^3}{kg\cdot s^2}}"><i>G</i> ≈ 6,674 · 10<sup>−11</sup> m³/(kg · s²)</span>. Verdoppelt sich der Abstand, sinkt die Kraft auf ein Viertel. Die Kräfte auf beide Körper sind gleich groß und entgegengesetzt gerichtet.</p>
   <h3>Warum an der Erdoberfläche etwa 9,81 m/s²?</h3>
-  <p>Setzt man <i>F</i><sub>G</sub> = <i>mg</i>, erhält man <i>g</i> ≈ <i>GM</i><sub>E</sub> / <i>R</i><sub>E</sub>². Mit einer Erdmasse von rund 5,97 · 10<sup>24</sup> kg und einem mittleren Erdradius von 6.371 km ergibt das näherungsweise 9,81 m/s². Der tatsächliche Wert variiert etwas mit Standort und Höhe.</p>
+  <p>Setzt man <span class="tex" data-tex="F_G=mg"><i>F</i><sub>G</sub> = <i>mg</i></span>, erhält man <span class="tex" data-tex="g\approx\frac{GM_E}{R_E^2}"><i>g</i> ≈ <i>GM</i><sub>E</sub> / <i>R</i><sub>E</sub>²</span>. Mit einer Erdmasse von rund <span class="tex" data-tex="5{,}97\cdot 10^{24}\,\mathrm{kg}">5,97 · 10<sup>24</sup> kg</span> und einem mittleren Erdradius von 6.371 km ergibt das näherungsweise 9,81 m/s². Der tatsächliche Wert variiert etwas mit Standort und Höhe.</p>
   <p><a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter3-3/" target="_blank" rel="noopener noreferrer">NASA: Gravitation und Mechanik</a></p>
   <p class="knowModels"><button type="button" class="knowModel" data-model3d="gravitation">Interaktiv: Gravitationsgesetz</button></p>
 </details>
 <details class="know" id="lernen-zentripetalkraft"><summary>Zentripetalkraft</summary>
   <p>Auch bei gleichbleibendem Tempo ändert sich auf einer Kreisbahn ständig die Richtung der Geschwindigkeit. Dafür braucht es eine zum Mittelpunkt gerichtete Beschleunigung.</p>
-  <p><b><i>a</i><sub>Z</sub> = <i>v</i>²/<i>r</i> = ω²<i>r</i> = 4π²<i>r</i>/<i>T</i>²</b> mit ω = 2π/<i>T</i> = 2π<i>f</i>. <i>v</i> ist das Tempo, <i>r</i> der Kreisradius, <i>T</i> die Umlaufzeit und <i>f</i> die Frequenz.</p>
-  <p><b><i>F</i><sub>Z</sub> = <i>ma</i><sub>Z</sub></b> ist keine zusätzliche Kraft, sondern die resultierende Kraft nach innen. Auf einer kreisförmigen Satellitenbahn liefert sie die Gravitation, beim Auto in der Kurve die Haftreibung und beim Stein an der Schnur die Zugkraft.</p>
+  <p class="texP"><span class="tex texD" data-tex="a_Z=\frac{v^2}{r}=\omega^2 r=\frac{4\pi^2 r}{T^2}"><b><i>a</i><sub>Z</sub> = <i>v</i>²/<i>r</i> = ω²<i>r</i> = 4π²<i>r</i>/<i>T</i>²</b></span></p>
+  <p>mit <span class="tex" data-tex="\omega=\frac{2\pi}{T}=2\pi f">ω = 2π/<i>T</i> = 2π<i>f</i></span>. <span class="tex" data-tex="v"><i>v</i></span> ist das Tempo, <span class="tex" data-tex="r"><i>r</i></span> der Kreisradius, <span class="tex" data-tex="T"><i>T</i></span> die Umlaufzeit und <span class="tex" data-tex="f"><i>f</i></span> die Frequenz.</p>
+  <p><span class="tex" data-tex="F_Z=m\,a_Z"><b><i>F</i><sub>Z</sub> = <i>ma</i><sub>Z</sub></b></span> ist keine zusätzliche Kraft, sondern die resultierende Kraft nach innen. Auf einer kreisförmigen Satellitenbahn liefert sie die Gravitation, beim Auto in der Kurve die Haftreibung und beim Stein an der Schnur die Zugkraft.</p>
   <p><b>Unterschied zur Zentrifugalkraft:</b> Die nach außen gerichtete Zentrifugalkraft ist eine Scheinkraft im mitrotierenden Bezugssystem. Sie ist nicht die Gegenkraft zur Zentripetalkraft nach Newtons drittem Gesetz.</p>
   <p><a href="https://openstax.org/books/university-physics-volume-1/pages/6-3-centripetal-force" target="_blank" rel="noopener noreferrer">OpenStax: Zentripetalkraft</a></p>
   <p class="knowModels"><button type="button" class="knowModel" data-model3d="zentripetal">Interaktiv: Zentripetalkraft</button></p>
@@ -456,7 +461,7 @@
   <p class="nt">Zoom, Pfeiltasten, Pos1, H, Leertaste und die Buchstabenkürzel wirken auf der Karte, solange kein Fenster offen ist. In den 3D-Modellen, bei Schwarzen Löchern und an der Steuerkugel eines Sternbilds drehen die Pfeiltasten das Modell.</p>
 </section>
 
-<section id="lab" hidden aria-labelledby="labTitle"><div class="labWrap"><header class="labHead"><div><div class="labEyebrow">Interaktives Physik-Labor</div><h2 id="labTitle">Pulsare</h2><div class="nt" id="labSub"></div></div><button class="btn" id="labClose">Zurück</button></header><nav id="labTabs" aria-label="Simulationsmodi"></nav><div class="labGrid"><div class="labScene"><canvas id="labCanvas" tabindex="0" aria-label="Interaktive physikalische Simulation"></canvas></div><div class="labAside"><div class="labCard"><h3>Experiment</h3><div id="labControls"></div><div class="labActions"><button class="chip" id="labPause">Pause</button><button class="chip" id="labReset">Zurücksetzen</button></div></div><div class="labCard"><h3>Messwerte</h3><div class="labRead" id="labRead"></div><p id="labExplain"></p></div></div></div><p class="labNote" id="labNote"></p></div></section>
+<section id="lab" hidden aria-labelledby="labTitle"><div class="labWrap"><header class="labHead"><div><div class="labEyebrow">Interaktives Physik-Labor</div><h2 id="labTitle">Pulsare</h2><div class="nt" id="labSub"></div></div><button class="btn" id="labClose">Zurück</button></header><nav id="labTabs" aria-label="Simulationsmodi"></nav><div class="labModels" role="group" aria-labelledby="labModelsTitle"><span id="labModelsTitle">Erklärungsmodelle in 3D</span><button type="button" class="chip" data-model3d="quasar">Wie ein Quasar entsteht</button><button type="button" class="chip" data-model3d="schwarzes-loch">Schwarzes Loch</button><button type="button" class="chip" data-model3d="sonne">Die Sonne in 3D</button></div><div class="labGrid"><div class="labScene"><canvas id="labCanvas" tabindex="0" aria-label="Interaktive physikalische Simulation"></canvas></div><div class="labAside"><div class="labCard"><h3>Experiment</h3><div id="labControls"></div><div class="labActions"><button class="chip" id="labPause">Pause</button><button class="chip" id="labReset">Zurücksetzen</button></div></div><div class="labCard"><h3>Messwerte</h3><div class="labRead" id="labRead"></div><p id="labExplain"></p></div></div></div><p class="labNote" id="labNote"></p></div></section>
 <section id="modelView" hidden aria-labelledby="modelTitle">
   <header class="modelhead"><div><h2 id="modelTitle">3D-Modelle im Sonnensystem</h2><p>Reale Satellitenbahnen und drehbare Modelle nach den eingesandten Vorlagen.</p></div><button class="btn" type="button" id="modelClose">Zurück</button></header>
   <div class="modelnav" role="group" aria-label="Ansicht"><button class="chip" type="button" data-model-tab="live">Satelliten live</button><button class="chip" type="button" data-model-tab="orbit">Sechs Beispielbahnen</button><button class="chip" type="button" data-model-tab="sat">Satellit im Detail</button><button class="chip" type="button" data-model-tab="designs">Sterne &amp; Zwergplaneten</button></div>
@@ -657,10 +662,10 @@
 </section>
 <audio id="skyMusic" preload="none"></audio>
 
-<script src="./sternkarte/fakten/sternkatalog.js?v=dd27b4ac"></script>
-<script src="./sternkarte/fakten/sternbild-katalog.js?v=87ea5766"></script>
+<script src="./sternkarte/fakten/sternkatalog.js?v=31306e77"></script>
+<script src="./sternkarte/fakten/sternbild-katalog.js?v=ff361533"></script>
 <script src="./sternkarte/design/bildpfade.js"></script>
 <script src="./sternkarte/design/3d-modelle/satellit-geometrie.js"></script>
-<script src="./gemeinsam/programm/app.js?v=cf363bd6"></script>
+<script src="./gemeinsam/programm/app.js?v=35cc581e"></script>
 </body>
 </html>

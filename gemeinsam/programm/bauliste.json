@@ -29,7 +29,8 @@
     "sternkarte/programm/planeten-steckbriefe.js",
     "sternkarte/programm/erdgeschichte.js",
     "sternkarte/fakten/ereignisse.js",
-    "sternkarte/programm/ereignisse.js"
+    "sternkarte/programm/ereignisse.js",
+    "gemeinsam/programm/formeln.js"
   ],
   "wissen": [
     "sternkarte/fakten/04-wissen-sterne.html",

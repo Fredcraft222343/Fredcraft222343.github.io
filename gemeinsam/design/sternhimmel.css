@@ -57,6 +57,12 @@
 #p-lernen .knowModel{min-height:36px;padding:0 12px;border:1px solid #2f4a6e;border-radius:18px;background:#102036;color:#8ceaff;font:inherit;font-size:13px;cursor:pointer}
 #p-lernen .knowModel:hover{background:#17384c;border-color:#4aa3bb}
 #p-lernen .knowModel:focus-visible{outline:2px solid #8ceaff;outline-offset:2px}
+/* Formeln (KaTeX, siehe formeln.js): etwas größer als der Fließtext, breite Formeln auf dem Handy seitlich wischbar */
+#p-lernen .katex{font-size:1.1em;color:#eef3fc}
+#p-lernen .texP{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+#p-lernen .texP .katex-display{margin:.35em 0}
+#p-lernen .texD:not([data-tex-ok]){display:block;text-align:center}
+#p-lernen .tex:not(.texD){display:inline-block}
 #p-wissen summary:focus-visible,#p-wissen a:focus-visible{outline:2px solid #8ceaff;outline-offset:2px}
 #p-legend h3{margin:12px 0 7px;font-size:13px;color:#dbe7fd}
 #p-legend .lg-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;list-style:none;padding:0;margin:0}
@@ -206,6 +212,10 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--qs);outline-off
 .labEyebrow{font-size:11px;color:#8ceaff;text-transform:uppercase;letter-spacing:.16em;font-weight:600}
 #labTabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0;scrollbar-width:thin}
 #labTabs button{flex:none;white-space:nowrap}
+/* Erklärungsmodelle in 3D: öffnen das Vollbild-Fenster über dem Labor */
+.labModels{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 12px}
+.labModels span{font-size:12px;color:#8ea2c4;margin-right:4px}
+.labModels button:after{content:" ↗";color:#8ceaff}
 .labGrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:14px}
 .labScene{position:relative;background:#060b17;border:1px solid #233450;border-radius:18px;overflow:hidden;height:clamp(260px,59vh,620px)}
 #labCanvas{width:100%;height:100%;display:block;touch-action:none}

@@ -3398,14 +3398,16 @@ function closeQsim(){if(!QSIM.on)return;QSIM.on=false;qsimEl.hidden=true;qsimFr.
 document.getElementById("openQsim").onclick=()=>openQsim(false);
 document.getElementById("openQsimV").onclick=()=>openQsim(true);
 // Erklärungsmodelle (erklaerungsmodelle/, WebGL 2): künstlerische 3D-Darstellung mit Erklärkarten, als Ergänzung zur
-// physikalischen Simulation. which = "quasar" (6 Phasen der Entstehung, Ansicht Schwarzes Loch) oder "sonne" (Oberfläche und Aufbau).
+// physikalischen Simulation. which = "quasar" (6 Phasen der Entstehung), "schwarzes-loch" (Quasar gleich in der Ansicht
+// Schwarzes Loch) oder "sonne" (Oberfläche und Aufbau). Geöffnet werden sie aus dem Physik-Labor und aus der Objektkarte;
+// das Vollbild-Fenster liegt über dem Labor, „Zurück“ führt also wieder ins Labor.
 // Sie nutzen dasselbe Vollbild-Fenster und melden „Zurück“ genauso wie die Simulation.
 // Die 2D-Modelle zur Himmelsmechanik (erklaerungsmodelle/himmelsmechanik.html) öffnen sich im selben Fenster.
 const HIMMELSMECHANIK=["kepler1","kepler2","kepler3","gravitation","zentripetal","erde","horizont"];
 function openModel3d(which){closePanels();closeMap();info.hidden=true;QSIM.on=true;qsimEl.hidden=false;
  if(HIMMELSMECHANIK.includes(which)){qsimFr.title="Erklärungsmodelle: Himmelsmechanik und Horizontsystem";qsimFr.src="./erklaerungsmodelle/himmelsmechanik.html?eingebettet#"+which;qsimFr.focus();return}
- const sun=which==="sonne";qsimFr.title="Erklärungsmodelle: "+(sun?"Die Sonne in 3D":"Wie ein Quasar entsteht");
- qsimFr.src="./erklaerungsmodelle/?eingebettet#"+(sun?"sonne":"quasar");qsimFr.focus()}
+ const sun=which==="sonne",bh=which==="schwarzes-loch";qsimFr.title="Erklärungsmodelle: "+(sun?"Die Sonne in 3D":bh?"Schwarzes Loch":"Wie ein Quasar entsteht");
+ qsimFr.src="./erklaerungsmodelle/?eingebettet#"+(sun?"sonne":bh?"schwarzes-loch":"quasar");qsimFr.focus()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-model3d]");if(b)openModel3d(b.dataset.model3d)});
 // Die Simulation meldet „Zurück“ (Knopf oder Esc) per Nachricht, weil Tasten im Rahmen nicht bei der Seite ankommen
 // Nachrichten aus dem Vollbild-Fenster: "close" schließt es; "title" meldet ein anderes Erklärungsmodell (Fenstertitel für Screenreader)
@@ -5295,5 +5297,22 @@ setTimeout(evFromHash,1800);
 // „Neu“-Hinweis an „Ereignisse“, bis das Fenster einmal geöffnet wurde
 try{if(localStorage.getItem("sky-ev-seen")!=="1")$("tabEvents").classList.add("isNew")}catch(e){}
 $("tabEvents").addEventListener("click",()=>{$("tabEvents").classList.remove("isNew");try{localStorage.setItem("sky-ev-seen","1")}catch(e){}});
+
+/* Quelle: gemeinsam/programm/formeln.js */
+/* Formeln in „Astronomie lernen“ mit KaTeX (LaTeX-Satz, MIT-Lizenz, lokal unter gemeinsam/bibliotheken/katex-0.16.22/).
+   Jede Formel steht im HTML als <span class="tex" data-tex="LaTeX">Ersatztext</span>; „texD“ setzt sie abgesetzt.
+   KaTeX (rund 300 kB mit Schriften) wird erst geladen, wenn das Panel zum ersten Mal aufgeht. Bis dahin
+   und falls das Laden scheitert, bleibt der Ersatztext stehen. */
+(()=>{
+ const P=document.getElementById("p-lernen");if(!P)return;
+ const DIR="./gemeinsam/bibliotheken/katex-0.16.22/";let state=0;
+ const render=()=>{for(const e of P.querySelectorAll(".tex[data-tex]")){if(e.dataset.texOk)continue;
+  try{katex.render(e.dataset.tex,e,{displayMode:e.classList.contains("texD"),throwOnError:false,output:"htmlAndMathml"});e.dataset.texOk="1"}catch(_){}}};
+ const load=()=>{if(state)return;state=1;
+  const l=document.createElement("link");l.rel="stylesheet";l.href=DIR+"katex.min.css";document.head.append(l);
+  const s=document.createElement("script");s.src=DIR+"katex.min.js";s.onload=render;s.onerror=()=>{state=0;s.remove()};document.head.append(s)};
+ if(!P.hidden)load();
+ else new MutationObserver((m,o)=>{if(!P.hidden){o.disconnect();load()}}).observe(P,{attributes:true,attributeFilter:["hidden"]});
+})();
 
 }
