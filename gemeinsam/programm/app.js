@@ -196,7 +196,7 @@ function astSeason(year,i){
 }
 
 /* Quelle: sternkarte/fakten/01-helle-sterne.js */
-// [Name, RA h, Dec °, mag, Entfernung Lj, Radius R☉, Spektraltyp, Sternbild]
+// [Name, RA h, Dec °, mag, Entfernung Lj, Radius R☉, Spektraltyp, Sternbild, optionale Zusatzdaten]
 const STARS=[
 ["Sirius",6.752,-16.716,-1.46,8.6,1.71,"A1V","Großer Hund"],["Canopus",6.399,-52.696,-.74,310,73,"A9II","Kiel des Schiffs"],
 ["Arktur",14.261,19.182,-.05,36.7,25.4,"K1.5III","Bärenhüter"],["Alpha Centauri",14.66,-60.834,-.27,4.37,1.22,"G2V","Zentaur"],
@@ -238,7 +238,8 @@ const STARS=[
 ["Unukalhai",15.738,6.426,2.63,74,12,"K2III","Schlange"],["Ruchbah",1.43,60.235,2.68,99,3.8,"A5IV","Kassiopeia"],
 ["Delta Cygni",19.75,45.131,2.87,165,4.8,"B9.5III","Schwan"],["Algenib",.221,15.184,2.83,390,4.6,"B2IV","Pegasus"],
 ["Alkione",3.791,24.105,2.87,440,9.3,"B7III","Stier (Plejaden)"],["Albireo",19.512,27.96,3.05,365,59,"K3II","Schwan"],
-["Megrez",12.257,57.033,3.31,80.5,1.4,"A3V","Großer Bär"],["Segin",1.907,63.67,3.35,410,6,"B3III","Kassiopeia"],
+["Megrez",12.257,57.033,3.31,80.5,2.147,"A3V","Großer Bär",{radEq:2.512,radPol:1.921,source:"https://openresearch-repository.anu.edu.au/bitstreams/9ecb9108-2ff7-4379-9362-a6121b482709/download#page=6",sourceName:"Jones et al. (2015), Tabelle 4"}],
+["Segin",1.907,63.67,3.35,470,6,"B3V","Kassiopeia",{distApprox:true,source:"https://simbad.u-strasbg.fr/simbad/sim-basic?Ident=epsilon+Cas",sourceName:"SIMBAD · Gaia-Parallaxe (7,0037 mas)"}],
 ["TRAPPIST-1",23.1081,-5.0414,18.8,40.7,.119,"M8V","Wassermann"],["51 Pegasi",22.9578,20.769,5.49,50.6,1.15,"G2IV","Pegasus"],["Epsilon Eridani",3.5488,-9.458,3.73,10.5,.742,"K2V","Eridanus"],["HR 8799",23.1246,21.134,5.96,133,1.5,"A5V","Pegasus"],["55 Cancri",8.8766,28.331,5.95,41,.98,"K0IV","Krebs"],["Beta Pictoris",5.788,-51.067,3.86,63.4,1.53,"A6V","Maler"],
 ["Eta Carinae",10.751,-59.685,4.3,7500,240,"LBV","Kiel des Schiffs"],["VY Canis Majoris",7.383,-25.768,7.9,3820,1420,"M3–M4.5I","Großer Hund"]];
 
@@ -950,7 +951,7 @@ function stellarDetailOpen(o){
  const typeText=/^[OBAFGKM]\b|^[OBAFGKM]\d|^D[ABCOQXZ]|^W[CRN]|^(?:C-|R\d|N\d|S\d)/i.test(knownType)?knownType:"nicht hinterlegt";
  return openObjectDetail(o,{
   heading:"Stern · 3D-Nahansicht",stats:`Spektraltyp: ${typeText}${o.dist>0?" · "+fly(o.dist):""}`,
-  label:"Drehbares, schematisches Sternmodell",note:"Farben, Oberflächenmuster und Größe sind illustrativ. Keine Teleskopaufnahme.",
+  label:"Drehbares, schematisches Sternmodell",note:o.facts?.radEq?`Äquatorradius: ${nf(o.facts.radEq,3)} × Sonnenradius · Polradius: ${nf(o.facts.radPol,3)} × Sonnenradius. Das Modell ist schematisch; es bildet die Abplattung nicht nach.`:"Farben, Oberflächenmuster und Größe sind illustrativ. Keine Teleskopaufnahme.",
   animate:false,stellar:true,backLabel:Object.hasOwn(SYS,o.name)?"Zum System":"Zum Himmel",
   onBack:()=>document.getElementById("stellarDetailButton"),draw:(g,x,y,r,t,yaw,pitch,q)=>drawHighDetailStar(g,o,x,y,r,t,yaw,pitch,q)
  });
@@ -1099,7 +1100,7 @@ function externalBodyOpen(host,b){
 /* ---------- Objekte ---------- */
 const vec=(ra,dec)=>{const a=ra*15*D,d=dec*D;return[Math.cos(d)*Math.cos(a),Math.cos(d)*Math.sin(a),Math.sin(d)]};
 const OBJ=[];
-STARS.forEach(s=>OBJ.push({t:"star",name:s[0],ra:s[1],dec:s[2],mag:s[3],dist:s[4],rad:s[5],sp:s[6],con:s[7],v:vec(s[1],s[2])}));
+STARS.forEach(s=>OBJ.push({t:"star",name:s[0],ra:s[1],dec:s[2],mag:s[3],dist:s[4],rad:s[5],sp:s[6],con:s[7],facts:s[8],v:vec(s[1],s[2])}));
 BHS.forEach(b=>OBJ.push({t:"bh",name:b[0],ra:b[1],dec:b[2],dist:b[3],mass:b[4],where:b[5],note:b[6],v:vec(b[1],b[2])}));
 QSOS.forEach(q=>{const c=cosmo(q[3]);OBJ.push({t:"qso",name:q[0],ra:q[1],dec:q[2],z:q[3],mag:q[4],mass:q[5],note:q[6],msrc:q[7]||"",lt:c.lt,dist:c.dc,v:vec(q[1],q[2])})});
 const SUN={t:"sun",name:"Sonne",v:[1,0,0],mag:-26.7};OBJ.push(SUN);
@@ -2074,9 +2075,13 @@ function showInfo(o){info.dataset.objectKind=o.t;let kind,sub,dl=[],txt="",cmp="
 if(o.t==="skybody"){const moon=o.name==="Mond";kind=moon?"Mond · am Himmel":"Planet · am Himmel";sub=moon?"Vom Beobachtungsort aus":"Geozentrische Näherung";dl=[[moon?"Entfernung":"Entfernung zur Erde",fkm(o.au*AU_KM)],["Beleuchteter Anteil",nf(o.phase*100)+" %"]];txt=moon?"Mondort nach der Mondtheorie ELP-2000/82 (gekürzt nach J. Meeus) mit Parallaxe für deinen Ort – genau auf wenige Bogensekunden. Hineinzoomen zeigt Phase und echte Größe; Finsternisse erscheinen am Himmel.":"Position aus den Bahnelementen des JPL (gültig 1800–2050), auf Bogenminuten genau. Weit herausgezoomt sind die Planetensymbole vergrößert; vor der Sonne erscheinen Merkur und Venus als dunkle Scheibe.";}
 else if(o.t=="star"&&o.rad==null){kind="Fixstern";sub=o.con?"Sternbild "+o.con:"";dl=[...(o.dist?[["Entfernung",fly(o.dist)],["Licht unterwegs",nf(o.dist,o.dist<10?1:0)+" Jahre"]]:[["Entfernung","nicht genau bekannt"]]),["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"],...(o.alias&&o.alias.length?[["Bezeichnung",o.alias.join(", ")]]:[])];txt="Ein Stern aus dem HYG-Sternkatalog. Seine Größe ist hier nicht hinterlegt."}
 else if(o.t=="star"){kind="Fixstern";sub="Sternbild "+o.con;const km=o.rad*696000;
-dl=[["Entfernung",fly(o.dist)],["Licht unterwegs",nf(o.dist,o.dist<10?1:0)+" Jahre"],["Radius",nf(o.rad,o.rad<10?2:0)+" × Sonne"],["Durchmesser",fkm(km*2)],["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"]];
+const oblate=o.facts?.radEq&&o.facts?.radPol;
+dl=[["Entfernung",(o.facts?.distApprox?"ca. ":"")+fly(o.dist)],["Licht unterwegs",nf(o.dist,o.dist<10?1:0)+" Jahre"],...(oblate?[
+ ["Äquatorradius",nf(o.facts.radEq,3)+" × Sonnenradius"],["Polradius",nf(o.facts.radPol,3)+" × Sonnenradius"],
+ ["Mittlerer Radius",nf(o.rad,3)+" × Sonnenradius"]
+]:[["Radius",nf(o.rad,o.rad<10?2:0)+" × Sonne"],["Durchmesser",fkm(km*2)]]),["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"]];
 const orb=[["Merkurbahn",83],["Venusbahn",155],["Erdbahn",215],["Marsbahn",328],["Jupiterbahn",1118]].filter(x=>o.rad>=x[1]).pop();
-txt=orb?`An die Stelle der Sonne gesetzt, würde ${o.name} über die ${orb[0]} hinausreichen.`:o.rad>=1?`In ${o.name} hätten rund ${nf(o.rad**3)} Sonnen Platz.`:`${o.name} ist kleiner als die Sonne: ihr Durchmesser beträgt ${nf(o.rad*100)} % des Sonnendurchmessers.`;
+txt=oblate?"Der Stern rotiert schnell. Dadurch ist er am Äquator breiter und an den Polen abgeflacht.":orb?`An die Stelle der Sonne gesetzt, würde ${o.name} über die ${orb[0]} hinausreichen.`:o.rad>=1?`In ${o.name} hätten rund ${nf(o.rad**3)} Sonnen Platz.`:`${o.name} ist kleiner als die Sonne: ihr Durchmesser beträgt ${nf(o.rad*100)} % des Sonnendurchmessers.`;
 cmp=bars([["Sonne",1],[o.name,o.rad,c]])}
 else if(o.t=="bh"){kind=o.mass>1e5?"Supermassereiches Schwarzes Loch":"Stellares Schwarzes Loch";sub=o.where;const d=2*RS_KM*o.mass;
 dl=[["Entfernung",fly(o.dist)],["Masse",fmass(o.mass)],["Ereignishorizont-Ø",fkm(d)],["Schwarzschildradius",fkm(d/2)]];
@@ -2088,7 +2093,7 @@ dl=[["Lichtlaufdistanz",fly(o.lt)],["Heutige Entfernung",fly(o.dist)],["Licht au
 txt=o.note+` Das Licht, das heute ankommt, startete, als das Universum ${nf((13.8e9-o.lt)/1e9,2)} Mrd. Jahre alt war.`;
 cmp=o.mass?bars([["Sonnensystem",60*AU_KM],[o.name,d,c]]):""}
 else{kind="Stern";sub="Unser Heimatstern";dl=[["Entfernung","8,3 Lichtminuten"],["In km","149,6 Mio. km"],["Radius","696.000 km"],["Spektraltyp","G2V"],["Helligkeit","−26,7 mag"]];txt="Unser nächster Stern. Andere Sterne sind tagsüber in der Regel nicht mit bloßem Auge sichtbar; die Atlasansicht zeigt sie dennoch."}
-info.innerHTML=`<button class="x" id="ix" aria-label="Schließen">×</button><div class="head" id="ih"><button type="button" class="tog" id="infoToggle" aria-label="Details ein- oder ausklappen" aria-expanded="false"></button><div class="kind" style="color:${c}">${esc(kind)}</div><h2>${esc(o.name)}</h2><div class="sub">${esc(sub+(dl[0]?" · "+dl[0][1]:""))}</div>${o.t==="bh"?'<div class="bhPosition" id="bhPosition"></div>':""}${o.t==="bh"||o.t==="qso"?`<button class="b3btn" id="b3b">${o.t==="qso"?"Quasar-Modell":"◉ 3D-Ansicht"}</button>${o.t==="qso"?'<button class="b3btn" id="qsimB" title="Wie ein Quasar entsteht, live gerechnet">Simulation</button>':""}`:isStellarDetail(o)?'<button type="button" class="b3btn" id="stellarDetailButton">Stern im Detail</button>':""}</div><div class="sd" id="sd"></div><div id="infoPrimary"><dl>${dl.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}<dt>Jetzt am Himmel</dt><dd id="now"></dd></dl><p>${esc(txt)}</p>${cmp}</div>${o.t==="skybody"?'<button class="chip" id="bodyOrbit" style="margin-top:14px">Im Sonnensystem ansehen</button>':sysHtml(o)}`;
+info.innerHTML=`<button class="x" id="ix" aria-label="Schließen">×</button><div class="head" id="ih"><button type="button" class="tog" id="infoToggle" aria-label="Details ein- oder ausklappen" aria-expanded="false"></button><div class="kind" style="color:${c}">${esc(kind)}</div><h2>${esc(o.name)}</h2><div class="sub">${esc(sub+(dl[0]?" · "+dl[0][1]:""))}</div>${o.t==="bh"?'<div class="bhPosition" id="bhPosition"></div>':""}${o.t==="bh"||o.t==="qso"?`<button class="b3btn" id="b3b">${o.t==="qso"?"Quasar-Modell":"◉ 3D-Ansicht"}</button>${o.t==="qso"?'<button class="b3btn" id="qsimB" title="Wie ein Quasar entsteht, live gerechnet">Simulation</button>':""}`:isStellarDetail(o)?'<button type="button" class="b3btn" id="stellarDetailButton">Stern im Detail</button>':""}</div><div class="sd" id="sd"></div><div id="infoPrimary"><dl>${dl.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}<dt>Jetzt am Himmel</dt><dd id="now"></dd></dl><p>${esc(txt)}</p>${o.facts?.source?`<p class="hint">Quelle: <a href="${esc(o.facts.source)}" target="_blank" rel="noopener noreferrer">${esc(o.facts.sourceName)}</a></p>`:""}${cmp}</div>${o.t==="skybody"?'<button class="chip" id="bodyOrbit" style="margin-top:14px">Im Sonnensystem ansehen</button>':sysHtml(o)}`;
 if(o.t==="skybody"){const vals=info.querySelectorAll("dl dd");vals[0].id="skyDist";vals[1].id="skyPhase";document.getElementById("bodyOrbit").onclick=()=>{select(SUN);selBody(o.i)}}delete info.dataset.h2;delete info.dataset.kd;info.dataset.sub=sub+(dl[0]?" · "+dl[0][1]:"");info.hidden=false;info.classList.add("min");info.scrollTop=0;document.getElementById("ix").onclick=()=>{info.hidden=true};{const b=document.getElementById("b3b");if(b){b.onclick=()=>bh3Open(o)}const qs=document.getElementById("qsimB");if(qs)qs.onclick=()=>openQsim(false,o);const star=document.getElementById("stellarDetailButton");if(star)star.onclick=()=>stellarDetailOpen(o)}nowLine()}
 function compactInfo(min){info.classList.toggle("min",min);document.getElementById("infoToggle")?.setAttribute("aria-expanded",String(!min))}
 let infoPress=null;

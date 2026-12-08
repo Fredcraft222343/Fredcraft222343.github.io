@@ -310,7 +310,7 @@ function stellarDetailOpen(o){
  const typeText=/^[OBAFGKM]\b|^[OBAFGKM]\d|^D[ABCOQXZ]|^W[CRN]|^(?:C-|R\d|N\d|S\d)/i.test(knownType)?knownType:"nicht hinterlegt";
  return openObjectDetail(o,{
   heading:"Stern · 3D-Nahansicht",stats:`Spektraltyp: ${typeText}${o.dist>0?" · "+fly(o.dist):""}`,
-  label:"Drehbares, schematisches Sternmodell",note:"Farben, Oberflächenmuster und Größe sind illustrativ. Keine Teleskopaufnahme.",
+  label:"Drehbares, schematisches Sternmodell",note:o.facts?.radEq?`Äquatorradius: ${nf(o.facts.radEq,3)} × Sonnenradius · Polradius: ${nf(o.facts.radPol,3)} × Sonnenradius. Das Modell ist schematisch; es bildet die Abplattung nicht nach.`:"Farben, Oberflächenmuster und Größe sind illustrativ. Keine Teleskopaufnahme.",
   animate:false,stellar:true,backLabel:Object.hasOwn(SYS,o.name)?"Zum System":"Zum Himmel",
   onBack:()=>document.getElementById("stellarDetailButton"),draw:(g,x,y,r,t,yaw,pitch,q)=>drawHighDetailStar(g,o,x,y,r,t,yaw,pitch,q)
  });
