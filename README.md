@@ -51,6 +51,6 @@ In jedem der neun Themen-Unterordner gibt es **UMSETZUNG.txt**. DXF-Dateien enth
 **Entdecken → Satelliten und 3D-Modelle** (im Sonnensystem) oder in der Infokarte der Erde **Satelliten live** öffnet die drehbare Ansicht.
 GlTF-Binärdateien liegen unter `sternkarte/design/3d-modelle/`. Die gezeichneten Erdbahnen sind Demonstrationen, keine Live-Positionen.
 Der Hauptasteroidengürtel ist sichtbar; alle Gürtel lassen sich unter **Ansicht → Sonnensystem → Gürtel** getrennt umschalten.
-Die Sonne mit Gesicht lässt sich unter **Ansicht → Sonnensystem** oder im Modellbereich auf die Standarddarstellung umschalten. Das Vorlagenbild ist Teil dieses Pakets; vor öffentlichem Hochladen die Rechte prüfen.
+Die Sonne öffnet wie die Planeten per Klick oder Tipp eine Nahansicht mit Informationen.
 
 **Mehr Asteroiden:** Der Hauptgürtel enthält mehr sichtbare Modellpunkte und zwei angedeutete Kirkwood-Lücken. Unter **Ansicht → Sonnensystem → Gürtel → Jupiters Trojaner** lassen sich die beiden Schwärme zuschalten. Sie folgen der groben Richtung Jupiters, ohne echte Asteroidenpositionen vorzutäuschen.

@@ -387,11 +387,24 @@ function drawSys(o,p,cl,t){const S=SYS[o.name],io=!info.hidden,avW=io&&W>820?W-4
 const outer=o===SUN?(orbitInner?31:(()=>{const far=Math.max(31,...S.b.filter(b=>!b[8]).map(b=>b[1]*(1+b[3])));return far+(Math.max(31,compactR(far))-far)*compactMix})()):Math.max(...S.b.map(b=>b[1]*(1+b[3])),...(S.r||[]).map(r=>r[1]),cR(o)*3);
 const base=Math.min(avW*.46,H*.36)/outer;
 const viewScale=base*(.25+.75*cl*cl);
-const earthClose=o===SUN&&focus&&S.b[focus.i][0]==="Erde";
+const sunClose=o===SUN&&focus?.sun;
+const earthClose=o===SUN&&!sunClose&&focus&&S.b[focus.i][0]==="Erde";
 const flight=earthClose?focus.flight:null;
 const systemFade=earthClose?(REDUCED.matches?0:flight?1-sceneEase(flight.age/450):1-sceneEase((focus.mul-.06)/.32)):1;
 const earthPx=Math.max(2.6,Math.min(4.4,Math.min(avW,H)*.0085));
-if(focus){
+const sunPxPerZoom=o===SUN?compactSunRadius(viewScale,compactMix,solarRenderRadius(cR(o),viewScale,base,compactMix,earthPx)):0;
+if(sunClose){
+ const target=Math.min(avW,H)*.15*focus.mul, f=focus.flight;
+ if(f){
+  const e=REDUCED.matches?1:sceneEase(f.age/1240);
+  sysZ=f.r*Math.pow(target/f.r,e)/sunPxPerZoom;
+  sysOff=f.off.map(v=>v*(1-e));
+  if(e>=1)focus.flight=null;else f.age+=Math.min(35,FDT);
+ }else{
+  sysZ*=(target/(sunPxPerZoom*sysZ))**ek(.08);
+  sysOff=[0,0];
+ }
+}else if(focus){
  const q=bodyQ(S,focus.i,t),zt=Math.min(W,H)*.15/bRAU(S.b[focus.i])/base*focus.mul;
  if(focus.flight){
   const f=focus.flight;
@@ -441,8 +454,13 @@ cx.strokeStyle=i===sysSel?"rgba(255,217,138,.85)":inspect&&Object.hasOwn(EL,nm)?
 const op=orbPts(S,i),pp=b[8]?body3(S,parI(S,b)):[0,0,0];for(let k=0;k<=128;k++){const q=P3([op[k*3]+pp[0],op[k*3+1]+pp[1],op[k*3+2]+pp[2]]);k?cx.lineTo(x+q[0]*ppa,y+q[1]*ppa):cx.moveTo(x+q[0]*ppa,y+q[1]*ppa)}cx.stroke();cx.setLineDash([])});
 cx.globalAlpha=cl*systemFade;
 if(systemFade>.002&&Math.hypot(x-W/2,y-H/2)-bhRadius*2.6<Math.hypot(W,H)/2){if(o.t=="qso")closeup(o,[x,y],Math.max(14,rc),t);else if(o.t=="bh")closeup(o,[x,y],bhRadius/.42,t,.13+Math.abs(KT)*.37,ROT-.16);else{closeup(o,[x,y],rc,t);if(o===SUN){const yaw=ORBY-.38,pitch=(KT-.55)*1.12;
-if(solarSkin){if(rc>=6&&!glDraw("Sonne",x,y,rc,[0,0,1],.32+pitch,yaw))texSphere("Sonne",x,y,rc,[0,0,1],.32+pitch,yaw)}
-else if(!modelReferenceSun(x,y,rc,yaw+solarSpin(),pitch)&&rc>=6&&!drawUploadedSkyDesign(cx,"Sonne",x,y,rc,t,-yaw-solarSpin(),pitch))glDraw("Sonne",x,y,rc,[0,0,1],.32+pitch,yaw)}}}
+const y0=yaw+(sunClose?focus.yaw:0),p0=pitch+(sunClose?focus.pitch-.32:0);
+const face=sunClose&&focus.sunTaps>=10&&modelReferenceSun(x,y,rc,focus.yaw+solarSpin()-focus.faceSpin,focus.pitch-.32);
+if(!face&&rc>=6){
+ if(solarSkin||!drawUploadedSkyDesign(cx,"Sonne",x,y,rc,t,-y0-solarSpin(),-p0)){
+  if(!glDraw("Sonne",x,y,rc,[0,0,1],.32+p0,y0))texSphere("Sonne",x,y,rc,[0,0,1],.32+p0,y0);
+ }
+}}}}
 const sorted=POS.map((p,i)=>i).sort((a,b)=>POS[b].depth-POS[a].depth),labelRects=o===SUN||!focus&&o.t==="bh"?[[x-bhRadius-3,y-bhRadius-3,x+bhRadius+3,y+bhRadius+3]]:[];
 if(eclipticLabel)labelRects.push(eclipticLabel.rect);
 sorted.forEach(i=>{const b=S.b[i],alpha=earthClose&&i!==focus.i&&b[8]!=="Erde"?systemFade:1;if(alpha<.002||(o===SUN?hideBody(b):gap(b)<4))return;cx.globalAlpha=cl*alpha;const pos=POS[i],{bx,by,br,depth}=pos;
@@ -493,6 +511,23 @@ const S=SYS[st.sel.name],b=S.b[i],sd=document.getElementById("sd");
 {const sb=info.querySelector(".head .sub"),h2=info.querySelector(".head h2"),kd=info.querySelector(".head .kind");if(h2){info.dataset.h2=info.dataset.h2||h2.textContent;info.dataset.kd=info.dataset.kd||kd.textContent;h2.textContent=b[0];kd.textContent=KL[b[6]]+" · "+(b[8]||st.sel.name)}if(sb)sb.textContent=`${fdi(b)} · Umlauf ${fP(b[2])} · ${b[5]}`}
 info.querySelectorAll(".sys button").forEach(x=>x.classList.toggle("on",+x.dataset.i===i));
 if(sd){sd.innerHTML=bodyHtml(S,b);info.scrollTop=0}const primary=document.getElementById("infoPrimary");if(primary)primary.hidden=true;sysBack.hidden=false;if(S!==SYS.Sonne)externalBodyOpen(st.sel,b)}
+function tapSun(radius){
+ if(!focus?.sun){
+  solarArrival=null;
+  sysSel=null;
+  showInfo(SUN);
+  focus={sun:true,sunTaps:1,mul:1,yaw:0,pitch:.32,flight:{age:0,r:Math.max(1,radius),off:[...sysOff]}};
+  sysBack.hidden=false;
+ }else{
+  if(info.hidden)showInfo(SUN);
+  if(focus.sunTaps<10&&++focus.sunTaps===10){
+   focus.faceSpin=solarSpin();
+   focus.yaw=0;
+   focus.pitch=.32;
+  }
+ }
+ compactInfo(false);
+}
 function unfocus(anim){focus=null;sysSel=null;sysBack.hidden=true;info.querySelectorAll(".sys button").forEach(x=>x.classList.remove("on"));const sd=document.getElementById("sd");if(sd)sd.innerHTML="";const primary=document.getElementById("infoPrimary");if(primary)primary.hidden=false;
 const sb=info.querySelector(".head .sub");if(sb&&info.dataset.sub)sb.textContent=info.dataset.sub;const h2=info.querySelector(".head h2"),kd=info.querySelector(".head .kind");if(h2&&info.dataset.h2){h2.textContent=info.dataset.h2;kd.textContent=info.dataset.kd}delete info.dataset.h2;delete info.dataset.kd;
 if(anim){sysZt=1;sysOffT=[0,0]}else{sysZt=sysZ;sysOffT=[...sysOff]}}
@@ -608,7 +643,7 @@ if(st.sel)st.track=false;st.goto=null;evFollow=null;const k=st.fov/H;st.az=(st.a
 function zoomBy(f,px,py,source="step"){if(!mapEl.hidden||diveSt||ascSt)return;
 if(solarArrival){solarArrival=null;sysZt=sysZ;}
 if(sysMode()){if(st.tfov>3){st.tfov=2.2;st.track=true}
-if(focus){focus.mul=Math.max(.002,Math.min(3.5,focus.mul*f));const fb=SYS[st.sel.name].b[focus.i];if(focus.mul<(SYS[st.sel.name].b.some(z=>z[8]==fb[0])?.006:.05))unfocus(false);return}
+if(focus){focus.mul=Math.max(.002,Math.min(3.5,focus.mul*f));if(focus.sun){if(focus.mul<.05)unfocus(true);return}const fb=SYS[st.sel.name].b[focus.i];if(focus.mul<(SYS[st.sel.name].b.some(z=>z[8]==fb[0])?.006:.05))unfocus(false);return}
 const z0=sysZt,raw=Math.min(5e4,z0*f),nz=st.sel===SUN?Math.max(SOLAR_MIN_ZOOM,raw):raw,fe=nz/z0;if(px!=null&&fe!==1){const x0=CX,y0=CY;sysOffT=[(px-x0)-(px-x0-sysOffT[0])*fe,(py-y0)-(py-y0-sysOffT[1])*fe]}
 sysZt=nz;if(st.sel!==SUN&&sysZt<.45)leaveSys();return}
 if(!st.sel&&st.tfov>=SKY_MAX_FOV-.01&&st.fov>=SKY_MAX_FOV-.5&&f<1){edgeZoom(f,source);return}resetZoomEdge();
@@ -621,10 +656,10 @@ if(sysMode()&&st.fov<12){
  const c=centralInfoHit?.[3]===st.sel?centralInfoHit:null,cd=c?Math.hypot(x-c[0],y-c[1]):Infinity,onSun=!!(c?.[4]&&cd<=c[4]);
  if(onSun){
   for(let i=sysHits.length-1;i>=0;i--){const h=sysHits[i];if(h[4]<=0&&Math.hypot(h[0]-x,h[1]-y)<=h[3]){selBody(h[2]);return}}
-  if(info.hidden&&!focus)showInfo(st.sel);return;
+  tapSun(c[4]);return;
  }
  let b=null,bd=22;for(const h of sysHits){const d=Math.hypot(h[0]-x,h[1]-y)-h[3];if(d<bd){bd=d;b=h[2]}}
- if(info.hidden&&c&&cd<=c[2]&&(!c[4]||b===null||bd>Math.max(0,cd-c[4]))){showInfo(st.sel);return}
+ if(c&&cd<=c[2]&&(c[4]?b===null||bd>Math.max(0,cd-c[4]):info.hidden)){if(c[4])tapSun(c[4]);else showInfo(st.sel);return}
  if(b!==null){selBody(b);return}if(focus)unfocus(true);return
 }
 let best=null,bd=22;for(const o of hits){if(st.real&&altaz(o.v)[0]<0)continue;const d=Math.hypot(o.p[0]-x,o.p[1]-y)-(o.t!="star"?4:0)+(o.t=="star"&&o.mag>4?6:0)+(o.dim?10:st.hl?-6:0);if(d<bd){bd=d;best=o}}if(best)select(best);else if(st.sel)deselect();else if(st.lay.lines||st.lay.cnames){const id=conAt(x,y);if(id)openCon(id)}}

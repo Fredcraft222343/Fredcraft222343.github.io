@@ -1,6 +1,6 @@
 /* Reference Sun, original satellite mesh and educational orbital demonstration. */
 const MODEL=$("modelView"),MC=$("modelCanvas"),MG=MC.getContext("2d");
-const MS={mode:"orbit",yaw:0,pitch:.42,zoom:1,paused:true,raf:0,time:0,last:0,pointers:new Map(),dirty:true,sun:true,target:null,fade:null};
+const MS={mode:"orbit",yaw:0,pitch:.42,zoom:1,paused:true,raf:0,time:0,last:0,pointers:new Map(),dirty:true,target:null,fade:null};
 const rawSun=new Image(),rawSunBack=new Image(),rawEarth=new Image();
 let sunTexture=null,sunFrontData=null,sunBackData=null,sunTextureRevision=0,earthData=null,modelBack=null;
 const modelSunCaches=new Map();
@@ -49,18 +49,17 @@ rawEarth.onload=()=>{try{earthData=readModelImage(rawEarth)}catch(e){}MS.dirty=t
 rawSun.src=modelDir+"sonne-vorlage.jpg";
 rawSunBack.src=SKY_IMAGES.tex2["sonne.jpg"];
 rawEarth.src=SKY_IMAGES.tex["erde.jpg"];
-try{MS.sun=localStorage.getItem("model-sun-face")!=="0"}catch(e){}
 function modelCorona(g,x,y,r){
  const d=g.createRadialGradient(x,y,r*.76,x,y,r*1.56);d.addColorStop(0,"#ffdf65");d.addColorStop(.33,"#ff9b36b0");d.addColorStop(.66,"#ff471f30");d.addColorStop(1,"#ff3a0000");g.fillStyle=d;g.beginPath();g.arc(x,y,r*1.56,0,2*Math.PI);g.fill();
 }
 function modelReferenceSun(x,y,r,yaw,pitch){
- if(!MS.sun||!sunTexture)return false;
+ if(!sunTexture)return false;
  const size=r<40?96:r<72?144:224;
  cx.save();modelCorona(cx,x,y,r);cx.drawImage(modelPixels("sun",size,yaw,pitch),x-r,y-r,2*r,2*r);cx.restore();return true;
 }
 function mrotate(v,a,b){const x=v[0]*Math.cos(a)+v[2]*Math.sin(a),z=v[2]*Math.cos(a)-v[0]*Math.sin(a);return [x,v[1]*Math.cos(b)-z*Math.sin(b),v[1]*Math.sin(b)+z*Math.cos(b)]}
 function modelPixels(kind,size,yaw,pitch){
- const isSun=kind==="sun",im=isSun?null:earthData,texture=isSun?sunTexture:null;
+ const isSun=kind==="sun"||kind==="plainSun",im=isSun?null:earthData,texture=kind==="sun"?sunTexture:null;
  let cache;
  if(isSun){cache=modelSunCaches.get(size);if(!cache){cache={key:"",layer:null};modelSunCaches.set(size,cache)}}
  else cache=modelBack||(modelBack={key:"",layer:null});
@@ -73,7 +72,7 @@ function modelPixels(kind,size,yaw,pitch){
   const x=(i+.5-R)/R,y=(R-j-.5)/R,zz=1-x*x-y*y;if(zz<=0)continue;
   const z=Math.sqrt(zz),yp=y*cp+z*sp,zp=z*cp-y*sp,X=x*ca-zp*sa,Y=yp,Z=zp*ca+x*sa,off=(j*size+i)*4;
   let r,g0,b;
-  if(kind==="sun"){
+  if(isSun){
     if(texture){
      const u=((Math.atan2(X,Z)/(2*Math.PI)+.5)%1+1)%1,v=.5-Math.asin(MCL(Y,-1,1))/Math.PI;
      const k=(Math.min(texture.h-1,Math.floor(v*texture.h))*texture.w+Math.floor(u*texture.w))*3;
@@ -312,18 +311,14 @@ function modelDraw(){
  const g=MG;g.setTransform(dp,0,0,dp,0,0);g.fillStyle="#030611";g.fillRect(0,0,w,h);
  for(const [x,y,a] of modelStars){g.fillStyle="rgba(220,237,255,"+a+")";g.fillRect(x*w,y*h,1,1)}
  const x=w/2,y=h*.49,B=Math.min(w,h);
- if(MS.mode==="designs"){drawUploadedSkyDesign(g,$("uploadedDesignTarget").value,x,y,B*.30*MS.zoom,0,MS.yaw,MS.pitch);return}
+ if(MS.mode==="designs"){const n=$("uploadedDesignTarget").value, isSun=n==="Sonne";drawUploadedSkyDesign(g,n,x,y,B*.30*MS.zoom,0,isSun?-MS.yaw:MS.yaw,isSun?-MS.pitch:MS.pitch);return}
  if(MS.mode==="sat"){modelSat(g,x,y,B*.127*MS.zoom,MS.yaw+.48,MS.pitch+.16);return}
  if(MS.mode==="sun"){
-  const r=B*.285*MS.zoom;modelCorona(g,x,y,r);
-  g.drawImage(modelPixels("sun",224,MS.yaw,MS.pitch),x-r,y-r,2*r,2*r);
-  g.lineWidth=1.6;g.strokeStyle="#ffae49aa";g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.stroke();
-  for(const [a,width,h,z] of [[.96,.28,.27,.12],[.04,.22,.11,.08],[2.62,.31,.14,-.07],[-.58,.22,.16,.13],[-2.44,.19,.085,.12]]){
-    g.beginPath();for(let i=0;i<=24;i++){const f=i/24,p=.978+h*Math.sin(f*Math.PI)**1.25,t=a+(f-.5)*width*2;
-      const v=mrotate([p*Math.cos(t),p*Math.sin(t),z+.1*Math.sin(f*Math.PI)],MS.yaw,MS.pitch);
-      if(!i)g.moveTo(x+r*v[0],y-r*v[1]);else g.lineTo(x+r*v[0],y-r*v[1])}
-    g.strokeStyle="#ff611c66";g.lineWidth=5;g.stroke();g.strokeStyle="#ffb448c0";g.lineWidth=1.2;g.stroke();
-  }return;
+  const r=B*.285*MS.zoom;
+  if(drawUploadedSkyDesign(g,"Sonne",x,y,r,0,-MS.yaw,-MS.pitch))return;
+  modelCorona(g,x,y,r);
+  g.drawImage(modelPixels("plainSun",144,MS.yaw,MS.pitch),x-r,y-r,2*r,2*r);
+  return;
  }
  if(MS.mode==="live"){liveDraw(g,w,h,x,y,B);return}
  satDraw(g,w,h,x,y,B);
@@ -361,7 +356,7 @@ function modelSelect(mode){
  $("modelOrbitDetails").hidden=mode!=="orbit";
  $("uploadedDesignControls").hidden=mode!=="designs";
  for(const el of MODEL.querySelectorAll("[data-model-tab]")){const yes=el.dataset.modelTab===mode;el.classList.toggle("on",yes);el.setAttribute("aria-pressed",String(yes))}
- $("modelNote").textContent=mode==="live"?"Blau: niedrige Bahn · Orange: höhere Bahnen · Violett: etwa geosynchron. Nahe Punkte können zusammenfallen; die Erde verdeckt dahinterliegende Punkte.":mode==="orbit"?"6 reale Satelliten · Referenzbahnen aus CelesTrak-Katalogdaten vom 1.–2. Dezember 2026. Keine Live-Ortung.":mode==="designs"?"Elf drehbare Vorlagen für Sterne und Zwergplaneten. Farben, Relief und Größen in dieser Ansicht sind schematisch.":mode==="sun"?"Echte Kugelgeometrie mit dem Gesicht auf der Vorderseite. Die Rückseite ist ergänzt; es ist keine astronomische Aufnahme.":"3D-Geometrie nach eurer Vorlage: dunkler Zylinder, Metallstreben und blaue Solarzellen.";
+ $("modelNote").textContent=mode==="live"?"Blau: niedrige Bahn · Orange: höhere Bahnen · Violett: etwa geosynchron. Nahe Punkte können zusammenfallen; die Erde verdeckt dahinterliegende Punkte.":mode==="orbit"?"6 reale Satelliten · Referenzbahnen aus CelesTrak-Katalogdaten vom 1.–2. Dezember 2026. Keine Live-Ortung.":mode==="designs"?"Elf drehbare Vorlagen für Sterne und Zwergplaneten. Farben, Relief und Größen in dieser Ansicht sind schematisch.":mode==="sun"?"Drehbares Sonnenmodell. Die Oberfläche ist eine Darstellung, keine astronomische Aufnahme.":"3D-Geometrie nach eurer Vorlage: dunkler Zylinder, Metallstreben und blaue Solarzellen.";
  $("modelPause").hidden=mode!=="orbit"&&mode!=="live";
 }
 $("uploadedDesignTarget").onchange=()=>{MS.yaw=0;MS.pitch=.42;MS.zoom=1;MS.dirty=true};
@@ -405,9 +400,4 @@ addEventListener("keydown",e=>{if(MODEL.hidden||e.ctrlKey||e.altKey||e.metaKey)r
 $("modelClose").onclick=modelClose;
 $("modelPause").onclick=()=>{MS.paused=!MS.paused;if(MS.mode==="live"){if(MS.paused)LIVE.freeze=Date.now();else liveSend();MS.dirty=true}modelPauseSync()};
 $("modelLiveScale").onclick=()=>{satTrueScale=!satTrueScale;for(const b of [satScaleButton,$("modelLiveScale")]){b.setAttribute("aria-pressed",String(satTrueScale));b.textContent=satTrueScale?"Echte Abstände":"Abstände gestaucht"}MS.dirty=true};
-// Die Gesichtssonne ist im Modellbereich und unter Ansicht → Sonnensystem schaltbar; beide Schalter zeigen denselben Zustand.
-const SUN_FACE_SWITCHES=["modelSunToggle","sunFaceToggle"];
-function sunFaceSync(){for(const id of SUN_FACE_SWITCHES){const b=$(id);if(b){b.setAttribute("aria-pressed",String(MS.sun));b.classList.toggle("on",MS.sun)}}}
-for(const id of SUN_FACE_SWITCHES)$(id).onclick=()=>{MS.sun=!MS.sun;sunFaceSync();try{localStorage.setItem("model-sun-face",MS.sun?"1":"0")}catch(e){}};
-sunFaceSync();
 document.addEventListener("click",e=>{const m=e.target.closest("[data-model]"),t=e.target.closest("[data-model-tab]"),k=e.target.closest("[data-model-key]");if(m)modelOpen(m.dataset.model);else if(t)modelSelect(t.dataset.modelTab);else if(k)modelKey(k.dataset.modelKey)});
