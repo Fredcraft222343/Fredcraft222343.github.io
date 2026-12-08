@@ -74,9 +74,13 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--qs);outline-off
 #info .kind{font-size:13px;font-weight:600;letter-spacing:.01em}
 #info h2{font-size:28px;margin:4px 0 2px;text-wrap:balance}
 #info .sub{color:var(--mut);font-size:14px}
-#info dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:14px 0;font-size:15px}
+/* Datenzeilen mit Trennlinien. Beide Spalten richten sich nach ihrem Inhalt: Passt nicht alles in eine Zeile,
+   teilen sie sich den Platz, und die kürzere (meist der Wert) bleibt einzeilig. Der Wert steht rechtsbündig. */
+#info dl{display:grid;grid-template-columns:auto auto;gap:0;margin:12px 0;font-size:14.5px;line-height:1.4}
 #info dt{color:var(--mut)}
-#info dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#info dd{margin:0;padding-left:16px;text-align:right;font-variant-numeric:tabular-nums;font-weight:500;color:#e8edf8}
+#info :is(dt,dd){padding-block:6px;border-top:1px solid #ffffff12;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+#info :is(dt,dd):first-of-type{border-top:0}
 #info p{margin:10px 0 0;font-size:15px;color:#cdd4e6}
 .sh{font-size:16px;margin:18px 0 2px}
 .hint{font-size:13px!important;color:var(--mut)!important}
@@ -325,10 +329,20 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--qs);outline-off
 #modelLiveSelect{max-width:min(100%,320px);}
 #modelLiveDetails{margin-top:8px;}
 #modelLiveDetails a{color:#bdeafa;}
-/* Die Objektkarte und der Zoom erhalten auf schmalen Geräten getrennte Zonen. */
-@media(max-width:820px){
- #info dl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:9px}
- #info :is(dt,dd){overflow-wrap:anywhere}
+/* Planeten-Steckbrief in der Objektkarte: gleiche Schriftgröße wie der übrige Kartentext, Liste ohne tiefe Einrückung */
+#info .planet-profile{font-size:15px;line-height:1.55;color:#cdd4e6}
+#info .planet-profile ul{margin:.4em 0 0;padding-left:1.15em}
+#info .planet-profile li{margin:.4em 0}
+#info .planet-profile h4{margin:1em 0 .2em;font-size:15px}
+#info .planet-profile details{margin-top:.8em;font-size:14px}
+#info .factText>:first-child{margin-top:4px}
+/* Breite Karte (Blatt unten auf Tablets hochkant): Daten links, Beschreibung rechts, statt Zeilen über die ganze Breite.
+   Die Abfrage richtet sich nach der Breite der Karte, nicht des Bildschirms (Container #info in oberflaeche.css). */
+@container info (min-width:600px){
+ #info .factCols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:0 26px;align-items:start}
+ #info .factText>:first-child{margin-top:12px}
+ #info .list.sys{display:block;columns:2;column-gap:24px}
+ #info .list.sys button{width:100%;break-inside:avoid}
 }
 /* Live-Ansicht: Suche und Filter bleiben greifbar, ohne den Globus zu verdrängen. */
 #modelLiveControls p:empty{display:none}
