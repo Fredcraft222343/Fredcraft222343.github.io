@@ -1,0 +1,10 @@
+{
+ "ablauf": [
+  "1 s: undefined|-|Qualität: Hoch (t=0)",
+  "2 s: 3d|Hoch|Qualität: Hoch (t=0.6)",
+  "9 s: 3d|Schwaches Gerät|Qualität: Schwaches Gerät (t=5.5)",
+  "31 s: 3d|-|- (t=0)"
+ ],
+ "fehler": [],
+ "warnungen": []
+}

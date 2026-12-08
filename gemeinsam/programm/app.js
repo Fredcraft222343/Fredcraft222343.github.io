@@ -3400,12 +3400,17 @@ document.getElementById("openQsimV").onclick=()=>openQsim(true);
 // Erklärungsmodelle (erklaerungsmodelle/, WebGL 2): künstlerische 3D-Darstellung mit Erklärkarten, als Ergänzung zur
 // physikalischen Simulation. which = "quasar" (6 Phasen der Entstehung, Ansicht Schwarzes Loch) oder "sonne" (Oberfläche und Aufbau).
 // Sie nutzen dasselbe Vollbild-Fenster und melden „Zurück“ genauso wie die Simulation.
+// Die 2D-Modelle zur Himmelsmechanik (erklaerungsmodelle/himmelsmechanik.html) öffnen sich im selben Fenster.
+const HIMMELSMECHANIK=["kepler1","kepler2","kepler3","gravitation","zentripetal","erde","horizont"];
 function openModel3d(which){closePanels();closeMap();info.hidden=true;QSIM.on=true;qsimEl.hidden=false;
+ if(HIMMELSMECHANIK.includes(which)){qsimFr.title="Erklärungsmodelle: Himmelsmechanik und Horizontsystem";qsimFr.src="./erklaerungsmodelle/himmelsmechanik.html?eingebettet#"+which;qsimFr.focus();return}
  const sun=which==="sonne";qsimFr.title="Erklärungsmodelle: "+(sun?"Die Sonne in 3D":"Wie ein Quasar entsteht");
  qsimFr.src="./erklaerungsmodelle/?eingebettet#"+(sun?"sonne":"quasar");qsimFr.focus()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-model3d]");if(b)openModel3d(b.dataset.model3d)});
 // Die Simulation meldet „Zurück“ (Knopf oder Esc) per Nachricht, weil Tasten im Rahmen nicht bei der Seite ankommen
-addEventListener("message",e=>{if(e.source===qsimFr.contentWindow&&e.data&&e.data.quasarSim==="close")closeQsim()});
+// Nachrichten aus dem Vollbild-Fenster: "close" schließt es; "title" meldet ein anderes Erklärungsmodell (Fenstertitel für Screenreader)
+addEventListener("message",e=>{if(e.source!==qsimFr.contentWindow||!e.data)return;const d=e.data;
+ if(d.quasarSim==="close")closeQsim();else if(d.quasarSim==="title"&&typeof d.title==="string"&&QSIM.on)qsimFr.title=d.title.slice(0,120)});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&QSIM.on){e.stopImmediatePropagation();closeQsim()}},true);
 
 /* Quelle: sternkarte/programm/03-milchstrasse-sternbilder.js */
