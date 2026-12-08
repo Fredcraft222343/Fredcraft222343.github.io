@@ -35,9 +35,10 @@ h1{margin:2px 4px 0;font:600 clamp(18px,2.2vw,24px)/1.15 var(--font-head);letter
 #tabs{overflow-x:auto;scrollbar-width:none}
 #tabs::-webkit-scrollbar{display:none}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,400px);min-height:0}
-#stage{position:relative;min-height:0;min-width:0}
-#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#hint{position:absolute;left:12px;bottom:10px;font-size:11.5px;color:var(--fa);pointer-events:none;text-shadow:0 0 4px #000}
+#stage{position:relative;min-height:0;min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#cv{width:100%;height:100%;min-height:0;display:block;touch-action:none}
+/* Hinweis in eigener Zeile unter der Zeichnung, damit er keine Achsen oder Beschriftungen überdeckt */
+#hint{padding:2px 12px 8px;font-size:11.5px;line-height:1.35;color:var(--fa)}
 #side{overflow:auto;padding:0 var(--er) calc(env(safe-area-inset-bottom,0px) + 16px) 4px;scrollbar-width:thin}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 10px}
 .box h2{margin:0 0 4px;font:600 17px/1.25 var(--font-head)}
@@ -100,6 +101,11 @@ details.q div{color:var(--mut);padding:4px 0 0 18px}
   .btn{min-height:40px;font-size:14px}
   .seg button,.seg a{min-height:32px;padding:0 11px;font-size:13px}
   h1{font-size:18px}
+}
+/* Handy hochkant: Seitentitel nur für Screenreader, damit die Zeichnung mehr Platz bekommt (Modellname steht im Kasten darunter) */
+@media (max-width:600px){
+  h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  header{gap:6px}
 }
 @media (max-height:520px) and (orientation:landscape){
   main{grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:none}
@@ -227,7 +233,8 @@ MODELS.push({id:"kepler1",tab:"1. Kepler: Ellipse",name:"1. Keplersches Gesetz �
     const s=this.s,F=this.F=orbitFrame(s.a,s.e,0,0,W,H,Math.min(70,W*.12)),A=F.a*F.s,B=F.b*F.s;
     if(s.axes){
       line(F.cx-A,F.cy,F.cx+A,F.cy,C_AX,1,[4,4]);line(F.cx,F.cy+B,F.cx,F.cy-B,C_AX,1,[4,4]);
-      line(F.cx,F.cy+18,F.cx+A,F.cy+18,"#9fc4ff99",1);rt("a",F.cx+A/2,F.cy+30,{c:"#9fc4ff",align:"center",size:13,bold:1});
+      line(F.cx,F.cy+40,F.cx+A,F.cy+40,"#9fc4ff99",1);line(F.cx,F.cy+35,F.cx,F.cy+45,"#9fc4ff99",1);line(F.cx+A,F.cy+35,F.cx+A,F.cy+45,"#9fc4ff99",1);
+      rt("a",F.cx+A/2,F.cy+53,{c:"#9fc4ff",align:"center",size:13,bold:1});
       line(F.cx-12,F.cy,F.cx-12,F.cy-B,"#9fc4ff99",1);rt("b",F.cx-22,F.cy-B/2,{c:"#9fc4ff",align:"right",size:13,bold:1});
       if(s.e>.02){line(F.cx,F.cy-8,F.fx,F.cy-8,"#ffd08a99",1);rt("c = e·a",(F.cx+F.fx)/2,F.cy-20,{c:C_SUN,align:"center",size:11.5});}
       dot(F.cx,F.cy,2.5,"#9fc4ff");rt("M",F.cx-6,F.cy+10,{c:C_MUT,size:11,align:"right"});
@@ -335,7 +342,7 @@ MODELS.push({id:"kepler3",tab:"3. Kepler: Perioden",name:"3. Keplersches Gesetz 
     glow(cx,cy,22,"#ffb347");dot(cx,cy,inner?7:5,C_SUN);
     const list=PLAN.filter(p=>!inner||p[1]<1.6);
     list.forEach((p,i)=>{const r=rpx(p[1]),ang=TAU*s.t/T(p[1])+PLAN.indexOf(p)*2.1,x=cx+r*Math.cos(ang),y=cy-r*Math.sin(ang);
-      ring(cx,cy,r,"#9fc4ff40",1);planetDot(x,y,inner?4.5:3.5,"#9fc4ff");if(inner||i>3)rt(p[0],x+7,y-9,{size:10.5,c:C_MUT});});
+      ring(cx,cy,r,"#9fc4ff40",1);planetDot(x,y,inner?4.5:3.5,"#9fc4ff");if((inner||i>3)&&r>40)rt(p[0],x+7,y-9,{size:10.5,c:C_MUT});});// zu enge Bahnen ohne Namen (sonst auf der Sonne; Namen stehen in der Tabelle)
     if(s.ua<=amax){const r=rpx(s.ua),ang=TAU*s.t/T(s.ua),x=cx+r*Math.cos(ang),y=cy-r*Math.sin(ang);
       ring(cx,cy,r,"#ffb37a88",1.4,[5,4]);planetDot(x,y,5.5,"#ffb37a");rt("dein Körper",x+8,y+10,{size:11,c:"#ffb37a"});}
     else rt("dein Körper liegt außerhalb (→ „Alle Planeten“)",ox+12,oy+52,{size:11,c:"#ffb37a"});
@@ -419,13 +426,15 @@ MODELS.push({id:"gravitation",tab:"Gravitation",name:"Newtonsches Gravitationsge
       const p=GPRE[s.pre],ratio=s.f1*s.f2/s.fr**2,d=W*.17*s.fr,x1=W/2-d/2,x2=W/2+d/2,y=H*.3,mm=Math.max(p[1],p[2]),
         r1=Math.min(cl(30*Math.cbrt(p[1]*s.f1/mm),6,46),d/2-4),r2=Math.min(cl(30*Math.cbrt(p[2]*s.f2/mm),6,46),d/2-4);
       this.B=[x1,x2,y,r1,r2];
-      line(x1,y,x2,y,C_AX,1,[3,4]);rt("r",W/2,y+16,{size:13,bold:1,align:"center",c:"#9fc4ff"});
+      // Kraftpfeile auf getrennten Seiten (F₁;₂ oben, F₂;₁ unten), Namen darüber, damit sich nichts überdeckt
+      const rm=Math.max(r1,r2,8);
+      line(x1,y,x2,y,C_AX,1,[3,4]);rt("r",W/2,y-8,{size:13,bold:1,align:"center",c:"#9fc4ff"});
       glow(x1,y,r1*1.8,"#9fc4ff");dot(x1,y,Math.max(2,r1),"#6f9fdc");glow(x2,y,r2*1.8,"#ffd08a");dot(x2,y,Math.max(2,r2),"#d8b07a");
-      rt(p[4]+" (m₁)",x1,y-Math.max(r1,8)-34,{align:"center",size:12});rt(p[5]+" (m₂)",x2,y-Math.max(r2,8)-34,{align:"center",size:12});
+      rt(p[4]+" (m₁)",x1,y-rm-46,{align:"center",size:12});rt(p[5]+" (m₂)",x2,y-rm-46,{align:"center",size:12});
       const L=50*ratio,Lc=Math.min(L,W*.28);
-      arrow(x1+r1,y-Math.max(r1,8)-12,x1+r1+Lc,y-Math.max(r1,8)-12,C_F,2.6);rt("F_{1;2}",x1+r1+Lc/2,y-Math.max(r1,8)-24,{c:C_F,align:"center",size:12});
-      arrow(x2-r2,y-Math.max(r2,8)-12,x2-r2-Lc,y-Math.max(r2,8)-12,C_F,2.6);rt("F_{2;1}",x2-r2-Lc/2,y+Math.max(r2,8)+20,{c:C_F,align:"center",size:12});
-      if(L>Lc)rt("(Pfeil gekappt)",W/2,y+34,{size:10.5,c:C_MUT,align:"center"});
+      arrow(x1+r1,y-rm-12,x1+r1+Lc,y-rm-12,C_F,2.6);rt("F_{1;2}",x1+r1+Lc/2,y-rm-24,{c:C_F,align:"center",size:12});
+      arrow(x2-r2,y+rm+12,x2-r2-Lc,y+rm+12,C_F,2.6);rt("F_{2;1}",x2-r2-Lc/2,y+rm+28,{c:C_F,align:"center",size:12});
+      if(L>Lc)rt("(Pfeil gekappt)",W/2,y+rm+46,{size:10.5,c:C_MUT,align:"center"});
       // F(r)-Diagramm
       const gx=64,gy=H*.56,gw=W-100,gh=H*.44-56;if(gh<40)return;
       const ymax=Math.max(4,s.f1*s.f2*4),yt=[];for(let v=0,st=ymax<=8?1:ymax<=40?5:ymax<=200?25:100;v<=ymax+1e-9;v+=st)yt.push([v,nf(v,0)]);
@@ -523,13 +532,19 @@ MODELS.push({id:"zentripetal",tab:"Zentripetalkraft",name:"Kreisbewegung und Zen
       if(capped)rt("(Pfeile gekappt)",12,H-44,{size:10.5,c:C_MUT});
       // Δv-Konstruktion: v(t) und v(t+Δt) vom selben Punkt aus
       if(s.dv&&!s.free&&!s.rot){
-        const bw=Math.min(200,W*.34),bx=W-bw-14,by=14,bh=Math.min(190,H*.45),ox=bx+bw/2,oy=by+bh/2+4,L=Math.min(bw,bh)*.38,d=30*D2R;
+        const bw=Math.min(200,Math.max(140,W*.34)),bx=W-bw-14,by=14,bh=Math.min(190,Math.max(150,H*.45)),two=bw<185,
+          ox=bx+bw/2,oy=by+bh/2+(two?8:4),L=Math.min(bw,bh)*.27,d=30*D2R;
         ctx.save();ctx.fillStyle="#0b1224dd";ctx.strokeStyle=C_AX;ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,bw,bh,10):ctx.rect(bx,by,bw,bh);ctx.fill();ctx.stroke();ctx.restore();
-        rt("Δv-Konstruktion (Δφ = 30°)",bx+8,by+12,{size:11,c:C_MUT});
+        if(two){rt("Δv-Konstruktion",bx+8,by+12,{size:11,c:C_MUT});rt("(Δφ = 30°)",bx+8,by+26,{size:11,c:C_MUT});}
+        else rt("Δv-Konstruktion (Δφ = 30°)",bx+8,by+12,{size:11,c:C_MUT});
         const v1=[-Math.sin(phi),-Math.cos(phi)],v2=[-Math.sin(phi+d),-Math.cos(phi+d)];
         arrow(ox,oy,ox+v1[0]*L,oy+v1[1]*L,C_V,2);arrow(ox,oy,ox+v2[0]*L,oy+v2[1]*L,"#b6ffcf",2);
         arrow(ox+v1[0]*L,oy+v1[1]*L,ox+v2[0]*L,oy+v2[1]*L,C_F,2.2);
-        rt("v(t)",ox+v1[0]*L*1.12,oy+v1[1]*L*1.12,{size:11,c:C_V,align:"center"});rt("v(t+Δt)",ox+v2[0]*L*1.15,oy+v2[1]*L*1.15,{size:11,c:"#b6ffcf",align:"center"});
+        // Beschriftungen jenseits der Pfeilspitzen, nach außen von der jeweils anderen Spitze weg
+        // (im Kasten gehalten: hw = halbe Textbreite)
+        const lb=(u,w,hw)=>[cl(ox+u[0]*L*1.3+(u[0]-w[0])*L*.6,bx+hw+4,bx+bw-hw-4),cl(oy+u[1]*L*1.3+(u[1]-w[1])*L*.6+4,by+(two?40:28),by+bh-28)];
+        let q=lb(v1,v2,14);rt("v(t)",q[0],q[1],{size:11,c:C_V,align:"center"});
+        q=lb(v2,v1,24);rt("v(t+Δt)",q[0],q[1],{size:11,c:"#b6ffcf",align:"center"});
         rt("Δv zeigt zur Mitte",bx+8,by+bh-12,{size:11,c:C_F});
       }
     }else{
@@ -603,7 +618,9 @@ MODELS.push({id:"erde",tab:"Erde",name:"Die Erde: Rotation, Sterntag und Gestalt
       line(ex,ey,ex+L*Math.cos(Math.PI),ey,"#c9d3e866",1,[4,4]);
       line(ex,ey,cx,cy,"#ffd08a66",1,[4,4]);
       arrow(ox,oy,ex+(Re+L)*Math.cos(th),ey-(Re+L)*Math.sin(th),"#ffb37a",2.2);
-      dot(ox,oy,4.5,"#ffb37a");rt("Meridian des Beobachters",ex+(Re+L)*Math.cos(th)+(Math.cos(th)<0?-6:6),ey-(Re+L)*Math.sin(th)-10,{size:11,c:"#ffb37a",align:Math.cos(th)<0?"right":"left"});
+      dot(ox,oy,4.5,"#ffb37a");{const mr=Re+L*.35,mx=ex+mr*Math.cos(th),my=ey-mr*Math.sin(th),up=Math.abs(Math.sin(th))<.5;
+        // Beschriftung nahe der Erde: bei waagerechtem Pfeil darüber, sonst rechts daneben (nie auf der Sonne); kurz, wenn wenig Platz
+        rt(L<150?"Meridian":"Meridian des Beobachters",mx+(up?0:8),my+(up?-12:0),{size:11,c:"#ffb37a",align:up?"center":"left"});}
       // Δα: zusätzlicher Drehwinkel bis zur Sonne
       if(al>.002){ctx.save();ctx.strokeStyle=C_SUN;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(ex,ey,Re*1.5,-Math.PI,-sunA,sunA<0);ctx.stroke();ctx.restore();
         rt("Δα",ex-Re*1.7,ey+Re*.9,{c:C_SUN,size:13,bold:1,align:"right"});}
@@ -613,7 +630,7 @@ MODELS.push({id:"erde",tab:"Erde",name:"Die Erde: Rotation, Sterntag und Gestalt
       const tl=24,tr=W-24,ty=H-34,ts=this.tsol(),tmax=ts+1,X=t=>tl+(tr-tl)*t/tmax;
       line(tl,ty,tr,ty,C_AX,3);line(tl,ty,X(s.t),ty,"#8ceaff",3);
       line(X(T_SID_H),ty-8,X(T_SID_H),ty+8,"#c9d3e8",1.5);rt("Sterntag",X(T_SID_H),ty-16,{size:11,align:"right"});
-      line(X(ts),ty-8,X(ts),ty+8,C_SUN,1.5);rt("Sonnentag",X(ts),ty+18,{size:11,c:C_SUN,align:"left"});
+      line(X(ts),ty-8,X(ts),ty+8,C_SUN,1.5);rt("Sonnentag",X(ts)+4,ty+18,{size:11,c:C_SUN,align:"right"});
       dot(X(s.t),ty,5,"#fff");
       const dd2=Math.abs(s.t-T_SID_H)<.08?"Sterntag: Der Meridian zeigt wieder zum fernen Stern, aber noch nicht zur Sonne.":Math.abs(s.t-ts)<.08?"Sonnentag: Die Sonne steht wieder im Meridian (Mittag).":"";
       if(dd2)rt(dd2,12,18,{size:12.5,c:"#fff",bold:1});
@@ -735,7 +752,7 @@ MODELS.push({id:"horizont",tab:"Horizontsystem",name:"Das Horizontsystem",
     const hm=P(hzVec(A,h/2).map(x=>x*1.08));rt("h",hm[0]+6,hm[1],{c:"#ffb37a",size:15,bold:1});
     dot(foot[0],foot[1],3,"#ffb37a");
     // Beobachter
-    dot(O[0],O[1],4,"#fff");rt("Beobachter",O[0]+8,O[1]+12,{size:11,c:C_MUT});
+    dot(O[0],O[1],4,"#fff");rt("Beobachter",O[0]-8,O[1]+14,{size:11,c:C_MUT,align:"right"});
     const st=P(v),vis=v[2]>=0;
     if(vis)glow(st[0],st[1],18,s.mode==="lauf"&&+s.stern<3&&s.stern!=="x"?"#ffd08a":"#ffffff");
     dot(st[0],st[1],vis?6:4,vis?"#fff":"#7f8aa6");
