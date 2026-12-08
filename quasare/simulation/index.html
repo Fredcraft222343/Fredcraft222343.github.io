@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Quasar Simulation</title>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
@@ -244,6 +244,7 @@ body>canvas,.q-vid,.q-mk{transform:translate(var(--qx),var(--qy));transition:tra
 :where(.q-ui) button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .q-ui .mono{font-variant-numeric:tabular-nums}
 .q-ui .sc{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.q-ui button,.q-ui input,.q-ui select{touch-action:manipulation}
 .q-ui button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* Kopf: Zurück, Erkunden, Titel – wie die Kopfzeilen der Sternkarte */
 .q-head{position:absolute;left:var(--el);right:var(--er);top:calc(env(safe-area-inset-top) + 10px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
@@ -251,7 +252,7 @@ body>canvas,.q-vid,.q-mk{transform:translate(var(--qx),var(--qy));transition:tra
 .q-head h1{font:600 clamp(18px,2vw,24px)/1.15 var(--font-head);letter-spacing:-.02em;margin:0}
 .q-head p{margin:3px 0 0;font-size:12.5px;line-height:1.4;color:var(--mut)}
 .q-btn{pointer-events:auto;display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#dde4f3;cursor:pointer;font-size:15px;white-space:nowrap;transition:background .15s,border-color .15s,transform .15s,opacity .3s}
-.q-btn:hover{border-color:var(--line2);background:rgba(20,30,56,.94)}
+@media(hover:hover){.q-btn:hover{border-color:var(--line2);background:rgba(20,30,56,.94)}}
 .q-btn[aria-expanded="true"]{border-color:var(--accln);background:#10283a;color:var(--acc)}
 .q-back{gap:4px;padding:0 16px 0 10px}
 .q-back:before{content:"‹";font-size:22px;line-height:1;margin-top:-2px}
@@ -268,7 +269,7 @@ body>canvas,.q-vid,.q-mk{transform:translate(var(--qx),var(--qy));transition:tra
 .q-sec h2{display:flex;align-items:center;gap:10px;font:600 15px/1.25 var(--font-head);margin:2px 6px 8px}
 .q-sec h2 span{display:grid;place-items:center;flex:none;box-sizing:border-box;min-width:26px;height:24px;padding:0 6px;border-radius:12px;background:var(--accbg);color:var(--acc);font:600 11.5px var(--font)}
 .q-it{display:block;width:100%;text-align:left;background:none;border:0;border-radius:12px;padding:8px 12px;cursor:pointer;color:#d5dcec;font-size:14.5px;line-height:1.35;transition:background .15s}
-.q-it:hover{background:#ffffff0d;color:var(--ink)}
+@media(hover:hover){.q-it:hover{background:#ffffff0d;color:var(--ink)}}
 .q-it[aria-current="true"]{background:var(--sel);color:#fff;box-shadow:inset 0 0 0 1px var(--selln)}
 .q-it small{display:block;color:var(--fa);font-size:12px;margin-top:2px}
 .q-it[aria-current="true"] small{color:#a9d6e4}
@@ -286,15 +287,15 @@ body>canvas,.q-vid,.q-mk{transform:translate(var(--qx),var(--qy));transition:tra
 .q-note .im b{font-weight:600;color:#d5dcec}
 .q-note ol.pins{list-style:none;margin:12px -8px 0;padding:0}
 .q-note ol.pins li{display:grid;grid-template-columns:26px 1fr;gap:8px;padding:7px 8px;border-radius:12px;cursor:pointer;font-size:14.5px;line-height:1.45;color:#d5dcec}
-.q-note ol.pins li:hover{background:#ffffff0d}
+@media(hover:hover){.q-note ol.pins li:hover{background:#ffffff0d}}
 .q-note ol.pins li.on{background:var(--sel);color:#fff}
 .q-note ol.pins li span{display:grid;place-items:center;box-sizing:border-box;width:22px;height:22px;margin-top:1px;border:1.5px solid var(--acc);border-radius:50%;color:var(--acc);font:600 12px var(--font)}
 .q-note ol.pins li.on span{background:var(--acc);color:var(--acc-ink)}
 .q-x{position:absolute;right:6px;top:6px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:none;cursor:pointer;color:#c5d5ef;font-size:24px;line-height:1}
-.q-x:hover{background:#ffffff14;color:var(--ink)}
+@media(hover:hover){.q-x:hover{background:#ffffff14;color:var(--ink)}}
 .q-nav{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
 .q-nav button{display:block;max-width:48%;height:38px;padding:0 14px;border:1px solid var(--line);border-radius:19px;background:var(--s2);color:#dbe3f3;cursor:pointer;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background .15s,border-color .15s}
-.q-nav button:hover{border-color:var(--line2);background:#16213d}
+@media(hover:hover){.q-nav button:hover{border-color:var(--line2);background:#16213d}}
 .q-nav button:last-child{margin-left:auto}
 /* Messwerte */
 .q-mess{position:absolute;right:var(--er);bottom:calc(var(--fh,104px) + 10px);width:min(400px,calc(100vw - 24px));max-height:calc(100% - var(--hh,120px) - var(--fh,104px) - 20px);padding:14px 18px 12px;display:none}
@@ -318,7 +319,7 @@ body>canvas,.q-vid,.q-mk{transform:translate(var(--qx),var(--qy));transition:tra
 .q-foot{position:absolute;left:0;right:0;bottom:0;padding:8px var(--er) calc(env(safe-area-inset-bottom) + 8px) var(--el);border-top:1px solid var(--line);background:rgba(7,11,22,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);pointer-events:auto}
 .q-row{display:flex;align-items:center;gap:12px}
 .q-play{flex:none;display:grid;place-items:center;width:44px;height:42px;padding:0;border:0;border-radius:12px;background:var(--acc);color:var(--acc-ink);cursor:pointer;transition:background .15s,color .15s,transform .15s}
-.q-play:hover{background:#b8f3ff}
+@media(hover:hover){.q-play:hover{background:#b8f3ff}}
 .q-play.on{background:var(--sel);color:var(--acc);box-shadow:inset 0 0 0 1px var(--accln)}
 .q-play svg{width:14px;height:14px;fill:currentColor}
 .q-tl{position:relative;flex:1;min-width:0;height:40px}
@@ -335,10 +336,10 @@ body>canvas,.q-vid,.q-mk{transform:translate(var(--qx),var(--qy));transition:tra
 .q-tog{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
 .q-views{flex:none;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:21px;background:var(--s1)}
 .q-views button{flex:none;min-height:32px;padding:0 12px;border:0;border-radius:16px;background:none;color:#c3cde2;cursor:pointer;font-size:13.5px;white-space:nowrap;transition:background .15s,color .15s}
-.q-views button:hover{background:#ffffff10;color:var(--ink)}
+@media(hover:hover){.q-views button:hover{background:#ffffff10;color:var(--ink)}}
 .q-views button[aria-pressed="true"]{background:var(--sel);color:#fff;box-shadow:inset 0 0 0 1px var(--selln)}
 .q-tog>button{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--s2);color:#dbe3f3;cursor:pointer;font-size:13.5px;white-space:nowrap;transition:background .15s,border-color .15s,transform .15s}
-.q-tog>button:hover{border-color:var(--line2);background:#16213d}
+@media(hover:hover){.q-tog>button:hover{border-color:var(--line2);background:#16213d}}
 .q-tog>button[aria-pressed="true"]{background:var(--sel);border-color:var(--selln);color:#fff}
 .q-btn:active,.q-tog>button:active,.q-views button:active,.q-play:active,.q-nav button:active{transform:scale(.97)}
 .q-busy{position:absolute;left:50%;bottom:100%;margin-bottom:10px;transform:translateX(-50%);padding:6px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-size:12.5px;color:var(--mut);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}.q-busy.on{opacity:1}
@@ -350,11 +351,11 @@ body>canvas,.q-vid,.q-mk{transform:translate(var(--qx),var(--qy));transition:tra
 .q-leg .ab{display:flex;justify-content:space-between;gap:8px;margin-top:5px}
 .q-leg .n{margin-top:6px;font-size:12px;line-height:1.4}
 .q-leg .wsh{background:none;border:0;padding:8px 0 0;color:var(--acc);cursor:pointer;font-size:13px;font-weight:500;text-align:left}
-.q-leg .wsh:hover{text-decoration:underline;text-underline-offset:3px}
+@media(hover:hover){.q-leg .wsh:hover{text-decoration:underline;text-underline-offset:3px}}
 .q-leg .pl{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0 0 8px}
 .q-leg .pl span{color:var(--fa);margin-right:2px}
 .q-leg .pl button{min-height:28px;padding:0 10px;border:1px solid var(--line);border-radius:14px;background:var(--s2);color:#c3cde2;cursor:pointer;font-size:12px}
-.q-leg .pl button:hover{border-color:var(--line2);color:var(--ink)}
+@media(hover:hover){.q-leg .pl button:hover{border-color:var(--line2);color:var(--ink)}}
 .q-leg .pl button[aria-pressed="true"]{background:var(--sel);border-color:var(--selln);color:#fff}
 .q-menu.on~.q-leg{left:calc(var(--el) + 332px)}
 /* Aufnahme */
@@ -363,6 +364,8 @@ body>canvas,.q-vid,.q-mk{transform:translate(var(--qx),var(--qy));transition:tra
 .q-rec select,.q-rec button{font:inherit;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0 8px}
 .q-rec button{width:100%;cursor:pointer;border-color:var(--line2)}.q-rec button:disabled{opacity:.5;cursor:default}
 .q-rec .pb{height:4px;border-radius:2px;background:#ffffff1f;overflow:hidden}.q-rec .pb i{display:block;height:100%;width:0;background:var(--acc)}.q-rec .st{margin-top:6px;color:var(--mut);font-size:12px}
+/* breit: Notiz und Messwerte stehen beide rechts – Messwerte unten (höchstens 60 %), die Notiz darüber */
+@media(min-width:900px){.q-ui:has(.q-note.on) .q-mess{max-height:calc((100% - var(--hh,120px) - var(--fh,104px) - 30px)*.6)}.q-ui:has(.q-mess.on) .q-note{max-height:max(150px,calc(100% - var(--hh,120px) - var(--fh,104px) - 30px - var(--mh,0px)))}}
 /* Nur Bild: Texte weg, Zurück bleibt */
 .q-ui.ruhe .q-tt,.q-ui.ruhe .q-menubtn,.q-ui.ruhe .q-menu,.q-ui.ruhe .q-note,.q-ui.ruhe .q-leg,.q-ui.ruhe .q-mess{opacity:0;pointer-events:none}
 @media(max-width:1400px){.q-menu.on~.q-leg{display:none}} /* mittlere Breite: Legende neben dem Menü läge mitten im Bild */
@@ -378,6 +381,9 @@ body>canvas,.q-vid,.q-mk{transform:translate(var(--qx),var(--qy));transition:tra
  .q-leg .pl{margin:6px 0 0}
  .q-leg .bar{margin-top:8px}
  .q-leg .n{display:none}
+}
+/* bis Tablet-quer-Breite: Knöpfe in einer Zeile zum Wischen statt einer zweiten Zeile, die dem Bild Höhe nimmt */
+@media(max-width:1279px){
  .q-tog{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:6px calc(-1*var(--er)) 0 calc(-1*var(--el));padding:0 var(--er) 0 var(--el);-webkit-mask-image:linear-gradient(90deg,#0000,#000 var(--el),#000 calc(100% - 28px),#0000);mask-image:linear-gradient(90deg,#0000,#000 var(--el),#000 calc(100% - 28px),#0000)}
  .q-tog::-webkit-scrollbar{display:none}
 }
@@ -385,6 +391,7 @@ body>canvas,.q-vid,.q-mk{transform:translate(var(--qx),var(--qy));transition:tra
 @media(max-width:899px) and (orientation:portrait){
  .q-menu,.q-note,.q-mess{left:var(--el);right:var(--er);top:auto;bottom:calc(var(--fh,104px) + 8px);width:auto;max-width:600px;margin:0 auto;max-height:min(42vh,calc(100% - var(--hh,120px) - var(--fh,104px) - 150px))}
  .q-menu{padding-top:10px}
+ @supports(height:1dvh){.q-menu,.q-note,.q-mess{max-height:min(42dvh,calc(100% - var(--hh,120px) - var(--fh,104px) - 150px))}}
  .q-leg{left:var(--el);right:var(--er);width:auto;max-width:600px;margin:0 auto;bottom:calc(var(--fh,104px) + 8px)}
 }
 /* quer und niedrig (Handy quer): Fenster seitlich zwischen Kopf und Leiste */
@@ -460,6 +467,7 @@ function start(getA){
  const bRuhe=el('button',null,'Nur Bild');bRuhe.type='button';bRuhe.title='Alle Texte ausblenden (Taste H)';
  const busy=el('span','q-busy','rechnet …');
  tog.append(views,bLin,bLicht,bMess,bFeed,bQual,bFern,bRuhe);foot.appendChild(busy);
+ const KEYX=e=>e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test((e.target&&e.target.tagName)||'');window.__keyx=KEYX;
  let mode=null,lastQ=[0,0],viewBtns=[],lastLeg=-1,itemLines=false,itemLight=false,lastPl=-1,fokus=null,pins=[],pinOn=-1,ticks=[],labs=[],dragging=false,cur=null,marks=[],lastPlay=null;
  const flat=[];INH.abschnitte.forEach(s=>s.punkte.forEach(p=>flat.push({s,p})));
  // ---------- Menü ----------
@@ -569,12 +577,12 @@ function start(getA){
  const toD=P=>P.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join('');
  let mkKey='';
  function drawMarks(a){const vm0=a.viewMode?a.viewMode():0,sl0=a.L&&vm0>=1&&vm0<=4;
-  const key=sl0||fokus||pins.length||marks.length?JSON.stringify([a.cam&&a.cam(),a.viewport&&a.viewport(),vm0,a.plane&&a.plane(),fokus,cur,pinOn,marks,innerWidth,innerHeight]):'leer';
+  const key=sl0||fokus||pins.length||marks.length?JSON.stringify([a.cam&&a.cam(),a.viewport&&a.viewport(),vm0,a.plane&&a.plane(),fokus,cur,pinOn,marks,innerWidth,innerHeight,freeB]):'leer';
   if(key===mkKey)return;mkKey=key;
   mk.innerHTML='';if(!a.cam)return;
   const vm=a.viewMode?a.viewMode():0,isSl=a.L&&vm>=1&&vm<=4;
   if(isSl){const c=a.cam(),Rm=.8*a.L,pl=a.plane?a.plane():0,P=pl!==2?[0,0,Rm]:[-Math.cos(c.az)*Rm,-Math.sin(c.az)*Rm,0],q=project(a,P);
-   if(q){const e=document.createElementNS(svgNS,'text');e.setAttribute('x',q.x+8);e.setAttribute('y',q.y-8);e.textContent='Rand der Simulation (13 r_s) · außerhalb: Modell';e.style.opacity=.75;e.style.fontSize='11.5px';mk.appendChild(e)}}
+   if(q){const e=document.createElementNS(svgNS,'text');e.setAttribute('x',q.x+8);e.setAttribute('y',q.y-8);e.textContent='Rand der Simulation (13 r_s) · außerhalb: Modell';e.style.opacity=.75;e.style.fontSize='11.5px';mk.appendChild(e);try{const b=e.getBBox();if(b.x+b.width>innerWidth-8)e.setAttribute('x',Math.max(8,innerWidth-8-b.width))}catch(_){}}}
   if(fokus&&fokus.pin!=null&&pins[fokus.pin])fokus.p=pinPos(a,pins[fokus.pin]);
   // Fokus: Umgebung des erklärten Bereichs abdunkeln (weicher Kreis um den projizierten Punkt)
   if(fokus){const q=project(a,fokus.p),q2=q&&project(a,[fokus.p[0]+fokus.r*(q.rt?q.rt[0]:1),fokus.p[1]+fokus.r*(q.rt?q.rt[1]:0),fokus.p[2]+fokus.r*(q.rt?q.rt[2]:0)]);
@@ -614,7 +622,7 @@ function start(getA){
    if(m==='ergo')ring(ringPts(a,1,0),'Ergosphäre (1 r_s): hier muss alles mitrotieren','w',35);
    if(m==='jet'){for(const sg of [1,-1]){const q0=project(a,[0,0,3*sg]),q1=project(a,[0,0,90*sg]);if(q0&&q1)add('line',{x1:q0.x,y1:q0.y,x2:q1.x,y2:q1.y,class:'d'})}
     const q=project(a,[0,0,40]);if(q){const t=add('text',{x:q.x+10,y:q.y});t.textContent='Jet: Plasma mit bis zu 0,995 c'}}}
-  const tx=add('text',{x:22,y:innerHeight-150});tx.textContent='Markierungen ohne Lichtablenkung gezeichnet';tx.style.opacity=.6;tx.style.fontSize='11px'}
+  const tx=add('text',{x:22,y:Math.min(innerHeight-150,freeB-14)});tx.textContent='Markierungen ohne Lichtablenkung gezeichnet';tx.style.opacity=.6;tx.style.fontSize='11px'}
  // ---------- Zeitleiste, Ansichten ----------
  function build(a){mode=a.mode;
   const MH=(QNAME?QNAME+': ':'')+'Schwarzes Loch mit '+fmass(MSUN)+' Sonnenmassen'+(HM?' (Zahlen umgerechnet)':'');
@@ -633,7 +641,7 @@ function start(getA){
  bFeed.onclick=()=>{const a=getA();if(a&&a.setFeed)a.setFeed(!a.feed())};
  bLicht.onclick=()=>{const a=getA();if(!a)return;if(a.setLight){let k=(a.light()+1)%3;if(!a.setBolo&&k===1)k=2;a.setLight(k);itemLight=false;if(k!==2&&a.setCam&&a.cam&&a.cam().dist>200)a.setCam({dist:60})}else if(a.setBolo)a.setBolo(!a.bolo())}; // aus der Radio-Weitsicht zurück: näher heran, sonst ist der Quasar nur ein Punkt
  bRuhe.onclick=()=>{const on=!ui.classList.contains('ruhe');ui.classList.toggle('ruhe',on);bRuhe.setAttribute('aria-pressed',on)};
- document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='h')bRuhe.click();else if(k==='m')mbtn.click();else if(k==='escape'){if(EMB&&!cur&&!menu.classList.contains('on'))zurueck();close();setMenu(false)}});
+ document.addEventListener('keydown',e=>{if(KEYX(e))return;const k=e.key.toLowerCase();if(k==='h')bRuhe.click();else if(k==='m')mbtn.click();else if(k==='escape'){if(EMB&&!cur&&!menu.classList.contains('on'))zurueck();close();setMenu(false)}});
  // Aufnahme-Panel (nur mit #aufnahme in der Adresse)
  const recBox=el('div','q-rec','<div class="t">Vorrechnen und aufnehmen</div><p>Rechnet die Simulation einmal komplett und speichert jede Ansicht als Video. Danach läuft sie auf jedem Gerät. Wähle im Dialog den Ordner <b>build</b> des Projekts.</p><label>Qualität <select><option value="1280x720">1280 × 720 (empfohlen)</option><option value="1920x1080">1920 × 1080</option></select></label><button type="button">Aufnahme starten</button><div class="pb"><i></i></div><div class="st"></div>');
  ui.appendChild(recBox);const recBtn=recBox.querySelector('button'),recSel=recBox.querySelector('select'),recBar=recBox.querySelector('.pb i'),recSt=recBox.querySelector('.st');
@@ -642,11 +650,12 @@ function start(getA){
   try{const r=await a.record({w,h,bitrate:w>1500?9e6:5e6},(p,rest)=>{recBar.style.width=(p*100).toFixed(1)+'%';recSt.textContent=`${(p*100).toFixed(0)} % · noch ca. ${Math.ceil(rest/60)} min`});
    recSt.textContent=r?('Fertig: '+r.files.join(', ')+(r.saved?' – im Ordner build/aufnahme gespeichert.':' – als Downloads gespeichert. Bitte nach build/aufnahme verschieben.')):'Abgebrochen.'}
   catch(e){recSt.textContent='Fehler: '+(e&&e.message||e)}recBtn.disabled=false};
- let fN=0;const ui$={};
+ let fN=0,layK='',layA=null,freeB=innerHeight;const ui$={};
+ const measUI=()=>{ui.style.setProperty('--fh',foot.offsetHeight+'px');ui.style.setProperty('--hh',Math.round(head.getBoundingClientRect().bottom)+'px');ui.style.setProperty('--mh',mess.offsetHeight+'px');layK=''};
+ {const ro=new ResizeObserver(measUI);for(const e of [head,foot,menu,note,mess,leg])ro.observe(e);addEventListener('resize',measUI);measUI()}
  const setT=(e,k,v)=>{if(ui$[k]!==v){ui$[k]=v;e.textContent=v}},setH=(e,k,v)=>{if(ui$[k]!==v){ui$[k]=v;e.innerHTML=v}},setA=(e,a,v)=>{v=String(v);if(e.getAttribute(a)!==v)e.setAttribute(a,v)},setHid=(e,v)=>{if(e.hidden!==v)e.hidden=v};
  time.title=`Zeit bei einem Loch von ${fmass(MSUN)} Sonnenmassen (r_s/c ≈ ${fdur(YEARS_PER_UNIT)})`;
  function frame(){const a=getA();if(a){if(a.mode!==mode)build(a);fN++;
-  if(fN%15===1){ui.style.setProperty('--fh',foot.offsetHeight+'px');ui.style.setProperty('--hh',Math.round(head.getBoundingClientRect().bottom)+'px')}
   const t=a.time(),D=a.duration,f=Math.min(t/D,1);
   if(!dragging&&+range.value!==Math.round(Math.min(t,D)))range.value=Math.min(t,D);const fp=(f*100).toFixed(2)+'%';if(ui$.fp!==fp){ui$.fp=fp;fill.style.width=fp;knob.style.left=fp}
   const p=a.playing();if(p!==lastPlay){play.innerHTML=icon(p);play.setAttribute('aria-label',p?'Pause':'Abspielen');play.classList.toggle('on',p);lastPlay=p}
@@ -661,12 +670,13 @@ function start(getA){
   if(sl){const pl=a.plane();if(pl!==lastPl){lastPl=pl;leg.querySelectorAll('.pl button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===pl))}}
   // Bildausschnitt: das Objekt in die Mitte der freien Fläche schieben – zwischen Kopf und Leiste, neben seitlichen Fenstern
   // (Menü links, Notiz/Messwerte rechts) bzw. über einem Blatt (schmal, hochkant). 3D verschiebt waagerecht selbst, sonst per CSS.
-  {let L=0,R=innerWidth,T=0,B=foot.getBoundingClientRect().top;const ruhe=ui.classList.contains('ruhe');
+  const lk=[menu.className,note.className,mess.className,leg.className,ui.className,innerWidth,innerHeight,cur,lastLeg].join('|');if(a!==layA){layA=a;layK=''}
+  if(lk!==layK){layK=lk;let L=0,R=innerWidth,T=0,B=foot.getBoundingClientRect().top;const ruhe=ui.classList.contains('ruhe');
    if(!ruhe){T=head.getBoundingClientRect().bottom;for(const p of [menu,note,mess,leg]){if(!p.classList.contains('on'))continue;const r=p.getBoundingClientRect();if(!r.height)continue;
     if(r.width>innerWidth*.6)B=Math.min(B,r.top);else if(p!==leg){if(r.left+r.width/2<innerWidth/2)L=Math.max(L,r.right);else R=Math.min(R,r.left)}}}
    else if(EMB)T=head.firstChild.getBoundingClientRect().bottom; // „Nur Bild“: nur Zurück bleibt stehen
-   let qx=Math.round((L+R)/2-innerWidth/2),qy=Math.round(Math.min(0,(T+B)/2-innerHeight/2));
-   if(a.setOffset){a.setOffset(qx/innerWidth);qx=0}
+   freeB=B;let qx=Math.round((L+R)/2-innerWidth/2),qy=Math.round(Math.min(0,(T+B)/2-innerHeight/2));
+   if(a.setFree)a.setFree(T,B);if(a.setOffset){a.setOffset(qx/innerWidth);qx=0}
    if(qx!==lastQ[0]||qy!==lastQ[1]){lastQ=[qx,qy];document.documentElement.style.setProperty('--qx',qx+'px');document.documentElement.style.setProperty('--qy',qy+'px')}}
   setHid(bLin,!a.setLines);if(a.lines)setA(bLin,'aria-pressed',!!a.lines());
   setA(bFeed,'aria-pressed',!!a.feed());setHid(bQual,!a.setQual);setHid(bFern,!a.setFern);if(a.qual)setT(bQual,'q','Qualität: '+a.qualName(a.qual()));setHid(bLicht,!(a.setBolo||a.setLight)||vm!==0);if(a.light)setT(bLicht,'l',['Licht: alle Wellenlängen','Licht: nur sichtbar','Licht: Radio'][a.light()]);else if(a.bolo)setT(bLicht,'l',a.bolo()?'Licht: alle Wellenlängen':'Licht: nur sichtbar');setHid(bFeed,!a.setFeed);busy.classList.toggle('on',a.seeking());
@@ -682,7 +692,7 @@ window.QuasarUI={start};
 // auch ohne WebGPU. Zeitleiste, Menü und Ansichten funktionieren wie in der Live-Version.
 (function(){
 function startVideoPlayer(meta){
- const box=document.createElement('div');box.className='q-vid';Object.assign(box.style,{position:'fixed',inset:'0',background:'#000'});document.body.appendChild(box);
+ const box=document.createElement('div');box.className='q-vid';Object.assign(box.style,{position:'fixed',inset:'0',background:'#000',overflow:'hidden'});document.body.appendChild(box);
  // Kleine Bildschirme oder Datensparmodus: 480p-Fassung (etwa ein Fünftel der Datenmenge), falls vorhanden.
  // Nur die sichtbare Ansicht wird ganz vorgeladen, die anderen erst beim Umschalten (sonst lädt das Handy über 500 MB).
  const SD=innerWidth<900||!!(navigator.connection&&navigator.connection.saveData);
@@ -698,7 +708,11 @@ function startVideoPlayer(meta){
   const show=()=>{n.style.opacity='1';v.style.opacity='0';v.pause();cur=m;if(playing)n.play()};
   n.readyState>=2?show():n.addEventListener('seeked',show,{once:true})};
  // Anzeigebereich des Videos (object-fit: contain), damit Karten an die richtige Stelle zeigen
- const viewport=()=>{const W=innerWidth,H=innerHeight,s=Math.min(W/meta.width,H/meta.height),w=meta.width*s,h=meta.height*s;return{x:(W-w)/2,y:(H-h)/2,w,h}};
+ // Hochkant (Handy, Tablet) füllt das Querformat sonst nur einen Streifen: bis 1,5-fach vergrößern (Seiten beschnitten),
+ // aber nur so weit, wie die freie Fläche zwischen Kopf und Leiste bzw. Blatt reicht (meldet die Bedienoberfläche).
+ let freeH=0;const zoom=()=>{const W=innerWidth,H=innerHeight,fh=freeH||H*.5;return H>W?Math.max(1,Math.min(1.5,fh/(W*meta.height/meta.width))):1};
+ const viewport=()=>{const W=innerWidth,H=innerHeight,z=zoom(),s=Math.min(W/meta.width,H/meta.height)*z,w=meta.width*s,h=meta.height*s;return{x:(W-w)/2,y:(H-h)/2,w,h}};
+ const fit=()=>{const z=zoom(),t=z>1?'scale('+z.toFixed(3)+')':'';for(const e of vids)if(e.style.transform!==t)e.style.transform=t};fit();addEventListener('resize',fit);
  const v=()=>vids[cur];
  window.__qa={mode:'3d',axis:'z',duration:meta.tEnd,canvas:box,viewport,
   time:()=>sec2t(v().currentTime),seek:t=>{v().currentTime=Math.max(0,Math.min(t2sec(t),v().duration||1e9))},seeking:()=>v().seeking,
@@ -706,9 +720,9 @@ function startVideoPlayer(meta){
   cam:()=>{const f=v().currentTime*meta.fps;return{theta:meta.camera.theta,dist:meta.views[cur].dist||meta.camera.dist,az:meta.camera.az0+meta.camera.daz*f}},
   modes:MV.map(i=>({realistisch:'Realistisch',dichte:'Dichte',temperatur:'Temperatur',magnetfeld:'Magnetfeld',geschwindigkeit:'Geschwindigkeit',rotverschiebung:'Rotverschiebung'})[meta.views[i].id]||meta.views[i].id),
   viewMode:()=>vm,setViewMode:m=>{vm=m;setMode(radio&&RI>=0&&meta.views[MV[m]].id==='realistisch'?RI:FI(MV[m]))},
-  fern:HASF?()=>fern:undefined,setFern:HASF?b=>{fern=!!b;window.__qa.setViewMode(vm)}:undefined,feed:()=>true,setFeed:null,
+  setFree:(T,B)=>{if(B-T!==freeH){freeH=B-T;fit()}},fern:HASF?()=>fern:undefined,setFern:HASF?b=>{fern=!!b;window.__qa.setViewMode(vm)}:undefined,feed:()=>true,setFeed:null,
   light:RI>=0?()=>radio?2:0:undefined,setLight:RI>=0?k=>{radio=k===2;window.__qa.setViewMode(vm)}:undefined};
- document.addEventListener('keydown',e=>{const k=e.key.toLowerCase(),a=window.__qa;
+ document.addEventListener('keydown',e=>{if(window.__keyx&&window.__keyx(e))return;const k=e.key.toLowerCase(),a=window.__qa;
   if(k===' '){e.preventDefault();a.setPlaying(!a.playing())}else if(k==='v')a.setViewMode((vm+1)%MV.length)
   else if(k==='r'){a.seek(0)}else if(k==='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
  vids[0].play().catch(()=>{});
@@ -721,7 +735,7 @@ window.startVideoPlayer=startVideoPlayer;
 window.start2D=()=>{
 const $=id=>document.getElementById(id);
 const cv=$('gl');
-const gl=cv.getContext('webgl2',{antialias:false,preserveDrawingBuffer:true});
+const gl=cv.getContext('webgl2',{antialias:false});
 const ok=!!gl&&!!gl.getExtension('EXT_color_buffer_float');
 gl&&gl.getExtension('OES_texture_float_linear');
 const cl=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -770,7 +784,7 @@ if(ok){
  const vao=gl.createVertexArray();gl.bindVertexArray(vao);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
  for(let k=0;k<2;k++)sim.push(mkTex(NP,NR,gl.RGBA32F,gl.RGBA,gl.FLOAT,gl.NEAREST));
  initState()}
-new ResizeObserver(resize).observe(cv);resize();
+new ResizeObserver(()=>{resize();if(window.__wake2d)window.__wake2d()}).observe(cv);resize();
 
 // Messung (für Farbskala, Jet und Tests)
 let simT=0,Macc=0,lastMeasT=0;const meas={Mdot:0,L:0,Lv:0,Tmax:1e5,Wmax:1e-9,Smax:1e-6,mass:0};
@@ -788,23 +802,26 @@ function simStep(){
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sim[cur].t);gl.uniform1i(S.u.uS,0);
  gl.uniform2f(S.u.uN,NP,NR);const f=(k,v)=>gl.uniform1f(S.u[k],v);
  f('uR0',R0);f('uLR',LR);f('uDt',P.dt);f('uAlpha',P.al);f('uH0',P.h0);f('uRc',rcEff());f('uFeed',P.feed?FEED:0);f('uTime',simT);f('uRing',P.ring);f('uQd',P.qd);f('uRH',RH);f('uBeta',BETA);f('uRisco',RISCO);
- gl.drawArrays(gl.TRIANGLES,0,3);cur=1-cur;simT+=P.dt}
+ gl.drawArrays(gl.TRIANGLES,0,3);cur=1-cur;simT+=P.dt;simV++}
 // Einfall von innen nach außen: Zentrifugalradius wächst mit der Zeit (Terebey, Shu & Cassen 1984)
 const rcEff=()=>Math.max(3.5,P.rc*Math.min(1,Math.pow(simT/1500,1.5)));
-let th=75*Math.PI/180,az=0.6,dist=50,envA=1;
+let th=75*Math.PI/180,az=0.6,dist=50,envA=1,simV=0,measV=-1,rKey='';
 function pass(pr,target,w,h){gl.useProgram(pr.p);gl.bindFramebuffer(gl.FRAMEBUFFER,target?target.f:null);gl.viewport(0,0,w,h)}
 // Belichtung wie ein Auge: passt sich schnell an Helleres an, nur langsam an Dunkleres
 const ref={W:0,T:0,L:0};const REF0={T:2e5};
-function render(){
+function render(lazy){
  const cvn=conv();
  const ka=Math.exp(-(window.__dtw||0.016)/20);ref.W=meas.Wmax>ref.W?meas.Wmax:ref.W*ka+meas.Wmax*(1-ka);ref.T=meas.Tmax>ref.T?meas.Tmax:ref.T*ka+meas.Tmax*(1-ka);ref.L=meas.L>ref.L?meas.L:ref.L*ka+meas.L*(1-ka);
  const oH=P.a/(2*(1+Math.sqrt(1-P.a*P.a))),etaJ=Math.max(0,7.7*oH*oH*(1+1.38*oH*oH-9.2*oH**4)),fsat=1-Math.exp(-Macc/300),Pj=etaJ*fsat*meas.Mdot;
  const jetAmp=ref.L>0?Math.min(0.015*Pj/ref.L,1):0;
  envA+=((P.feed?1:0)-envA)*0.01;
+ // nur zeichnen, wenn sich das Bild ändert (Belichtung, Jet und Hülle auf etwa 0,5 % genau; gezeichnet wird immer mit den genauen Werten)
+ const yref=lutY((ref.T>0?ref.T:REF0.T)*1.7),key=[th,az,dist,simV,hdr.w,hdr.h,cv.width,cv.height,P.exp,P.maxRay,Math.round(yref*400),Math.round(Math.log(jetAmp+1e-6)*200),Math.round(envA*400),meas.L].join();
+ if(lazy&&key===rKey)return false;rKey=key;
  pass(Rn,hdr,hdr.w,hdr.h);
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sim[cur].t);gl.uniform1i(Rn.u.uS,0);
  gl.uniform2f(Rn.u.uN,NP,NR);gl.uniform2f(Rn.u.uRes,hdr.w,hdr.h);const f=(k,v)=>gl.uniform1f(Rn.u[k],v);
- f('uR0',R0);f('uLR',LR);f('uTheta',th);f('uAz',az);f('uDist',dist);f('uQconv',cvn.Q/(2*SB));f('uYref',lutY((ref.T>0?ref.T:REF0.T)*1.7));f('uSref',0.15);f('uA',SPIN);f('uRH',RH);f('uMaxSteps',P.maxRay);
+ f('uR0',R0);f('uLR',LR);f('uTheta',th);f('uAz',az);f('uDist',dist);f('uQconv',cvn.Q/(2*SB));f('uYref',yref);f('uSref',0.15);f('uA',SPIN);f('uRH',RH);f('uMaxSteps',P.maxRay);
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,lutTex);gl.uniform1i(Rn.u.uLut,1);gl.activeTexture(gl.TEXTURE0);
  f('uJet',jetAmp);f('uJetG',P.G);f('uSimT',simT);f('uEnv',P.ring>0?0:envA);f('uRc',rcEff());f('uLc',Math.min(1.5,meas.L/0.1));
  gl.drawArrays(gl.TRIANGLES,0,3);
@@ -817,7 +834,7 @@ function render(){
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,hdr.t);gl.uniform1i(Cp.u.uH,0);
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,bA[0].t);gl.uniform1i(Cp.u.uB1,1);
  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,bA[1].t);gl.uniform1i(Cp.u.uB2,2);
- gl.uniform2f(Cp.u.uRes,cv.width,cv.height);gl.uniform1f(Cp.u.uExp,P.exp);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0)}
+ gl.uniform2f(Cp.u.uRes,cv.width,cv.height);gl.uniform1f(Cp.u.uExp,P.exp);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);return true}
 
 // Bedienung: ziehen = drehen, Mausrad/zwei Finger = zoomen; Tasten: Leertaste Pause, E Einfall, R Neustart, F Vollbild
 const ptr=new Map();let pinch=0;
@@ -828,8 +845,8 @@ cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const p0=p
  if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)dist=cl(dist*pinch/d,15,140);pinch=d}});
 const up=e=>{ptr.delete(e.pointerId);pinch=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();dist=cl(dist*Math.exp(e.deltaY*0.001),15,140)},{passive:false});
-function reset(){if(ok)initState();ref.W=0;ref.T=0;ref.L=0;simT=0;Macc=0;lastMeasT=0;Object.assign(meas,{Mdot:0,L:0,Tmax:1e5,Wmax:1e-9,Smax:1e-6,mass:0})}
-document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+function reset(){simV++;if(ok)initState();ref.W=0;ref.T=0;ref.L=0;simT=0;Macc=0;lastMeasT=0;Object.assign(meas,{Mdot:0,L:0,Tmax:1e5,Wmax:1e-9,Smax:1e-6,mass:0})}
+document.addEventListener('keydown',e=>{if(window.__keyx&&window.__keyx(e))return;const k=e.key.toLowerCase();
  if(k===' '){e.preventDefault();P.playing=!P.playing}else if(k==='e')P.feed=!P.feed;else if(k==='r')reset();
  else if(k==='f'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(_){}}});
 
@@ -837,22 +854,31 @@ let seekT=null,last=performance.now(),frameN=0,ft=[],fpsAvg=0,stepAcc=0,lastN=0;
 const gpu=(()=>{try{const e=gl.getExtension('WEBGL_debug_renderer_info');return e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):'?'}catch(_){return '?'}})();
 function frame(now){
  const rawDt=(now-last)/1000,dtw=Math.min(0.05,rawDt);last=now;frameN++;window.__dtw=dtw;
- ft.push(rawDt);if(ft.length>40){const avg=ft.reduce((s,v)=>s+v,0)/ft.length;ft=[];fpsAvg=1/avg;if(P.autoScale){
-  const ns=avg>0.045?P.scale*0.85:avg<0.022?P.scale*1.1:P.scale,c2=cl(ns,0.35,1);if(Math.abs(c2-P.scale)>0.02){P.scale=c2;buildTargets()}}}
  if(frameN%15===0){dbg.style.display=dbgOn()?'block':'none';if(dbgOn()){const c=conv();dbg.textContent=`${gpu}\n${Math.round(fpsAvg)} fps · Auflösung ${Math.round(P.scale*100)} % (${hdr.w}×${hdr.h}) · ${lastN} Schritte/Bild\nt = ${simT.toFixed(0)} r_s/c · Ṁ = ${(meas.Mdot*c.mu/c.tau/c.MdE).toFixed(3)} Edd · η = ${(meas.L/Math.max(meas.Mdot,1e-9)*100).toFixed(1)} % · T_max = ${meas.Tmax.toExponential(2)} K\nEinfall ${P.feed?'an':'aus'} · Masse ${meas.mass.toFixed(0)} · ${window.__prof||''}`}}
+ let drew=false;
  if(ok){const prof=dbgOn()&&frameN%30===0;let t0=0,t1=0;if(prof){gl.finish();t0=performance.now()}
  if(seekT!==null){const n=Math.min(Math.ceil((seekT-simT)/P.dt),1500);for(let s=0;s<n;s++)simStep();lastN=n;if(n<=0||simT>=seekT-P.dt)seekT=null}
  else if(P.playing&&simT>=3000&&!location.hash.includes('endlos')){P.playing=false} // Ende der Zeitleiste
  else if(P.playing){stepAcc+=dtw*P.rate*(location.hash.includes('fast')?8:1)/P.dt;const n=Math.min(Math.floor(stepAcc),P.maxSteps);stepAcc=Math.min(stepAcc-n,50);for(let s=0;s<n;s++)simStep();lastN=n}
- if(prof){gl.finish();t1=performance.now()}if(frameN%6===0)measure();let t2=performance.now();render();if(prof){gl.finish();const t3=performance.now();window.__prof=`Sim ${(t1-t0).toFixed(1)} ms · Licht ${(t3-t2).toFixed(1)} ms`}}
- requestAnimationFrame(frame)}
+ if(prof){gl.finish();t1=performance.now()}if(frameN%6===0&&simV!==measV){measure();measV=simV}let t2=performance.now();drew=render(true);if(prof){gl.finish();const t3=performance.now();window.__prof=`Sim ${(t1-t0).toFixed(1)} ms · Licht ${(t3-t2).toFixed(1)} ms`}}
+ // Bildrate und Auflösung nur aus Bildern, die direkt aufeinander gezeichnet wurden
+ if(drew&&drewLast){ft.push(rawDt);if(ft.length>40){const avg=ft.reduce((s,v)=>s+v,0)/ft.length;ft=[];fpsAvg=1/avg;if(P.autoScale){
+  const ns=avg>0.045?P.scale*0.85:avg<0.022?P.scale*1.1:P.scale,c2=cl(ns,0.35,1);if(Math.abs(c2-P.scale)>0.02){P.scale=c2;buildTargets()}}}}else if(!drew)ft=[];
+ drewLast=drew;
+ // Ruhe wie in 3D: angehalten und nichts Neues -> nur noch 10 Prüfungen pro Sekunde; Bedienung weckt sofort
+ idleN=!drew&&!P.playing&&seekT===null&&!ptr.size?idleN+1:0;
+ if(idleN>20)sleepT=setTimeout(()=>{sleepT=0;requestAnimationFrame(frame)},100);else requestAnimationFrame(frame)}
+let drewLast=false,idleN=0,sleepT=0;
+function wake(){idleN=0;if(sleepT){clearTimeout(sleepT);sleepT=0;requestAnimationFrame(frame)}}window.__wake2d=wake;
+for(const ev of ['pointerdown','pointermove','wheel'])cv.addEventListener(ev,wake,{passive:true});document.addEventListener('keydown',wake);
 requestAnimationFrame(frame);
 // Schnittstelle für Zeitleiste und Erklärungen
 window.__qa={mode:'2d',canvas:cv,axis:'y',duration:3000,time:()=>simT,seek:t=>{t=Math.max(0,t);if(t<simT)reset();seekT=t>simT?t:null;stepAcc=0},seeking:()=>seekT!==null,
- playing:()=>P.playing,setPlaying:b=>{if(b&&simT>=2999)window.__qa.seek(0);P.playing=!!b},cam:()=>({theta:th,az,dist}),sci:()=>false,setSci:null,feed:()=>P.feed,setFeed:b=>{P.feed=!!b}};
+ playing:()=>P.playing,setPlaying:b=>{if(b&&simT>=2999)window.__qa.seek(0);P.playing=!!b},cam:()=>({theta:th,az,dist}),sci:()=>false,setSci:null,feed:()=>P.feed,setFeed:b=>{P.feed=!!b},idle:()=>idleN>20};
+for(const k of Object.keys(window.__qa))if(/^(set[A-Z]|seek$)/.test(k)&&typeof window.__qa[k]==='function'){const f=window.__qa[k];window.__qa[k]=(...a)=>{wake();return f(...a)}}
 // Test-Schnittstelle
 window.__q={fps:()=>fpsAvg,gpu,P,meas,conv,measure,reset,step:n=>{for(let k=0;k<n;k++)simStep();return measure()},time:()=>simT,macc:()=>Macc,
- read:()=>{measure();return{buf:readBuf,NP,NR,R0,LR}},view:(t,a,d)=>{th=t;az=a;dist=d},render:()=>{render()},ok};
+ read:()=>{measure();return{buf:readBuf,NP,NR,R0,LR}},view:(t,a,d)=>{th=t;az=a;dist=d;wake()},render:()=>{render()},ok};
 };
 </script>
 <script type="module">
@@ -1907,7 +1933,7 @@ sim.writeU();
  const dg={txt:'',last:0,busy:false,p:null,hist:[]};
  FL.setOn(hash.includes('linien'));
  const setMode=md=>{R.mode=md};setMode(R.mode);
- document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k===' '){e.preventDefault();play(!playing)}else if(k==='e'){sim.par.feed=sim.par.feed>0?0:1;dropAfter(sim.time)}else if(k==='v'){setMode((R.mode+1)%6)}else if(k==='r'){seek(0)}
+ document.addEventListener('keydown',e=>{if(window.__keyx&&window.__keyx(e))return;const k=e.key.toLowerCase();if(k===' '){e.preventDefault();play(!playing)}else if(k==='e'){sim.par.feed=sim.par.feed>0?0:1;dropAfter(sim.time)}else if(k==='v'){setMode((R.mode+1)%6)}else if(k==='r'){seek(0)}
   else if(k==='f'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(_){}}});
  // Zeitleiste: Schnappschüsse des Zustands (Gas, Magnetfeld, Hilfsgrößen), um zurückspringen zu können
  const snapBytes=sim.nf*16,SNAPDT=Math.max(50,Math.ceil(900/Math.max(1,Math.floor(320e6/(3*snapBytes)))/10)*10);
