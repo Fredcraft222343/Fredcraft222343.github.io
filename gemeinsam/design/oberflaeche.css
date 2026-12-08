@@ -438,3 +438,23 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
 #qsim{position:fixed;inset:0;z-index:60;background:#000}
 #qsim iframe{display:block;width:100%;height:100%;border:0}
 #qsimB{margin-left:6px}
+
+/* Vollbild-Ansichten (Astrokarte, Größenvergleich, Milchstraße, Sternbild) auf dem Handy:
+   „Zurück“ und Titel in einer Zeile, der Erklärtext auf zwei Zeilen mit „Mehr“. Vorher standen Titel und
+   langer Text in einer schmalen Spalte neben dem Knopf und schoben das eigentliche Bild aus dem Blick. */
+.mmore{display:none}
+@media(max-width:640px),(max-height:500px){
+  :is(#map,#size,#galaxy,#conv) .mhead{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 12px;padding-bottom:8px}
+  :is(#map,#size,#galaxy,#conv) .mhead>div{display:contents}
+  :is(#map,#size,#galaxy,#conv) .mhead h2{font-size:20px;line-height:1.2;margin:0;min-width:0;overflow-wrap:anywhere}
+  :is(#map,#size,#galaxy,#conv) .mhead p{grid-column:1/-1;margin:4px 0 0;font-size:14px;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+  :is(#map,#size,#galaxy,#conv) .mhead.open p{display:block}
+  :is(#map,#size,#galaxy,#conv) .mhead p:empty{display:none}
+  .mhead>.btn .wide{display:none}
+  .mmore{display:inline-flex;grid-column:1/-1;justify-self:start;align-items:center;min-height:32px;margin:-4px 0 0;padding:0;border:0;background:none;color:var(--acc,#8ceaff);font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+  .mmore[hidden]{display:none}
+  #galaxy .gfig{margin-top:6px}
+}
+@media(max-height:500px){
+  :is(#map,#size,#galaxy,#conv) .mhead p{-webkit-line-clamp:1;line-clamp:1}
+}

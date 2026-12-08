@@ -7,8 +7,8 @@
 <meta name="description" content="Interaktives Planetarium im Browser: Sternenhimmel live, Sonnensystem, Finsternisse und Himmelsereignisse von 1800 bis 2050.">
 <title>Sternhimmel live – Planetarium</title>
 <!-- Lokale Systemschriften: die Sternkarte funktioniert auch ohne Netzwerk. -->
-<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=26a2a4d0">
-<link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=8b2d1018">
+<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=035f0998">
+<link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=92e857db">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -217,7 +217,7 @@
       <button type="button" class="viewToggle" id="orbitTilt" aria-pressed="false"><span>Bahnneigungen<small>Seitenansicht der Ekliptik</small></span><i class="viewSwitch" aria-hidden="true"></i></button>
       <button type="button" class="viewToggle on" id="orbitRotate" aria-pressed="true"><span>Drehen statt verschieben<small>Wirkt beim Ziehen</small></span><i class="viewSwitch" aria-hidden="true"></i></button>
     </div>
-    <p class="nt viewFootnote" id="orbitHint">Ziehen: 3D drehen · Zwei Finger: Zoom · Körper vergrößert</p>
+    <p class="nt viewFootnote" id="orbitHint">Ziehen: drehen und kippen · Zwei Finger: zoomen und verschieben · Körper vergrößert</p>
     <p class="nt viewFootnote">Die Schalter gelten für die Sonnensystem-Übersicht. Objekte, Draufsicht, „Innere Planeten“ und Zurücksetzen stehen direkt auf der Karte.</p>
   </section>
   <section class="viewCard" data-view-scope="solar" aria-labelledby="viewOrbitTitle">
@@ -564,7 +564,7 @@
 <section id="conv" hidden>
   <div class="mhead">
     <div><h2 id="cvT">Sternbild</h2><p id="cvP"></p></div>
-    <button class="btn" id="closeCon">Zurück zum Himmel</button>
+    <button class="btn" id="closeCon">Zurück<span class="wide"> zum Himmel</span></button>
   </div>
   <div class="mgrid">
     <div>
@@ -593,17 +593,20 @@
 
 <section id="galaxy" hidden>
   <div class="mhead">
-    <div><h2>Die Milchstraße von außen</h2><p>Schematische Draufsicht auf unsere Galaxie mit Balken und Spiralarmen. Die Sonne liegt rund 27.000 Lichtjahre vom Zentrum entfernt im Orion-Arm. Sterne und Schwarze Löcher aus der Karte stehen an ihren geschätzten, auf die galaktische Ebene projizierten Positionen. Ziehen verschiebt, zwei Finger oder Mausrad zoomen, Antippen springt zum Objekt.</p></div>
-    <button class="btn" id="closeGal">Zurück zum Himmel</button>
+    <div><h2>Die Milchstraße von außen</h2><p>Schematische Draufsicht auf unsere Galaxie mit Balken und Spiralarmen. Die Sonne liegt rund 27.000 Lichtjahre vom Zentrum entfernt im Orion-Arm. Sterne und Schwarze Löcher aus der Karte stehen an ihren geschätzten, auf die galaktische Ebene projizierten Positionen. Ziehen verschiebt, zwei Finger, Mausrad oder + und − zoomen. Antippen zeigt Name und Entfernung.</p></div>
+    <button class="btn" id="closeGal">Zurück<span class="wide"> zum Himmel</span></button>
   </div>
-  <div class="gfig"><canvas id="galc" aria-label="Milchstraße von oben"></canvas></div>
-  <div class="row" style="max-width:1240px;margin:10px auto 0"><button class="chip" id="galAll">Ganze Galaxie</button><button class="chip" id="galSun">Sonnenumgebung</button></div>
+  <div class="gfig"><canvas id="galc" aria-label="Milchstraße von oben"></canvas>
+    <div class="gsel" id="gsel" role="status" aria-live="polite" hidden></div>
+    <div class="figzoom" role="group" aria-label="Zoom"><button type="button" id="galMinus" aria-label="Herauszoomen"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><button type="button" id="galPlus" aria-label="Hineinzoomen"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+  </div>
+  <div class="row grow"><button class="chip" id="galAll">Ganze Galaxie</button><button class="chip" id="galSun">Sonnenumgebung</button></div>
 </section>
 
 <section id="size" hidden>
   <div class="mhead">
     <div><h2>Größenvergleich</h2><p>Alle Körper im selben Maßstab, nebeneinander auf einer Linie. Wischen, Schieber oder Pfeile führen zum nächstgrößeren.</p></div>
-    <button class="btn" id="closeSize">Zurück zum Himmel</button>
+    <button class="btn" id="closeSize">Zurück<span class="wide"> zum Himmel</span></button>
   </div>
   <div class="row" id="szTabs" style="max-width:1240px;margin:12px auto 0"><button class="chip on" data-m="lad">Größenleiter</button><button class="chip" data-m="cmp">Zwei vergleichen</button></div>
   <div id="ladBox"><div class="szfig"><canvas id="szc" aria-label="Größenvergleich"></canvas></div>
@@ -623,7 +626,7 @@
   <div class="mhead">
     <div>
       <h2>Die Erde im Netz der Quasare</h2>
-      <p>Erde im Zentrum, jedes Objekt in seiner echten Himmelsrichtung, räumlich. Abstand = heutige Entfernung, logarithmisch. Ein Finger oder zwei Finger (drehend) drehen die Karte, zwei Finger hoch und runter neigen sie, auseinander zoomen. Am Computer: Mausrad zoomt, Umschalt- oder Rechtsklick-Ziehen neigt. Antippen springt zum Objekt, ganz hineinzoomen führt zurück ins Sonnensystem. Gefüllte Symbole stehen jetzt über deinem Horizont: Raute = Quasar, Kreis = Schwarzes Loch.</p>
+      <p>Erde im Zentrum, jedes Objekt in seiner echten Himmelsrichtung, räumlich. Abstand = heutige Entfernung, logarithmisch. Ein Finger dreht die Karte, zwei Finger auseinander zoomen, zwei Finger gemeinsam hoch oder runter neigen sie, zwei Finger deutlich drehen dreht sie ebenfalls. Am Computer: Mausrad zoomt, Umschalt- oder Rechtsklick-Ziehen neigt. Antippen springt zum Objekt, ganz hineinzoomen führt zurück ins Sonnensystem. Gefüllte Symbole stehen jetzt über deinem Horizont: Raute = Quasar, Kreis = Schwarzes Loch.</p>
     </div>
     <button class="btn" id="closeMap">Zurück</button>
   </div>
@@ -650,6 +653,6 @@
 <script src="./sternkarte/fakten/sternbild-katalog.js?v=87ea5766"></script>
 <script src="./sternkarte/design/bildpfade.js"></script>
 <script src="./sternkarte/design/3d-modelle/satellit-geometrie.js"></script>
-<script src="./gemeinsam/programm/app.js?v=663968d2"></script>
+<script src="./gemeinsam/programm/app.js?v=e6f94581"></script>
 </body>
 </html>

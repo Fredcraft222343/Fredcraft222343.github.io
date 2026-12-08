@@ -31,7 +31,7 @@ function syncOrbit(){
  orbitPressed($("orbitRotate"),orbitDrag);orbitPressed($("orbitTilt"),!!orbitInspection);orbitPressed($("orbitScale"),orbitCompact&&!orbitInner);orbitPressed(inner,orbitInner);
  inner.querySelector("span").textContent=orbitInner?"Alle Planeten":"Innere Planeten";
  inner.title=orbitInner?"Wieder alle Planeten zeigen":"Merkur bis Mars maßstäblich heranholen";
- $("orbitHint").textContent=(orbitDrag?"Ziehen: 3D drehen":"Ziehen: verschieben")+" · "+(orbitInspection?"Seitenansicht: Ekliptik und reale Neigungen":"Reale Bahnneigungen")+" · Zwei Finger: Zoom · Körper vergrößert";
+ $("orbitHint").textContent=(orbitDrag?"Ziehen: drehen und kippen":"Ziehen: verschieben")+" · Zwei Finger: zoomen und verschieben · "+(orbitInspection?"Seitenansicht: Ekliptik und reale Neigungen":"Reale Bahnneigungen")+" · Körper vergrößert";
 }
 $("orbitRotate").onclick=()=>{orbitDrag=!orbitDrag;syncOrbit()};$("orbitTilt").onclick=()=>{
  if(orbitInspection){leaveOrbitInspection(true);return}

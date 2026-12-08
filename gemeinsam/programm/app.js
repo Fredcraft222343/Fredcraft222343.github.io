@@ -2633,7 +2633,7 @@ if(same&&st.sel===SUN&&SYS.Sonne.b[i][0]==="Erde"){dive();return}
 if(info.hidden)showInfo(st.sel);if(same){showStats();return}solarArrival=null;sysSel=i;focus={i,t0:performance.now(),flight:{age:0,z:sysZ,anchor:null,earth:st.sel===SUN&&SYS.Sonne.b[i][0]==="Erde",mix:compactMix},mul:1,yaw:0,pitch:.32};
 const S=SYS[st.sel.name],b=S.b[i],sd=document.getElementById("sd");
 {const sb=info.querySelector(".head .sub"),h2=info.querySelector(".head h2"),kd=info.querySelector(".head .kind");if(h2){info.dataset.h2=info.dataset.h2||h2.textContent;info.dataset.kd=info.dataset.kd||kd.textContent;h2.textContent=b[0];kd.textContent=KL[b[6]]+" · "+(b[8]||st.sel.name)}if(sb)sb.textContent=`${fdi(b)} · Umlauf ${fP(b[2])} · ${b[5]}`}
-info.querySelectorAll(".sys button").forEach(x=>x.classList.toggle("on",+x.dataset.i===i));
+info.querySelectorAll(".sys button").forEach(x=>x.classList.toggle("on",+x.dataset.i===i));info.querySelectorAll("#ih>.b3btn").forEach(x=>x.hidden=true);
 if(sd){sd.innerHTML=bodyHtml(S,b);info.scrollTop=0}const primary=document.getElementById("infoPrimary");if(primary)primary.hidden=true;sysBack.hidden=false;if(S!==SYS.Sonne)externalBodyOpen(st.sel,b)}
 function tapSun(radius){
  if(!focus?.sun){
@@ -2652,7 +2652,7 @@ function tapSun(radius){
  }
  compactInfo(false);
 }
-function unfocus(anim){focus=null;sysSel=null;sysBack.hidden=true;info.querySelectorAll(".sys button").forEach(x=>x.classList.remove("on"));const sd=document.getElementById("sd");if(sd)sd.innerHTML="";const primary=document.getElementById("infoPrimary");if(primary)primary.hidden=false;
+function unfocus(anim){focus=null;sysSel=null;sysBack.hidden=true;info.querySelectorAll("#ih>.b3btn").forEach(x=>x.hidden=false);info.querySelectorAll(".sys button").forEach(x=>x.classList.remove("on"));const sd=document.getElementById("sd");if(sd)sd.innerHTML="";const primary=document.getElementById("infoPrimary");if(primary)primary.hidden=false;
 const sb=info.querySelector(".head .sub");if(sb&&info.dataset.sub)sb.textContent=info.dataset.sub;const h2=info.querySelector(".head h2"),kd=info.querySelector(".head .kind");if(h2&&info.dataset.h2){h2.textContent=info.dataset.h2;kd.textContent=info.dataset.kd}delete info.dataset.h2;delete info.dataset.kd;
 if(anim){sysZt=1;sysOffT=[0,0]}else{sysZt=sysZ;sysOffT=[...sysOff]}}
 function leaveSys(){unfocus(false);sysZt=sysZ;sysOffT=[...sysOff];st.track=false;st.tfov=18}
@@ -2720,8 +2720,10 @@ cv.addEventListener("pointerdown",e=>{
   cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);
   if(ptr.size===1){
     resetZoomEdge();
-    const sun=!focus&&!e.shiftKey&&solarDiscAt(e.clientX,e.clientY)&&solarForegroundAt(e.clientX,e.clientY)===null;
-    down={x:e.clientX,y:e.clientY,limit:CAM_THRESHOLD[e.pointerType]??6,drag:false,multi:false,sun};
+    // Nur die Sonne drehen, wenn man sichtbar auf sie zielt: mit dem Finger erst ab einer großen Scheibe,
+    // sonst dreht ein Wisch in der Bildmitte unbemerkt die kleine Sonne statt des Systems.
+    const sun=!focus&&!e.shiftKey&&solarDiscAt(e.clientX,e.clientY)&&solarForegroundAt(e.clientX,e.clientY)===null&&(e.pointerType!=="touch"||centralInfoHit[4]>=SUN_TOUCH_R);
+    down={x:e.clientX,y:e.clientY,limit:CAM_THRESHOLD[e.pointerType]??6,drag:false,multi:false,sun,touch:e.pointerType==="touch",lock:null};
   }
   else{down.multi=true;down.drag=true;pair0=readPair()}
 });
@@ -2732,13 +2734,11 @@ cv.addEventListener("pointermove",e=>{
   if(ptr.size===2){
     const p=readPair(),q=pair0;pair0=p;
     if(!q||q.d<10||p.d<10)return;
-    const solar=sysMode()&&st.fov<12&&!focus;
+    // Im Sonnensystem verschieben zwei Finger nur und zoomen. Früher kippten und rollten sie die Ansicht mit,
+    // sodass schon ein leicht gedrehter Zoom das ganze System verdrehte. In der Nahansicht zoomen sie nur.
     const mx=p.x-q.x,my=p.y-q.y;
-    if(solar&&orbitDrag){
-      const twist=turnDelta(p.a-q.a);
-      if(Math.abs(twist)<.25)ROT+=twist;
-      if(Math.abs(my)>.15){leaveOrbitInspection(false);orbitTarget=null;KT=clampCam(KT+my*.0035,-.98,1)}
-    }else if(mx||my){pan(mx,my)}
+    if(sysMode()&&st.fov<12){if(!focus&&(mx||my))sysShift(mx,my)}
+    else if(mx||my){pan(mx,my)}
     if(Math.abs(p.d-q.d)>.12)zoomBy(clampCam(p.d/q.d,.78,1.28),p.x,p.y,"pinch");
     return;
   }
@@ -2747,9 +2747,13 @@ cv.addEventListener("pointermove",e=>{
     dx=e.clientX-down.x;dy=e.clientY-down.y;
     const d=Math.hypot(dx,dy);if(d<=down.limit)return;
     const keep=(d-down.limit)/d;dx*=keep;dy*=keep;down.drag=true;
+    // Mit dem Finger rastet ein klar waagrechter Wisch aufs Drehen und ein klar senkrechter aufs Kippen ein;
+    // schräge Wische bleiben frei. So verstellt ein leicht schiefer Daumen nicht beides zugleich.
+    if(down.touch&&rotDrag()){const ax=Math.abs(e.clientX-down.x),ay=Math.abs(e.clientY-down.y);down.lock=ax>=ay*1.8?"x":ay>=ax*1.8?"y":null}
   }
+  if(down.lock==="x")dy=0;else if(down.lock==="y")dx=0;
   if(e.shiftKey&&sysMode()&&st.fov<12&&!focus){
-    camStop();if(Math.abs(dy)>.15)leaveOrbitInspection(false);if(!orbitInspection)orbitTarget=null;KT=clampCam(KT+dy*.004,-.98,1);ORBY+=dx*.009;return;
+    camStop();orbitBy(dx,dy);return;
   }
   if(down.sun&&!down.multi&&st.sel===SUN&&!focus&&!diveSt&&!ascSt){
     sunTurn.yaw=turnDelta(sunTurn.yaw+dx*.009);
@@ -2758,7 +2762,7 @@ cv.addEventListener("pointermove",e=>{
   }
   pan(dx,dy);
   const now=performance.now(),dt=clampCam(now-lastMv,8,90);lastMv=now;
-  if(e.pointerType==="touch"&&!down.multi&&!sysMode()&&!REDUCED.matches)
+  if(e.pointerType==="touch"&&!down.multi&&!REDUCED.matches)
     vel=[vel[0]*.55+clampCam(dx/dt,-.7,.7)*.45,vel[1]*.55+clampCam(dy/dt,-.7,.7)*.45];
 });
 function releaseCamera(e,cancelled){
@@ -2782,7 +2786,18 @@ cv.addEventListener("wheel",e=>{
   const unit=e.deltaMode===1?16:e.deltaMode===2?Math.max(1,H):1;
   zoomBy(Math.exp(clampCam(-e.deltaY*unit,-115,115)*.00165),e.clientX,e.clientY,"wheel");
 },{passive:false});
-function pan(dx,dy){if(diveSt||ascSt)return;if(solarArrival){solarArrival=null;sysZt=sysZ;}if(sysMode()&&st.fov<12){if(focus){focus.yaw+=dx*.009;focus.pitch=Math.max(-1.35,Math.min(1.35,focus.pitch+dy*.009));return}if(st.sel===SUN&&orbitDrag){if(Math.abs(dy)>.15)leaveOrbitInspection(false);if(!orbitInspection)orbitTarget=null;ORBY+=dx*.006;KT=Math.max(-.98,Math.min(.99,KT+dy*.0035));return}sysOff=[sysOff[0]+dx,sysOff[1]+dy];sysOffT=[sysOffT[0]+dx,sysOffT[1]+dy];return}
+/* Kamera im Sonnensystem: Drehen um die Sonne (waagrecht) und Kippen zwischen Bahnebene und Draufsicht (senkrecht).
+   Das Kippen läuft gleichmäßig im Winkel und hält bei 0° (Blick auf die Bahnebene) und 90° (Draufsicht) an,
+   statt wie früher nahe der Draufsicht zu beschleunigen und unter die Bahnebene zu kippen. */
+const SUN_TOUCH_R=44,ORBIT_RATE=.006;
+function rotDrag(){return sysMode()&&st.fov<12&&(!!focus||st.sel===SUN&&orbitDrag)}
+function orbitBy(dx,dy){
+ if(Math.abs(dy)>.15)leaveOrbitInspection(false);if(!orbitInspection)orbitTarget=null;
+ ORBY+=dx*ORBIT_RATE;
+ if(dy){const e=Math.asin(Math.max(-1,Math.min(1,KT)));KT=Math.sin(Math.max(0,Math.min(Math.PI/2,e+dy*ORBIT_RATE*.85)))}
+}
+function sysShift(dx,dy){sysOff=[sysOff[0]+dx,sysOff[1]+dy];sysOffT=[sysOffT[0]+dx,sysOffT[1]+dy]}
+function pan(dx,dy){if(diveSt||ascSt)return;if(solarArrival){solarArrival=null;sysZt=sysZ;}if(sysMode()&&st.fov<12){if(focus){focus.yaw+=dx*.009;focus.pitch=Math.max(-1.35,Math.min(1.35,focus.pitch+dy*.009));return}if(st.sel===SUN&&orbitDrag){orbitBy(dx,dy);return}sysShift(dx,dy);return}
 if(st.sel)st.track=false;st.goto=null;evFollow=null;const k=st.fov/H;st.az=(st.az-dx*k+360)%360;st.alt=Math.max(-85,Math.min(89.5,st.alt+dy*k))}
 function zoomBy(f,px,py,source="step"){if(!mapEl.hidden||diveSt||ascSt)return;
 if(solarArrival){solarArrival=null;sysZt=sysZ;}
@@ -3162,7 +3177,7 @@ $("openSize").onclick=openSize;$("closeSize").onclick=closeSize;
 /* Anleitung */
 const TOUR=[["Willkommen","Du startest im Sonnensystem – mit den echten Planetenpositionen von heute. Diese kurze Tour zeigt dir in einer Minute die Bedienung.",null],
 ["Zur Erde fliegen","Tippe einmal auf die Erde für die Nahansicht und erneut für den Sternenhimmel über deinem Ort. Am Sternenhimmel ganz herauszoomen bringt dich zurück ins Sonnensystem. Die Quasar-Karte findest du unter Entdecken.",null],
-["Umsehen und zoomen","Mit einem Finger wischen dreht den Blick – mit Schwung gleitet er weiter. Zwei Finger auseinander oder das Mausrad zoomen genau an die Stelle, auf die du zeigst.",null],
+["Umsehen und zoomen","Mit einem Finger wischen dreht das Sonnensystem oder am Sternenhimmel den Blick – mit Schwung gleitet er weiter. Zwei Finger auseinander oder das Mausrad zoomen genau an die Stelle, auf die du zeigst. Im Sonnensystem verschieben zwei Finger außerdem die Ansicht.",null],
 ["Objekte antippen","Tippe einen Stern, ein Schwarzes Loch (Ring) oder einen Quasar (Kreuz) an: Die Ansicht fliegt hin und unten erscheint die Infokarte. Nach oben wischen zeigt alle Details.",null],
 ["Sternbilder","Tippe auf die Linien oder in das Feld eines Sternbilds: Es öffnet sich räumlich, und du kannst es drehen und sehen, wie weit seine Sterne wirklich entfernt sind.",null],
 ["Planetensysteme","Sterne mit gestricheltem Ring haben Planeten oder Begleiter. Zoome weiter hinein, um die Bahnen zu sehen – ein Tipp auf einen Planeten zeigt ihn groß mit allen Daten.",null],
@@ -3334,14 +3349,23 @@ LB.sort((a,b)=>b.pri-a.pri);for(const L of LB){mx.font=L.font||"12px Inter,sans-
 const opts=L.pt?[[L.x+8,L.y],[L.x-8-tw,L.y],[L.x-tw/2,L.y-13],[L.x-tw/2,L.y+13],[L.x+6,L.y-12],[L.x+6,L.y+12],[L.x-6-tw,L.y-12],[L.x-6-tw,L.y+12]]:[[x0,L.y]];
 for(const[lx,ly]of opts){const r=[lx-2,ly-th/2,lx+tw+2,ly+th/2];if(r[0]<0||r[2]>w||r[1]<0||r[3]>h)continue;if(L.pri<100&&hit(r))continue;placed.push(r);mx.fillStyle=L.col;mx.fillText(L.t,lx,ly);break}}}
 mc.addEventListener("pointerdown",e=>{mc.setPointerCapture(e.pointerId);mv.ptrs.set(e.pointerId,[e.clientX,e.clientY]);mv.auto=false;mv.vy=mv.vp=0;
-if(mv.ptrs.size==1)mv.drag={m:0,t:performance.now()};else{const[a,b]=[...mv.ptrs.values()];mv.pin=Math.hypot(a[0]-b[0],a[1]-b[1]);if(mv.drag)mv.drag.m=99}});
+if(mv.ptrs.size==1)mv.drag={m:0,t:performance.now()};else{const[a,b]=[...mv.ptrs.values()];mv.pin=Math.hypot(a[0]-b[0],a[1]-b[1]);mv.g={mode:null,turn:0,lift:0,scale:0};if(mv.drag)mv.drag.m=99}});
 mc.addEventListener("pointermove",e=>{if(!mv.ptrs.has(e.pointerId))return;const o=mv.ptrs.get(e.pointerId),dx=e.clientX-o[0],dy=e.clientY-o[1];mv.ptrs.set(e.pointerId,[e.clientX,e.clientY]);
-if(mv.ptrs.size>=2){const[a,b]=[...mv.ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),my=(a[1]+b[1])/2,an=Math.atan2(b[1]-a[1],b[0]-a[0]);if(mv.an!=null){let da=an-mv.an;da=Math.atan2(Math.sin(da),Math.cos(da));mv.yaw-=da}mv.an=an;if(mv.mid!=null)mv.pitch=Math.max(-1.5,Math.min(1.5,mv.pitch+(my-mv.mid)*.006));mv.mid=my;if(mv.pin)mapZoom(d/mv.pin);mv.pin=d;return}
+/* Zwei Finger: Die Geste wird wie in Karten-Apps einmal eingeordnet, statt alles zugleich zu verstellen.
+   Beide Finger gemeinsam hoch oder runter = kippen, deutlich gedreht (über 12°) = drehen und zoomen, sonst nur zoomen.
+   Früher drehte und kippte schon ein gewöhnliches Zoomen die Karte mit. */
+if(mv.ptrs.size>=2){const[a,b]=[...mv.ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),my=(a[1]+b[1])/2,an=Math.atan2(b[1]-a[1],b[0]-a[0]),g=mv.g||(mv.g={mode:null,turn:0,lift:0,scale:0});
+ let da=0,dm=0,ds=0;if(mv.an!=null){da=an-mv.an;da=Math.atan2(Math.sin(da),Math.cos(da))}if(mv.mid!=null)dm=my-mv.mid;if(mv.pin&&d>10)ds=Math.log(d/mv.pin);
+ mv.an=an;mv.mid=my;mv.pin=d;g.turn+=da;g.lift+=dm;g.scale+=ds;
+ if(g.mode!=="tilt"&&g.mode!=="turn"){if(Math.abs(g.turn)>.21)g.mode="turn";else if(!g.mode&&Math.abs(g.lift)>18&&Math.abs(g.scale)<.08)g.mode="tilt";else if(!g.mode&&Math.abs(g.scale)>.08)g.mode="zoom"}
+ if(g.mode==="tilt")mv.pitch=Math.max(-1.5,Math.min(1.5,mv.pitch+dm*.006));
+ else if(g.mode){if(g.mode==="turn")mv.yaw-=da;if(ds)mapZoom(Math.exp(ds))}
+ return}
 if(!mv.drag)return;mv.drag.m+=Math.abs(dx)+Math.abs(dy);if(mv.drag.m<=5)return;const n=performance.now(),t=Math.max(1,n-mv.drag.t);mv.drag.t=n;
 if(e.shiftKey||e.buttons==2){mv.pitch=Math.max(-1.5,Math.min(1.5,mv.pitch+dy*.008));return}mv.yaw-=dx*.008;mv.vy=mv.vy*.6+(-dx*.008/t)*.4;mv.vp=0});
-const mup=e=>{if(!mv.ptrs.has(e.pointerId))return;const d=mv.drag;mv.ptrs.delete(e.pointerId);if(mv.ptrs.size<2){mv.pin=0;mv.mid=null;mv.an=null}
+const mup=e=>{if(!mv.ptrs.has(e.pointerId))return;const d=mv.drag;mv.ptrs.delete(e.pointerId);if(mv.ptrs.size<2){mv.pin=0;mv.mid=null;mv.an=null;mv.g=null}
 if(d&&mv.ptrs.size==0){if(performance.now()-d.t>90)mv.vy=mv.vp=0;if(d.m<=5){mv.vy=mv.vp=0;const r=mc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null,bd=20;for(const[hx,hy,o]of mhits){const q=Math.hypot(hx-x,hy-y);if(q<bd){bd=q;b=o}}if(b){closeMap();select(b)}}mv.drag=null}};
-mc.addEventListener("pointerup",mup);mc.addEventListener("contextmenu",e=>e.preventDefault());mc.addEventListener("pointercancel",e=>{mv.ptrs.delete(e.pointerId);mv.drag=null});
+mc.addEventListener("pointerup",mup);mc.addEventListener("contextmenu",e=>e.preventDefault());mc.addEventListener("pointercancel",e=>{mv.ptrs.delete(e.pointerId);if(mv.ptrs.size<2){mv.pin=0;mv.mid=null;mv.an=null;mv.g=null}mv.drag=null});
 mc.addEventListener("wheel",e=>{e.preventDefault();mv.auto=false;mapZoom(Math.exp(-e.deltaY*.0015))},{passive:false});
 function mapZoom(f){mv.zt=null;if(mv.zoom>=5.99&&f>1){mv.over=(mv.over||1)*f;if(mv.over>1.5){mv.over=1;fromMap()}return}mv.over=1;mv.zoom=Math.max(.6,Math.min(6,mv.zoom*f))}
 function toMap(){if(!mapEl.hidden)return;camClear();unfocus(false);sysZ=sysZt=1;sysOff=[0,0];sysOffT=[0,0];openMap();mv.zoom=6;mv.zt=1;mv.over=1}
@@ -3385,9 +3409,20 @@ addEventListener("message",e=>{if(e.source===qsimFr.contentWindow&&e.data&&e.dat
 addEventListener("keydown",e=>{if(e.key==="Escape"&&QSIM.on){e.stopImmediatePropagation();closeQsim()}},true);
 
 /* Quelle: sternkarte/programm/03-milchstrasse-sternbilder.js */
+/* ---------- Kopfzeile der Vollbild-Ansichten ----------
+   Auf dem Handy zeigt die Kopfzeile nur zwei Zeilen Erklärtext (Stil in oberflaeche.css); „Mehr“ klappt den Rest auf.
+   Der Knopf erscheint nur, wenn der Text wirklich gekürzt ist. */
+document.querySelectorAll("#map .mhead,#size .mhead,#galaxy .mhead,#conv .mhead").forEach(head=>{
+ const p=head.querySelector("p");if(!p)return;
+ const more=document.createElement("button");more.type="button";more.className="mmore";more.textContent="Mehr";more.setAttribute("aria-expanded","false");more.hidden=true;p.after(more);
+ const fit=()=>{if(!head.classList.contains("open"))more.hidden=!(p.scrollHeight>p.clientHeight+2)};
+ more.onclick=()=>{const open=head.classList.toggle("open");more.textContent=open?"Weniger":"Mehr";more.setAttribute("aria-expanded",String(open));if(!open)fit()};
+ new ResizeObserver(fit).observe(p);new MutationObserver(fit).observe(p,{childList:true,characterData:true,subtree:true});
+});
 /* ---------- Milchstraße von außen ---------- */
 const galEl=document.getElementById("galaxy"),gc=document.getElementById("galc"),gx=gc.getContext("2d");
-const R0=27000,gv={x:0,y:-9000,z:1,drag:null,ptrs:new Map(),pin:0,vx:0,vy:0};let ghits=[];
+const R0=27000,gv={x:0,y:-9000,z:1,drag:null,ptrs:new Map(),pin:0,mid:null,vx:0,vy:0,anim:null};let ghits=[],gPick=null;
+const gSel=document.getElementById("gsel");
 const GT=[[-.0548755604,-.8734370902,-.4838350155],[.4941094279,-.44482963,.7469822445],[-.867666149,-.1980763734,.4559837762]];
 function galPos(o){const g=ap(GT,o.v),l=Math.atan2(g[1],g[0]),b=Math.asin(Math.max(-1,Math.min(1,g[2]))),d=o.dist*Math.cos(b);return[-Math.sin(l)*d,-R0+Math.cos(l)*d]}
 const GP=(()=>{let sd=4242;const r=()=>(sd=(sd*16807)%2147483647)/2147483647,g=()=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(2*Math.PI*r()),P=[];
@@ -3400,7 +3435,8 @@ for(let i=0;i<3500;i++){const rr=-Math.log(r()+1e-9)*12000,a=r()*7;if(rr<52000)a
 return P})();
 function drawGal(dt){const r=gc.getBoundingClientRect(),dp=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height;if(!w)return;
 if(gc.width!==Math.round(w*dp)||gc.height!==Math.round(h*dp)){gc.width=Math.round(w*dp);gc.height=Math.round(h*dp)}gx.setTransform(dp,0,0,dp,0,0);
-if(!gv.drag&&dt){gv.x+=gv.vx*dt;gv.y+=gv.vy*dt;const f=Math.exp(-dt/400);gv.vx*=f;gv.vy*=f}
+if(gv.anim&&dt){const A=gv.anim,k=REDUCED.matches?1:1-Math.exp(-dt/110);gv.x+=(A.x-gv.x)*k;gv.y+=(A.y-gv.y)*k;gv.z*=Math.pow(A.z/gv.z,k);if(Math.abs(Math.log(A.z/gv.z))<.002&&Math.hypot(A.x-gv.x,A.y-gv.y)*gv.z<5){gv.x=A.x;gv.y=A.y;gv.z=A.z;gv.anim=null}}
+else if(!gv.drag&&dt){gv.x+=gv.vx*dt;gv.y+=gv.vy*dt;const f=Math.exp(-dt/400);gv.vx*=f;gv.vy*=f}
 const s=Math.min(w,h)/2/56000*gv.z,S=(X,Y)=>[w/2+(X-gv.x)*s,h/2-(Y-gv.y)*s];
 gx.fillStyle="#03050b";gx.fillRect(0,0,w,h);
 const cg=S(0,0),hal=gx.createRadialGradient(cg[0],cg[1],0,cg[0],cg[1],52000*s);hal.addColorStop(0,"rgba(255,220,160,.32)");hal.addColorStop(.12,"rgba(255,200,140,.12)");hal.addColorStop(.5,"rgba(140,160,220,.06)");hal.addColorStop(1,"rgba(140,160,220,0)");gx.fillStyle=hal;gx.beginPath();gx.arc(cg[0],cg[1],52000*s,0,7);gx.fill();
@@ -3421,6 +3457,7 @@ OBS.push([q[0]-4,q[1]-4,q[0]+4,q[1]+4]);ghits.push([q[0],q[1],o]);lab(o.name,q[0
 LB.forEach(L=>{if(L.font===null)L.pt=1});
 const sr=S(0,-R0);gx.fillStyle="#ffe9a8";gx.beginPath();gx.arc(sr[0],sr[1],4.5,0,7);gx.fill();gx.strokeStyle="#ffe9a8";gx.lineWidth=1.5;gx.beginPath();gx.arc(sr[0],sr[1],9,0,7);gx.stroke();
 lab("Sonne – du bist hier",sr[0]+13,sr[1]+14,"#fff",100,"600 13px Sora,sans-serif");OBS.push([sr[0]-10,sr[1]-10,sr[0]+10,sr[1]+10]);ghits.push([sr[0],sr[1],SUN]);
+if(gPick){const q=gPick===SUN?sr:gPick.name==="Sagittarius A*"?cg:S(...galPos(gPick));gx.strokeStyle="#5fe0ff";gx.lineWidth=2;gx.beginPath();gx.arc(q[0],q[1],12,0,7);gx.stroke()}
 const oa=S(-2500,-R0-1800);if(gv.z<8)lab("Orion-Arm",oa[0],oa[1],"rgba(190,210,255,.7)",30,"italic 12px Inter,sans-serif");
 const bl=S(9000,4500);lab("Balken",bl[0],bl[1],"rgba(255,214,160,.6)",25,"italic 12px Inter,sans-serif");
 const e1=S(0,50000);if(gv.z<2.5)lab("Durchmesser rund 100.000 Lichtjahre",e1[0]-110,e1[1],"rgba(200,210,235,.6)",28);
@@ -3429,18 +3466,31 @@ LB.sort((a,b)=>b.pri-a.pri);for(const L of LB){gx.font=L.font||"12px Inter,sans-
 const opts=L.pt?[[L.x+7,L.y],[L.x-7-tw,L.y],[L.x-tw/2,L.y-12],[L.x-tw/2,L.y+12]]:[[L.x,L.y]];
 for(const[lx,ly]of opts){const rr=[lx-2,ly-th/2,lx+tw+2,ly+th/2];if(rr[0]<0||rr[2]>w||rr[1]<0||rr[3]>h)continue;if(L.pri<100&&hit(rr))continue;placed.push(rr);gx.fillStyle=L.col;gx.fillText(L.t,lx,ly);break}}
 const ly=[1,10,100,1e3,1e4,1e5].find(v=>v*s>70)||1e5,lp=ly*s;gx.strokeStyle="rgba(235,240,250,.8)";gx.lineWidth=1.5;gx.beginPath();gx.moveTo(16,h-24);gx.lineTo(16+lp,h-24);gx.stroke();gx.fillStyle="rgba(235,240,250,.85)";gx.font="12px Inter,sans-serif";gx.fillText(`${nf(ly)} Lj`,16,h-36)}
-gc.addEventListener("pointerdown",e=>{gc.setPointerCapture(e.pointerId);gv.ptrs.set(e.pointerId,[e.clientX,e.clientY]);gv.vx=gv.vy=0;if(gv.ptrs.size==1)gv.drag={m:0,t:performance.now()};else{const[a,b]=[...gv.ptrs.values()];gv.pin=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gv.drag)gv.drag.m=99}});
+gc.addEventListener("pointerdown",e=>{gc.setPointerCapture(e.pointerId);gv.ptrs.set(e.pointerId,[e.clientX,e.clientY]);gv.vx=gv.vy=0;gv.anim=null;if(gv.ptrs.size==1)gv.drag={m:0,t:performance.now()};else{const[a,b]=[...gv.ptrs.values()];gv.pin=Math.hypot(a[0]-b[0],a[1]-b[1]);gv.mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(gv.drag)gv.drag.m=99}});
 function gZoom(f,px,py){const r=gc.getBoundingClientRect(),w=r.width,h=r.height,s=Math.min(w,h)/2/56000*gv.z,nz=Math.max(.6,Math.min(400,gv.z*f)),ns=s*nz/gv.z;if(px!=null){const wx=gv.x+(px-r.left-w/2)/s,wy=gv.y-(py-r.top-h/2)/s;gv.x=wx-(px-r.left-w/2)/ns;gv.y=wy+(py-r.top-h/2)/ns}gv.z=nz}
 gc.addEventListener("pointermove",e=>{if(!gv.ptrs.has(e.pointerId))return;const o=gv.ptrs.get(e.pointerId),dx=e.clientX-o[0],dy=e.clientY-o[1];gv.ptrs.set(e.pointerId,[e.clientX,e.clientY]);
-if(gv.ptrs.size>=2){const[a,b]=[...gv.ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gv.pin)gZoom(d/gv.pin,(a[0]+b[0])/2,(a[1]+b[1])/2);gv.pin=d;return}
+if(gv.ptrs.size>=2){const[a,b]=[...gv.ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+ if(gv.mid){const r=gc.getBoundingClientRect(),s=Math.min(r.width,r.height)/2/56000*gv.z;gv.x-=(m[0]-gv.mid[0])/s;gv.y+=(m[1]-gv.mid[1])/s}
+ if(gv.pin)gZoom(d/gv.pin,m[0],m[1]);gv.pin=d;gv.mid=m;return}
 if(!gv.drag)return;gv.drag.m+=Math.abs(dx)+Math.abs(dy);if(gv.drag.m<=5)return;const r=gc.getBoundingClientRect(),s=Math.min(r.width,r.height)/2/56000*gv.z,n=performance.now(),t=Math.max(1,n-gv.drag.t);gv.drag.t=n;
 gv.x-=dx/s;gv.y+=dy/s;gv.vx=gv.vx*.6+(-dx/s/t)*.4;gv.vy=gv.vy*.6+(dy/s/t)*.4});
-gc.addEventListener("pointerup",e=>{const d=gv.drag;gv.ptrs.delete(e.pointerId);if(gv.ptrs.size<2)gv.pin=0;if(d&&gv.ptrs.size==0){if(performance.now()-d.t>90)gv.vx=gv.vy=0;if(d.m<=5){gv.vx=gv.vy=0;const r=gc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null,bd=18;for(const[hx,hy,o]of ghits){const q=Math.hypot(hx-x,hy-y);if(q<bd){bd=q;b=o}}if(b){closeGal();select(b)}}gv.drag=null}});
-gc.addEventListener("pointercancel",e=>{gv.ptrs.delete(e.pointerId);gv.drag=null});
+gc.addEventListener("pointerup",e=>{const d=gv.drag;gv.ptrs.delete(e.pointerId);if(gv.ptrs.size<2){gv.pin=0;gv.mid=null}if(d&&gv.ptrs.size==0){if(performance.now()-d.t>90)gv.vx=gv.vy=0;if(d.m<=5){gv.vx=gv.vy=0;const r=gc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null,bd=e.pointerType==="touch"?24:18,sunD=Infinity;for(const[hx,hy,o]of ghits){const q=Math.hypot(hx-x,hy-y);if(o===SUN)sunD=q;if(q<bd){bd=q;b=o}}
+ // Aus der Ferne liegen alle nahen Sterne auf demselben Punkt wie die Sonne; dann gewinnt die markierte Sonne.
+ if(b&&sunD<=bd+6)b=SUN;galPick(b)}gv.drag=null}});
+gc.addEventListener("pointercancel",e=>{gv.ptrs.delete(e.pointerId);if(gv.ptrs.size<2){gv.pin=0;gv.mid=null}gv.drag=null});
+/* Antippen wählt ein Objekt nur aus und zeigt Name und Entfernung. Früher verließ schon ein Tipp in die dichte
+   Sonnenumgebung die Ansicht und sprang zum Himmel; jetzt geht das erst über den Knopf in der Karte. */
+function galPick(o){gPick=o||null;if(!o){gSel.hidden=true;gSel.textContent="";return}
+ const kind=o===SUN?"Unser Stern":o.t==="bh"?"Schwarzes Loch":"Stern",
+  far=o===SUN?"27.000 Lichtjahre vom Zentrum":o.dist?`${nf(o.dist<100?Math.round(o.dist*10)/10:Math.round(o.dist),1)} Lichtjahre entfernt`:"";
+ gSel.innerHTML=`<b>${esc(o.name)}</b><span>${esc(kind+(far?" · "+far:""))}</span><button type="button" class="chip" id="gGo">${o===SUN?"Sonnensystem öffnen":"Ansehen"}</button>`;
+ gSel.hidden=false;document.getElementById("gGo").onclick=()=>{closeGal();select(o)}}
+function gZoomStep(f){const A=gv.anim||{x:gv.x,y:gv.y,z:gv.z};gv.vx=gv.vy=0;gv.anim={x:A.x,y:A.y,z:Math.max(.6,Math.min(400,A.z*f))}}
+document.getElementById("galPlus").onclick=()=>gZoomStep(2);document.getElementById("galMinus").onclick=()=>gZoomStep(.5);
 gc.addEventListener("wheel",e=>{e.preventDefault();gZoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
-function galTo(x,y,z){gv.x=x;gv.y=y;gv.z=z;gv.vx=gv.vy=0}
-document.getElementById("galAll").onclick=()=>galTo(0,-9000,1);document.getElementById("galSun").onclick=()=>galTo(0,-R0,14);
-function openGal(){closePanels();galEl.hidden=false;galTo(0,-9000,1)}function closeGal(){galEl.hidden=true}
+function galTo(x,y,z,glide=false){gv.vx=gv.vy=0;if(glide&&!REDUCED.matches){gv.anim={x,y,z};return}gv.anim=null;gv.x=x;gv.y=y;gv.z=z}
+document.getElementById("galAll").onclick=()=>galTo(0,-9000,1,true);document.getElementById("galSun").onclick=()=>galTo(0,-R0,14,true);
+function openGal(){closePanels();galEl.hidden=false;galPick(null);galTo(0,-9000,1)}function closeGal(){galEl.hidden=true}
 document.getElementById("openGal").onclick=openGal;document.getElementById("closeGal").onclick=closeGal;
 /* ---------- Flug zur Erde ---------- */
 let diveSt=null,ascSt=null;
@@ -3832,7 +3882,7 @@ function syncOrbit(){
  orbitPressed($("orbitRotate"),orbitDrag);orbitPressed($("orbitTilt"),!!orbitInspection);orbitPressed($("orbitScale"),orbitCompact&&!orbitInner);orbitPressed(inner,orbitInner);
  inner.querySelector("span").textContent=orbitInner?"Alle Planeten":"Innere Planeten";
  inner.title=orbitInner?"Wieder alle Planeten zeigen":"Merkur bis Mars maßstäblich heranholen";
- $("orbitHint").textContent=(orbitDrag?"Ziehen: 3D drehen":"Ziehen: verschieben")+" · "+(orbitInspection?"Seitenansicht: Ekliptik und reale Neigungen":"Reale Bahnneigungen")+" · Zwei Finger: Zoom · Körper vergrößert";
+ $("orbitHint").textContent=(orbitDrag?"Ziehen: drehen und kippen":"Ziehen: verschieben")+" · Zwei Finger: zoomen und verschieben · "+(orbitInspection?"Seitenansicht: Ekliptik und reale Neigungen":"Reale Bahnneigungen")+" · Körper vergrößert";
 }
 $("orbitRotate").onclick=()=>{orbitDrag=!orbitDrag;syncOrbit()};$("orbitTilt").onclick=()=>{
  if(orbitInspection){leaveOrbitInspection(true);return}
