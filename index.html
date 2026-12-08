@@ -253,6 +253,7 @@
     <button type="button" data-go="p-events"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span><b>Himmelsereignisse</b><small>Finsternisse, Sternschnuppen, Planeten und Geschichte</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button type="button" data-go="p-tonight"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><span><b>Heute Nacht sehenswert</b><small>Was wann am höchsten steht</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button type="button" data-go="p-wissen"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span><b>Weltraumwissen</b><small>Sterne, Schwarze Löcher, Quasare, Pulsare, Supernovae, Galaxien</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button type="button" data-go="p-lernen"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span><b>Astronomie lernen</b><small>Horizontsystem, Kepler, Gravitation und Zentripetalkraft</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button type="button" data-go="p-planeten"><svg class="ic" aria-hidden="true"><use href="#i-planet"/></svg><span><b>Planeten-Steckbriefe</b><small>Alle acht Planeten im Vergleich</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button type="button" data-open-light><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span><b>Licht im All</b><small>Emission, Reflexion und Spektren</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
   </div>
@@ -351,6 +352,48 @@
 
 <details class="know"><summary>Zwergplaneten</summary><p>Ceres, Pluto, Haumea, Makemake und Eris sind die fünf offiziell anerkannten Zwergplaneten. Sie kreisen um die Sonne und sind unter ihrer eigenen Schwerkraft annähernd rund geworden. Anders als die acht Planeten haben sie die Umgebung ihrer Umlaufbahn nicht von anderen größeren Objekten freigeräumt.</p><p>Ceres liegt im Asteroidengürtel. Die anderen vier gehören zu den transneptunischen Objekten. Ihre geneigten und teilweise stark elliptischen Bahnen sind hier angenähert.</p><p><a href="https://science.nasa.gov/dwarf-planets/" target="_blank" rel="noopener noreferrer">NASA: Zwergplaneten</a></p></details>
 <details class="know"><summary>Galaxien und Lichtjahre</summary><p>Eine Galaxie ist ein durch Gravitation gebundenes System aus Sternen, Gas, Staub und in der Regel Dunkler Materie. Ein Lichtjahr ist eine Entfernung, keine Zeit: Licht legt in einem Jahr rund 9,46 Billionen Kilometer zurück. Weit entfernte Objekte sehen wir so, wie sie waren, als ihr Licht aufbrach.</p><p><b>Tipp: Öffne im Menü „Milchstraße von außen“.</b></p><p><a href="https://science.nasa.gov/universe/galaxies/" target="_blank" rel="noopener noreferrer">NASA: Galaxien</a></p></details>
+</section>
+<section class="panel" id="p-lernen" aria-labelledby="lernenTitle" hidden>
+  <button type="button" class="back" data-go="p-menu">‹ Entdecken</button>
+  <h2 id="lernenTitle" tabindex="-1">Astronomie lernen</h2>
+  <p class="nt">Vier Lerntexte mit Formeln und Beispielen. Tippe auf ein Thema, um es aufzuklappen.</p>
+<details class="know" id="lernen-horizont"><summary>Horizontsystem</summary>
+  <p>Das Horizontsystem beschreibt, wo ein Objekt für dich am Himmel steht. Die gedachte Himmelskugel ist um deinen Standort zentriert. Die Koordinaten hängen deshalb vom Beobachtungsort und von der Uhrzeit ab.</p>
+  <dl class="lightFacts">
+    <div><dt>Azimut (A): Richtung entlang des Horizonts</dt><dd>In dieser Karte: Norden 0°, Osten 90°, Süden 180°, Westen 270°.</dd></div>
+    <div><dt>Höhe (h): Winkel zum Horizont</dt><dd>Am Horizont sind es 0°, im Zenit direkt über dir +90°. Negative Werte liegen unter dem Horizont.</dd></div>
+    <div><dt>Scheinbare Bewegung</dt><dd>Die Erde dreht sich von Westen nach Osten. Dadurch wandert der Sternenhimmel scheinbar in Gegenrichtung. Ein Sterntag dauert etwa 23 h 56 min.</dd></div>
+    <div><dt>Die Erde in Zahlen</dt><dd>Äquatorradius ca. 6.378 km, Polradius ca. 6.357 km. Die Abplattung beträgt rund 0,34 %. Der Sonnenumlauf dauert rund 365,26 Tage. Eine Astronomische Einheit (AE) entspricht rund 149,6 Mio. km.</dd></div>
+  </dl>
+  <p><b>Auf der Karte:</b> Standort einstellen, zum Himmel wechseln und auf die Anzeige für Azimut und Höhe achten. Ändere die Uhrzeit und beobachte, wie sich beide Winkel ändern.</p>
+</details>
+<details class="know" id="lernen-kepler"><summary>Keplersche Gesetze</summary>
+  <h3>1. Ellipsensatz</h3>
+  <p>Die Planetenbahn ist im idealisierten Zweikörpermodell eine Ellipse. Die Sonne steht in einem Brennpunkt, nicht in der Mitte. Die Summe der Abstände zu den beiden Brennpunkten beträgt 2<i>a</i>, wobei <i>a</i> die große Halbachse ist.</p>
+  <p><b>Exzentrizität:</b> <i>e</i> = √(<i>a</i>² − <i>b</i>²) / <i>a</i>. <i>b</i> ist die kleine Halbachse. Bei <i>e</i> = 0 ist die Bahn kreisförmig.</p>
+  <p><b>Perihel:</b> <i>r</i><sub>min</sub> = <i>a</i>(1 − <i>e</i>) · <b>Aphel:</b> <i>r</i><sub>max</sub> = <i>a</i>(1 + <i>e</i>).</p>
+  <h3>2. Flächensatz</h3>
+  <p>Die Linie von der Sonne zum Planeten überstreicht in gleichen Zeiten gleich große Flächen. Deshalb ist der Planet in Sonnennähe schneller als in Sonnenferne. Bei einer Zentralkraft bleibt der Drehimpuls erhalten. Im Perihel und Aphel gilt <i>r</i><sub>min</sub> · <i>v</i><sub>max</sub> = <i>r</i><sub>max</sub> · <i>v</i><sub>min</sub>.</p>
+  <h3>3. Periodensatz</h3>
+  <p>Für Planeten um dieselbe Sonne gilt näherungsweise <i>T</i>² ∝ <i>a</i>³. Verdoppelt sich die große Halbachse, dauert der Umlauf ungefähr 2,83-mal so lang.</p>
+  <p>Für eine Kreisbahn mit einer kleinen Umlaufmasse ergibt sich das aus Gravitation und Zentripetalkraft: <i>GM</i> / <i>r</i>² = 4π²<i>r</i> / <i>T</i>². Also <i>r</i>³ / <i>T</i>² = <i>GM</i> / (4π²). Für eine Ellipse steht <i>a</i> anstelle von <i>r</i>. Ist die Umlaufmasse <i>m</i> nicht vernachlässigbar, setzt man im Zweikörpermodell <i>M</i> + <i>m</i> ein.</p>
+  <p><a href="https://science.nasa.gov/solar-system/orbits-and-keplers-laws/" target="_blank" rel="noopener noreferrer">NASA: Umlaufbahnen und Keplersche Gesetze</a></p>
+</details>
+<details class="know" id="lernen-gravitation"><summary>Newtonsches Gravitationsgesetz</summary>
+  <p>Zwei Massen ziehen sich entlang der Linie zwischen ihren Mittelpunkten an. Bei Punktmassen oder kugelsymmetrischen Körpern außerhalb ihrer Oberfläche gilt für den Betrag der Kraft:</p>
+  <p><b><i>F</i><sub>G</sub> = <i>Gm</i><sub>1</sub><i>m</i><sub>2</sub> / <i>r</i>²</b></p>
+  <p><i>m</i><sub>1</sub> und <i>m</i><sub>2</sub> sind die Massen, <i>r</i> ist ihr Mittelpunktabstand und <i>G</i> ≈ 6,674 · 10<sup>−11</sup> m³/(kg · s²). Verdoppelt sich der Abstand, sinkt die Kraft auf ein Viertel. Die Kräfte auf beide Körper sind gleich groß und entgegengesetzt gerichtet.</p>
+  <h3>Warum an der Erdoberfläche etwa 9,81 m/s²?</h3>
+  <p>Setzt man <i>F</i><sub>G</sub> = <i>mg</i>, erhält man <i>g</i> ≈ <i>GM</i><sub>E</sub> / <i>R</i><sub>E</sub>². Mit einer Erdmasse von rund 5,97 · 10<sup>24</sup> kg und einem mittleren Erdradius von 6.371 km ergibt das näherungsweise 9,81 m/s². Der tatsächliche Wert variiert etwas mit Standort und Höhe.</p>
+  <p><a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter3-3/" target="_blank" rel="noopener noreferrer">NASA: Gravitation und Mechanik</a></p>
+</details>
+<details class="know" id="lernen-zentripetalkraft"><summary>Zentripetalkraft</summary>
+  <p>Auch bei gleichbleibendem Tempo ändert sich auf einer Kreisbahn ständig die Richtung der Geschwindigkeit. Dafür braucht es eine zum Mittelpunkt gerichtete Beschleunigung.</p>
+  <p><b><i>a</i><sub>Z</sub> = <i>v</i>²/<i>r</i> = ω²<i>r</i> = 4π²<i>r</i>/<i>T</i>²</b> mit ω = 2π/<i>T</i> = 2π<i>f</i>. <i>v</i> ist das Tempo, <i>r</i> der Kreisradius, <i>T</i> die Umlaufzeit und <i>f</i> die Frequenz.</p>
+  <p><b><i>F</i><sub>Z</sub> = <i>ma</i><sub>Z</sub></b> ist keine zusätzliche Kraft, sondern die resultierende Kraft nach innen. Auf einer kreisförmigen Satellitenbahn liefert sie die Gravitation, beim Auto in der Kurve die Haftreibung und beim Stein an der Schnur die Zugkraft.</p>
+  <p><b>Unterschied zur Zentrifugalkraft:</b> Die nach außen gerichtete Zentrifugalkraft ist eine Scheinkraft im mitrotierenden Bezugssystem. Sie ist nicht die Gegenkraft zur Zentripetalkraft nach Newtons drittem Gesetz.</p>
+  <p><a href="https://openstax.org/books/university-physics-volume-1/pages/6-3-centripetal-force" target="_blank" rel="noopener noreferrer">OpenStax: Zentripetalkraft</a></p>
+</details>
 </section>
 <section class="panel" id="p-planeten" aria-labelledby="planetProfilesTitle" hidden>
 <button type="button" class="back" data-go="p-menu">‹ Entdecken</button>
@@ -590,6 +633,6 @@
 <script src="./sternkarte/fakten/sternbild-katalog.js?v=87ea5766"></script>
 <script src="./sternkarte/design/bildpfade.js"></script>
 <script src="./sternkarte/design/3d-modelle/satellit-geometrie.js"></script>
-<script src="./gemeinsam/programm/app.js?v=546bb283"></script>
+<script src="./gemeinsam/programm/app.js?v=dd904ec1"></script>
 </body>
 </html>
