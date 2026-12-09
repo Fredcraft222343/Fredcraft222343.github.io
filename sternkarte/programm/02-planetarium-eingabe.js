@@ -1106,7 +1106,7 @@ const TOUR=[["Willkommen","Du startest im Sonnensystem – mit den echten Planet
 ["Minikarte","Zeigt von oben, wohin du gerade schaust. Antippen dreht den Blick dorthin. Ein- und ausschalten kannst du sie unter Ansicht → Orientierung.","#mm"],
 ["Suche","Finde jedes Objekt per Name oder Kategorie.","#searchBtn"],
 ["Ansicht","Zeigt die Einstellungen für das, was du gerade siehst: am Himmel Ebenen, Hervorheben und Legende, im Sonnensystem Bahnen, Gürtel und Planeten-Designs.","#tabView"],
-["Entdecken","Weitere Ansichten wie Astrokarte, Milchstraße, Größenvergleich, 3D-Modelle, Physik-Labor und die Entstehung der Erde – dazu Beobachtungstipps und Weltraumwissen.","#tabExplore"],
+["Entdecken","Weitere Ansichten wie Milchstraße, Astrokarte, Größenvergleich und 3D-Modelle, dazu Erklärungsmodelle, Physik-Labor, Quasar-Simulation und die Entstehung der Erde – und Beobachtungstipps und Weltraumwissen.","#tabExplore"],
 ["Einstellungen & Hilfe","Hinter dem Zahnrad findest du Musik, diese Anleitung, die Legende, Tastenkürzel und die Quellen.","#settingsBtn"]];
 const tourEl=$("tour"),tring=$("tring"),tcard=$("tcard");let tourI=-1;
 function tourShow(){const s=TOUR[tourI];$("tst").textContent=`Schritt ${tourI+1} von ${TOUR.length}`;$("tti").textContent=s[0];$("ttx").textContent=s[1];$("tnext").textContent=tourI==TOUR.length-1?"Los geht’s":"Weiter";

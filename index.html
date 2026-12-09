@@ -237,29 +237,55 @@
   </div>
   <div class="viewJumps contextJump viewJumps1"><button type="button" data-context-switch="p-layers"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg><span><b data-context-switch-title></b><small>Ansichtseinstellungen der anderen Szene öffnen</small></span><svg class="ic viewNext" aria-hidden="true"><use href="#i-next"/></svg></button></div>
 </div>
+<!-- Entdecken: drei Gruppen. Was zusammengehört, steht unter einer Karte; die Auswahl folgt auf der nächsten Seite
+     (Erklärungsmodelle, Quasar-Simulation). Himmelsereignisse stehen nicht mehr hier, sie haben einen eigenen Knopf im Dock. -->
 <div class="panel" id="p-menu" hidden>
   <h2>Entdecken</h2>
-  <h3 class="navHead" id="navViewsTitle">Ansichten</h3>
+  <h3 class="navHead" id="navViewsTitle">Universum erkunden</h3>
   <div class="cardGrid" role="group" aria-labelledby="navViewsTitle">
-    <button type="button" id="openMap"><svg class="ic" aria-hidden="true"><use href="#i-quasar"/></svg><b>Astrokarte</b><small>Die Erde im Netz der Quasare und Schwarzen Löcher</small></button>
-    <button type="button" id="openQsim"><svg class="ic" aria-hidden="true"><use href="#i-qsim"/></svg><b>Quasar-Simulation</b><small>Live gerechnet auf deiner Grafikkarte: frei drehen, Zeit und Gaszufuhr ändern</small></button>
-    <button type="button" id="openQsimV"><svg class="ic" aria-hidden="true"><use href="#i-qsim"/></svg><b>Quasar-Simulation (vorgerechnet)</b><small>Aufgezeichnet: ruckelfrei auf jedem Gerät, alle Ansichten und Erklärungen</small></button>
-    <button type="button" data-model3d="quasar"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><b>Erklärungsmodelle</b><small>Quasar, Schwarzes Loch und Sonne in 3D, Schritt für Schritt erklärt</small></button>
-    <button type="button" data-model3d="kepler1"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><b>Himmelsmechanik und Horizontsystem</b><small>Kepler, Gravitation, Zentripetalkraft, Erdrotation und Horizontsystem zum Ausprobieren</small></button>
     <button type="button" id="openGal"><svg class="ic" aria-hidden="true"><use href="#i-galaxy"/></svg><b>Milchstraße von außen</b><small>Wo wir in unserer Galaxie stehen</small></button>
+    <button type="button" id="openMap"><svg class="ic" aria-hidden="true"><use href="#i-quasar"/></svg><b>Astrokarte</b><small>Die Erde im Netz der Quasare und Schwarzen Löcher</small></button>
     <button type="button" id="openSize"><svg class="ic" aria-hidden="true"><use href="#i-size"/></svg><b>Größenvergleich</b><small>Größenleiter oder zwei Körper nebeneinander</small></button>
-    <button type="button" data-model="live"><svg class="ic" aria-hidden="true"><use href="#i-sat"/></svg><b>Satelliten und 3D-Modelle</b><small>Satelliten live, Erdumlaufbahnen und Satellitenmodell</small></button>
-    <button type="button" data-model="designs"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><b>Stern- und Zwergplanetendesigns</b><small>Elf drehbare Darstellungen</small></button>
+    <button type="button" data-model="live"><svg class="ic" aria-hidden="true"><use href="#i-sat"/></svg><b>3D-Modelle</b><small>Satelliten live, Erdumlaufbahnen, Sterne und Zwergplaneten</small></button>
+  </div>
+  <h3 class="navHead" id="navTryTitle">Verstehen und ausprobieren</h3>
+  <div class="cardGrid" role="group" aria-labelledby="navTryTitle">
+    <button type="button" data-go="p-modelle"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><b>Erklärungsmodelle</b><small>Quasar, Sonne, Kepler und Horizontsystem Schritt für Schritt</small></button>
     <button type="button" id="openLab"><svg class="ic" aria-hidden="true"><use href="#i-lab"/></svg><b>Physik-Labor</b><small>Pulsare, Sternentwicklung, Planet X, Gravitationslinsen, Universum, Relativität</small></button>
+    <button type="button" data-go="p-qsim"><svg class="ic" aria-hidden="true"><use href="#i-qsim"/></svg><b>Quasar-Simulation</b><small>Echte Physik, live gerechnet oder vorgerechnet</small></button>
     <button type="button" data-earth-history><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><b>Entstehung der Erde</b><small>4,56 Milliarden Jahre mit eigenem Zeitschieber</small></button>
   </div>
   <h3 class="navHead" id="navLearnTitle">Beobachten und Wissen</h3>
   <div class="navList" role="group" aria-labelledby="navLearnTitle">
-    <button type="button" data-go="p-events"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span><b>Himmelsereignisse</b><small>Finsternisse, Sternschnuppen, Planeten und Geschichte</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button type="button" data-go="p-tonight"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><span><b>Heute Nacht sehenswert</b><small>Was wann am höchsten steht</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button type="button" data-go="p-planeten"><svg class="ic" aria-hidden="true"><use href="#i-planet"/></svg><span><b>Planeten-Steckbriefe</b><small>Alle acht Planeten im Vergleich</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button type="button" data-go="p-wissen"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span><b>Weltraumwissen</b><small>Sterne, Schwarze Löcher, Quasare, Pulsare, Supernovae, Galaxien</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button type="button" data-go="p-lernen"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span><b>Astronomie lernen</b><small>Grundlagen und Objekte am Himmel</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
-    <button type="button" data-go="p-planeten"><svg class="ic" aria-hidden="true"><use href="#i-planet"/></svg><span><b>Planeten-Steckbriefe</b><small>Alle acht Planeten im Vergleich</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+  </div>
+</div>
+<div class="panel" id="p-modelle" hidden>
+  <button type="button" class="back" data-go="p-menu">‹ Entdecken</button>
+  <h2>Erklärungsmodelle</h2>
+  <p class="nt">Anschauliche Modelle zum Ausprobieren, mit Erklärungen Schritt für Schritt. Im Modell wechselst du oben zwischen den Themen.</p>
+  <h3 class="navHead" id="navModelSpaceTitle">Quasar und Sonne in 3D</h3>
+  <div class="navList" role="group" aria-labelledby="navModelSpaceTitle">
+    <button type="button" data-model3d="quasar"><svg class="ic" aria-hidden="true"><use href="#i-quasar"/></svg><span><b>Wie ein Quasar entsteht</b><small>Vom Gas bis zum Jet, mit dem Schwarzen Loch in der Mitte</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button type="button" data-model3d="sonne"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span><b>Die Sonne in 3D</b><small>Oberfläche, Sonnenflecken, Eruptionen und Aufbau</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+  </div>
+  <h3 class="navHead" id="navModelMechTitle">Himmelsmechanik und Horizontsystem</h3>
+  <div class="navList" role="group" aria-labelledby="navModelMechTitle">
+    <button type="button" data-model3d="kepler1"><svg class="ic" aria-hidden="true"><use href="#i-planet"/></svg><span><b>Keplersche Gesetze</b><small>Ellipsen-, Flächen- und Periodensatz</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button type="button" data-model3d="gravitation"><svg class="ic" aria-hidden="true"><use href="#i-planet"/></svg><span><b>Gravitation und Zentripetalkraft</b><small>Newtonsches Gravitationsgesetz und Kreisbewegung</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button type="button" data-model3d="erde"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span><b>Erde und Horizontsystem</b><small>Rotation, Sterntag, Gestalt und das Horizontsystem</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+  </div>
+</div>
+<div class="panel" id="p-qsim" hidden>
+  <button type="button" class="back" data-go="p-menu">‹ Entdecken</button>
+  <h2>Quasar-Simulation</h2>
+  <p class="nt">Dieselbe physikalische Simulation eines Quasars in zwei Fassungen.</p>
+  <div class="navList" role="group" aria-label="Fassung wählen">
+    <button type="button" id="openQsim"><svg class="ic" aria-hidden="true"><use href="#i-qsim"/></svg><span><b>Live gerechnet</b><small id="qsimLiveNote">Auf deiner Grafikkarte: frei drehen, Zeit und Gaszufuhr ändern. Braucht WebGPU und eine kräftige Grafikkarte.</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button type="button" id="openQsimV"><svg class="ic" aria-hidden="true"><use href="#i-qsim"/></svg><span><b>Vorgerechnet</b><small>Aufgezeichnet: ruckelfrei auf jedem Gerät, alle Ansichten und Erklärungen</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
   </div>
 </div>
 <section class="panel" id="p-settings" aria-labelledby="settingsTitle" hidden>
@@ -661,6 +687,6 @@
 <script src="./sternkarte/fakten/sternbild-katalog.js?v=87ea5766"></script>
 <script src="./sternkarte/design/bildpfade.js"></script>
 <script src="./sternkarte/design/3d-modelle/satellit-geometrie.js"></script>
-<script src="./gemeinsam/programm/app.js?v=cf363bd6"></script>
+<script src="./gemeinsam/programm/app.js?v=468cd5b8"></script>
 </body>
 </html>

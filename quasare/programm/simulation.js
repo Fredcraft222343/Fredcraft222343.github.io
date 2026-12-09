@@ -13,6 +13,7 @@ function openQsim(video,o){closePanels();closeMap();info.hidden=true;QSIM.on=tru
 function closeQsim(){if(!QSIM.on)return;QSIM.on=false;qsimEl.hidden=true;qsimFr.src="about:blank"}
 document.getElementById("openQsim").onclick=()=>openQsim(false);
 document.getElementById("openQsimV").onclick=()=>openQsim(true);
+if(!("gpu" in navigator))document.getElementById("qsimLiveNote").textContent="Dieser Browser kann kein WebGPU. Nimm hier die vorgerechnete Fassung.";
 // Erklärungsmodelle (erklaerungsmodelle/, WebGL 2): künstlerische 3D-Darstellung mit Erklärkarten, als Ergänzung zur
 // physikalischen Simulation. which = "quasar" (6 Phasen der Entstehung, Ansicht Schwarzes Loch) oder "sonne" (Oberfläche und Aufbau).
 // Sie nutzen dasselbe Vollbild-Fenster und melden „Zurück“ genauso wie die Simulation.
