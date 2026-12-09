@@ -7,8 +7,8 @@
 <meta name="description" content="Interaktives Planetarium im Browser: Sternenhimmel live, Sonnensystem, Finsternisse und Himmelsereignisse von 1800 bis 2050.">
 <title>Sternhimmel live – Planetarium</title>
 <!-- Lokale Systemschriften: die Sternkarte funktioniert auch ohne Netzwerk. -->
-<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=3d1c3f55">
-<link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=49f19570">
+<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=6ebc96cc">
+<link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=86182906">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -67,6 +67,11 @@
 <header class="top">
   <h1 class="brand">Sternhimmel live</h1>
   <button type="button" class="pillbtn" id="locBtn" data-p="p-loc" aria-controls="p-loc" aria-expanded="false" aria-keyshortcuts="O" title="Beobachtungsort ändern (Taste O)"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span id="locl"></span><svg class="ic pillMore" aria-hidden="true"><use href="#i-down"/></svg></button>
+  <!-- Die zwei Orte der Seite: ein Umschalter oben, getrennt von den Werkzeugen in der unteren Leiste. -->
+  <div class="modeSwitch" id="modeSwitch" role="group" aria-label="Ort wechseln">
+    <button type="button" class="modeBtn" id="skyBack" aria-pressed="false" title="Sternenhimmel über deinem Ort (Taste H)"><svg class="ic" aria-hidden="true"><use href="#i-sky"/></svg><span>Himmel</span></button>
+    <button type="button" class="modeBtn" id="home" aria-pressed="false" title="Sonnensystem mit den echten Planetenpositionen"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span class="full">Sonnensystem</span><span class="short">System</span></button>
+  </div>
   <button type="button" class="searchbtn" id="searchBtn" data-p="p-search" aria-controls="p-search" aria-expanded="false" aria-keyshortcuts="/" aria-label="Objekt suchen" title="Objekt suchen (Taste /)">
     <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="sl">Objekt suchen …</span><kbd aria-hidden="true">/</kbd>
   </button>
@@ -88,9 +93,7 @@
     <button type="button" class="timeBtn" id="timeBtn" data-p="p-time" aria-controls="p-time" aria-expanded="false" aria-keyshortcuts="Z" title="Zeit einstellen: Datum, Zeitraffer, Springen (Taste Z)"><span class="timeMain" id="clock"></span><span class="timeSub" id="tSpeed"></span></button>
     <button type="button" class="nowBtn" id="tNow" hidden title="Zur aktuellen Zeit zurückkehren (Taste J)">Jetzt</button>
   </div>
-  <nav class="dockNav" aria-label="Hauptnavigation">
-    <button type="button" class="tab" id="skyBack" title="Sternenhimmel über deinem Ort (Taste H)"><svg class="ic" aria-hidden="true"><use href="#i-sky"/></svg><span>Himmel</span></button>
-    <button type="button" class="tab" id="home" title="Sonnensystem mit den echten Planetenpositionen"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span class="full">Sonnensystem</span><span class="short">System</span></button>
+  <nav class="dockNav" aria-label="Werkzeuge">
     <button type="button" class="tab" id="tabEvents" data-p="p-events" aria-controls="p-events" aria-expanded="false" aria-keyshortcuts="E" title="Finsternisse, Mondphasen, Sternschnuppen, Planeten und Geschichte (Taste E)"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span>Ereignisse</span></button>
     <button type="button" class="tab" id="tabView" data-p="p-layers" aria-controls="p-layers" aria-expanded="false" title="Einstellungen für das, was du gerade siehst"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span>Ansicht</span></button>
     <button type="button" class="tab" id="tabExplore" data-p="p-menu" aria-controls="p-menu" aria-expanded="false" title="Weitere Ansichten, 3D-Modelle, Physik-Labor und Wissen"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg><span>Entdecken</span></button>
@@ -177,7 +180,7 @@
   <div class="chipScroll" id="evFilters" role="group" aria-label="Art der Ereignisse"></div>
   <div id="evNextBox" hidden></div>
   <div class="evList" id="evList"></div>
-  <p class="nt sheetFoot">Ein Tipp springt zum Ereignis: Zeit, Blickrichtung und – wo nötig – der beste Beobachtungsort werden eingestellt. Berechnet im Browser nach J. Meeus (Mond, Sonne, Finsternisse, Jahreszeiten) und den JPL-Bahnelementen (Planeten). Zeiten in Gerätezeit, Sichtbarkeit für deinen Beobachtungsort.</p>
+  <p class="nt sheetFoot">Ein Tipp springt zum Ereignis: Zeit, Blickrichtung und wo nötig der beste Beobachtungsort werden eingestellt. Berechnet im Browser nach J. Meeus (Mond, Sonne, Finsternisse, Jahreszeiten) und den JPL-Bahnelementen (Planeten). Zeiten in Gerätezeit, Sichtbarkeit für deinen Beobachtungsort.</p>
 </section>
 <div class="panel" id="p-layers" hidden>
   <h2>Ansicht</h2>
@@ -216,9 +219,8 @@
       <button type="button" class="viewToggle on" id="orbitScale" aria-pressed="true"><span>Kompakte Abstände<small>Aus: echte Abstände</small></span><i class="viewSwitch" aria-hidden="true"></i></button>
       <button type="button" class="viewToggle" id="orbitTilt" aria-pressed="false"><span>Bahnneigungen<small>Seitenansicht der Ekliptik</small></span><i class="viewSwitch" aria-hidden="true"></i></button>
       <button type="button" class="viewToggle on" id="orbitRotate" aria-pressed="true"><span>Drehen statt verschieben<small>Wirkt beim Ziehen</small></span><i class="viewSwitch" aria-hidden="true"></i></button>
-      <button type="button" class="viewToggle on" id="sunFaceToggle" aria-pressed="true"><span>Sonne mit Gesicht<small>Aus: übliche Sonne</small></span><i class="viewSwitch" aria-hidden="true"></i></button>
     </div>
-    <p class="nt viewFootnote" id="orbitHint">Ziehen: 3D drehen · Zwei Finger: Zoom · Körper vergrößert</p>
+    <p class="nt viewFootnote" id="orbitHint">Ziehen: drehen und kippen · Zwei Finger: zoomen und verschieben · Körper vergrößert</p>
     <p class="nt viewFootnote">Die Schalter gelten für die Sonnensystem-Übersicht. Objekte, Draufsicht, „Innere Planeten“ und Zurücksetzen stehen direkt auf der Karte.</p>
   </section>
   <section class="viewCard" data-view-scope="solar" aria-labelledby="viewOrbitTitle">
@@ -242,9 +244,11 @@
     <button type="button" id="openMap"><svg class="ic" aria-hidden="true"><use href="#i-quasar"/></svg><b>Astrokarte</b><small>Die Erde im Netz der Quasare und Schwarzen Löcher</small></button>
     <button type="button" id="openQsim"><svg class="ic" aria-hidden="true"><use href="#i-qsim"/></svg><b>Quasar-Simulation</b><small>Live gerechnet auf deiner Grafikkarte: frei drehen, Zeit und Gaszufuhr ändern</small></button>
     <button type="button" id="openQsimV"><svg class="ic" aria-hidden="true"><use href="#i-qsim"/></svg><b>Quasar-Simulation (vorgerechnet)</b><small>Aufgezeichnet: ruckelfrei auf jedem Gerät, alle Ansichten und Erklärungen</small></button>
+    <button type="button" data-model3d="quasar"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><b>Erklärungsmodelle</b><small>Quasar, Schwarzes Loch und Sonne in 3D, Schritt für Schritt erklärt</small></button>
+    <button type="button" data-model3d="kepler1"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><b>Himmelsmechanik und Horizontsystem</b><small>Kepler, Gravitation, Zentripetalkraft, Erdrotation und Horizontsystem zum Ausprobieren</small></button>
     <button type="button" id="openGal"><svg class="ic" aria-hidden="true"><use href="#i-galaxy"/></svg><b>Milchstraße von außen</b><small>Wo wir in unserer Galaxie stehen</small></button>
     <button type="button" id="openSize"><svg class="ic" aria-hidden="true"><use href="#i-size"/></svg><b>Größenvergleich</b><small>Größenleiter oder zwei Körper nebeneinander</small></button>
-    <button type="button" data-model="live"><svg class="ic" aria-hidden="true"><use href="#i-sat"/></svg><b>Satelliten und 3D-Modelle</b><small>Satelliten live, Erdumlaufbahnen, Sonne und Satellitenmodell</small></button>
+    <button type="button" data-model="live"><svg class="ic" aria-hidden="true"><use href="#i-sat"/></svg><b>Satelliten und 3D-Modelle</b><small>Satelliten live, Erdumlaufbahnen und Satellitenmodell</small></button>
     <button type="button" data-model="designs"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><b>Stern- und Zwergplanetendesigns</b><small>Elf drehbare Darstellungen</small></button>
     <button type="button" id="openLab"><svg class="ic" aria-hidden="true"><use href="#i-lab"/></svg><b>Physik-Labor</b><small>Pulsare, Sternentwicklung, Planet X, Gravitationslinsen, Universum, Relativität</small></button>
     <button type="button" data-earth-history><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><b>Entstehung der Erde</b><small>4,56 Milliarden Jahre mit eigenem Zeitschieber</small></button>
@@ -254,8 +258,8 @@
     <button type="button" data-go="p-events"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span><b>Himmelsereignisse</b><small>Finsternisse, Sternschnuppen, Planeten und Geschichte</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button type="button" data-go="p-tonight"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><span><b>Heute Nacht sehenswert</b><small>Was wann am höchsten steht</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button type="button" data-go="p-wissen"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span><b>Weltraumwissen</b><small>Sterne, Schwarze Löcher, Quasare, Pulsare, Supernovae, Galaxien</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button type="button" data-go="p-lernen"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span><b>Astronomie lernen</b><small>Grundlagen und Objekte am Himmel</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button type="button" data-go="p-planeten"><svg class="ic" aria-hidden="true"><use href="#i-planet"/></svg><span><b>Planeten-Steckbriefe</b><small>Alle acht Planeten im Vergleich</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
-    <button type="button" data-open-light><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span><b>Licht im All</b><small>Emission, Reflexion und Spektren</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
   </div>
 </div>
 <section class="panel" id="p-settings" aria-labelledby="settingsTitle" hidden>
@@ -263,9 +267,22 @@
   <section class="viewCard" aria-labelledby="setSoundTitle">
     <h3 id="setSoundTitle">Ton</h3>
     <div class="viewToggles viewToggles1">
-      <button type="button" class="viewToggle" id="skyMusicToggle" aria-pressed="false"><span>Hintergrundmusik<small id="skyMusicStatus">Aus · Sternenruhe</small></span><i aria-hidden="true" class="viewSwitch"></i></button>
+      <button type="button" class="viewToggle" id="skyMusicToggle" aria-pressed="false"><span>Hintergrundmusik<small id="skyMusicStatus">Aus</small></span><i aria-hidden="true" class="viewSwitch"></i></button>
     </div>
     <div class="sky-music-volume"><label for="skyMusicVolume">Lautstärke <output id="skyMusicNumber">25 %</output></label><input id="skyMusicVolume" type="range" min="0" max="100" step="1" value="25"></div>
+    <div class="sky-music-options">
+      <label for="skyMusicChoice">Hintergrund nach Zarathustra</label>
+      <select id="skyMusicChoice"><option value="floating">Floating Cities</option><option value="clair">Clair de lune</option><option value="original">Sternenruhe (bisher)</option></select>
+      <p class="nt">Zarathustra erklingt zuerst und kann beim Erdanflug und in der Quasarkarte je einmal wiederkehren.</p>
+      <details class="sky-music-credits">
+        <summary>Musik-Credits</summary>
+        <ul>
+          <li>Richard Strauss: „Also sprach Zarathustra“ · <a href="https://ende.app/de/song/5730-also-sprach-zarathustra">Sascha Ende (Aufnahme)</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a> · gekürzter Ausschnitt mit Ausblendung, Lautstärke angepasst.</li>
+          <li><a href="https://incompetech.com/music/royalty-free/index.html?Search=Search&amp;isrc=USUAN1600018">„Floating Cities“ · Kevin MacLeod (Incompetech)</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a> · für Web neu kodiert, Lautstärke angepasst.</li>
+          <li>Claude Debussy: „Clair de lune“ · <a href="https://commons.wikimedia.org/wiki/File%3AClair_de_lune_%28Claude_Debussy%29_Suite_bergamasque.ogg">Laurens Goedhart (Klavier)</a> · <a href="https://creativecommons.org/licenses/by/3.0/deed.de">CC BY 3.0</a> · für Web neu kodiert, Lautstärke angepasst.</li>
+        </ul>
+      </details>
+    </div>
     <p class="nt viewFootnote">Startet nur auf Klick. Die Lautstärke wird auf diesem Gerät gespeichert.</p>
   </section>
   <section class="viewCard" aria-labelledby="setHelpTitle">
@@ -340,6 +357,69 @@
 <details class="know"><summary>Zwergplaneten</summary><p>Ceres, Pluto, Haumea, Makemake und Eris sind die fünf offiziell anerkannten Zwergplaneten. Sie kreisen um die Sonne und sind unter ihrer eigenen Schwerkraft annähernd rund geworden. Anders als die acht Planeten haben sie die Umgebung ihrer Umlaufbahn nicht von anderen größeren Objekten freigeräumt.</p><p>Ceres liegt im Asteroidengürtel. Die anderen vier gehören zu den transneptunischen Objekten. Ihre geneigten und teilweise stark elliptischen Bahnen sind hier angenähert.</p><p><a href="https://science.nasa.gov/dwarf-planets/" target="_blank" rel="noopener noreferrer">NASA: Zwergplaneten</a></p></details>
 <details class="know"><summary>Galaxien und Lichtjahre</summary><p>Eine Galaxie ist ein durch Gravitation gebundenes System aus Sternen, Gas, Staub und in der Regel Dunkler Materie. Ein Lichtjahr ist eine Entfernung, keine Zeit: Licht legt in einem Jahr rund 9,46 Billionen Kilometer zurück. Weit entfernte Objekte sehen wir so, wie sie waren, als ihr Licht aufbrach.</p><p><b>Tipp: Öffne im Menü „Milchstraße von außen“.</b></p><p><a href="https://science.nasa.gov/universe/galaxies/" target="_blank" rel="noopener noreferrer">NASA: Galaxien</a></p></details>
 </section>
+<section class="panel" id="p-lernen" aria-labelledby="lernenTitle" hidden>
+  <button type="button" class="back" data-go="p-menu">‹ Entdecken</button>
+  <h2 id="lernenTitle" tabindex="-1">Astronomie lernen</h2>
+  <p class="nt">Grundlagen mit Formeln und Beispiele für Objekte am Himmel. Tippe auf ein Thema, um es aufzuklappen.</p>
+<details class="know" id="lernen-horizont"><summary>Horizontsystem</summary>
+  <p>Das Horizontsystem beschreibt, wo ein Objekt für dich am Himmel steht. Die gedachte Himmelskugel ist um deinen Standort zentriert. Die Koordinaten hängen deshalb vom Beobachtungsort und von der Uhrzeit ab.</p>
+  <dl class="lightFacts">
+    <div><dt>Azimut (A): Richtung entlang des Horizonts</dt><dd>In dieser Karte: Norden 0°, Osten 90°, Süden 180°, Westen 270°.</dd></div>
+    <div><dt>Höhe (h): Winkel zum Horizont</dt><dd>Am Horizont sind es 0°, im Zenit direkt über dir +90°. Negative Werte liegen unter dem Horizont.</dd></div>
+    <div><dt>Scheinbare Bewegung</dt><dd>Die Erde dreht sich von Westen nach Osten. Dadurch wandert der Sternenhimmel scheinbar in Gegenrichtung. Ein Sterntag dauert etwa 23 h 56 min.</dd></div>
+    <div><dt>Die Erde in Zahlen</dt><dd>Äquatorradius ca. 6.378 km, Polradius ca. 6.357 km. Die Abplattung beträgt rund 0,34 %. Der Sonnenumlauf dauert rund 365,26 Tage. Eine Astronomische Einheit (AE) entspricht rund 149,6 Mio. km.</dd></div>
+  </dl>
+  <p><b>Auf der Karte:</b> Standort einstellen, zum Himmel wechseln und auf die Anzeige für Azimut und Höhe achten. Ändere die Uhrzeit und beobachte, wie sich beide Winkel ändern.</p>
+  <p class="knowModels"><button type="button" class="knowModel" data-model3d="horizont">Interaktiv: Horizontsystem</button><button type="button" class="knowModel" data-model3d="erde">Interaktiv: Sterntag und Abplattung</button></p>
+</details>
+<details class="know" id="lernen-kepler"><summary>Keplersche Gesetze</summary>
+  <h3>1. Ellipsensatz</h3>
+  <p>Die Planetenbahn ist im idealisierten Zweikörpermodell eine Ellipse. Die Sonne steht in einem Brennpunkt, nicht in der Mitte. Die Summe der Abstände zu den beiden Brennpunkten beträgt 2<i>a</i>, wobei <i>a</i> die große Halbachse ist.</p>
+  <p><b>Exzentrizität:</b> <i>e</i> = √(<i>a</i>² − <i>b</i>²) / <i>a</i>. <i>b</i> ist die kleine Halbachse. Bei <i>e</i> = 0 ist die Bahn kreisförmig.</p>
+  <p><b>Perihel:</b> <i>r</i><sub>min</sub> = <i>a</i>(1 − <i>e</i>) · <b>Aphel:</b> <i>r</i><sub>max</sub> = <i>a</i>(1 + <i>e</i>).</p>
+  <h3>2. Flächensatz</h3>
+  <p>Die Linie von der Sonne zum Planeten überstreicht in gleichen Zeiten gleich große Flächen. Deshalb ist der Planet in Sonnennähe schneller als in Sonnenferne. Bei einer Zentralkraft bleibt der Drehimpuls erhalten. Im Perihel und Aphel gilt <i>r</i><sub>min</sub> · <i>v</i><sub>max</sub> = <i>r</i><sub>max</sub> · <i>v</i><sub>min</sub>.</p>
+  <h3>3. Periodensatz</h3>
+  <p>Für Planeten um dieselbe Sonne gilt näherungsweise <i>T</i>² ∝ <i>a</i>³. Verdoppelt sich die große Halbachse, dauert der Umlauf ungefähr 2,83-mal so lang.</p>
+  <p>Für eine Kreisbahn mit einer kleinen Umlaufmasse ergibt sich das aus Gravitation und Zentripetalkraft: <i>GM</i> / <i>r</i>² = 4π²<i>r</i> / <i>T</i>². Also <i>r</i>³ / <i>T</i>² = <i>GM</i> / (4π²). Für eine Ellipse steht <i>a</i> anstelle von <i>r</i>. Ist die Umlaufmasse <i>m</i> nicht vernachlässigbar, setzt man im Zweikörpermodell <i>M</i> + <i>m</i> ein.</p>
+  <p><a href="https://science.nasa.gov/solar-system/orbits-and-keplers-laws/" target="_blank" rel="noopener noreferrer">NASA: Umlaufbahnen und Keplersche Gesetze</a></p>
+  <p class="knowModels"><button type="button" class="knowModel" data-model3d="kepler1">Interaktiv: 1. Gesetz</button><button type="button" class="knowModel" data-model3d="kepler2">2. Gesetz</button><button type="button" class="knowModel" data-model3d="kepler3">3. Gesetz</button></p>
+</details>
+<details class="know" id="lernen-gravitation"><summary>Newtonsches Gravitationsgesetz</summary>
+  <p>Zwei Massen ziehen sich entlang der Linie zwischen ihren Mittelpunkten an. Bei Punktmassen oder kugelsymmetrischen Körpern außerhalb ihrer Oberfläche gilt für den Betrag der Kraft:</p>
+  <p><b><i>F</i><sub>G</sub> = <i>Gm</i><sub>1</sub><i>m</i><sub>2</sub> / <i>r</i>²</b></p>
+  <p><i>m</i><sub>1</sub> und <i>m</i><sub>2</sub> sind die Massen, <i>r</i> ist ihr Mittelpunktabstand und <i>G</i> ≈ 6,674 · 10<sup>−11</sup> m³/(kg · s²). Verdoppelt sich der Abstand, sinkt die Kraft auf ein Viertel. Die Kräfte auf beide Körper sind gleich groß und entgegengesetzt gerichtet.</p>
+  <h3>Warum an der Erdoberfläche etwa 9,81 m/s²?</h3>
+  <p>Setzt man <i>F</i><sub>G</sub> = <i>mg</i>, erhält man <i>g</i> ≈ <i>GM</i><sub>E</sub> / <i>R</i><sub>E</sub>². Mit einer Erdmasse von rund 5,97 · 10<sup>24</sup> kg und einem mittleren Erdradius von 6.371 km ergibt das näherungsweise 9,81 m/s². Der tatsächliche Wert variiert etwas mit Standort und Höhe.</p>
+  <p><a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter3-3/" target="_blank" rel="noopener noreferrer">NASA: Gravitation und Mechanik</a></p>
+  <p class="knowModels"><button type="button" class="knowModel" data-model3d="gravitation">Interaktiv: Gravitationsgesetz</button></p>
+</details>
+<details class="know" id="lernen-zentripetalkraft"><summary>Zentripetalkraft</summary>
+  <p>Auch bei gleichbleibendem Tempo ändert sich auf einer Kreisbahn ständig die Richtung der Geschwindigkeit. Dafür braucht es eine zum Mittelpunkt gerichtete Beschleunigung.</p>
+  <p><b><i>a</i><sub>Z</sub> = <i>v</i>²/<i>r</i> = ω²<i>r</i> = 4π²<i>r</i>/<i>T</i>²</b> mit ω = 2π/<i>T</i> = 2π<i>f</i>. <i>v</i> ist das Tempo, <i>r</i> der Kreisradius, <i>T</i> die Umlaufzeit und <i>f</i> die Frequenz.</p>
+  <p><b><i>F</i><sub>Z</sub> = <i>ma</i><sub>Z</sub></b> ist keine zusätzliche Kraft, sondern die resultierende Kraft nach innen. Auf einer kreisförmigen Satellitenbahn liefert sie die Gravitation, beim Auto in der Kurve die Haftreibung und beim Stein an der Schnur die Zugkraft.</p>
+  <p><b>Unterschied zur Zentrifugalkraft:</b> Die nach außen gerichtete Zentrifugalkraft ist eine Scheinkraft im mitrotierenden Bezugssystem. Sie ist nicht die Gegenkraft zur Zentripetalkraft nach Newtons drittem Gesetz.</p>
+  <p><a href="https://openstax.org/books/university-physics-volume-1/pages/6-3-centripetal-force" target="_blank" rel="noopener noreferrer">OpenStax: Zentripetalkraft</a></p>
+  <p class="knowModels"><button type="button" class="knowModel" data-model3d="zentripetal">Interaktiv: Zentripetalkraft</button></p>
+</details>
+
+<h3 class="navHead">Objekte am Himmel</h3>
+<details class="know" id="lernen-plejaden"><summary>Plejaden (M45)</summary>
+  <p>Die Plejaden, auch Siebengestirn genannt, sind ein offener Sternhaufen im <b>Stier</b>. Sie liegen rund 440 Lichtjahre entfernt und lassen sich schon mit bloßem Auge erkennen. Ihr hellster Stern ist <b>Alkione</b> (Alcyone, ca. 2,9 mag).</p>
+  <p>Mit bloßem Auge sieht man nur wenige Mitglieder. Zum Haufen gehören mehrere Hundert Sterne; NASA nennt rund 1.000. Die sieben eng gruppierten Goldpunkte auf der Himmelsscheibe von Nebra werden als Plejaden gedeutet.</p>
+  <p><b>Auf der Karte:</b> Suche nach „Alkione“. <a href="https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-45/" target="_blank" rel="noopener noreferrer">NASA: M45</a> · <a href="https://science.nasa.gov/asset/hubble/hubble-refines-distance-to-the-pleiades-star-cluster/" target="_blank" rel="noopener noreferrer">NASA: Sternhaufen</a> · <a href="https://www.landesmuseum-vorgeschichte.de/himmelsscheibe-von-nebra/das-universum-der-himmelsscheibe" target="_blank" rel="noopener noreferrer">Landesmuseum: Himmelsscheibe von Nebra</a></p>
+</details>
+<details class="know" id="lernen-berenike"><summary>Haar der Berenike (Coma Berenices)</summary>
+  <p>Das eher lichtschwache Sternbild lässt sich in Mitteleuropa am besten an Frühlingsabenden beobachten. Sein hellster Stern im sichtbaren Licht ist <b>Beta Comae Berenices</b> (rund 4,3 mag). <b>Diadem</b> ist ein anderer Stern: Alpha Comae Berenices, ein Doppelstern.</p>
+  <p>Der offene Sternhaufen <b>Melotte 111</b> liegt innerhalb des Sternbilds, ist aber nicht mit ihm gleichzusetzen. Ein Sternbild bezeichnet eine ganze Himmelsregion, keinen physisch zusammengehörigen Haufen. In dieser Region liegt auch der galaktische Nordpol, die Richtung senkrecht zur Ebene der Milchstraße.</p>
+  <p><a href="https://www.iau.org/IAU/Astronomy-FAQs/Constellations.aspx" target="_blank" rel="noopener noreferrer">IAU: Sternbilder und Grenzen</a> · <a href="https://simbad.u-strasbg.fr/simbad/sim-basic?Ident=HD+114710" target="_blank" rel="noopener noreferrer">SIMBAD: Beta Comae Berenices</a> · <a href="https://www.aanda.org/articles/aa/pdf/2019/04/aa35293-19.pdf" target="_blank" rel="noopener noreferrer">Gaia-Studie zu Melotte 111</a></p>
+</details>
+<details class="know" id="lernen-fomalhaut"><summary>Fomalhaut (α Piscis Austrini)</summary>
+  <p>Fomalhaut ist der hellste Stern im <b>Südlichen Fisch</b>. Er ist etwa 25 Lichtjahre entfernt und gehört zu einem weit auseinanderliegenden Dreifachsystem. Von der Erde aus hat der Hauptstern eine visuelle Helligkeit von rund <b>1,16 mag</b>. Aus der Standardentfernung von 10 Parsec ergäben sich rund <b>1,7 mag</b> (absolute Helligkeit).</p>
+  <p>Die auffällige Staubscheibe erinnert in Aufnahmen an ein Auge, daher der Spitzname „Auge Saurons“. Das James-Webb-Weltraumteleskop hat im Infraroten drei ineinanderliegende Staubgürtel sichtbar gemacht.</p>
+  <p><b>Auf der Karte:</b> Suche nach „Fomalhaut“. <a href="https://simbad.cfa.harvard.edu/simbad/sim-basic?Ident=FOMALHAUT" target="_blank" rel="noopener noreferrer">SIMBAD: Helligkeit</a> · <a href="https://arxiv.org/abs/1310.0764" target="_blank" rel="noopener noreferrer">Studie zum Dreifachsystem</a> · <a href="https://science.nasa.gov/asset/webb/fomalhaut-dusty-debris-disk-miri-image/" target="_blank" rel="noopener noreferrer">NASA: Webb-Aufnahme</a></p>
+</details>
+</section>
 <section class="panel" id="p-planeten" aria-labelledby="planetProfilesTitle" hidden>
 <button type="button" class="back" data-go="p-menu">‹ Entdecken</button>
 <h2 id="planetProfilesTitle" tabindex="-1">Planeten-Steckbriefe</h2><div id="planetProfilesBody"></div>
@@ -379,7 +459,7 @@
 <section id="lab" hidden aria-labelledby="labTitle"><div class="labWrap"><header class="labHead"><div><div class="labEyebrow">Interaktives Physik-Labor</div><h2 id="labTitle">Pulsare</h2><div class="nt" id="labSub"></div></div><button class="btn" id="labClose">Zurück</button></header><nav id="labTabs" aria-label="Simulationsmodi"></nav><div class="labGrid"><div class="labScene"><canvas id="labCanvas" tabindex="0" aria-label="Interaktive physikalische Simulation"></canvas></div><div class="labAside"><div class="labCard"><h3>Experiment</h3><div id="labControls"></div><div class="labActions"><button class="chip" id="labPause">Pause</button><button class="chip" id="labReset">Zurücksetzen</button></div></div><div class="labCard"><h3>Messwerte</h3><div class="labRead" id="labRead"></div><p id="labExplain"></p></div></div></div><p class="labNote" id="labNote"></p></div></section>
 <section id="modelView" hidden aria-labelledby="modelTitle">
   <header class="modelhead"><div><h2 id="modelTitle">3D-Modelle im Sonnensystem</h2><p>Reale Satellitenbahnen und drehbare Modelle nach den eingesandten Vorlagen.</p></div><button class="btn" type="button" id="modelClose">Zurück</button></header>
-  <div class="modelnav" role="group" aria-label="Ansicht"><button class="chip" type="button" data-model-tab="live">Satelliten live</button><button class="chip" type="button" data-model-tab="orbit">Sechs Beispielbahnen</button><button class="chip" type="button" data-model-tab="sat">Satellit im Detail</button><button class="chip" type="button" data-model-tab="sun">Sonne mit Gesicht</button><button class="chip" type="button" data-model-tab="designs">Sterne &amp; Zwergplaneten</button></div>
+  <div class="modelnav" role="group" aria-label="Ansicht"><button class="chip" type="button" data-model-tab="live">Satelliten live</button><button class="chip" type="button" data-model-tab="orbit">Sechs Beispielbahnen</button><button class="chip" type="button" data-model-tab="sat">Satellit im Detail</button><button class="chip" type="button" data-model-tab="designs">Sterne &amp; Zwergplaneten</button></div>
   <div class="modelnav" id="uploadedDesignControls" hidden><label for="uploadedDesignTarget">Darstellung</label><select id="uploadedDesignTarget"><optgroup label="Sterne"><option>Sonne</option><option>Roter Zwerg</option><option>Orangener Zwerg</option><option>Weißer Zwerg</option><option>Blauer Riese</option><option>Roter Überriese</option></optgroup><optgroup label="Zwergplaneten"><option>Pluto</option><option>Eris</option><option>Haumea</option><option>Makemake</option><option>Ceres</option></optgroup></select></div>
   <div class="modelnav" id="modelOrbitControls" role="group" aria-label="Satellitenbahnen">
     <label for="modelOrbitFilter">Satellit</label>
@@ -417,7 +497,7 @@
       Die Markierungen sind für die Lesbarkeit vergrößert.</p>
     <ul id="modelOrbitFacts"></ul>
   </details>
-  <div class="modelnav"><button class="chip" type="button" id="modelSunToggle" aria-pressed="true">Gesichtssonne im Sonnensystem</button><a class="chip" href="./sternkarte/design/3d-modelle/satellit.glb" download>Satellit · GLB</a><a class="chip" href="./sternkarte/design/3d-modelle/sonne.glb" download>Sonne · GLB</a></div>
+  <div class="modelnav"><a class="chip" href="./sternkarte/design/3d-modelle/satellit.glb" download>Satellit · GLB</a><a class="chip" href="./sternkarte/design/3d-modelle/sonne.glb" download>Sonne · GLB</a></div>
 </section>
 <style>
 #earthHistory{box-sizing:border-box;width:min(880px,calc(100% - 24px));max-width:none;max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);padding:clamp(14px,3vw,26px);border:1px solid #44658c;border-radius:20px;background:#121c2d;color:#eef6ff;overflow:auto;overscroll-behavior:contain;color-scheme:dark;box-shadow:0 12px 70px #000b}
@@ -492,7 +572,7 @@
 <section id="conv" hidden>
   <div class="mhead">
     <div><h2 id="cvT">Sternbild</h2><p id="cvP"></p></div>
-    <button class="btn" id="closeCon">Zurück zum Himmel</button>
+    <button class="btn" id="closeCon">Zurück<span class="wide"> zum Himmel</span></button>
   </div>
   <div class="mgrid">
     <div>
@@ -521,17 +601,20 @@
 
 <section id="galaxy" hidden>
   <div class="mhead">
-    <div><h2>Die Milchstraße von außen</h2><p>Schematische Draufsicht auf unsere Galaxie mit Balken und Spiralarmen. Die Sonne liegt rund 27.000 Lichtjahre vom Zentrum entfernt im Orion-Arm. Sterne und Schwarze Löcher aus der Karte stehen an ihren geschätzten, auf die galaktische Ebene projizierten Positionen. Ziehen verschiebt, zwei Finger oder Mausrad zoomen, Antippen springt zum Objekt.</p></div>
-    <button class="btn" id="closeGal">Zurück zum Himmel</button>
+    <div><h2>Die Milchstraße von außen</h2><p>Schematische Draufsicht auf unsere Galaxie mit Balken und Spiralarmen. Die Sonne liegt rund 27.000 Lichtjahre vom Zentrum entfernt im Orion-Arm. Sterne und Schwarze Löcher aus der Karte stehen an ihren geschätzten, auf die galaktische Ebene projizierten Positionen. Ziehen verschiebt, zwei Finger, Mausrad oder + und − zoomen. Antippen zeigt Name und Entfernung.</p></div>
+    <button class="btn" id="closeGal">Zurück<span class="wide"> zum Himmel</span></button>
   </div>
-  <div class="gfig"><canvas id="galc" aria-label="Milchstraße von oben"></canvas></div>
-  <div class="row" style="max-width:1240px;margin:10px auto 0"><button class="chip" id="galAll">Ganze Galaxie</button><button class="chip" id="galSun">Sonnenumgebung</button></div>
+  <div class="gfig"><canvas id="galc" aria-label="Milchstraße von oben"></canvas>
+    <div class="gsel" id="gsel" role="status" aria-live="polite" hidden></div>
+    <div class="figzoom" role="group" aria-label="Zoom"><button type="button" id="galMinus" aria-label="Herauszoomen"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><button type="button" id="galPlus" aria-label="Hineinzoomen"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+  </div>
+  <div class="row grow"><button class="chip" id="galAll">Ganze Galaxie</button><button class="chip" id="galSun">Sonnenumgebung</button></div>
 </section>
 
 <section id="size" hidden>
   <div class="mhead">
     <div><h2>Größenvergleich</h2><p>Alle Körper im selben Maßstab, nebeneinander auf einer Linie. Wischen, Schieber oder Pfeile führen zum nächstgrößeren.</p></div>
-    <button class="btn" id="closeSize">Zurück zum Himmel</button>
+    <button class="btn" id="closeSize">Zurück<span class="wide"> zum Himmel</span></button>
   </div>
   <div class="row" id="szTabs" style="max-width:1240px;margin:12px auto 0"><button class="chip on" data-m="lad">Größenleiter</button><button class="chip" data-m="cmp">Zwei vergleichen</button></div>
   <div id="ladBox"><div class="szfig"><canvas id="szc" aria-label="Größenvergleich"></canvas></div>
@@ -551,7 +634,7 @@
   <div class="mhead">
     <div>
       <h2>Die Erde im Netz der Quasare</h2>
-      <p>Erde im Zentrum, jedes Objekt in seiner echten Himmelsrichtung, räumlich. Abstand = heutige Entfernung, logarithmisch. Ein Finger oder zwei Finger (drehend) drehen die Karte, zwei Finger hoch und runter neigen sie, auseinander zoomen. Am Computer: Mausrad zoomt, Umschalt- oder Rechtsklick-Ziehen neigt. Antippen springt zum Objekt, ganz hineinzoomen führt zurück ins Sonnensystem. Gefüllte Symbole stehen jetzt über deinem Horizont: Raute = Quasar, Kreis = Schwarzes Loch.</p>
+      <p>Erde im Zentrum, jedes Objekt in seiner echten Himmelsrichtung, räumlich. Abstand = heutige Entfernung, logarithmisch. Ein Finger dreht die Karte, zwei Finger auseinander zoomen, zwei Finger gemeinsam hoch oder runter neigen sie, zwei Finger deutlich drehen dreht sie ebenfalls. Am Computer: Mausrad zoomt, Umschalt- oder Rechtsklick-Ziehen neigt. Antippen springt zum Objekt, ganz hineinzoomen führt zurück ins Sonnensystem. Gefüllte Symbole stehen jetzt über deinem Horizont: Raute = Quasar, Kreis = Schwarzes Loch.</p>
     </div>
     <button class="btn" id="closeMap">Zurück</button>
   </div>
@@ -572,12 +655,12 @@
 <section id="qsim" hidden role="dialog" aria-modal="true" aria-label="Quasar-Simulation: Wie ein Quasar entsteht">
   <iframe id="qsimFrame" title="Quasar-Simulation" allow="fullscreen"></iframe>
 </section>
-<audio id="skyMusic" loop preload="none" src="./gemeinsam/design/audio/sternenruhe.mp3"></audio>
+<audio id="skyMusic" preload="none"></audio>
 
-<script src="./sternkarte/fakten/sternkatalog.js?v=c9534e7c"></script>
+<script src="./sternkarte/fakten/sternkatalog.js?v=dd27b4ac"></script>
 <script src="./sternkarte/fakten/sternbild-katalog.js?v=87ea5766"></script>
 <script src="./sternkarte/design/bildpfade.js"></script>
 <script src="./sternkarte/design/3d-modelle/satellit-geometrie.js"></script>
-<script src="./gemeinsam/programm/app.js?v=da047e16"></script>
+<script src="./gemeinsam/programm/app.js?v=cf363bd6"></script>
 </body>
 </html>

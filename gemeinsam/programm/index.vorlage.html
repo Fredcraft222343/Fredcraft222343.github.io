@@ -67,6 +67,11 @@
 <header class="top">
   <h1 class="brand">Sternhimmel live</h1>
   <button type="button" class="pillbtn" id="locBtn" data-p="p-loc" aria-controls="p-loc" aria-expanded="false" aria-keyshortcuts="O" title="Beobachtungsort ändern (Taste O)"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span id="locl"></span><svg class="ic pillMore" aria-hidden="true"><use href="#i-down"/></svg></button>
+  <!-- Die zwei Orte der Seite: ein Umschalter oben, getrennt von den Werkzeugen in der unteren Leiste. -->
+  <div class="modeSwitch" id="modeSwitch" role="group" aria-label="Ort wechseln">
+    <button type="button" class="modeBtn" id="skyBack" aria-pressed="false" title="Sternenhimmel über deinem Ort (Taste H)"><svg class="ic" aria-hidden="true"><use href="#i-sky"/></svg><span>Himmel</span></button>
+    <button type="button" class="modeBtn" id="home" aria-pressed="false" title="Sonnensystem mit den echten Planetenpositionen"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span class="full">Sonnensystem</span><span class="short">System</span></button>
+  </div>
   <button type="button" class="searchbtn" id="searchBtn" data-p="p-search" aria-controls="p-search" aria-expanded="false" aria-keyshortcuts="/" aria-label="Objekt suchen" title="Objekt suchen (Taste /)">
     <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="sl">Objekt suchen …</span><kbd aria-hidden="true">/</kbd>
   </button>
@@ -88,9 +93,7 @@
     <button type="button" class="timeBtn" id="timeBtn" data-p="p-time" aria-controls="p-time" aria-expanded="false" aria-keyshortcuts="Z" title="Zeit einstellen: Datum, Zeitraffer, Springen (Taste Z)"><span class="timeMain" id="clock"></span><span class="timeSub" id="tSpeed"></span></button>
     <button type="button" class="nowBtn" id="tNow" hidden title="Zur aktuellen Zeit zurückkehren (Taste J)">Jetzt</button>
   </div>
-  <nav class="dockNav" aria-label="Hauptnavigation">
-    <button type="button" class="tab" id="skyBack" title="Sternenhimmel über deinem Ort (Taste H)"><svg class="ic" aria-hidden="true"><use href="#i-sky"/></svg><span>Himmel</span></button>
-    <button type="button" class="tab" id="home" title="Sonnensystem mit den echten Planetenpositionen"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span class="full">Sonnensystem</span><span class="short">System</span></button>
+  <nav class="dockNav" aria-label="Werkzeuge">
     <button type="button" class="tab" id="tabEvents" data-p="p-events" aria-controls="p-events" aria-expanded="false" aria-keyshortcuts="E" title="Finsternisse, Mondphasen, Sternschnuppen, Planeten und Geschichte (Taste E)"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span>Ereignisse</span></button>
     <button type="button" class="tab" id="tabView" data-p="p-layers" aria-controls="p-layers" aria-expanded="false" title="Einstellungen für das, was du gerade siehst"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span>Ansicht</span></button>
     <button type="button" class="tab" id="tabExplore" data-p="p-menu" aria-controls="p-menu" aria-expanded="false" title="Weitere Ansichten, 3D-Modelle, Physik-Labor und Wissen"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg><span>Entdecken</span></button>
@@ -177,7 +180,7 @@
   <div class="chipScroll" id="evFilters" role="group" aria-label="Art der Ereignisse"></div>
   <div id="evNextBox" hidden></div>
   <div class="evList" id="evList"></div>
-  <p class="nt sheetFoot">Ein Tipp springt zum Ereignis: Zeit, Blickrichtung und – wo nötig – der beste Beobachtungsort werden eingestellt. Berechnet im Browser nach J. Meeus (Mond, Sonne, Finsternisse, Jahreszeiten) und den JPL-Bahnelementen (Planeten). Zeiten in Gerätezeit, Sichtbarkeit für deinen Beobachtungsort.</p>
+  <p class="nt sheetFoot">Ein Tipp springt zum Ereignis: Zeit, Blickrichtung und wo nötig der beste Beobachtungsort werden eingestellt. Berechnet im Browser nach J. Meeus (Mond, Sonne, Finsternisse, Jahreszeiten) und den JPL-Bahnelementen (Planeten). Zeiten in Gerätezeit, Sichtbarkeit für deinen Beobachtungsort.</p>
 </section>
 <div class="panel" id="p-layers" hidden>
   <h2>Ansicht</h2>
@@ -216,9 +219,8 @@
       <button type="button" class="viewToggle on" id="orbitScale" aria-pressed="true"><span>Kompakte Abstände<small>Aus: echte Abstände</small></span><i class="viewSwitch" aria-hidden="true"></i></button>
       <button type="button" class="viewToggle" id="orbitTilt" aria-pressed="false"><span>Bahnneigungen<small>Seitenansicht der Ekliptik</small></span><i class="viewSwitch" aria-hidden="true"></i></button>
       <button type="button" class="viewToggle on" id="orbitRotate" aria-pressed="true"><span>Drehen statt verschieben<small>Wirkt beim Ziehen</small></span><i class="viewSwitch" aria-hidden="true"></i></button>
-      <button type="button" class="viewToggle on" id="sunFaceToggle" aria-pressed="true"><span>Sonne mit Gesicht<small>Aus: übliche Sonne</small></span><i class="viewSwitch" aria-hidden="true"></i></button>
     </div>
-    <p class="nt viewFootnote" id="orbitHint">Ziehen: 3D drehen · Zwei Finger: Zoom · Körper vergrößert</p>
+    <p class="nt viewFootnote" id="orbitHint">Ziehen: drehen und kippen · Zwei Finger: zoomen und verschieben · Körper vergrößert</p>
     <p class="nt viewFootnote">Die Schalter gelten für die Sonnensystem-Übersicht. Objekte, Draufsicht, „Innere Planeten“ und Zurücksetzen stehen direkt auf der Karte.</p>
   </section>
   <section class="viewCard" data-view-scope="solar" aria-labelledby="viewOrbitTitle">
@@ -242,9 +244,11 @@
     <button type="button" id="openMap"><svg class="ic" aria-hidden="true"><use href="#i-quasar"/></svg><b>Astrokarte</b><small>Die Erde im Netz der Quasare und Schwarzen Löcher</small></button>
     <button type="button" id="openQsim"><svg class="ic" aria-hidden="true"><use href="#i-qsim"/></svg><b>Quasar-Simulation</b><small>Live gerechnet auf deiner Grafikkarte: frei drehen, Zeit und Gaszufuhr ändern</small></button>
     <button type="button" id="openQsimV"><svg class="ic" aria-hidden="true"><use href="#i-qsim"/></svg><b>Quasar-Simulation (vorgerechnet)</b><small>Aufgezeichnet: ruckelfrei auf jedem Gerät, alle Ansichten und Erklärungen</small></button>
+    <button type="button" data-model3d="quasar"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><b>Erklärungsmodelle</b><small>Quasar, Schwarzes Loch und Sonne in 3D, Schritt für Schritt erklärt</small></button>
+    <button type="button" data-model3d="kepler1"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><b>Himmelsmechanik und Horizontsystem</b><small>Kepler, Gravitation, Zentripetalkraft, Erdrotation und Horizontsystem zum Ausprobieren</small></button>
     <button type="button" id="openGal"><svg class="ic" aria-hidden="true"><use href="#i-galaxy"/></svg><b>Milchstraße von außen</b><small>Wo wir in unserer Galaxie stehen</small></button>
     <button type="button" id="openSize"><svg class="ic" aria-hidden="true"><use href="#i-size"/></svg><b>Größenvergleich</b><small>Größenleiter oder zwei Körper nebeneinander</small></button>
-    <button type="button" data-model="live"><svg class="ic" aria-hidden="true"><use href="#i-sat"/></svg><b>Satelliten und 3D-Modelle</b><small>Satelliten live, Erdumlaufbahnen, Sonne und Satellitenmodell</small></button>
+    <button type="button" data-model="live"><svg class="ic" aria-hidden="true"><use href="#i-sat"/></svg><b>Satelliten und 3D-Modelle</b><small>Satelliten live, Erdumlaufbahnen und Satellitenmodell</small></button>
     <button type="button" data-model="designs"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><b>Stern- und Zwergplanetendesigns</b><small>Elf drehbare Darstellungen</small></button>
     <button type="button" id="openLab"><svg class="ic" aria-hidden="true"><use href="#i-lab"/></svg><b>Physik-Labor</b><small>Pulsare, Sternentwicklung, Planet X, Gravitationslinsen, Universum, Relativität</small></button>
     <button type="button" data-earth-history><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><b>Entstehung der Erde</b><small>4,56 Milliarden Jahre mit eigenem Zeitschieber</small></button>
@@ -254,8 +258,8 @@
     <button type="button" data-go="p-events"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span><b>Himmelsereignisse</b><small>Finsternisse, Sternschnuppen, Planeten und Geschichte</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button type="button" data-go="p-tonight"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><span><b>Heute Nacht sehenswert</b><small>Was wann am höchsten steht</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button type="button" data-go="p-wissen"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span><b>Weltraumwissen</b><small>Sterne, Schwarze Löcher, Quasare, Pulsare, Supernovae, Galaxien</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button type="button" data-go="p-lernen"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span><b>Astronomie lernen</b><small>Grundlagen und Objekte am Himmel</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button type="button" data-go="p-planeten"><svg class="ic" aria-hidden="true"><use href="#i-planet"/></svg><span><b>Planeten-Steckbriefe</b><small>Alle acht Planeten im Vergleich</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
-    <button type="button" data-open-light><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span><b>Licht im All</b><small>Emission, Reflexion und Spektren</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
   </div>
 </div>
 <section class="panel" id="p-settings" aria-labelledby="settingsTitle" hidden>
@@ -263,9 +267,22 @@
   <section class="viewCard" aria-labelledby="setSoundTitle">
     <h3 id="setSoundTitle">Ton</h3>
     <div class="viewToggles viewToggles1">
-      <button type="button" class="viewToggle" id="skyMusicToggle" aria-pressed="false"><span>Hintergrundmusik<small id="skyMusicStatus">Aus · Sternenruhe</small></span><i aria-hidden="true" class="viewSwitch"></i></button>
+      <button type="button" class="viewToggle" id="skyMusicToggle" aria-pressed="false"><span>Hintergrundmusik<small id="skyMusicStatus">Aus</small></span><i aria-hidden="true" class="viewSwitch"></i></button>
     </div>
     <div class="sky-music-volume"><label for="skyMusicVolume">Lautstärke <output id="skyMusicNumber">25 %</output></label><input id="skyMusicVolume" type="range" min="0" max="100" step="1" value="25"></div>
+    <div class="sky-music-options">
+      <label for="skyMusicChoice">Hintergrund nach Zarathustra</label>
+      <select id="skyMusicChoice"><option value="floating">Floating Cities</option><option value="clair">Clair de lune</option><option value="original">Sternenruhe (bisher)</option></select>
+      <p class="nt">Zarathustra erklingt zuerst und kann beim Erdanflug und in der Quasarkarte je einmal wiederkehren.</p>
+      <details class="sky-music-credits">
+        <summary>Musik-Credits</summary>
+        <ul>
+          <li>Richard Strauss: „Also sprach Zarathustra“ · <a href="https://ende.app/de/song/5730-also-sprach-zarathustra">Sascha Ende (Aufnahme)</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a> · gekürzter Ausschnitt mit Ausblendung, Lautstärke angepasst.</li>
+          <li><a href="https://incompetech.com/music/royalty-free/index.html?Search=Search&amp;isrc=USUAN1600018">„Floating Cities“ · Kevin MacLeod (Incompetech)</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a> · für Web neu kodiert, Lautstärke angepasst.</li>
+          <li>Claude Debussy: „Clair de lune“ · <a href="https://commons.wikimedia.org/wiki/File%3AClair_de_lune_%28Claude_Debussy%29_Suite_bergamasque.ogg">Laurens Goedhart (Klavier)</a> · <a href="https://creativecommons.org/licenses/by/3.0/deed.de">CC BY 3.0</a> · für Web neu kodiert, Lautstärke angepasst.</li>
+        </ul>
+      </details>
+    </div>
     <p class="nt viewFootnote">Startet nur auf Klick. Die Lautstärke wird auf diesem Gerät gespeichert.</p>
   </section>
   <section class="viewCard" aria-labelledby="setHelpTitle">
@@ -327,6 +344,12 @@
 <!-- WISSEN_5 -->
 <!-- WISSEN_6 -->
 </section>
+<section class="panel" id="p-lernen" aria-labelledby="lernenTitle" hidden>
+  <button type="button" class="back" data-go="p-menu">‹ Entdecken</button>
+  <h2 id="lernenTitle" tabindex="-1">Astronomie lernen</h2>
+  <p class="nt">Grundlagen mit Formeln und Beispiele für Objekte am Himmel. Tippe auf ein Thema, um es aufzuklappen.</p>
+<!-- MODUL sternkarte/fakten/09-lerntexte.html -->
+</section>
 <section class="panel" id="p-planeten" aria-labelledby="planetProfilesTitle" hidden>
 <button type="button" class="back" data-go="p-menu">‹ Entdecken</button>
 <h2 id="planetProfilesTitle" tabindex="-1">Planeten-Steckbriefe</h2><div id="planetProfilesBody"></div>
@@ -370,17 +393,20 @@
 
 <section id="galaxy" hidden>
   <div class="mhead">
-    <div><h2>Die Milchstraße von außen</h2><p>Schematische Draufsicht auf unsere Galaxie mit Balken und Spiralarmen. Die Sonne liegt rund 27.000 Lichtjahre vom Zentrum entfernt im Orion-Arm. Sterne und Schwarze Löcher aus der Karte stehen an ihren geschätzten, auf die galaktische Ebene projizierten Positionen. Ziehen verschiebt, zwei Finger oder Mausrad zoomen, Antippen springt zum Objekt.</p></div>
-    <button class="btn" id="closeGal">Zurück zum Himmel</button>
+    <div><h2>Die Milchstraße von außen</h2><p>Schematische Draufsicht auf unsere Galaxie mit Balken und Spiralarmen. Die Sonne liegt rund 27.000 Lichtjahre vom Zentrum entfernt im Orion-Arm. Sterne und Schwarze Löcher aus der Karte stehen an ihren geschätzten, auf die galaktische Ebene projizierten Positionen. Ziehen verschiebt, zwei Finger, Mausrad oder + und − zoomen. Antippen zeigt Name und Entfernung.</p></div>
+    <button class="btn" id="closeGal">Zurück<span class="wide"> zum Himmel</span></button>
   </div>
-  <div class="gfig"><canvas id="galc" aria-label="Milchstraße von oben"></canvas></div>
-  <div class="row" style="max-width:1240px;margin:10px auto 0"><button class="chip" id="galAll">Ganze Galaxie</button><button class="chip" id="galSun">Sonnenumgebung</button></div>
+  <div class="gfig"><canvas id="galc" aria-label="Milchstraße von oben"></canvas>
+    <div class="gsel" id="gsel" role="status" aria-live="polite" hidden></div>
+    <div class="figzoom" role="group" aria-label="Zoom"><button type="button" id="galMinus" aria-label="Herauszoomen"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><button type="button" id="galPlus" aria-label="Hineinzoomen"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+  </div>
+  <div class="row grow"><button class="chip" id="galAll">Ganze Galaxie</button><button class="chip" id="galSun">Sonnenumgebung</button></div>
 </section>
 
 <section id="size" hidden>
   <div class="mhead">
     <div><h2>Größenvergleich</h2><p>Alle Körper im selben Maßstab, nebeneinander auf einer Linie. Wischen, Schieber oder Pfeile führen zum nächstgrößeren.</p></div>
-    <button class="btn" id="closeSize">Zurück zum Himmel</button>
+    <button class="btn" id="closeSize">Zurück<span class="wide"> zum Himmel</span></button>
   </div>
   <div class="row" id="szTabs" style="max-width:1240px;margin:12px auto 0"><button class="chip on" data-m="lad">Größenleiter</button><button class="chip" data-m="cmp">Zwei vergleichen</button></div>
   <div id="ladBox"><div class="szfig"><canvas id="szc" aria-label="Größenvergleich"></canvas></div>
@@ -398,7 +424,7 @@
 
 <!-- MODUL quasare/programm/astrokarte.html -->
 <!-- MODUL quasare/programm/simulation.html -->
-<audio id="skyMusic" loop preload="none" src="./gemeinsam/design/audio/sternenruhe.mp3"></audio>
+<audio id="skyMusic" preload="none"></audio>
 
 <script src="./sternkarte/fakten/sternkatalog.js?v=bubup1"></script>
 <script src="./sternkarte/fakten/sternbild-katalog.js?v=sternbildpass1"></script>

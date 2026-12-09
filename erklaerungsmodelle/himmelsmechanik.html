@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Erklärungsmodelle: Himmelsmechanik und Horizontsystem</title>
+<!--
+  Interaktive Erklärungsmodelle (Sek II) zu den Keplerschen Gesetzen, dem Newtonschen Gravitationsgesetz,
+  der Zentripetalkraft, den Erddaten (Sterntag, Abplattung) und dem Horizontsystem. Reines 2D-Canvas,
+  läuft auf jedem Gerät, nichts wird von fremden Servern geladen.
+  Die Sternkarte öffnet die Seite im Vollbild-Fenster mit ?eingebettet#<modell>; „Zurück“ und Esc melden sich
+  per Nachricht {quasarSim:'close'} bei der Sternkarte (wie die 3D-Erklärungsmodelle in index.html).
+  Modelle (Adresse #…): kepler1, kepler2, kepler3, gravitation, zentripetal, erde, horizont.
+-->
+<style>
+[hidden]{display:none!important}
+:root{color-scheme:dark;--ink:#e9edf7;--mut:#a3aec6;--fa:#6f7b96;--acc:#8ceaff;--acc-ink:#04121a;--line:#253050;--line2:#36466c;
+  --card:rgba(9,14,28,.92);--glass:rgba(10,16,32,.84);--s2:#0f182e;--sel:#17384c;--selln:#4aa3bb;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-head:Sora,Inter,system-ui,sans-serif;
+  --math:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;
+  --el:max(12px,env(safe-area-inset-left,0px));--er:max(12px,env(safe-area-inset-right,0px))}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 30% 20%,#0b1430 0,#04030a 70%);overflow:hidden;color:var(--ink);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#wrap{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+header{min-width:0}
+header{display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) var(--er) 8px var(--el)}
+.hrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1{margin:2px 4px 0;font:600 clamp(18px,2.2vw,24px)/1.15 var(--font-head);letter-spacing:-.02em}
+.btn{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 16px 0 10px;border:1px solid var(--line);border-radius:22px;background:var(--glass);color:#dde4f3;cursor:pointer;font-size:15px;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--line2);background:rgba(20,30,56,.94)}
+.back:before{content:"‹";font-size:22px;line-height:1;margin-top:-2px}
+.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:22px;background:var(--glass);max-width:100%}
+.seg button,.seg a{min-height:36px;padding:0 14px;border:0;border-radius:18px;background:none;color:#c3cde2;cursor:pointer;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;text-decoration:none}
+.seg button:hover,.seg a:hover{background:#ffffff10;color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--sel);color:#fff;box-shadow:inset 0 0 0 1px var(--selln)}
+#tabs{overflow-x:auto;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,400px);min-height:0}
+#stage{position:relative;min-height:0;min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#cv{width:100%;height:100%;min-height:0;display:block;touch-action:none}
+/* Hinweis in eigener Zeile unter der Zeichnung, damit er keine Achsen oder Beschriftungen überdeckt */
+#hint{padding:2px 12px 8px;font-size:11.5px;line-height:1.35;color:var(--fa)}
+#side{overflow:auto;padding:0 var(--er) calc(env(safe-area-inset-bottom,0px) + 16px) 4px;scrollbar-width:thin}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 10px}
+.box h2{margin:0 0 4px;font:600 17px/1.25 var(--font-head)}
+.box h3{margin:0 0 6px;font:600 13px var(--font-head);color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
+.box p{margin:6px 0;color:var(--mut)}
+.box p b,.box li b{color:var(--ink)}
+.box ul{margin:6px 0;padding-left:20px;color:var(--mut)}
+.lead{color:#dbe3f3!important;font-size:14.5px}
+/* Bedienelemente */
+.sl{display:block;margin:8px 0 10px}
+.sl span{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mut)}
+.sl b{font-weight:500;color:#dbe3f3}
+.sl output{color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl input{width:100%;margin:4px 0 0;accent-color:var(--acc)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:18px;background:var(--s2);color:#dbe3f3;cursor:pointer;font-size:13px;white-space:nowrap}
+.chip:hover{border-color:var(--line2);background:#16213d}
+.chip[aria-pressed="true"]{background:var(--sel);border-color:var(--selln);color:#fff}
+.chip.play{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600;min-width:104px;justify-content:center}
+.chip.play:hover{background:#b8f3ff}
+.sel{display:block;margin:6px 0 10px;font-size:13px;color:var(--mut)}
+.sel select{display:block;width:100%;margin-top:4px;min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--s2);color:var(--ink)}
+.ctlseg{display:flex;width:100%;box-sizing:border-box;margin:4px 0 8px}
+.ctlseg button{flex:1 1 0;min-width:0;justify-content:center;padding:4px 8px;white-space:normal;text-align:center;line-height:1.2}
+#side,#stage{min-width:0}
+dl.read dd{overflow-wrap:anywhere}
+.cnote{font-size:12px;color:var(--fa);margin:4px 0}
+/* Messwerte */
+dl.read{display:grid;grid-template-columns:auto auto;gap:3px 12px;margin:0;font-size:13px}
+dl.read dt{color:var(--mut)}
+dl.read dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+dl.read .hl{color:#ffd08a}
+dl.read .sep{grid-column:1/-1;border-top:1px solid var(--line);margin:3px 0}
+table.tb{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;margin-top:8px}
+table.tb th{font-weight:500;color:var(--mut);text-align:right;padding:2px 4px;border-bottom:1px solid var(--line)}
+table.tb td{text-align:right;padding:2px 4px;color:#dbe3f3}
+table.tb th:first-child,table.tb td:first-child{text-align:left}
+table.tb tr.me td{color:#ffb37a}
+/* Formeln */
+.fm{font:17px/1.6 var(--math);color:#f1f4fb;text-align:center;margin:6px 0;padding:6px 8px;background:#0b1224;border-radius:10px;overflow-x:auto}
+.fm small{font:12px var(--font);color:var(--fa);display:block}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}
+.fr>span{padding:0 3px;line-height:1.25}
+i{font-family:var(--math);font-size:1.07em}
+i.vec{position:relative;display:inline-block}
+i.vec:after{content:"→";position:absolute;left:50%;top:-.62em;transform:translateX(-50%);font:.62em/1 var(--font);font-style:normal}
+/* Aufgaben */
+details.q{border-top:1px solid var(--line);padding:7px 0}
+details.q:first-of-type{border-top:0}
+details.q summary{cursor:pointer;color:#dbe3f3;list-style:none;padding-left:18px;position:relative}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary:before{content:"›";position:absolute;left:2px;color:var(--acc);transition:transform .15s}
+details.q[open] summary:before{transform:rotate(90deg)}
+details.q div{color:var(--mut);padding:4px 0 0 18px}
+.grenze{font-size:12.5px;color:var(--fa)!important;border-left:2px solid var(--line2);padding-left:8px}
+@media (max-width:860px){
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(250px,50vh) minmax(0,1fr)}
+  #side{padding:10px var(--er) calc(env(safe-area-inset-bottom,0px) + 16px) var(--el)}
+  .btn{min-height:40px;font-size:14px}
+  .seg button,.seg a{min-height:32px;padding:0 11px;font-size:13px}
+  h1{font-size:18px}
+}
+/* Handy hochkant: Seitentitel nur für Screenreader, damit die Zeichnung mehr Platz bekommt (Modellname steht im Kasten darunter) */
+@media (max-width:600px){
+  h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  header{gap:6px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  main{grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:none}
+  header{flex-direction:row;align-items:center;flex-wrap:nowrap;padding-top:calc(env(safe-area-inset-top,0px) + 6px)}
+  h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  #tabs{flex:1 1 auto;min-width:0}
+}
+</style>
+</head><body>
+<div id="wrap">
+<header>
+  <div class="hrow">
+    <button type="button" class="btn back" id="back" title="Zurück zur Sternkarte (Esc)" hidden>Zurück</button>
+    <div class="seg" role="group" aria-label="Weitere Erklärungsmodelle"><a id="toQ" href="./#quasar">Quasar</a><a id="toS" href="./#sonne">Sonne</a><button type="button" aria-pressed="true">Himmelsmechanik</button></div>
+  </div>
+  <h1 id="title">Himmelsmechanik und Horizontsystem</h1>
+  <div class="seg" id="tabs" role="tablist" aria-label="Modell wählen"></div>
+</header>
+<main>
+  <div id="stage"><canvas id="cv" tabindex="0" aria-label="Interaktive Zeichnung des gewählten Modells"></canvas><div id="hint"></div></div>
+  <aside id="side">
+    <div class="box"><h2 id="mName"></h2><p class="lead" id="mLead"></p></div>
+    <div class="box"><h3>Einstellen</h3><div id="ctl"></div></div>
+    <div class="box"><h3>Messwerte</h3><dl class="read" id="read"></dl><div id="read2"></div></div>
+    <div class="box"><h3>Formeln</h3><div id="formula"></div></div>
+    <div class="box"><h3>Erklärung</h3><div id="text"></div></div>
+    <div class="box"><h3>Prüfe dich</h3><div id="quiz"></div></div>
+  </aside>
+</main>
+</div>
+<script>
+"use strict";
+/* ---------- Grundlagen: Zahlen, Zeichnen ---------- */
+const TAU=Math.PI*2,D2R=Math.PI/180,R2D=180/Math.PI,G=6.674e-11;
+const $=s=>document.querySelector(s);
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const nf=(x,d=2)=>Number.isFinite(x)?x.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d}):"–";
+const SUP={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+// Zahl mit d gültigen Stellen; sehr große und kleine Zahlen als a · 10ⁿ
+function sci(x,d=3){
+  if(!Number.isFinite(x))return"–";if(x===0)return"0";
+  let e=Math.floor(Math.log10(Math.abs(x)));
+  if(e>=-2&&e<=4)return nf(x,Math.max(0,d-1-e));
+  let m=x/10**e;if(Math.abs(+m.toFixed(d-1))>=10){m/=10;e++;}
+  return nf(m,d-1)+" · 10"+String(e).replace(/./g,c=>SUP[c]);
+}
+const deg=(x,d=1)=>nf(x,d)+"°";
+function hms(h){const s=Math.round(h*3600),H=Math.floor(s/3600),M=Math.floor(s%3600/60),S=s%60;return(H?H+" h ":"")+(H||M?String(M).padStart(H?2:1,"0")+" min ":"")+String(S).padStart(H||M?2:1,"0")+" s";}
+const FONT='Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+const cv=$("#cv"),ctx=cv.getContext("2d");
+let W=300,H=300;
+// sizeGen zählt Größenänderungen: Neues Setzen von cv.width leert den Canvas, also muss danach neu gezeichnet werden
+let sizeGen=0;
+function resize(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);W=Math.max(50,r.width);H=Math.max(50,r.height);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);sizeGen++;}
+new ResizeObserver(resize).observe(cv);resize();
+const C_SUN="#ffd08a",C_PL="#8ceaff",C_V="#7dffa8",C_F="#ff9d6b",C_AX="#36466c",C_TX="#c9d3e8",C_MUT="#7f8aa6";
+function line(x1,y1,x2,y2,c,w=1,dash){ctx.save();ctx.strokeStyle=c;ctx.lineWidth=w;if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();}
+function dot(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}
+function ring(x,y,r,c,w=1,dash){ctx.save();ctx.strokeStyle=c;ctx.lineWidth=w;if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.arc(x,y,Math.max(0,r),0,TAU);ctx.stroke();ctx.restore();}
+function glow(x,y,r,c){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c+"cc");g.addColorStop(.35,c+"44");g.addColorStop(1,c+"00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}
+function arrow(x1,y1,x2,y2,c,w=2.2,dash){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);if(L<1.5)return;const ux=dx/L,uy=dy/L,h=Math.min(10,L*.55);
+  ctx.save();ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=w;ctx.lineCap="round";if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-ux*h*.8,y2-uy*h*.8);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-ux*h-uy*h*.5,y2-uy*h+ux*h*.5);ctx.lineTo(x2-ux*h+uy*h*.5,y2-uy*h-ux*h*.5);ctx.closePath();ctx.fill();ctx.restore();}
+// Beschriftung mit Indizes: "F_Z", "r_{min}", "a^3"
+function rt(s,x,y,o={}){
+  const size=o.size||12,parts=[],re=/([_^])(\{([^}]*)\}|(.))/g;let last=0,m;
+  while((m=re.exec(s))){if(m.index>last)parts.push([s.slice(last,m.index),0]);parts.push([m[3]!==undefined?m[3]:m[4],m[1]==="_"?1:-1]);last=re.lastIndex;}
+  if(last<s.length)parts.push([s.slice(last),0]);
+  ctx.save();ctx.textBaseline="middle";
+  const fN=(o.bold?600:500)+" "+size+"px "+FONT,fS=(o.bold?600:500)+" "+Math.round(size*.72)+"px "+FONT;
+  let w=0;for(const p of parts){ctx.font=p[1]?fS:fN;w+=ctx.measureText(p[0]).width;}
+  let px=o.align==="center"?x-w/2:o.align==="right"?x-w:x;
+  ctx.shadowColor="#000";ctx.shadowBlur=5;ctx.fillStyle=o.c||C_TX;
+  for(const p of parts){ctx.font=p[1]?fS:fN;ctx.fillText(p[0],px,y+(p[1]===1?size*.3:p[1]===-1?-size*.38:0));px+=ctx.measureText(p[0]).width;}
+  ctx.restore();return w;
+}
+// Diagramm: Rahmen, Achsen, Striche. Liefert Abbildungen X(v), Y(v) im Koordinatenraum des Aufrufers.
+function plot(r,o){
+  const X=v=>r.x+(v-o.x0)/(o.x1-o.x0)*r.w,Y=v=>r.y+r.h-(v-o.y0)/(o.y1-o.y0)*r.h;
+  ctx.save();ctx.fillStyle="#0b1224cc";ctx.fillRect(r.x,r.y,r.w,r.h);ctx.restore();
+  for(const [v,l] of o.xt||[]){line(X(v),r.y,X(v),r.y+r.h,"#1b2542");rt(l,X(v),r.y+r.h+11,{size:10.5,c:C_MUT,align:"center"});}
+  for(const [v,l] of o.yt||[]){line(r.x,Y(v),r.x+r.w,Y(v),"#1b2542");rt(l,r.x-5,Y(v),{size:10.5,c:C_MUT,align:"right"});}
+  line(r.x,r.y+r.h,r.x+r.w,r.y+r.h,C_AX,1.2);line(r.x,r.y,r.x,r.y+r.h,C_AX,1.2);
+  if(o.xl)rt(o.xl,r.x+r.w,r.y+r.h+25,{size:11.5,c:C_TX,align:"right"});
+  if(o.yl)rt(o.yl,r.x+4,r.y-10,{size:11.5,c:C_TX});
+  return{X,Y,clip(){ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();}};
+}
+function poly(pts,c,w=1.5,dash){if(pts.length<2)return;ctx.save();ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineJoin="round";if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(const p of pts)ctx.lineTo(p[0],p[1]);ctx.stroke();ctx.restore();}
+function planetDot(x,y,r,c){glow(x,y,r*3.2,c);dot(x,y,r,c);}
+
+/* ---------- Bahnrechnung (Zweikörperproblem, Brennpunkt im Ursprung, Perihel auf +x) ---------- */
+function solveE(M,e){M=((M%TAU)+TAU)%TAU;let E=e<.8?M:Math.PI;for(let i=0;i<40;i++){const d=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));E-=d;if(Math.abs(d)<1e-12)break;}return E;}
+// Ellipse so in die Fläche einpassen, dass Mittelpunkt in der Mitte liegt
+function orbitFrame(a,e,x,y,w,h,pad){const b=a*Math.sqrt(1-e*e),s=Math.min((w-2*pad)/(2*a),(h-2*pad)/(2*b));return{a,b,e,s,cx:x+w/2,cy:y+h/2,fx:x+w/2+a*e*s,f2x:x+w/2-a*e*s};}
+const ePt=(F,E)=>[F.cx+F.a*Math.cos(E)*F.s,F.cy-F.b*Math.sin(E)*F.s];
+function ellipsePath(F,c,w){ctx.save();ctx.beginPath();ctx.ellipse(F.cx,F.cy,F.a*F.s,Math.max(.5,F.b*F.s),0,0,TAU);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke();ctx.restore();}
+const ORB=[["Lehrbeispiel (e = 0,6)",1,.6],["Merkur",.387,.2056],["Venus",.723,.0068],["Erde",1,.0167],["Mars",1.524,.0934],["Jupiter",5.203,.0484],["Pluto",39.48,.2488],["Komet Halley",17.83,.967]];
+const AE_KM=149.6e6,V_UNIT=AE_KM/(365.25*86400); // 1 AE/a in km/s
+function orbitControls(C){
+  C.select("pre","Himmelskörper",ORB.map((o,i)=>[String(i),o[0]]).concat([["x","Eigene Werte"]]));
+  C.slider("a","Große Halbachse a",{min:.2,max:40,log:true,fmt:v=>nf(v,v<10?3:2)+" AE"});
+  C.slider("e","Numerische Exzentrizität e",{min:0,max:.97,step:.001,fmt:v=>nf(v,3)});
+}
+function orbitChange(m,k){
+  if(k==="pre"&&m.s.pre!=="x"){const o=ORB[+m.s.pre];m.refs.a.set(o[1]);m.refs.e.set(o[2]);}
+  if(k==="a"||k==="e")m.refs.pre.set("x");
+}
+// Planet auf der Bahn ziehen: aus dem Zeigerpunkt die exzentrische Anomalie E, daraus die mittlere Anomalie M
+function orbitGrab(m,x,y){const F=m.F,P=m.P;if(!F||!P||Math.hypot(x-P[0],y-P[1])>26)return null;m.s.play=false;m.refs.play&&m.refs.play.show();
+  return(x,y)=>{const E=Math.atan2((F.cy-y)/Math.max(1e-6,F.b*F.s),(x-F.cx)/(F.a*F.s));m.s.M=((E-F.e*Math.sin(E))%TAU+TAU)%TAU;};}
+
+/* ---------- Modelle ---------- */
+const MODELS=[];
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const dd=(k,v,c)=>`<dt>${k}</dt><dd${c?' class="'+c+'"':""}>${v}</dd>`;
+const SEP='<div class="sep"></div>';
+
+/* 1. Keplersches Gesetz: Ellipsensatz */
+MODELS.push({id:"kepler1",tab:"1. Kepler: Ellipse",name:"1. Keplersches Gesetz – Ellipsensatz",
+  hint:"Planet ziehen: Punkt auf der Bahn verschieben · Zeitraffer, Maßstab angepasst",
+  s:{pre:"0",a:1,e:.6,M:.9,play:true,axes:true,rays:true},
+  controls(C){orbitControls(C);C.play("play");C.toggle("rays","Brennstrahlen r₁, r₂");C.toggle("axes","Halbachsen a, b, c");},
+  change(k){orbitChange(this,k);},
+  step(dt){if(this.s.play)this.s.M=(this.s.M+dt*TAU/10)%TAU;},
+  down(x,y){return orbitGrab(this,x,y);},
+  draw(){
+    const s=this.s,F=this.F=orbitFrame(s.a,s.e,0,0,W,H,Math.min(70,W*.12)),A=F.a*F.s,B=F.b*F.s;
+    if(s.axes){
+      line(F.cx-A,F.cy,F.cx+A,F.cy,C_AX,1,[4,4]);line(F.cx,F.cy+B,F.cx,F.cy-B,C_AX,1,[4,4]);
+      line(F.cx,F.cy+40,F.cx+A,F.cy+40,"#9fc4ff99",1);line(F.cx,F.cy+35,F.cx,F.cy+45,"#9fc4ff99",1);line(F.cx+A,F.cy+35,F.cx+A,F.cy+45,"#9fc4ff99",1);
+      rt("a",F.cx+A/2,F.cy+53,{c:"#9fc4ff",align:"center",size:13,bold:1});
+      line(F.cx-12,F.cy,F.cx-12,F.cy-B,"#9fc4ff99",1);rt("b",F.cx-22,F.cy-B/2,{c:"#9fc4ff",align:"right",size:13,bold:1});
+      if(s.e>.02){line(F.cx,F.cy-8,F.fx,F.cy-8,"#ffd08a99",1);rt("c = e·a",(F.cx+F.fx)/2,F.cy-20,{c:C_SUN,align:"center",size:11.5});}
+      dot(F.cx,F.cy,2.5,"#9fc4ff");rt("M",F.cx-6,F.cy+10,{c:C_MUT,size:11,align:"right"});
+    }
+    ellipsePath(F,"#8ceaffaa",1.8);
+    const pP=ePt(F,0),pA=ePt(F,Math.PI);
+    dot(pP[0],pP[1],3,"#fff");rt("Perihel",pP[0]+8,pP[1]-12,{size:11.5});
+    dot(pA[0],pA[1],3,"#fff");rt("Aphel",pA[0]-8,pA[1]-12,{size:11.5,align:"right"});
+    ring(F.f2x,F.cy,5,"#a3aec6",1.5);rt("F₂ (leer)",F.f2x,F.cy+18,{size:11,c:C_MUT,align:"center"});
+    const E=solveE(s.M,s.e),P=this.P=ePt(F,E);
+    if(s.rays){
+      line(P[0],P[1],F.fx,F.cy,"#ffb37a",2);line(P[0],P[1],F.f2x,F.cy,"#8ceaff",2,[6,4]);
+      rt("r_1",(P[0]+F.fx)/2+8,(P[1]+F.cy)/2,{c:"#ffb37a",size:14,bold:1});
+      rt("r_2",(P[0]+F.f2x)/2-8,(P[1]+F.cy)/2,{c:C_PL,size:14,bold:1,align:"right"});
+    }
+    glow(F.fx,F.cy,26,"#ffb347");dot(F.fx,F.cy,8,C_SUN);rt("Sonne (F₁)",F.fx,F.cy+22,{c:C_SUN,size:11.5,align:"center"});
+    planetDot(P[0],P[1],7,C_PL);
+  },
+  read(){const s=this.s,b=s.a*Math.sqrt(1-s.e*s.e),E=solveE(s.M,s.e),r1=s.a*(1-s.e*Math.cos(E)),au=v=>nf(v,3)+" AE";
+    return dd("große Halbachse <i>a</i>",au(s.a))+dd("kleine Halbachse <i>b</i>",au(b))+dd("lineare Exzentrizität <i>c</i> = <i>e</i>·<i>a</i>",au(s.e*s.a))+dd("numerische Exzentrizität <i>e</i>",nf(s.e,4))+SEP
+      +dd("<i>r</i>₁ (zur Sonne)",au(r1))+dd("<i>r</i>₂ (zum leeren Brennpunkt)",au(2*s.a-r1))+dd("<i>r</i>₁ + <i>r</i>₂",au(2*s.a)+" = 2<i>a</i>","hl")+SEP
+      +dd("Perihel <i>r</i><sub>min</sub>",au(s.a*(1-s.e))+" ≈ "+sci(s.a*(1-s.e)*AE_KM/1e6,4)+" Mio. km")+dd("Aphel <i>r</i><sub>max</sub>",au(s.a*(1+s.e))+" ≈ "+sci(s.a*(1+s.e)*AE_KM/1e6,4)+" Mio. km")
+      +dd("Umlaufzeit (3. Kepler)",nf(Math.pow(s.a,1.5),2)+" Jahre");},
+  info:()=>({lead:"Die Bahn jedes Planeten ist eine <b>Ellipse</b>, in deren einem Brennpunkt die Sonne steht.",
+    formula:`<div class="fm"><i>r</i><sub>1</sub> + <i>r</i><sub>2</sub> = 2<i>a</i><small>für jeden Bahnpunkt P</small></div>
+      <div class="fm"><i>e</i> = ${fr("<i>c</i>","<i>a</i>")} = ${fr("√(<i>a</i>² − <i>b</i>²)","<i>a</i>")}, &nbsp; 0 ≤ <i>e</i> &lt; 1</div>
+      <div class="fm"><i>r</i><sub>min</sub> = <i>a</i>(1 − <i>e</i>) &nbsp;&nbsp; <i>r</i><sub>max</sub> = <i>a</i>(1 + <i>e</i>)</div>`,
+    text:`<p>Eine Ellipse ist die Menge aller Punkte, für die die <b>Summe der Abstände zu zwei festen Punkten</b> (den Brennpunkten F₁, F₂) konstant gleich 2<i>a</i> ist. Daraus folgt die „Gärtnerkonstruktion“: Eine Schnur der Länge 2<i>a</i> an zwei Pflöcken spannen und mit dem Stift herumfahren.</p>
+      <p>Die Sonne steht in <b>einem</b> Brennpunkt, nicht im Mittelpunkt M. Der zweite Brennpunkt ist physikalisch bedeutungslos (leer). Der sonnennächste Punkt heißt <b>Perihel</b>, der sonnenfernste <b>Aphel</b>; beide liegen auf der großen Achse und es gilt <i>r</i><sub>min</sub> + <i>r</i><sub>max</sub> = 2<i>a</i>.</p>
+      <p>Die <b>numerische Exzentrizität</b> <i>e</i> misst die Abweichung vom Kreis: <i>e</i> = 0 ist ein Kreis, für <i>e</i> → 1 wird die Ellipse immer gestreckter. Die Erdbahn (<i>e</i> = 0,0167) ist mit bloßem Auge nicht vom Kreis zu unterscheiden, Komet Halley (<i>e</i> = 0,967) dagegen extrem langgestreckt. Probiere es mit der Auswahl oben aus.</p>
+      <p class="grenze">Modellgrenzen: idealisiertes Zweikörperproblem. Genau genommen umlaufen Sonne und Planet ihren gemeinsamen Schwerpunkt, und andere Planeten stören die Bahn (z. B. Periheldrehung). Die Bahngeschwindigkeit im Zeitraffer folgt dem 2. Keplerschen Gesetz.</p>`,
+    quiz:[["Die Erdbahn hat <i>a</i> = 1 AE und <i>e</i> = 0,0167. Wie groß sind Perihel- und Aphelabstand in km?","<i>r</i><sub>min</sub> = 0,9833 AE ≈ 147,1 Mio. km (Anfang Januar), <i>r</i><sub>max</sub> = 1,0167 AE ≈ 152,1 Mio. km (Anfang Juli). Die Jahreszeiten entstehen also nicht durch den Abstand, sondern durch die Achsneigung."],
+      ["Eine Bahn hat <i>e</i> = 0,6. Wie verhalten sich kleine und große Halbachse?","<i>b</i> = <i>a</i>·√(1 − <i>e</i>²) = <i>a</i>·√0,64 = 0,8 <i>a</i>. Prüfe den Wert rechts bei den Messwerten."],
+      ["Warum ist <i>r</i><sub>min</sub> + <i>r</i><sub>max</sub> = 2<i>a</i>?","Perihel und Aphel sind die Scheitel der großen Achse, deren Länge 2<i>a</i> ist. Das ist der Spezialfall von <i>r</i>₁ + <i>r</i>₂ = 2<i>a</i>: Im Perihel ist <i>r</i>₂ gerade der Aphelabstand."]]})
+});
+
+/* 2. Keplersches Gesetz: Flächensatz */
+MODELS.push({id:"kepler2",tab:"2. Kepler: Flächen",name:"2. Keplersches Gesetz – Flächensatz",
+  hint:"Planet ziehen oder abspielen · Farbige Flächen: gleiche Zeitabschnitte Δt",
+  s:{pre:"0",a:1,e:.6,M:0,n:12,play:true,vec:true,speed:1},
+  controls(C){orbitControls(C);C.slider("n","Zeitabschnitte pro Umlauf",{min:4,max:24,step:1,fmt:v=>v+" × Δt"});
+    C.slider("speed","Tempo",{min:.25,max:3,step:.05,fmt:v=>nf(v,2)+"×"});C.play("play");C.toggle("vec","Geschwindigkeitspfeil");},
+  change(k){orbitChange(this,k);},
+  step(dt){if(this.s.play)this.s.M=(this.s.M+dt*this.s.speed*TAU/14)%TAU;},
+  down(x,y){return orbitGrab(this,x,y);},
+  draw(){
+    const s=this.s,F=this.F=orbitFrame(s.a,s.e,0,0,W,H,Math.min(60,W*.1)),n=s.n|0,cur=Math.floor(((s.M%TAU)+TAU)%TAU/(TAU/n));
+    for(let k=0;k<n;k++){
+      ctx.beginPath();ctx.moveTo(F.fx,F.cy);
+      for(let j=0;j<=24;j++){const p=ePt(F,solveE((k+j/24)*TAU/n,s.e));ctx.lineTo(p[0],p[1]);}
+      ctx.closePath();ctx.fillStyle=k===cur?"#ffd08a55":k%2?"#8ceaff1f":"#9fc4ff38";ctx.fill();
+      ctx.strokeStyle=k===cur?"#ffd08acc":"#8ceaff40";ctx.lineWidth=1;ctx.stroke();
+    }
+    ellipsePath(F,"#8ceaffaa",1.6);
+    // gleiche Fläche, ganz verschiedene Form: Sektor am Perihel und am Aphel beschriften
+    const lab=k=>{const p=ePt(F,solveE((k+.5)*TAU/n,s.e));return[F.fx+(p[0]-F.fx)*.62,F.cy+(p[1]-F.cy)*.62];};
+    let p=lab(0);rt("A",p[0],p[1],{bold:1,size:13,align:"center",c:"#fff"});p=lab(Math.floor(n/2));rt("A",p[0],p[1],{bold:1,size:13,align:"center",c:"#fff"});
+    glow(F.fx,F.cy,24,"#ffb347");dot(F.fx,F.cy,7,C_SUN);
+    const E=solveE(s.M,s.e),P=this.P=ePt(F,E),r=s.a*(1-s.e*Math.cos(E)),v=Math.sqrt(2/r-1/s.a),vc=Math.sqrt(1/s.a);
+    if(s.vec){let tx=-F.a*Math.sin(E),ty=-F.b*Math.cos(E);const L=Math.hypot(tx,ty)||1,len=cl(46*v/vc,8,Math.min(W,H)*.35);
+      arrow(P[0],P[1],P[0]+tx/L*len,P[1]+ty/L*len,C_V,2.4);rt("v",P[0]+tx/L*len+8,P[1]+ty/L*len,{c:C_V,size:14,bold:1});}
+    line(F.fx,F.cy,P[0],P[1],"#ffd08a",1.5);
+    planetDot(P[0],P[1],6.5,C_PL);
+    const pP=ePt(F,0),pA=ePt(F,Math.PI);rt("Perihel: schnell",pP[0]+6,pP[1]+18,{size:11,align:"right",c:C_MUT});rt("Aphel: langsam",pA[0]-6,pA[1]+18,{size:11,c:C_MUT});
+  },
+  read(){const s=this.s,b=s.a*Math.sqrt(1-s.e*s.e),T=Math.pow(s.a,1.5),E=solveE(s.M,s.e),r=s.a*(1-s.e*Math.cos(E)),
+      v=k=>TAU*Math.sqrt(2/k-1/s.a)*V_UNIT,rP=s.a*(1-s.e),rA=s.a*(1+s.e);
+    return dd("Umlaufzeit <i>T</i>",nf(T,3)+" a")+dd("Zeitabschnitt Δ<i>t</i> = <i>T</i>/"+(s.n|0),nf(T/s.n*365.25,1)+" Tage")+dd("Fläche je Abschnitt Δ<i>A</i> = π<i>ab</i>/"+(s.n|0),sci(Math.PI*s.a*b/s.n,3)+" AE²","hl")+dd("Flächengeschwindigkeit Δ<i>A</i>/Δ<i>t</i>",sci(Math.PI*s.a*b/T,3)+" AE²/a")+SEP
+      +dd("Abstand <i>r</i> jetzt",nf(r,3)+" AE")+dd("Geschwindigkeit <i>v</i> jetzt",nf(v(r),2)+" km/s","hl")+SEP
+      +dd("<i>v</i><sub>max</sub> (Perihel)",nf(v(rP),2)+" km/s")+dd("<i>v</i><sub>min</sub> (Aphel)",nf(v(rA),2)+" km/s")+dd("<i>v</i><sub>max</sub> / <i>v</i><sub>min</sub> = <i>r</i><sub>max</sub> / <i>r</i><sub>min</sub>",nf(v(rP)/v(rA),3))
+      +dd("<i>r</i><sub>min</sub>·<i>v</i><sub>max</sub>",sci(rP*AE_KM*v(rP),4)+" km²/s")+dd("<i>r</i><sub>max</sub>·<i>v</i><sub>min</sub>",sci(rA*AE_KM*v(rA),4)+" km²/s");},
+  info:()=>({lead:"Der Fahrstrahl Sonne–Planet überstreicht in <b>gleichen Zeiten gleich große Flächen</b>.",
+    formula:`<div class="fm">${fr("Δ<i>A</i>","Δ<i>t</i>")} = konstant</div>
+      <div class="fm"><i>r</i><sub>min</sub> · <i>v</i><sub>max</sub> = <i>r</i><sub>max</sub> · <i>v</i><sub>min</sub></div>
+      <div class="fm"><i>L</i> = |<i class=vec>r</i> × <i>m</i><i class=vec>v</i>| = konstant, &nbsp; ${fr("d<i>A</i>","d<i>t</i>")} = ${fr("1","2")}|<i class=vec>r</i> × <i class=vec>v</i>| = ${fr("<i>L</i>","2<i>m</i>")}</div>
+      <div class="fm"><i>v</i>² = <i>GM</i>(${fr("2","<i>r</i>")} − ${fr("1","<i>a</i>")})<small>Vis-viva-Gleichung (Ergänzung, daraus sind die Geschwindigkeiten berechnet)</small></div>`,
+    text:`<p>Alle farbigen Sektoren werden in derselben Zeit Δ<i>t</i> durchlaufen und haben dieselbe Fläche. Nahe der Sonne ist der Sektor kurz und breit, weit draußen lang und schmal: Der Planet ist deshalb im <b>Perihel am schnellsten</b> und im <b>Aphel am langsamsten</b>.</p>
+      <p><b>Physikalische Begründung:</b> Die Gravitationskraft zeigt immer zur Sonne, also parallel zu <i class=vec>r</i>. Das Drehmoment <i class=vec>M</i> = <i class=vec>r</i> × <i class=vec>F</i><sub>G</sub> ist deshalb null, und der <b>Drehimpuls bleibt erhalten</b>. Für ein kleines Zeitintervall ist die überstrichene Fläche ein schmales Dreieck: d<i>A</i> = ½ |<i class=vec>r</i> × <i class=vec>v</i>| d<i>t</i>. Konstanter Drehimpuls bedeutet also konstante Flächengeschwindigkeit.</p>
+      <p>Im Perihel und Aphel steht <i class=vec>v</i> senkrecht auf <i class=vec>r</i>, deshalb gilt dort einfach <i>r</i><sub>min</sub>·<i>v</i><sub>max</sub> = <i>r</i><sub>max</sub>·<i>v</i><sub>min</sub>. Vergleiche die beiden Produkte bei den Messwerten.</p>
+      <p class="grenze">Der Flächensatz gilt für jede Zentralkraft, nicht nur für die Gravitation. Die Geschwindigkeiten sind für einen Zentralkörper mit Sonnenmasse berechnet.</p>`,
+    quiz:[["Um wie viel Prozent ist die Erde im Perihel schneller als im Aphel (<i>e</i> = 0,0167)?","<i>v</i><sub>max</sub>/<i>v</i><sub>min</sub> = <i>r</i><sub>max</sub>/<i>r</i><sub>min</sub> = (1 + <i>e</i>)/(1 − <i>e</i>) ≈ 1,034, also etwa 3,4 % schneller (30,3 km/s statt 29,3 km/s). Deshalb ist das Winterhalbjahr auf der Nordhalbkugel einige Tage kürzer als das Sommerhalbjahr."],
+      ["Wie groß ist das Verhältnis <i>v</i><sub>max</sub>/<i>v</i><sub>min</sub> beim Kometen Halley (<i>e</i> = 0,967)?","(1 + 0,967)/(1 − 0,967) ≈ 60. Im Perihel ist Halley etwa 60-mal schneller als im Aphel."],
+      ["Warum folgt der Flächensatz aus der Drehimpulserhaltung?","d<i class=vec>L</i>/d<i>t</i> = <i class=vec>r</i> × <i class=vec>F</i> = 0, weil die Gravitationskraft parallel zu <i class=vec>r</i> wirkt. Mit d<i>A</i>/d<i>t</i> = <i>L</i>/(2<i>m</i>) ist dann auch die Flächengeschwindigkeit konstant."]]})
+});
+/* 3. Keplersches Gesetz: Periodensatz */
+const PLAN=[["Merkur",.387,.2408],["Venus",.723,.6152],["Erde",1,1],["Mars",1.524,1.881],["Jupiter",5.203,11.86],["Saturn",9.537,29.45],["Uranus",19.19,84.02],["Neptun",30.07,164.8]];
+MODELS.push({id:"kepler3",tab:"3. Kepler: Perioden",name:"3. Keplersches Gesetz – Periodensatz",
+  hint:"Orange: dein Körper · Zentralmasse ändern: alle Umlaufzeiten ändern sich gemeinsam",
+  s:{M:1,ua:1.3,view:"innen",diag:"log",t:0,speed:.4,play:true},
+  controls(C){
+    C.seg("view","Bahnen",[["innen","Innere Planeten"],["alle","Alle Planeten"]]);
+    C.slider("ua","Dein Körper: große Halbachse a",{min:.2,max:60,log:true,fmt:v=>nf(v,v<10?2:1)+" AE"});
+    C.slider("M","Masse des Zentralkörpers",{min:.1,max:10,log:true,fmt:v=>nf(v,2)+" M☉"});
+    C.seg("diag","Diagramm",[["log","log T über log a"],["lin","T² über a³"]]);
+    C.slider("speed","Zeitraffer",{min:.02,max:40,log:true,fmt:v=>nf(v,v<1?2:1)+" Jahre/s"});C.play("play");
+    C.button("Zurücksetzen",()=>{this.refs.M.set(1);this.s.t=0;});
+  },
+  change(k){if(k==="view")this.refs.speed.set(this.s.view==="alle"?12:.4);},
+  step(dt){if(this.s.play)this.s.t+=dt*this.s.speed;},
+  draw(){
+    const s=this.s,side=W>=H*1.2,ow=side?W*.5:W,oh=side?H:H*.5,ox=0,oy=0;
+    // Bahnen von oben
+    const R=Math.min(ow,oh)/2-26,cx=ox+ow/2,cy=oy+oh/2,inner=s.view==="innen",amax=inner?1.65:Math.max(31,s.ua*1.03),
+      rpx=a=>inner?a/amax*R:Math.sqrt(a/amax)*R,T=a=>Math.sqrt(a*a*a/s.M);
+    glow(cx,cy,22,"#ffb347");dot(cx,cy,inner?7:5,C_SUN);
+    const list=PLAN.filter(p=>!inner||p[1]<1.6);
+    list.forEach((p,i)=>{const r=rpx(p[1]),ang=TAU*s.t/T(p[1])+PLAN.indexOf(p)*2.1,x=cx+r*Math.cos(ang),y=cy-r*Math.sin(ang);
+      ring(cx,cy,r,"#9fc4ff40",1);planetDot(x,y,inner?4.5:3.5,"#9fc4ff");if((inner||i>3)&&r>40)rt(p[0],x+7,y-9,{size:10.5,c:C_MUT});});// zu enge Bahnen ohne Namen (sonst auf der Sonne; Namen stehen in der Tabelle)
+    if(s.ua<=amax){const r=rpx(s.ua),ang=TAU*s.t/T(s.ua),x=cx+r*Math.cos(ang),y=cy-r*Math.sin(ang);
+      ring(cx,cy,r,"#ffb37a88",1.4,[5,4]);planetDot(x,y,5.5,"#ffb37a");rt("dein Körper",x+8,y+10,{size:11,c:"#ffb37a"});}
+    else rt("dein Körper liegt außerhalb (→ „Alle Planeten“)",ox+12,oy+52,{size:11,c:"#ffb37a"});
+    rt("t = "+nf(s.t,s.t<10?2:1)+" Jahre",ox+12,oy+16,{size:12});
+    if(!inner)rt("Abstände wurzelskaliert",ox+12,oy+34,{size:10.5,c:C_MUT});
+    // Diagramm
+    const dx=side?W*.5+52:58,dy=side?44:H*.5+30,dw=(side?W*.5:W)-(side?80:84),dh=(side?H-100:H*.5-74);
+    if(dw<60||dh<40)return;
+    if(s.diag==="log"){
+      const P=plot({x:dx,y:dy,w:dw,h:dh},{x0:-.7,x1:1.85,y0:-1.4,y1:3.3,xl:"große Halbachse a in AE (log)",yl:"Umlaufzeit T in Jahren (log)",
+        xt:[[-.5,"0,3"],[0,"1"],[.5,"3"],[1,"10"],[1.5,"30"]],yt:[[-1,"0,1"],[0,"1"],[1,"10"],[2,"100"],[3,"1000"]]});
+      P.clip();
+      const lg=Math.log10;
+      if(Math.abs(s.M-1)>.01)poly([[P.X(-.7),P.Y(1.5*-.7)],[P.X(1.85),P.Y(1.5*1.85)]],"#9fc4ff55",1.2,[5,4]);
+      poly([[P.X(-.7),P.Y(1.5*-.7-.5*lg(s.M))],[P.X(1.85),P.Y(1.5*1.85-.5*lg(s.M))]],C_SUN,1.6);
+      for(const p of PLAN){const x=P.X(lg(p[1])),y=P.Y(lg(T(p[1])));dot(x,y,3.6,"#9fc4ff");}
+      planetDot(P.X(lg(s.ua)),P.Y(lg(T(s.ua))),4.5,"#ffb37a");// innerhalb des Rahmens (Clip), nie über den Achsenzahlen
+      ctx.restore();
+      rt("Steigung 3/2  ⇔  T² ∝ a³",dx+dw-6,dy+12,{size:11.5,c:C_SUN,align:"right"});
+      if(Math.abs(s.M-1)>.01)rt("gestrichelt: Sonnenmasse",dx+dw-6,dy+28,{size:10.5,c:"#9fc4ff",align:"right"});
+    }else{
+      const amx=inner?1.65:Math.max(31,s.ua),x1=amx**3,y1=x1/Math.min(1,s.M)*1.05,
+        nice=v=>{const e=10**Math.floor(Math.log10(v)),m=v/e;return(m<2?.5:m<5?1:2)*e;},xs=nice(x1/2),ys=nice(y1/2),xt=[],yt=[];
+      for(let v=0;v<=x1;v+=xs)xt.push([v,sci(v,2)]);for(let v=0;v<=y1;v+=ys)yt.push([v,sci(v,2)]);
+      const P=plot({x:dx,y:dy,w:dw,h:dh},{x0:0,x1,y0:0,y1,xl:"a³ in AE³",yl:"T² in Jahren²",xt,yt});
+      P.clip();poly([[P.X(0),P.Y(0)],[P.X(x1),P.Y(x1/s.M)]],C_SUN,1.6);
+      for(const p of PLAN)if(p[1]<=amx)dot(P.X(p[1]**3),P.Y(p[1]**3/s.M),3.6,"#9fc4ff");
+      if(s.ua<=amx)planetDot(P.X(s.ua**3),P.Y(s.ua**3/s.M),4.5,"#ffb37a");
+      ctx.restore();
+      rt("Ursprungsgerade: T²/a³ = konstant",dx+8,dy+12,{size:11.5,c:C_SUN});
+    }
+  },
+  read(){const s=this.s,T=Math.sqrt(s.ua**3/s.M);
+    return dd("Zentralmasse <i>M</i>",nf(s.M,2)+" M☉ = "+sci(s.M*1.989e30,3)+" kg")+dd("dein Körper: <i>a</i>",nf(s.ua,3)+" AE")+dd("Umlaufzeit <i>T</i> = √(<i>a</i>³/<i>M</i>)",(T<2?nf(T*365.25,1)+" Tage":nf(T,2)+" Jahre"),"hl")
+      +dd("<i>a</i>³/<i>T</i>² (in AE³/a²)",nf(s.ua**3/T**2,3))+dd("Kepler-Konstante <i>C</i> = <i>GM</i>/4π²",sci(G*s.M*1.989e30/(4*Math.PI**2),4)+" m³/s²","hl");},
+  read2(){const s=this.s;let h='<table class="tb"><tr><th>Körper</th><th><i>a</i> in AE</th><th><i>T</i> in a</th><th><i>a</i>³/<i>T</i>²</th></tr>';
+    for(const p of PLAN){const T=Math.abs(s.M-1)<.005?p[2]:Math.sqrt(p[1]**3/s.M);h+=`<tr><td>${p[0]}</td><td>${nf(p[1],3)}</td><td>${nf(T,T<10?3:1)}</td><td>${nf(p[1]**3/T**2,3)}</td></tr>`;}
+    const T=Math.sqrt(s.ua**3/s.M);h+=`<tr class="me"><td>dein Körper</td><td>${nf(s.ua,3)}</td><td>${nf(T,T<10?3:1)}</td><td>${nf(s.ua**3/T**2,3)}</td></tr></table>`;
+    return h+(Math.abs(s.M-1)<.005?'<p class="cnote">Gemessene Umlaufzeiten der Planeten. Die Quotienten sind fast gleich, kleine Abweichungen kommen von den Planetenmassen und Rundung.</p>':'<p class="cnote">Hypothetisch: Umlaufzeiten für die eingestellte Zentralmasse berechnet.</p>');},
+  info:()=>({lead:"Die Quadrate der Umlaufzeiten verhalten sich wie die dritten Potenzen der großen Halbachsen.",
+    formula:`<div class="fm">${fr("<i>T</i><sub>1</sub>²","<i>T</i><sub>2</sub>²")} = ${fr("<i>a</i><sub>1</sub>³","<i>a</i><sub>2</sub>³")} &nbsp;⇔&nbsp; ${fr("<i>a</i>³","<i>T</i>²")} = <i>C</i> = konstant</div>
+      <div class="fm"><i>G</i>${fr("<i>Mm</i>","<i>r</i>²")} = <i>m</i>${fr("4π²<i>r</i>","<i>T</i>²")} &nbsp;⇒&nbsp; ${fr("<i>r</i>³","<i>T</i>²")} = ${fr("<i>GM</i>","4π²")}<small>Herleitung für Kreisbahnen: F<sub>G</sub> = F<sub>Z</sub></small></div>`,
+    text:`<p>Trägt man <i>T</i>² über <i>a</i>³ auf, liegen alle Planeten auf einer <b>Ursprungsgeraden</b>. Doppelt-logarithmisch wird daraus eine Gerade mit der <b>Steigung 3/2</b>, denn log <i>T</i> = 3/2 · log <i>a</i> + konstant. So passen Merkur und Neptun in dasselbe Diagramm.</p>
+      <p>Für eine Kreisbahn übernimmt die Gravitationskraft die Rolle der Zentripetalkraft. Gleichsetzen liefert <i>r</i>³/<i>T</i>² = <i>GM</i>/4π². Die Kepler-Konstante hängt also <b>nur von der Masse des Zentralkörpers</b> ab, nicht von der Masse des Planeten (diese kürzt sich heraus). Für Ellipsen steht <i>a</i> anstelle von <i>r</i>.</p>
+      <p>Verändere die Zentralmasse: Alle Körper laufen gemeinsam schneller oder langsamer, die Gerade verschiebt sich, ihre Steigung bleibt. Umgekehrt lässt sich so aus Bahndaten die <b>Masse eines Zentralkörpers bestimmen</b>: <i>M</i> = 4π²<i>a</i>³/(<i>GT</i>²).</p>
+      <p class="grenze">Genauer gilt im Zweikörperproblem <i>a</i>³/<i>T</i>² = <i>G</i>(<i>M</i> + <i>m</i>)/4π². Für Planeten um die Sonne ist <i>m</i> ≪ <i>M</i> (Jupiter: 0,1 %).</p>`,
+    quiz:[["Mars hat <i>a</i> = 1,524 AE. Berechne seine Umlaufzeit.","<i>T</i> = <i>a</i><sup>3/2</sup> = 1,524<sup>1,5</sup> ≈ 1,88 Jahre (in Jahren und AE ist <i>C</i> = 1 für die Sonne)."],
+      ["Ein Komet braucht 8 Jahre für einen Umlauf. Wie groß ist seine große Halbachse?","<i>a</i> = <i>T</i><sup>2/3</sup> = 8<sup>2/3</sup> = 4 AE."],
+      ["Bestimme die Erdmasse aus der Mondbahn (<i>r</i> = 384 400 km, <i>T</i> = 27,32 d).","<i>M</i> = 4π²<i>r</i>³/(<i>GT</i>²) = 4π² · (3,844 · 10⁸ m)³ / (6,674 · 10⁻¹¹ · (2,36 · 10⁶ s)²) ≈ 6,0 · 10²⁴ kg."]]})
+});
+
+/* Newtonsches Gravitationsgesetz */
+const GPRE={erdemond:["Erde – Mond",5.972e24,7.342e22,3.844e8,"Erde","Mond"],sonneerde:["Sonne – Erde",1.989e30,5.972e24,1.496e11,"Sonne","Erde"],
+  erdemensch:["Erde – Mensch (70 kg) an der Oberfläche",5.972e24,70,6.371e6,"Erde","Mensch"],menschen:["Zwei Menschen im Abstand 1 m",70,70,1,"Person A","Person B"]};
+const GBODY={Erde:[5.972e24,6.371e6],Mond:[7.342e22,1.7374e6],Mars:[6.417e23,3.3895e6],Jupiter:[1.898e27,6.9911e7],Sonne:[1.989e30,6.957e8]};
+const fmtDist=m=>m>=1e9?sci(m/1e3,4)+" km":m>=1e4?nf(m/1e3,0)+" km":nf(m,2)+" m";
+MODELS.push({id:"gravitation",tab:"Gravitation",name:"Newtonsches Gravitationsgesetz",
+  hint:"Körper ziehen: Abstand ändern · Pfeillängen ∝ Kraft (sehr lange Pfeile gekappt)",
+  s:{mode:"zwei",pre:"erdemond",f1:1,f2:1,fr:1,body:"Erde",h:0},
+  controls(C){
+    C.seg("mode","Ansicht",[["zwei","Zwei Massen"],["g","Ortsfaktor g"]]);
+    if(this.s.mode==="zwei"){
+      C.select("pre","Beispiel",Object.entries(GPRE).map(([k,v])=>[k,v[0]]));
+      C.slider("f1","Masse m₁ (Vielfaches)",{min:.1,max:10,log:true,fmt:v=>nf(v,2)+" × m₁"});
+      C.slider("f2","Masse m₂ (Vielfaches)",{min:.1,max:10,log:true,fmt:v=>nf(v,2)+" × m₂"});
+      C.slider("fr","Abstand r (Vielfaches)",{min:.25,max:4,log:true,fmt:v=>nf(v,2)+" × r₀"});
+      C.button("r verdoppeln",()=>this.refs.fr.set(cl(this.s.fr*2,.25,4)));C.button("r halbieren",()=>this.refs.fr.set(cl(this.s.fr/2,.25,4)));
+      C.button("Ausgangswerte",()=>{this.refs.f1.set(1);this.refs.f2.set(1);this.refs.fr.set(1);});
+    }else{
+      C.select("body","Himmelskörper",Object.keys(GBODY).map(k=>[k,k]));
+      C.slider("h","Höhe über der Oberfläche",{min:0,max:5,step:.01,fmt:v=>nf(v,2)+" R"});
+    }
+  },
+  change(k){if(k==="mode"){rebuild();}},
+  down(x,y){if(this.s.mode!=="zwei"||!this.B)return null;const B=this.B;
+    if(Math.hypot(x-B[0],y-B[2])>B[3]+14&&Math.hypot(x-B[1],y-B[2])>B[4]+14)return null;
+    return x=>{this.refs.fr.set(cl(2*Math.abs(x-W/2)/(W*.17),.25,4));};},
+  draw(){
+    const s=this.s;
+    if(s.mode==="zwei"){
+      const p=GPRE[s.pre],ratio=s.f1*s.f2/s.fr**2,d=W*.17*s.fr,x1=W/2-d/2,x2=W/2+d/2,y=H*.3,mm=Math.max(p[1],p[2]),
+        r1=Math.min(cl(30*Math.cbrt(p[1]*s.f1/mm),6,46),d/2-4),r2=Math.min(cl(30*Math.cbrt(p[2]*s.f2/mm),6,46),d/2-4);
+      this.B=[x1,x2,y,r1,r2];
+      // Kraftpfeile auf getrennten Seiten (F₁;₂ oben, F₂;₁ unten), Namen darüber, damit sich nichts überdeckt
+      const rm=Math.max(r1,r2,8);
+      line(x1,y,x2,y,C_AX,1,[3,4]);rt("r",W/2,y-8,{size:13,bold:1,align:"center",c:"#9fc4ff"});
+      glow(x1,y,r1*1.8,"#9fc4ff");dot(x1,y,Math.max(2,r1),"#6f9fdc");glow(x2,y,r2*1.8,"#ffd08a");dot(x2,y,Math.max(2,r2),"#d8b07a");
+      rt(p[4]+" (m₁)",x1,y-rm-46,{align:"center",size:12});rt(p[5]+" (m₂)",x2,y-rm-46,{align:"center",size:12});
+      const L=50*ratio,Lc=Math.min(L,W*.28);
+      arrow(x1+r1,y-rm-12,x1+r1+Lc,y-rm-12,C_F,2.6);rt("F_{1;2}",x1+r1+Lc/2,y-rm-24,{c:C_F,align:"center",size:12});
+      arrow(x2-r2,y+rm+12,x2-r2-Lc,y+rm+12,C_F,2.6);rt("F_{2;1}",x2-r2-Lc/2,y+rm+28,{c:C_F,align:"center",size:12});
+      if(L>Lc)rt("(Pfeil gekappt)",W/2,y+rm+46,{size:10.5,c:C_MUT,align:"center"});
+      // F(r)-Diagramm
+      const gx=64,gy=H*.56,gw=W-100,gh=H*.44-56;if(gh<40)return;
+      const ymax=Math.max(4,s.f1*s.f2*4),yt=[];for(let v=0,st=ymax<=8?1:ymax<=40?5:ymax<=200?25:100;v<=ymax+1e-9;v+=st)yt.push([v,nf(v,0)]);
+      const P=plot({x:gx,y:gy,w:gw,h:gh},{x0:0,x1:4,y0:0,y1:ymax,xl:"r / r₀",yl:"F / F₀",xt:[[.5,"0,5"],[1,"1"],[2,"2"],[3,"3"],[4,"4"]],yt});
+      P.clip();const pts=[];for(let x=.12;x<=4;x+=.02)pts.push([P.X(x),P.Y(s.f1*s.f2/x/x)]);poly(pts,C_F,1.8);ctx.restore();
+      line(P.X(s.fr),P.Y(0),P.X(s.fr),P.Y(Math.min(ymax,ratio)),"#ffd08a66",1,[3,3]);planetDot(P.X(s.fr),P.Y(Math.min(ymax,ratio)),4.5,C_SUN);
+      rt("F ∝ 1/r²",P.X(2.6),P.Y(ymax*.72),{c:C_F,size:13,bold:1});
+    }else{
+      const b=GBODY[s.body],Rp=Math.min(W/8.5,H*.17),cx=Rp+30,cy=H*.3,g0=G*b[0]/b[1]**2,gh=g0/(1+s.h)**2;
+      for(let k=2;k<=6;k++){ring(cx,cy,Rp*k,"#9fc4ff22",1,[3,5]);if(cx+Rp*k<W-20)rt(k===2?"g/4":k===3?"g/9":k===4?"g/16":"",cx+Rp*k,cy-Rp*.9+k*3,{size:10,c:C_MUT,align:"center"});}
+      glow(cx,cy,Rp*1.4,"#9fc4ff");dot(cx,cy,Rp,s.body==="Sonne"?"#e8a650":s.body==="Mars"?"#b8643e":s.body==="Mond"?"#9a9a9a":s.body==="Jupiter"?"#c9a27a":"#3f78c7");
+      rt(s.body,cx,cy,{align:"center",size:12,bold:1,c:"#fff"});
+      const ox=cx+Rp*(1+s.h);dot(ox,cy,5,"#ffb37a");line(cx,cy,ox,cy,C_AX,1,[3,4]);
+      const L=cl(70*gh/g0,4,90);arrow(ox,cy-14,ox-L,cy-14,C_F,2.6);rt("g = "+nf(gh,gh<10?2:1)+" m/s²",ox+4,cy-32,{c:C_F,align:"center",size:12});
+      rt("R + h",(cx+ox)/2,cy+14,{size:11,c:"#9fc4ff",align:"center"});
+      const gx=64,gy=H*.6,gw=W-100,ghh=H*.4-56;if(ghh<40)return;
+      const P=plot({x:gx,y:gy,w:gw,h:ghh},{x0:0,x1:5,y0:0,y1:1.05,xl:"Höhe h in Radien R",yl:"g(h) / g₀",xt:[[0,"0"],[1,"1"],[2,"2"],[3,"3"],[4,"4"],[5,"5"]],yt:[[0,"0"],[.25,"0,25"],[.5,"0,5"],[.75,"0,75"],[1,"1"]]});
+      const pts=[];for(let x=0;x<=5;x+=.02)pts.push([P.X(x),P.Y(1/(1+x)**2)]);poly(pts,C_F,1.8);planetDot(P.X(s.h),P.Y(1/(1+s.h)**2),4.5,C_SUN);
+    }
+  },
+  read(){const s=this.s;
+    if(s.mode==="zwei"){const p=GPRE[s.pre],m1=p[1]*s.f1,m2=p[2]*s.f2,r=p[3]*s.fr,F=G*m1*m2/r/r,F0=G*p[1]*p[2]/p[3]**2;
+      return dd("<i>m</i>₁",sci(m1,4)+" kg")+dd("<i>m</i>₂",sci(m2,4)+" kg")+dd("Abstand <i>r</i>",fmtDist(r))+SEP+dd("Kraft <i>F</i><sub>G</sub>",sci(F,4)+" N","hl")+dd("<i>F</i> / <i>F</i>₀",nf(F/F0,3))
+        +SEP+dd("Beschleunigung von <i>m</i>₁: <i>F</i>/<i>m</i>₁",sci(F/m1,3)+" m/s²")+dd("Beschleunigung von <i>m</i>₂: <i>F</i>/<i>m</i>₂",sci(F/m2,3)+" m/s²");}
+    const b=GBODY[s.body],g0=G*b[0]/b[1]**2,g=g0/(1+s.h)**2;
+    return dd("Masse <i>M</i>",sci(b[0],4)+" kg")+dd("Radius <i>R</i>",nf(b[1]/1e3,0)+" km")+dd("<i>g</i>₀ an der Oberfläche",nf(g0,g0<10?2:1)+" m/s²")+SEP
+      +dd("Höhe <i>h</i>",nf(s.h*b[1]/1e3,0)+" km")+dd("<i>g</i>(<i>h</i>) = <i>GM</i>/(<i>R</i>+<i>h</i>)²",nf(g,g<10?3:1)+" m/s²","hl")+dd("Gewichtskraft auf 70 kg",nf(70*g,0)+" N");},
+  info(){const z=this.s.mode==="zwei";return{lead:z?"Zwei Massen ziehen sich gegenseitig an. Die Kraft wirkt entlang der Verbindungslinie der Schwerpunkte.":"Aus dem Gravitationsgesetz folgt der Ortsfaktor <i>g</i> an der Oberfläche eines Himmelskörpers.",
+    formula:`<div class="fm"><i>F</i><sub>G</sub> = <i>G</i> · ${fr("<i>m</i><sub>1</sub> · <i>m</i><sub>2</sub>","<i>r</i>²")}<small><i>G</i> ≈ 6,674 · 10⁻¹¹ m³ kg⁻¹ s⁻²</small></div>
+      <div class="fm"><i class=vec>F</i><sub>1;2</sub> = −<i class=vec>F</i><sub>2;1</sub><small>Wechselwirkungsprinzip (3. Newtonsches Gesetz)</small></div>
+      <div class="fm"><i>m</i>·<i>g</i> = <i>G</i>${fr("<i>M</i><sub>E</sub><i>m</i>","<i>R</i><sub>E</sub>²")} &nbsp;⇒&nbsp; <i>g</i> = <i>G</i>${fr("<i>M</i><sub>E</sub>","<i>R</i><sub>E</sub>²")} ≈ 9,81 m/s²</div>`,
+    text:z?`<p><b>Reziprokes Abstandsquadrat:</b> Verdoppelt sich <i>r</i>, sinkt die Kraft auf ein Viertel; bei halbem Abstand vervierfacht sie sich. Probiere die Knöpfe „r verdoppeln“ und „r halbieren“ und verfolge den Punkt im Diagramm.</p>
+      <p><b>Proportionalität zu beiden Massen:</b> Verdoppelt man eine Masse, verdoppelt sich die Kraft. Gravitation ist (anders als die elektrische Kraft) <b>immer anziehend</b>.</p>
+      <p><b>Wechselwirkung:</b> Beide Körper erfahren betragsgleiche, entgegengesetzte Kräfte. Ihre <b>Beschleunigungen</b> sind aber verschieden: <i>a</i> = <i>F</i>/<i>m</i>. Deshalb „fällt“ der Mond zur Erde und nicht umgekehrt – beide umkreisen den gemeinsamen Schwerpunkt, der 4 700 km vom Erdmittelpunkt entfernt noch in der Erde liegt.</p>
+      <p class="grenze">Gilt für Punktmassen und für kugelsymmetrische Körper außerhalb ihrer Oberfläche (<i>r</i> ist dann der Abstand der Mittelpunkte). Die Kreisgrößen im Bild sind nicht maßstäblich.</p>`
+      :`<p>An der Oberfläche ist die Gravitationskraft die Gewichtskraft. Gleichsetzen ergibt <i>g</i> = <i>GM</i>/<i>R</i>²; die Masse des fallenden Körpers kürzt sich heraus – alle Körper fallen (ohne Luftwiderstand) gleich schnell.</p>
+      <p>Mit der Höhe nimmt <i>g</i> ab: <i>g</i>(<i>h</i>) = <i>g</i>₀ · <i>R</i>²/(<i>R</i> + <i>h</i>)². In einem Erdradius Höhe ist es nur noch ein Viertel, in der Höhe der ISS (420 km) aber noch etwa 88 %. Astronauten sind also nicht schwerelos, weil die Gravitation fehlt, sondern weil sie mit der Station frei fallen.</p>
+      <p class="grenze">Ohne Erdrotation und Abplattung gerechnet: Am Äquator ist der gemessene Wert etwa 9,78 m/s², an den Polen 9,83 m/s².</p>`,
+    quiz:[["Der Abstand zweier Körper wird verdreifacht. Wie ändert sich die Gravitationskraft?","Sie sinkt auf 1/3² = 1/9."],
+      ["Wie groß ist die Beschleunigung der Erde, wenn ein 70-kg-Mensch an der Oberfläche steht?","<i>F</i> ≈ 687 N, <i>a</i> = <i>F</i>/<i>M</i><sub>E</sub> ≈ 1,2 · 10⁻²² m/s² – unmessbar klein. Wähle das Beispiel „Erde – Mensch“ und vergleiche."],
+      ["Berechne <i>g</i> auf dem Mond (<i>M</i> = 7,342 · 10²² kg, <i>R</i> = 1 737 km).","<i>g</i> = <i>GM</i>/<i>R</i>² ≈ 1,62 m/s², etwa ein Sechstel des Erdwerts."]]};}
+});
+/* Zentripetalkraft */
+const GM_E=3.986004e14,R_E=6.378137e6,T_SID=86164.1;
+MODELS.push({id:"zentripetal",tab:"Zentripetalkraft",name:"Kreisbewegung und Zentripetalkraft",
+  hint:"Grün: Geschwindigkeit v · Orange: Zentripetalkraft (zeigt zum Mittelpunkt)",
+  s:{mode:"labor",m:.5,r:1,T:1.5,slow:false,dv:true,rot:false,free:null,phi:0,h:420,warp:900,sphi:0,ephi:0},
+  controls(C){
+    C.seg("mode","Beispiel",[["labor","Stein an der Schnur"],["sat","Satellit auf Kreisbahn"]]);
+    if(this.s.mode==="labor"){
+      C.slider("m","Masse m",{min:.1,max:2,step:.05,fmt:v=>nf(v,2)+" kg"});
+      C.slider("r","Radius r",{min:.2,max:1.5,step:.01,fmt:v=>nf(v,2)+" m"});
+      C.slider("T","Umlaufdauer T",{min:.4,max:4,step:.05,fmt:v=>nf(v,2)+" s"});
+      C.button("Schnur loslassen",()=>{this.release();});
+      C.toggle("dv","Δv-Konstruktion");C.toggle("rot","Mitrotierendes System");C.toggle("slow","Zeitlupe ¼");
+    }else{
+      C.slider("h","Bahnhöhe h",{min:160,max:40000,log:true,fmt:v=>nf(v,0)+" km"});
+      C.button("ISS (420 km)",()=>this.refs.h.set(420));C.button("GPS (20 200 km)",()=>this.refs.h.set(20200));C.button("Geostationär (35 786 km)",()=>this.refs.h.set(35786));
+      C.slider("warp","Zeitraffer",{min:60,max:6000,log:true,fmt:v=>nf(v,0)+"×"});
+    }
+  },
+  release(){const s=this.s;if(s.free||s.rot)return;const w=TAU/s.T;s.free={x:s.r*Math.cos(s.phi),y:s.r*Math.sin(s.phi),vx:-s.r*w*Math.sin(s.phi),vy:s.r*w*Math.cos(s.phi),t:0};},
+  change(k){if(k==="mode")rebuild();if(k==="rot"&&this.s.rot)this.s.free=null;},
+  step(dt){const s=this.s;
+    if(s.mode==="labor"){const f=s.slow?.25:1;
+      if(s.free){s.free.t+=dt*f;s.free.x+=s.free.vx*dt*f;s.free.y+=s.free.vy*dt*f;if(s.free.t>2.6)s.free=null;}
+      else s.phi=(s.phi+dt*f*TAU/s.T)%TAU;}
+    else{const r=R_E+s.h*1e3,T=TAU*Math.sqrt(r**3/GM_E);s.sphi=(s.sphi+dt*s.warp*TAU/T)%TAU;s.ephi=(s.ephi+dt*s.warp*TAU/T_SID)%TAU;}
+  },
+  draw(){
+    const s=this.s;
+    if(s.mode==="labor"){
+      const cx=W*(s.dv&&W>520?.42:.5),cy=H*.5,S=Math.min(W*.8,H)*.36/1.5,w=TAU/s.T,v=w*s.r,a=w*w*s.r,F=s.m*a;
+      const phi=s.rot?Math.PI/4:s.phi;
+      if(s.rot){ // Umgebung dreht sich scheinbar rückwärts
+        for(let k=0;k<12;k++){const an=k*TAU/12-s.phi,rr=Math.min(W,H)*.46;dot(cx+rr*Math.cos(an),cy-rr*Math.sin(an),2,"#9fc4ff66");}
+        rt("Beobachter dreht sich mit: Die Umgebung scheint sich rückwärts zu drehen.",12,18,{size:11.5,c:C_MUT});
+      }
+      ring(cx,cy,s.r*S,"#9fc4ff44",1,[4,5]);dot(cx,cy,4,"#dbe3f3");
+      let px,py;
+      if(s.free){px=cx+s.free.x*S;py=cy-s.free.y*S;
+        const x0=s.free.x-s.free.vx*s.free.t,y0=s.free.y-s.free.vy*s.free.t;line(cx+x0*S,cy-y0*S,px,py,"#7dffa866",1.2,[5,4]);
+        rt("Ohne Zentripetalkraft: geradlinig weiter (Trägheit)",W/2,H-30,{align:"center",size:12,c:C_V});
+      }else{px=cx+s.r*S*Math.cos(phi);py=cy-s.r*S*Math.sin(phi);line(cx,cy,px,py,"#dbe3f3aa",1.6);}
+      const ux=Math.cos(phi),uy=-Math.sin(phi),tx=-Math.sin(phi),ty=-Math.cos(phi);
+      let capped=false;
+      if(s.free){arrow(px,py,px+s.free.vx/Math.hypot(s.free.vx,s.free.vy)*cl(9*v,14,Math.min(W,H)*.3),py-s.free.vy/Math.hypot(s.free.vx,s.free.vy)*cl(9*v,14,Math.min(W,H)*.3),C_V,2.4);}
+      else{
+        if(!s.rot){const Lv=cl(9*v,14,Math.min(W,H)*.3);capped=Lv<9*v;arrow(px,py,px+tx*Lv,py+ty*Lv,C_V,2.4);rt("v",px+tx*Lv+8,py+ty*Lv-6,{c:C_V,size:14,bold:1});}
+        const Lf=cl(6*F,10,s.r*S*.85);capped=capped||Lf<6*F;arrow(px,py,px-ux*Lf,py-uy*Lf,C_F,2.6);rt("F_Z",px-ux*Lf*.55+uy*14,py-uy*Lf*.55-ux*14,{c:C_F,size:13,bold:1,align:"center"});
+        if(s.rot){arrow(px,py,px+ux*Lf,py+uy*Lf,"#ff6b8a",2.4,[6,4]);rt("F_{Zf} (Scheinkraft)",px+ux*Lf+10*ux,py+uy*Lf+14,{c:"#ff8aa3",size:12});
+          rt("Im mitrotierenden System ruht der Stein: F_Z und F_{Zf} heben sich auf.",12,H-22,{size:11.5,c:C_MUT});}
+      }
+      planetDot(px,py,8,"#c9b48f");
+      if(capped)rt("(Pfeile gekappt)",12,H-44,{size:10.5,c:C_MUT});
+      // Δv-Konstruktion: v(t) und v(t+Δt) vom selben Punkt aus
+      if(s.dv&&!s.free&&!s.rot){
+        const bw=Math.min(200,Math.max(140,W*.34)),bx=W-bw-14,by=14,bh=Math.min(190,Math.max(150,H*.45)),two=bw<185,
+          ox=bx+bw/2,oy=by+bh/2+(two?8:4),L=Math.min(bw,bh)*.27,d=30*D2R;
+        ctx.save();ctx.fillStyle="#0b1224dd";ctx.strokeStyle=C_AX;ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,bw,bh,10):ctx.rect(bx,by,bw,bh);ctx.fill();ctx.stroke();ctx.restore();
+        if(two){rt("Δv-Konstruktion",bx+8,by+12,{size:11,c:C_MUT});rt("(Δφ = 30°)",bx+8,by+26,{size:11,c:C_MUT});}
+        else rt("Δv-Konstruktion (Δφ = 30°)",bx+8,by+12,{size:11,c:C_MUT});
+        const v1=[-Math.sin(phi),-Math.cos(phi)],v2=[-Math.sin(phi+d),-Math.cos(phi+d)];
+        arrow(ox,oy,ox+v1[0]*L,oy+v1[1]*L,C_V,2);arrow(ox,oy,ox+v2[0]*L,oy+v2[1]*L,"#b6ffcf",2);
+        arrow(ox+v1[0]*L,oy+v1[1]*L,ox+v2[0]*L,oy+v2[1]*L,C_F,2.2);
+        // Beschriftungen jenseits der Pfeilspitzen, nach außen von der jeweils anderen Spitze weg
+        // (im Kasten gehalten: hw = halbe Textbreite)
+        const lb=(u,w,hw)=>[cl(ox+u[0]*L*1.3+(u[0]-w[0])*L*.6,bx+hw+4,bx+bw-hw-4),cl(oy+u[1]*L*1.3+(u[1]-w[1])*L*.6+4,by+(two?40:28),by+bh-28)];
+        let q=lb(v1,v2,14);rt("v(t)",q[0],q[1],{size:11,c:C_V,align:"center"});
+        q=lb(v2,v1,24);rt("v(t+Δt)",q[0],q[1],{size:11,c:"#b6ffcf",align:"center"});
+        rt("Δv zeigt zur Mitte",bx+8,by+bh-12,{size:11,c:C_F});
+      }
+    }else{
+      const r=R_E+s.h*1e3,cx=W/2,cy=H/2,Rmax=Math.min(W,H)*.42,Re=Rmax*R_E/r,Ro=Rmax,v=Math.sqrt(GM_E/r);
+      glow(cx,cy,Re*1.5,"#5f9be8");dot(cx,cy,Re,"#2d63b0");
+      // Erdrotation: Punkt auf dem Äquator (Blick vom Nordpol)
+      dot(cx+Re*.82*Math.cos(s.ephi),cy-Re*.82*Math.sin(s.ephi),Math.max(2,Re*.08),"#ffd08a");
+      ring(cx,cy,Ro,"#9fc4ff55",1.2,[4,5]);
+      const px=cx+Ro*Math.cos(s.sphi),py=cy-Ro*Math.sin(s.sphi),ux=Math.cos(s.sphi),uy=-Math.sin(s.sphi);
+      line(cx,cy,px,py,"#ffd08a33",1);
+      arrow(px,py,px-uy*48,py+ux*48,C_V,2.4);rt("v",px-uy*56,py+ux*56,{c:C_V,size:14,bold:1,align:"center"});
+      const Lf=cl(60*(GM_E/r/r)/9.81,14,Ro*.6);arrow(px,py,px-ux*Lf,py-uy*Lf,C_F,2.6);rt("F_G = F_Z",px-ux*Lf*.5-uy*16,py-uy*Lf*.5+ux*16,{c:C_F,size:12,align:"center"});
+      planetDot(px,py,6,"#e9edf7");
+      rt("Blick auf den Nordpol · gelber Punkt: fester Ort am Äquator",12,18,{size:11.5,c:C_MUT});
+      if(Math.abs(s.h-35786)<400)rt("Geostationär: Der Satellit bleibt über demselben Ort.",12,36,{size:12,c:C_SUN});
+    }
+  },
+  read(){const s=this.s;
+    if(s.mode==="labor"){const w=TAU/s.T,v=w*s.r,a=v*v/s.r;
+      return dd("Bahngeschwindigkeit <i>v</i> = 2π<i>r</i>/<i>T</i>",nf(v,2)+" m/s")+dd("Winkelgeschwindigkeit ω = 2π/<i>T</i>",nf(w,2)+" s⁻¹")+dd("Frequenz <i>f</i> = 1/<i>T</i>",nf(1/s.T,2)+" Hz")+SEP
+        +dd("<i>a</i><sub>Z</sub> = <i>v</i>²/<i>r</i> = ω²<i>r</i>",nf(a,2)+" m/s²")+dd("<i>F</i><sub>Z</sub> = <i>m</i>·<i>a</i><sub>Z</sub>",nf(s.m*a,2)+" N","hl")+dd("entspricht dem Gewicht von",nf(s.m*a/9.81,2)+" kg");}
+    const r=R_E+s.h*1e3,v=Math.sqrt(GM_E/r),T=TAU*r/v;
+    return dd("Bahnradius <i>r</i> = <i>R</i><sub>E</sub> + <i>h</i>",nf(r/1e3,0)+" km")+dd("<i>v</i> = √(<i>GM</i><sub>E</sub>/<i>r</i>)",nf(v/1e3,3)+" km/s","hl")+dd("Umlaufzeit <i>T</i> = 2π<i>r</i>/<i>v</i>",hms(T/3600))
+      +dd("<i>a</i><sub>Z</sub> = <i>v</i>²/<i>r</i> = <i>g</i>(<i>r</i>)",nf(v*v/r,3)+" m/s²")+dd("<i>F</i><sub>Z</sub> für 1 000 kg",sci(1000*v*v/r,3)+" N")+dd("Vergleich: Sterntag",hms(T_SID/3600));},
+  info(){const lab=this.s.mode==="labor";return{lead:"Damit sich ein Körper auf einer Kreisbahn bewegt, muss ständig eine Kraft zum Kreismittelpunkt wirken: die <b>Zentripetalkraft</b>.",
+    formula:`<div class="fm"><i>a</i><sub>Z</sub> = ${fr("<i>v</i>²","<i>r</i>")} = ω²<i>r</i> = ${fr("4π²<i>r</i>","<i>T</i>²")}, &nbsp; ω = ${fr("2π","<i>T</i>")} = ${fr("<i>v</i>","<i>r</i>")}</div>
+      <div class="fm"><i>F</i><sub>Z</sub> = <i>m</i>·<i>a</i><sub>Z</sub> = <i>m</i>${fr("<i>v</i>²","<i>r</i>")} = <i>m</i>ω²<i>r</i></div>
+      <div class="fm"><i class=vec>a</i><sub>Z</sub> = −ω²<i class=vec>r</i></div>`+(lab?"":`<div class="fm"><i>G</i>${fr("<i>Mm</i>","<i>r</i>²")} = <i>m</i>${fr("<i>v</i>²","<i>r</i>")} &nbsp;⇒&nbsp; <i>v</i> = √${fr("<i>GM</i>","<i>r</i>")}<small>Gravitation übernimmt die Rolle der Zentripetalkraft</small></div>`),
+    text:(lab?`<p>Bei der gleichförmigen Kreisbewegung bleibt der <b>Betrag</b> der Geschwindigkeit gleich, ihre <b>Richtung</b> ändert sich ständig. Nach dem 1. Newtonschen Gesetz braucht jede Richtungsänderung eine Kraft. Die <b>Δv-Konstruktion</b> zeigt: Die Geschwindigkeitsänderung zeigt zum Kreismittelpunkt, also auch die Beschleunigung <i class=vec>a</i><sub>Z</sub> = Δ<i class=vec>v</i>/Δ<i>t</i>.</p>
+      <p>Lässt man die Schnur los, fehlt die Zentripetalkraft und der Stein fliegt <b>tangential</b> geradeaus weiter – nicht radial nach außen.</p>
+      <p><b>Zentripetal- oder Zentrifugalkraft?</b> Im ruhenden Inertialsystem gibt es nur die nach innen gerichtete Zentripetalkraft (hier die Seilkraft). Die nach außen gerichtete <b>Zentrifugalkraft</b> ist eine Trägheits- bzw. Scheinkraft, die nur im <b>mitrotierenden</b> Bezugssystem auftritt: <i>F</i><sub>Zf</sub> = −<i>F</i><sub>Z</sub>.</p>`
+      :`<p>Für Satelliten und Planeten übernimmt die <b>Gravitationskraft</b> die Rolle der Zentripetalkraft. Aus <i>F</i><sub>G</sub> = <i>F</i><sub>Z</sub> folgt die Bahngeschwindigkeit <i>v</i> = √(<i>GM</i>/<i>r</i>): Je höher die Bahn, desto langsamer der Satellit und desto länger die Umlaufzeit. Mit <i>v</i> = 2π<i>r</i>/<i>T</i> folgt daraus direkt das 3. Keplersche Gesetz.</p>
+      <p>Eine besondere Bahn ist die <b>geostationäre</b>: Bei <i>h</i> = 35 786 km ist die Umlaufzeit genau ein Sterntag (23 h 56 min 04 s). Der Satellit bleibt über demselben Punkt des Äquators – vergleiche den gelben Punkt auf der Erde mit dem Satelliten.</p>`)
+      +`<p class="grenze">Die Zentripetalkraft ist keine eigene Grundkraft, sondern eine <b>Rolle</b>: Seilkraft (Stein), Haftreibung (Auto in der Kurve), Gravitation (Planet, Satellit), Lorentzkraft (Elektron im Magnetfeld).</p>`,
+    quiz:[["Die Bahngeschwindigkeit wird verdoppelt, der Radius bleibt. Wie ändert sich F<sub>Z</sub>?","<i>F</i><sub>Z</sub> ∝ <i>v</i>², also vervierfacht sie sich."],
+      ["In welche Richtung fliegt der Stein, wenn die Schnur reißt?","Tangential in Richtung der momentanen Geschwindigkeit (Trägheitsprinzip). Probiere „Schnur loslassen“."],
+      ["Berechne die Höhe der geostationären Bahn.","<i>r</i> = ∛(<i>GM</i><sub>E</sub><i>T</i>²/4π²) mit <i>T</i> = 86 164 s ergibt <i>r</i> ≈ 42 164 km, also <i>h</i> = <i>r</i> − <i>R</i><sub>E</sub> ≈ 35 786 km."]]};}
+});
+
+/* Erde: Sterntag und Sonnentag, Gestalt */
+const T_SID_H=23.9344696,T_YR_H=365.2564*24;
+MODELS.push({id:"erde",tab:"Erde",name:"Die Erde: Rotation, Sterntag und Gestalt",
+  hint:"Blick vom Himmelsnordpol: Erde dreht sich von West nach Ost (gegen den Uhrzeigersinn)",
+  s:{mode:"tag",t:0,play:false,X:15,Xg:40},
+  tsol(){return 1/(1/T_SID_H-this.s.X/T_YR_H);},
+  controls(C){
+    C.seg("mode","Ansicht",[["tag","Sterntag und Sonnentag"],["form","Gestalt der Erde"]]);
+    if(this.s.mode==="tag"){
+      C.slider("X","Bahnbewegung übertrieben",{min:1,max:30,step:1,fmt:v=>v+"×"});
+      C.slider("t","Zeit seit Mittag",{min:0,max:this.tsol()+1,step:.01,fmt:v=>hms(v)});// Ende = Ende der Zeitleiste
+      C.play("play");C.button("Zum Sterntag",()=>{this.s.play=false;this.refs.play.show();this.refs.t.set(T_SID_H);});
+      C.button("Zum Sonnentag",()=>{this.s.play=false;this.refs.play.show();this.refs.t.set(this.tsol());});C.button("Neu",()=>this.refs.t.set(0));
+    }else C.slider("Xg","Abplattung übertrieben",{min:1,max:100,step:1,fmt:v=>v+"×"});
+  },
+  change(k){if(k==="mode")rebuild();if(k==="X"){const end=this.tsol()+1;this.refs.t.max(end);this.refs.t.set(this.s.t>end?0:this.s.t);}if(k==="play"&&this.s.play&&this.s.t>=this.tsol()+.9)this.refs.t.set(0);},
+  step(dt){const s=this.s;if(s.mode==="tag"&&s.play){s.t+=dt*3.2;const end=this.tsol()+1;if(s.t>=end){s.t=end;s.play=false;this.refs.play.show();}this.refs.t.set(s.t);}},
+  draw(){
+    const s=this.s;
+    if(s.mode==="tag"){
+      const m=Math.min(W,H*1.15),cx=W*.42,cy=H*.46,Ro=m*.3,Re=m*.085,al=s.X*TAU*s.t/T_YR_H,ex=cx+Ro*Math.cos(al),ey=cy-Ro*Math.sin(al);
+      ring(cx,cy,Ro,"#9fc4ff33",1,[4,5]);glow(cx,cy,40,"#ffb347");dot(cx,cy,14,C_SUN);rt("Sonne",cx,cy+26,{c:C_SUN,size:11.5,align:"center"});
+      ring(cx+Ro,cy,Re,"#9fc4ff30",1,[3,4]);
+      // Licht eines fernen Sterns: parallel, immer aus derselben Richtung (hier von links oben)
+      const sd=[-1,0];
+      for(let k=-1;k<=1;k++)arrow(W-24,cy-Ro*1.05+k*14,W-110,cy-Ro*1.05+k*14,"#c9d3e855",1.2);
+      rt("Richtung zu einem sehr fernen Stern: überall parallel",W-14,cy-Ro*1.05-28,{size:11,c:C_MUT,align:"right"});
+      // Erde mit Tag- und Nachtseite
+      const sunA=Math.atan2(-(cy-ey),cx-ex);
+      dot(ex,ey,Re,"#123058");ctx.save();ctx.beginPath();ctx.arc(ex,ey,Re,-sunA-Math.PI/2,-sunA+Math.PI/2);ctx.closePath();ctx.fillStyle="#3f78c7";ctx.fill();ctx.restore();
+      const th=Math.PI+TAU*s.t/T_SID_H,ox=ex+Re*Math.cos(th),oy=ey-Re*Math.sin(th),L=Re*2.6;
+      line(ex,ey,ex+L*Math.cos(Math.PI),ey,"#c9d3e866",1,[4,4]);
+      line(ex,ey,cx,cy,"#ffd08a66",1,[4,4]);
+      arrow(ox,oy,ex+(Re+L)*Math.cos(th),ey-(Re+L)*Math.sin(th),"#ffb37a",2.2);
+      dot(ox,oy,4.5,"#ffb37a");{const mr=Re+L*.35,mx=ex+mr*Math.cos(th),my=ey-mr*Math.sin(th),up=Math.abs(Math.sin(th))<.5;
+        // Beschriftung nahe der Erde: bei waagerechtem Pfeil darüber, sonst rechts daneben (nie auf der Sonne); kurz, wenn wenig Platz
+        rt(L<150?"Meridian":"Meridian des Beobachters",mx+(up?0:8),my+(up?-12:0),{size:11,c:"#ffb37a",align:up?"center":"left"});}
+      // Δα: zusätzlicher Drehwinkel bis zur Sonne
+      if(al>.002){ctx.save();ctx.strokeStyle=C_SUN;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(ex,ey,Re*1.5,-Math.PI,-sunA,sunA<0);ctx.stroke();ctx.restore();
+        rt("Δα",ex-Re*1.7,ey+Re*.9,{c:C_SUN,size:13,bold:1,align:"right"});}
+      // Rotationspfeil
+      ctx.save();ctx.strokeStyle="#9fc4ff";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(ex,ey,Re*1.22,-.3,-1.3,true);ctx.stroke();ctx.restore();
+      // Zeitleiste
+      const tl=24,tr=W-24,ty=H-34,ts=this.tsol(),tmax=ts+1,X=t=>tl+(tr-tl)*t/tmax;
+      line(tl,ty,tr,ty,C_AX,3);line(tl,ty,X(s.t),ty,"#8ceaff",3);
+      line(X(T_SID_H),ty-8,X(T_SID_H),ty+8,"#c9d3e8",1.5);rt("Sterntag",X(T_SID_H),ty-16,{size:11,align:"right"});
+      line(X(ts),ty-8,X(ts),ty+8,C_SUN,1.5);rt("Sonnentag",X(ts)+4,ty+18,{size:11,c:C_SUN,align:"right"});
+      dot(X(s.t),ty,5,"#fff");
+      // Toleranz höchstens halber Abstand der Marken (bei 1× nur 3 min 56 s), dann gewinnt die nähere Marke
+      const tol=Math.min(.08,(ts-T_SID_H)/2),dS=Math.abs(s.t-T_SID_H),dO=Math.abs(s.t-ts);
+      const dd2=dS<tol&&dS<=dO?"Sterntag: Der Meridian zeigt wieder zum fernen Stern, aber noch nicht zur Sonne.":dO<tol?"Sonnentag: Die Sonne steht wieder im Meridian (Mittag).":"";
+      if(dd2)rt(dd2,12,18,{size:12.5,c:"#fff",bold:1});
+    }else{
+      const f=(6378-6357)/6378,a=Math.min(W,H)*.34,b=a*(1-f*s.Xg),cx=W/2,cy=H/2;
+      ring(cx,cy,a,"#9fc4ff55",1,[4,5]);
+      ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,a,b,0,0,TAU);const g=ctx.createLinearGradient(cx-a,cy-b,cx+a,cy+b);g.addColorStop(0,"#3f78c7");g.addColorStop(1,"#173a72");ctx.fillStyle=g;ctx.fill();ctx.strokeStyle="#8ceaff";ctx.lineWidth=1.6;ctx.stroke();ctx.restore();
+      line(cx,cy-b-40,cx,cy+b+40,"#c9d3e8aa",1.2,[6,4]);rt("Rotationsachse",cx+8,cy-b-34,{size:11.5});
+      ctx.save();ctx.strokeStyle="#9fc4ff";ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(cx,cy-b-18,26,7,0,.2,Math.PI-.2);ctx.stroke();ctx.restore();arrow(cx+22,cy-b-14,cx+27,cy-b-18,"#9fc4ff",1.6);
+      rt("W → O",cx+34,cy-b-10,{size:11,c:"#9fc4ff"});
+      line(cx-a,cy,cx+a,cy,"#ffd08a88",1,[3,4]);rt("Äquator",cx-a+6,cy-10,{size:11,c:C_SUN});
+      line(cx,cy,cx+a,cy,"#ffd08a",2);rt("r_{Äq} = 6 378 km",cx+a/2,cy+14,{size:12,c:C_SUN,align:"center"});
+      line(cx,cy,cx,cy-b,"#8ceaff",2);rt("r_{Pol} = 6 357 km",cx-8,cy-b/2,{size:12,c:C_PL,align:"right"});
+      arrow(cx+a,cy,cx+a+34,cy,C_F,2);arrow(cx-a,cy,cx-a-34,cy,C_F,2);rt("Äquatorwulst",cx+a+8,cy+16,{size:11,c:C_F});
+      rt("Abplattung "+s.Xg+"-fach übertrieben · gestrichelt: Kugel",12,18,{size:11.5,c:C_MUT});
+      rt("Bei 1× wäre der Unterschied auf diesem Bild nur "+nf(a*f,1)+" px.",12,36,{size:11.5,c:C_MUT});
+    }
+  },
+  read(){const s=this.s;
+    if(s.mode==="tag"){const ts=this.tsol(),da=360*s.X*T_SID_H/T_YR_H,real=1/(1/T_SID_H-1/T_YR_H);
+      return dd("Zeit seit Mittag",hms(s.t))+dd("Drehwinkel der Erde",deg(360*s.t/T_SID_H,1))+dd("Bahnwinkel Δα (im Modell)",deg(360*s.X*s.t/T_YR_H,2))+SEP
+        +dd("Sterntag <i>T</i><sub>Rot</sub>",hms(T_SID_H))+dd("Sonnentag im Modell ("+s.X+"×)",hms(ts))+dd("Δα pro Tag im Modell",deg(da,2))+SEP
+        +dd("wirklich: Δα pro Tag",deg(360/365.2564,4),"hl")+dd("wirklich: Sonnentag − Sterntag",hms(real-T_SID_H),"hl");}
+    const f=(6378-6357)/6378,w=TAU/T_SID,v=w*6.378e6;
+    return dd("Äquatorradius <i>r</i><sub>Äq</sub>","6 378 km")+dd("Polradius <i>r</i><sub>Pol</sub>","6 357 km")+dd("Abplattung <i>f</i> = (<i>r</i><sub>Äq</sub> − <i>r</i><sub>Pol</sub>)/<i>r</i><sub>Äq</sub>",nf(f*100,2)+" % ≈ 1/"+nf(1/f,0),"hl")+SEP
+      +dd("Winkelgeschwindigkeit ω = 2π/<i>T</i><sub>Rot</sub>",sci(w,4)+" s⁻¹")+dd("Bahngeschwindigkeit am Äquator",nf(v,0)+" m/s")+dd("<i>a</i><sub>Z</sub> = ω²<i>r</i> am Äquator",nf(w*w*6.378e6,4)+" m/s²")+dd("Anteil an <i>g</i>",nf(w*w*6.378e6/9.81*100,2)+" %")+SEP
+      +dd("Umlaufzeit um die Sonne","365,26 Tage")+dd("mittlere Entfernung 1 AE","149,6 Mio. km");},
+  info(){const tag=this.s.mode==="tag";return{lead:tag?"Die Erde dreht sich in <b>23 h 56 min 04 s</b> einmal gegenüber den Sternen. Bis die Sonne wieder im Süden steht, vergehen aber 24 h.":"Die Erde ist keine perfekte Kugel: Durch die Rotation ist sie an den Polen <b>abgeplattet</b> und am Äquator ausgebaucht.",
+    formula:tag?`<div class="fm"><i>T</i><sub>Rot</sub> = 23 h 56 min 04 s<small>Sterntag: Rotation gegenüber den Fixsternen</small></div>
+      <div class="fm">Δα = ${fr("360°","365,26 d")} ≈ 0,986° pro Tag</div>
+      <div class="fm">Δ<i>t</i> = ${fr("Δα","360°")} · <i>T</i><sub>Rot</sub> ≈ 3 min 56 s</div>`
+      :`<div class="fm"><i>f</i> = ${fr("<i>r</i><sub>Äq</sub> − <i>r</i><sub>Pol</sub>","<i>r</i><sub>Äq</sub>")} ≈ ${fr("6 378 − 6 357","6 378")} ≈ 0,3 %</div>
+      <div class="fm"><i>a</i><sub>Z</sub> = ω²<i>r</i>, &nbsp; ω = ${fr("2π","<i>T</i><sub>Rot</sub>")}</div>`,
+    text:tag?`<p>Die Erde rotiert von <b>West nach Osten</b> – vom Himmelsnordpol aus gesehen gegen den Uhrzeigersinn. Ein Beobachter auf der Erde dreht sich mit; ihm scheinen deshalb alle Gestirne von <b>Osten nach Westen</b> über den Himmel zu ziehen.</p>
+      <p>Spiele einen Tag ab: Nach einem <b>Sterntag</b> zeigt der Meridian des Beobachters wieder genau zum fernen Stern (dessen Licht kommt überall parallel an). Inzwischen ist die Erde aber auf ihrer Bahn ein Stück weitergelaufen, die Sonne steht unter dem Winkel Δα „zurück“. Die Erde muss sich noch um Δα weiterdrehen, bis wieder Mittag ist: Das dauert etwa <b>4 Minuten</b>.</p>
+      <p>Folge am Himmel: Jeder Stern geht jeden Tag knapp 4 Minuten früher auf, in einem Monat also rund 2 Stunden. Deshalb ändert sich der Abendhimmel im Lauf des Jahres.</p>
+      <p class="grenze">Die Bahnbewegung ist übertrieben, damit Δα sichtbar wird; mit 1× beträgt sie unter 1°. Größen und Abstände sind nicht maßstäblich. Der wahre Sonnentag schwankt im Jahr um bis zu ±30 s (Zeitgleichung).</p>`
+      :`<p>Jeder Punkt der Erdoberfläche bewegt sich auf einem Kreis um die Erdachse – am Äquator mit 465 m/s. Für diese Kreisbewegung ist eine Zentripetalkraft nötig. Im mitrotierenden System erscheint sie als nach außen gerichtete Zentrifugalkraft, die am Äquator am größten ist. Über Jahrmillionen hat sich die (nicht starre) Erde dadurch zu einem <b>Rotationsellipsoid</b> verformt.</p>
+      <p>Der Unterschied der Radien beträgt nur 21 km, die Abplattung rund 0,3 %. Ohne Übertreibung sieht die Erde also wie eine perfekte Kugel aus.</p>
+      <p class="grenze">Die Erddaten sind gerundet (genauer: <i>r</i><sub>Äq</sub> = 6 378,137 km, <i>r</i><sub>Pol</sub> = 6 356,752 km, <i>f</i> = 1/298,257).</p>`,
+    quiz:tag?[["Warum ist der Sterntag kürzer als der Sonnentag?","Während einer Umdrehung läuft die Erde auf ihrer Bahn um etwa 1° weiter. Um die Sonne wieder in den Meridian zu bringen, muss sie sich etwa 361° drehen; dafür braucht sie knapp 4 Minuten länger."],
+      ["Wie viele Sterntage hat ein Jahr?","Ein Jahr hat 365,26 Sonnentage, aber 366,26 Sterntage – die Erde dreht sich durch den Umlauf einmal mehr gegenüber den Sternen."],
+      ["Ein Stern geht heute um 22:00 Uhr auf. Wann etwa in 30 Tagen?","30 · 3 min 56 s ≈ 1 h 58 min früher, also gegen 20:00 Uhr."]]
+      :[["Wie groß ist die Bahngeschwindigkeit eines Punktes am Äquator?","<i>v</i> = 2π · 6 378 km / 86 164 s ≈ 465 m/s ≈ 1 670 km/h."],
+      ["Warum ist <i>g</i> am Äquator kleiner als an den Polen?","Zwei Gründe: Am Äquator ist man weiter vom Erdmittelpunkt entfernt (größeres <i>r</i>), und ein Teil der Gravitationskraft wird als Zentripetalkraft für die Rotation gebraucht (<i>a</i><sub>Z</sub> ≈ 0,034 m/s²)."]]};}
+});
+/* Horizontsystem */
+// Lokale Koordinaten: x = Osten, y = Norden, z = Zenit. A = Azimut ab Norden über Osten.
+const hzVec=(A,h)=>[Math.cos(h)*Math.sin(A),Math.cos(h)*Math.cos(A),Math.sin(h)];
+// Äquatorial → Horizont: Breite φ, Deklination δ, Stundenwinkel t (alles im Bogenmaß)
+const hzEq=(p,d,t)=>[-Math.cos(d)*Math.sin(t),Math.cos(p)*Math.sin(d)-Math.sin(p)*Math.cos(d)*Math.cos(t),Math.sin(p)*Math.sin(d)+Math.cos(p)*Math.cos(d)*Math.cos(t)];
+const STARS=[["Sonne am Sommeranfang",23.44],["Sonne am Frühlings-/Herbstanfang",0],["Sonne am Winteranfang",-23.44],["Polarstern",89.26],["Wega",38.78],["Arktur",19.18],["Sirius",-16.72],["Antares",-26.43]];
+const ORTE=[["Berlin",52.52],["München",48.14],["Äquator",0],["Nordpol",90],["Tromsø",69.65],["Sydney",-33.87]];
+MODELS.push({id:"horizont",tab:"Horizontsystem",name:"Das Horizontsystem",
+  hint:"Ziehen: Himmelskugel drehen und kippen · Orange: Höhe h · Blau: Azimut a",
+  s:{mode:"koord",az:"N",a:135,h:35,phi:52.52,dec:23.44,t:-3,play:false,yaw:-.45,pitch:.42,ort:"0",stern:"0"},
+  A(){const s=this.s;if(s.mode==="koord")return((s.az==="N"?s.a:s.a+180)%360)*D2R;const v=this.vec();return Math.atan2(v[0],v[1]);},
+  vec(){const s=this.s;return s.mode==="koord"?hzVec((s.az==="N"?s.a:s.a+180)*D2R,s.h*D2R):hzEq(s.phi*D2R,s.dec*D2R,s.t*15*D2R);},
+  controls(C){
+    C.seg("mode","Modus",[["koord","Koordinaten (a, h)"],["lauf","Tageslauf"]]);
+    C.seg("az","Azimut zählen",[["N","ab Norden über Osten"],["S","ab Süden über Westen"]]);
+    if(this.s.mode==="koord"){
+      C.slider("a","Azimut a",{min:0,max:359,step:1,fmt:v=>deg(v,0)});
+      C.slider("h","Höhe h",{min:-90,max:90,step:1,fmt:v=>deg(v,0)});
+    }else{
+      C.select("ort","Beobachtungsort",ORTE.map((o,i)=>[String(i),o[0]+" ("+deg(o[1],1)+")"]).concat([["x","Eigene Breite"]]));
+      C.slider("phi","Geografische Breite φ",{min:-90,max:90,step:.1,fmt:v=>deg(Math.abs(v),1)+(v>=0?" N":" S")});
+      C.select("stern","Gestirn",STARS.map((o,i)=>[String(i),o[0]+" (δ = "+deg(o[1],1)+")"]).concat([["x","Eigene Deklination"]]));
+      C.slider("dec","Deklination δ",{min:-90,max:90,step:.1,fmt:v=>deg(v,1)});
+      C.slider("t","Stundenwinkel t (0 h = Meridian)",{min:-12,max:12,step:.01,fmt:v=>(v<0?"−":"")+hms(Math.abs(v))});
+      C.play("play");
+    }
+    C.button("Ansicht zurücksetzen",()=>{this.s.yaw=-.45;this.s.pitch=.42;});
+  },
+  change(k){const s=this.s,r=this.refs;
+    if(k==="mode")rebuild();
+    if(k==="az"&&s.mode==="koord"){r.a.set(((s.a+180)%360));}
+    if(k==="ort"&&s.ort!=="x")r.phi.set(ORTE[+s.ort][1]);if(k==="phi")r.ort.set("x");
+    if(k==="stern"&&s.stern!=="x")r.dec.set(STARS[+s.stern][1]);if(k==="dec")r.stern.set("x");},
+  step(dt){const s=this.s;if(s.mode==="lauf"&&s.play){let t=s.t+dt*1.5;if(t>12)t-=24;this.refs.t.set(t);}},
+  down(x,y){const y0=this.s.yaw,p0=this.s.pitch;return(nx,ny)=>{this.s.yaw=y0+(nx-x)*.008;this.s.pitch=cl(p0+(ny-y)*.006,.05,1.45);};},
+  draw(){
+    const s=this.s,R=Math.min(W*.4,H*.4),cx=W/2,cy=H*.54,cy0=Math.cos(s.yaw),sy0=Math.sin(s.yaw),cp=Math.cos(s.pitch),sp=Math.sin(s.pitch);
+    const P=v=>{const X=v[0]*cy0-v[1]*sy0,Y=v[0]*sy0+v[1]*cy0;return[cx+R*X,cy-R*(v[2]*cp+Y*sp),Y*cp-v[2]*sp];};
+    // Kurve aus 3D-Punkten; Stil je Abschnitt (vorne/hinten, über/unter dem Horizont)
+    const curve=(pts,style)=>{let cur=null,key=null;const flush=()=>{if(cur&&cur.pts.length>1)poly(cur.pts,cur.st.c,cur.st.w,cur.st.d);};
+      for(let i=0;i<pts.length-1;i++){const a=P(pts[i]),b=P(pts[i+1]),m=[(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2,(pts[i][2]+pts[i+1][2])/2],st=style(m,(a[2]+b[2])/2);
+        const k=st?st.c+st.w+(st.d||""):"x";if(k!==key){flush();cur=st?{st,pts:[[a[0],a[1]]]}:null;key=k;}if(cur)cur.pts.push([b[0],b[1]]);}flush();};
+    const front=(c,w=1.5)=>(m,d)=>d<=0?{c,w}:{c:c+"66",w,d:[4,4]};
+    const gc=(f,n=120)=>{const a=[];for(let i=0;i<=n;i++)a.push(f(i/n*TAU));return a;};
+    // Himmelskugel und Horizontebene
+    ring(cx,cy,R,"#25305088",1);
+    ctx.save();ctx.beginPath();gc(t=>[Math.cos(t),Math.sin(t),0],72).forEach((v,i)=>{const p=P(v);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});ctx.closePath();ctx.fillStyle="#2a5a4430";ctx.fill();ctx.restore();
+    curve(gc(t=>[Math.cos(t),Math.sin(t),0]),front("#7fd3a0",1.8));
+    curve(gc(t=>[0,Math.cos(t),Math.sin(t)]),(m,d)=>m[2]<0?{c:"#9fc4ff22",w:1,d:[3,5]}:d<=0?{c:"#9fc4ff99",w:1.2}:{c:"#9fc4ff55",w:1.2,d:[4,4]});
+    const mer=P([0,-.32,.95]);rt("Meridian",mer[0]+6,mer[1],{size:10.5,c:"#9fc4ff"});
+    for(const [n,v] of [["N",[0,1.13,0]],["O",[1.13,0,0]],["S",[0,-1.13,0]],["W",[-1.13,0,0]]]){const p=P(v);rt(n,p[0],p[1],{size:14,bold:1,c:"#7fd3a0",align:"center"});}
+    const Z=P([0,0,1]),N=P([0,0,-1]);line(cx,cy,Z[0],Z[1],"#c9d3e855",1,[2,4]);dot(Z[0],Z[1],3.5,"#fff");rt("Zenit",Z[0]+8,Z[1]-4,{size:11.5});
+    dot(N[0],N[1],2.5,"#7f8aa6");rt("Nadir",N[0]+8,N[1],{size:10.5,c:C_MUT});
+    const v=this.vec(),A=Math.atan2(v[0],v[1]),h=Math.asin(cl(v[2],-1,1));
+    if(s.mode==="lauf"){
+      const p=s.phi*D2R,d=s.dec*D2R,pole=[0,Math.cos(p),Math.sin(p)],pp=P(pole),pn=P(pole.map(x=>-x));
+      // pole zeigt zum Himmelsnordpol; beschriftet wird der Pol über dem Horizont (Südhalbkugel: Himmelssüdpol über dem Südpunkt)
+      line(pn[0],pn[1],pp[0],pp[1],"#c9d3e844",1,[6,4]);const pv=p>=0?pp:pn;dot(pv[0],pv[1],3,"#fff");rt(p>=0?"Himmelsnordpol":"Himmelssüdpol",pv[0]+8,pv[1]-8,{size:11});
+      curve(gc(t=>hzEq(p,0,t)),(m,dd)=>({c:dd<=0?"#c9a7ff88":"#c9a7ff44",w:1.1,d:m[2]<0?[3,5]:null}));
+      const eq=P(hzEq(p,0,-1.1));rt("Himmelsäquator",eq[0]+6,eq[1]+10,{size:10.5,c:"#c9a7ff"});
+      curve(gc(t=>hzEq(p,d,t)),(m,dd)=>m[2]>=0?{c:dd<=0?"#ffd08a":"#ffd08a99",w:2.2}:{c:"#ffd08a55",w:1.2,d:[3,4]});
+      // Laufrichtung Ost → West
+      const q1=P(hzEq(p,d,s.t*15*D2R+.25)),q0=P(v);if(Math.hypot(q1[0]-q0[0],q1[1]-q0[1])>6)arrow(q0[0],q0[1],q0[0]+(q1[0]-q0[0])*.9,q0[1]+(q1[1]-q0[1])*.9,"#ffd08a",1.6);
+    }
+    // Vertikalkreis durch das Gestirn, Höhe und Azimut
+    const vert=[];for(let i=0;i<=60;i++){const e=-Math.PI/2+i/60*Math.PI;vert.push(hzVec(A,e));}
+    curve(vert,(m,d)=>({c:"#ffb37a44",w:1,d:[3,4]}));
+    const harc=[];for(let i=0;i<=40;i++)harc.push(hzVec(A,h*i/40));curve(harc,()=>({c:"#ffb37a",w:3}));
+    const ref=s.az==="N"?0:Math.PI,aa=((A-ref)%TAU+TAU)%TAU,aarc=[];for(let i=0;i<=60;i++)aarc.push(hzVec(ref+aa*i/60,0).map(x=>x*.42));
+    const foot=P(hzVec(A,0)),O=P([0,0,0]),rp=P(hzVec(ref,0));
+    line(O[0],O[1],rp[0],rp[1],"#8ceaff66",1.2);line(O[0],O[1],foot[0],foot[1],"#8ceaff99",1.2,[4,3]);
+    curve(aarc,()=>({c:"#8ceaff",w:3}));
+    const am=P(hzVec(ref+aa/2,0).map(x=>x*.52));rt("a",am[0],am[1],{c:"#8ceaff",size:15,bold:1,align:"center"});
+    const hm=P(hzVec(A,h/2).map(x=>x*1.08));rt("h",hm[0]+6,hm[1],{c:"#ffb37a",size:15,bold:1});
+    dot(foot[0],foot[1],3,"#ffb37a");
+    // Beobachter
+    dot(O[0],O[1],4,"#fff");rt("Beobachter",O[0]-8,O[1]+14,{size:11,c:C_MUT,align:"right"});
+    const st=P(v),vis=v[2]>=0;
+    if(vis)glow(st[0],st[1],18,s.mode==="lauf"&&+s.stern<3&&s.stern!=="x"?"#ffd08a":"#ffffff");
+    dot(st[0],st[1],vis?6:4,vis?"#fff":"#7f8aa6");
+    if(!vis)rt("unter dem Horizont",st[0]+8,st[1]+12,{size:11,c:C_MUT});
+  },
+  read(){const s=this.s,v=this.vec(),A=Math.atan2(v[0],v[1])*R2D,h=Math.asin(cl(v[2],-1,1))*R2D,a=s.az==="N"?(A+360)%360:(A+180+360)%360;
+    let out=dd("Azimut <i>a</i> ("+(s.az==="N"?"ab N über O":"ab S über W")+")",deg(a,1),"hl")+dd("Höhe <i>h</i>",deg(h,1),"hl")+dd("Zenitdistanz <i>z</i> = 90° − <i>h</i>",deg(90-h,1))
+      +dd("Himmelsrichtung",["N","NNO","NO","ONO","O","OSO","SO","SSO","S","SSW","SW","WSW","W","WNW","NW","NNW"][Math.round(((A+360)%360)/22.5)%16])+dd("sichtbar?",h>=0?"ja, über dem Horizont":"nein, unter dem Horizont");
+    if(s.mode==="lauf"){const p=s.phi,d=s.dec,ho=90-Math.abs(p-d),hu=Math.abs(p+d)-90,x=-Math.tan(p*D2R)*Math.tan(d*D2R);
+      out+=SEP+dd("Polhöhe = Breite φ",deg(Math.abs(p),1))+dd("obere Kulmination <i>h</i><sub>max</sub>",deg(ho,1))+dd("untere Kulmination <i>h</i><sub>min</sub>",deg(hu,1))
+        +dd("Tagbogen (über dem Horizont)",hu>=0?"zirkumpolar, 24 h":ho<0?"geht nie auf":hms(2*Math.acos(cl(x,-1,1))*R2D/15));}
+    return out;},
+  info(){const lauf=this.s.mode==="lauf";return{lead:"Für jeden Standort lässt sich ein Koordinatensystem am Himmel festlegen. Jeder Beobachter hat sein <b>eigenes</b> Horizontsystem; die Gestirne werden auf eine gedachte Himmelskugel projiziert.",
+    formula:`<div class="fm">Ort am Himmel: (<i>a</i>, <i>h</i>)<small><i>a</i>: Azimut entlang des Horizonts, 0° ≤ <i>a</i> &lt; 360° · <i>h</i>: Höhe über dem Horizont, −90° ≤ <i>h</i> ≤ 90°</small></div>
+      <div class="fm"><i>z</i> = 90° − <i>h</i><small>Zenitdistanz</small></div>`+(lauf?`<div class="fm"><i>h</i><sub>max</sub> = 90° − φ + δ<small>obere Kulmination auf der Nordhalbkugel (Gestirn südlich des Zenits); allgemein <i>h</i><sub>max</sub> = 90° − |φ − δ|; Polhöhe = |φ|</small></div>
+      <div class="fm">zirkumpolar, wenn δ &gt; 90° − φ<small>Nordhalbkugel; auf der Südhalbkugel: δ &lt; −(90° − |φ|)</small></div>
+      <div class="fm">sin <i>h</i> = sin φ sin δ + cos φ cos δ cos <i>t</i><small>Umrechnung aus dem Äquatorsystem (Ergänzung)</small></div>`:""),
+    text:(lauf?`<p>Die Erde rotiert von <b>West nach Osten</b>. Weil sich der Beobachter mit derselben Winkelgeschwindigkeit ω mitdreht, scheinen alle Gestirne von <b>Osten nach Westen</b> zu wandern. Sie bewegen sich auf Kreisen parallel zum Himmelsäquator um den Himmelspol (gelb: Tagbogen über dem Horizont, gestrichelt: Nachtbogen).</p>
+      <p>Der Himmelspol steht genau in der Höhe der geografischen Breite φ über dem Nordpunkt (<b>Polhöhe = φ</b>); auf der Südhalbkugel steht der Himmelssüdpol in der Höhe |φ| über dem Südpunkt. Gestirne nahe am Pol gehen nie unter (<b>zirkumpolar</b>). Im Meridian (<i>t</i> = 0 h) erreicht ein Gestirn seine größte Höhe, die <b>obere Kulmination</b>.</p>
+      <p>Probiere: Sonne am Sommer- und Winteranfang in Berlin, den Polarstern, und den Ort Nordpol oder Äquator.</p>
+      <p class="grenze">Der Stundenwinkel läuft in Sternzeit (24 h = ein Sterntag). Die Lichtbrechung der Atmosphäre (Refraktion, am Horizont ≈ 0,6°) ist nicht berücksichtigt.</p>`
+      :`<p><b>Elemente des Horizontsystems:</b> Die Grundebene ist der (mathematische) <b>Horizont</b> mit den Himmelsrichtungen N, O, S, W. Senkrecht über dem Beobachter liegt der <b>Zenit</b>, darunter der <b>Nadir</b>. Der Großkreis durch Nord, Zenit und Süd heißt <b>Meridian</b>; Großkreise durch den Zenit heißen Vertikalkreise.</p>
+      <p>Die <b>Höhe <i>h</i></b> wird auf dem Vertikalkreis vom Horizont aus gemessen (positiv nach oben, negativ unter dem Horizont). Der <b>Azimut <i>a</i></b> wird entlang des Horizonts gezählt. Achtung, es gibt zwei Konventionen: in der Navigation und in dieser Sternkarte <b>ab Norden über Osten</b>, in vielen Astronomie-Schulbüchern <b>ab Süden über Westen</b>. Schalte oben um und vergleiche die Werte.</p>
+      <p>Die Koordinaten (<i>a</i>, <i>h</i>) eines Sterns hängen vom <b>Ort</b> und von der <b>Zeit</b> ab: Zwei Beobachter an verschiedenen Orten messen gleichzeitig verschiedene Werte, und durch die Erdrotation ändern sie sich ständig (Modus „Tageslauf“).</p>
+      <p class="grenze">Die Himmelskugel hat einen „unendlich großen“ Radius: Es zählen nur Richtungen, keine Entfernungen.</p>`),
+    quiz:[["Welche Koordinaten hat der Polarstern für einen Beobachter in Berlin (φ = 52,5° N)?","<i>h</i> ≈ 52,5° (Polhöhe = Breite), Azimut im Norden: <i>a</i> = 0° (ab Norden gezählt) bzw. <i>a</i> = 180° (ab Süden gezählt)."],
+      ["Wie hoch steht die Mittagssonne in Berlin am Sommer- und am Winteranfang?","<i>h</i><sub>max</sub> = 90° − 52,5° + 23,4° ≈ 60,9° bzw. 90° − 52,5° − 23,4° ≈ 14,1°. Prüfe es im Tageslauf."],
+      ["Ein Stern steht bei <i>a</i> = 270° (ab Norden) und <i>h</i> = 0°. Wo steht er, und geht er gerade auf oder unter?","Genau im Westen auf dem Horizont. Da sich die Gestirne von Ost nach West bewegen, geht er gerade unter."],
+      ["Warum hat jeder Beobachter sein eigenes Horizontsystem?","Horizont und Zenit hängen vom Standort ab: Der Zenit liegt senkrecht über dem Beobachter. An einem anderen Ort zeigt er in eine andere Richtung im Raum."]]};}
+});
+
+/* ---------- Bedienelemente ---------- */
+const ctlEl=$("#ctl");let cur=null;
+function mkControls(m){
+  ctlEl.innerHTML="";m.refs={};let flow=null;
+  const fl=()=>{if(!flow){flow=document.createElement("div");flow.className="flow";ctlEl.append(flow);}return flow;},brk=()=>{flow=null;};
+  const set=(k,v)=>{m.s[k]=v;m.change&&m.change.call(m,k);};
+  const C={
+    slider(k,label,o){brk();const w=document.createElement("label");w.className="sl";w.innerHTML="<span><b></b><output></output></span><input type=range>";
+      w.querySelector("b").textContent=label;const inp=w.querySelector("input"),out=w.querySelector("output");
+      const toU=v=>o.log?Math.round(1000*Math.log(v/o.min)/Math.log(o.max/o.min)):v,fromU=u=>o.log?o.min*Math.pow(o.max/o.min,u/1000):+u;
+      inp.min=o.log?0:o.min;inp.max=o.log?1000:o.max;inp.step=o.log?1:o.step;inp.value=toU(m.s[k]);inp.setAttribute("aria-label",label);
+      const show=()=>{out.textContent=o.fmt(m.s[k]);};show();
+      inp.oninput=()=>{m.s[k]=fromU(inp.value);show();m.change&&m.change.call(m,k);};
+      m.refs[k]={set(v){m.s[k]=v;inp.value=toU(v);show();},show,max(v){o.max=v;if(!o.log)inp.max=v;}};ctlEl.append(w);},
+    seg(k,label,opts){brk();const p=document.createElement("div");p.className="cnote";p.textContent=label;ctlEl.append(p);
+      const g=document.createElement("div");g.className="seg ctlseg";g.setAttribute("role","group");g.setAttribute("aria-label",label);
+      const bs=opts.map(([v,t])=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{set(k,v);upd();};g.append(b);return[b,v];});
+      const upd=()=>bs.forEach(([b,v])=>b.setAttribute("aria-pressed",m.s[k]===v));upd();ctlEl.append(g);m.refs[k]={set(v){m.s[k]=v;upd();},show:upd};},
+    select(k,label,opts){brk();const w=document.createElement("label");w.className="sel";w.textContent=label;const sel=document.createElement("select");
+      for(const [v,t] of opts){const o=document.createElement("option");o.value=v;o.textContent=t;sel.append(o);}sel.value=m.s[k];
+      sel.onchange=()=>set(k,sel.value);w.append(sel);ctlEl.append(w);m.refs[k]={set(v){m.s[k]=v;sel.value=v;},show(){}};},
+    toggle(k,label){const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=label;
+      const upd=()=>b.setAttribute("aria-pressed",!!m.s[k]);upd();b.onclick=()=>{set(k,!m.s[k]);upd();};fl().append(b);m.refs[k]={set(v){m.s[k]=v;upd();},show:upd};},
+    play(k){const b=document.createElement("button");b.type="button";b.className="chip play";
+      const upd=()=>{b.textContent=m.s[k]?"❚❚ Pause":"▶ Abspielen";};upd();b.onclick=()=>{set(k,!m.s[k]);upd();};fl().append(b);m.refs[k]={set(v){m.s[k]=v;upd();},show:upd};},
+    button(label,fn){const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=label;b.onclick=fn;fl().append(b);}
+  };
+  m.controls(C);
+}
+function renderTexts(m){const i=m.info.call(m);$("#mName").textContent=m.name;$("#mLead").innerHTML=i.lead;$("#formula").innerHTML=i.formula;$("#text").innerHTML=i.text;
+  $("#quiz").innerHTML=i.quiz.map(([q,a])=>`<details class="q"><summary>${q}</summary><div>${a}</div></details>`).join("");$("#hint").textContent=m.hint;}
+// Nach einem Moduswechsel: Bedienelemente und Texte neu aufbauen
+function rebuild(){mkControls(cur);renderTexts(cur);lastRead="";}
+
+/* ---------- Reiter, Adresse, Einbettung ---------- */
+const tabs=$("#tabs");
+MODELS.forEach(m=>{const b=document.createElement("button");b.type="button";b.textContent=m.tab;b.setAttribute("role","tab");b.dataset.id=m.id;b.onclick=()=>show(m.id);tabs.append(b);});
+function show(id){
+  const m=MODELS.find(x=>x.id===id)||MODELS[0];cur=m;
+  tabs.querySelectorAll("button").forEach(b=>{const on=b.dataset.id===m.id;b.setAttribute("aria-pressed",on);b.setAttribute("aria-selected",on);if(on)b.scrollIntoView({block:"nearest",inline:"nearest"});});
+  rebuild();$("#side").scrollTop=0;document.title="Erklärungsmodell: "+m.name;
+  if(EMB)try{window.parent.postMessage({quasarSim:"title",title:"Erklärungsmodelle: Himmelsmechanik – "+m.name},"*");}catch(e){}
+  try{if(location.hash!=="#"+m.id)history.replaceState(null,"",location.pathname+location.search+"#"+m.id);}catch(e){}
+}
+addEventListener("hashchange",()=>{const id=location.hash.slice(1);if(cur&&cur.id!==id&&MODELS.some(m=>m.id===id))show(id);});
+const EMB=window.parent!==window&&/(^|[?&])eingebettet\b/.test(location.search);
+const zurueck=()=>{try{window.parent.postMessage({quasarSim:"close"},"*");}catch(e){}};
+$("#back").hidden=!EMB;$("#back").onclick=zurueck;
+if(EMB)addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();zurueck();}});
+$("#toQ").href="./"+location.search+"#quasar";$("#toS").href="./"+location.search+"#sonne";
+for(const a of [$("#toQ"),$("#toS")])a.onclick=e=>{e.preventDefault();location.replace(a.href);};
+
+/* ---------- Zeiger ---------- */
+let drag=null;
+const ptr=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};
+cv.addEventListener("pointerdown",e=>{const [x,y]=ptr(e);drag=cur.down?cur.down(x,y):null;if(drag){cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing";e.preventDefault();}});
+cv.addEventListener("pointermove",e=>{const [x,y]=ptr(e);if(drag)drag(x,y);});
+const endDrag=()=>{drag=null;cv.style.cursor="";};
+cv.addEventListener("pointerup",endDrag);cv.addEventListener("pointercancel",endDrag);
+
+/* ---------- Zeichenschleife ---------- */
+// Die Zeichnung hängt nur vom Modellzustand s und der Canvasgröße ab. Ändert sich beides nicht
+// (Pause, nichts bedient), wird weder gezeichnet noch gemessen: spart auf Handy und Tablet Akku.
+let last=performance.now(),lastKey="",readKey="",lastRead="",readT=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!document.hidden&&cur){
+    cur.step&&cur.step(dt);
+    const key=cur.id+"|"+sizeGen+"|"+JSON.stringify(cur.s);
+    if(key!==lastKey){lastKey=key;ctx.clearRect(0,0,W,H);ctx.save();cur.draw();ctx.restore();}
+    if(key!==readKey&&now-readT>100){readT=now;readKey=key;const r=cur.read()+"\u0001"+(cur.read2?cur.read2():"");
+      if(r!==lastRead){lastRead=r;const [a,b]=r.split("\u0001");$("#read").innerHTML=a;$("#read2").innerHTML=b;}}
+  }
+  requestAnimationFrame(frame);
+}
+document.fonts&&document.fonts.ready.then(()=>{sizeGen++;});
+show(location.hash.slice(1));
+requestAnimationFrame(frame);
+</script>
+</body></html>

@@ -1,0 +1,141 @@
+{
+ "schritte": 99,
+ "t": 2.5854525474067493,
+ "stufe_live": "Schwaches Gerät",
+ "rauschen_alt_vs_alt": {
+  "Dichte": {
+   "relL2": 8.46e-8,
+   "maxRel": 0.00000539
+  },
+  "Impuls x": {
+   "relL2": 1.04e-7,
+   "maxRel": 0.00000373
+  },
+  "Impuls y": {
+   "relL2": 8.95e-8,
+   "maxRel": 0.00000233
+  },
+  "Impuls z": {
+   "relL2": 5.75e-7,
+   "maxRel": 0.0000312
+  },
+  "Energie": {
+   "relL2": 1.3e-7,
+   "maxRel": 0.00000204
+  },
+  "B x": {
+   "relL2": 0.0000198,
+   "maxRel": 0.0000355
+  },
+  "B y": {
+   "relL2": 0.0000195,
+   "maxRel": 0.0000354
+  },
+  "B z": {
+   "relL2": 6.65e-7,
+   "maxRel": 0.0000178
+  }
+ },
+ "rauschen_neu_vs_neu": {
+  "Dichte": {
+   "relL2": 7.34e-8,
+   "maxRel": 0.00000545
+  },
+  "Impuls x": {
+   "relL2": 8.78e-8,
+   "maxRel": 0.00000373
+  },
+  "Impuls y": {
+   "relL2": 8.1e-8,
+   "maxRel": 0.00000271
+  },
+  "Impuls z": {
+   "relL2": 4.6e-7,
+   "maxRel": 0.000016
+  },
+  "Energie": {
+   "relL2": 1.25e-7,
+   "maxRel": 0.00000209
+  },
+  "B x": {
+   "relL2": 0.0000196,
+   "maxRel": 0.0000245
+  },
+  "B y": {
+   "relL2": 0.0000195,
+   "maxRel": 0.0000317
+  },
+  "B z": {
+   "relL2": 6.59e-7,
+   "maxRel": 0.0000178
+  }
+ },
+ "neu_vs_alt": {
+  "Dichte": {
+   "relL2": 6.89e-8,
+   "maxRel": 0.00000551
+  },
+  "Impuls x": {
+   "relL2": 8.98e-8,
+   "maxRel": 0.00000384
+  },
+  "Impuls y": {
+   "relL2": 7.61e-8,
+   "maxRel": 0.00000232
+  },
+  "Impuls z": {
+   "relL2": 4.38e-7,
+   "maxRel": 0.000014
+  },
+  "Energie": {
+   "relL2": 1.29e-7,
+   "maxRel": 0.00000361
+  },
+  "B x": {
+   "relL2": 0.00002,
+   "maxRel": 0.0000324
+  },
+  "B y": {
+   "relL2": 0.0000187,
+   "maxRel": 0.0000318
+  },
+  "B z": {
+   "relL2": 6.62e-7,
+   "maxRel": 0.0000157
+  }
+ },
+ "schwach_live_vs_alt": {
+  "Dichte": {
+   "relL2": 6.69e-8,
+   "maxRel": 0.00000534
+  },
+  "Impuls x": {
+   "relL2": 8.7e-8,
+   "maxRel": 0.00000369
+  },
+  "Impuls y": {
+   "relL2": 7.52e-8,
+   "maxRel": 0.00000192
+  },
+  "Impuls z": {
+   "relL2": 4.68e-7,
+   "maxRel": 0.0000259
+  },
+  "Energie": {
+   "relL2": 1.26e-7,
+   "maxRel": 0.00000217
+  },
+  "B x": {
+   "relL2": 0.0000182,
+   "maxRel": 0.0000339
+  },
+  "B y": {
+   "relL2": 0.0000184,
+   "maxRel": 0.0000289
+  },
+  "B z": {
+   "relL2": 6.46e-7,
+   "maxRel": 0.0000162
+  }
+ }
+}

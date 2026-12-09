@@ -40,14 +40,23 @@ LB.sort((a,b)=>b.pri-a.pri);for(const L of LB){mx.font=L.font||"12px Inter,sans-
 const opts=L.pt?[[L.x+8,L.y],[L.x-8-tw,L.y],[L.x-tw/2,L.y-13],[L.x-tw/2,L.y+13],[L.x+6,L.y-12],[L.x+6,L.y+12],[L.x-6-tw,L.y-12],[L.x-6-tw,L.y+12]]:[[x0,L.y]];
 for(const[lx,ly]of opts){const r=[lx-2,ly-th/2,lx+tw+2,ly+th/2];if(r[0]<0||r[2]>w||r[1]<0||r[3]>h)continue;if(L.pri<100&&hit(r))continue;placed.push(r);mx.fillStyle=L.col;mx.fillText(L.t,lx,ly);break}}}
 mc.addEventListener("pointerdown",e=>{mc.setPointerCapture(e.pointerId);mv.ptrs.set(e.pointerId,[e.clientX,e.clientY]);mv.auto=false;mv.vy=mv.vp=0;
-if(mv.ptrs.size==1)mv.drag={m:0,t:performance.now()};else{const[a,b]=[...mv.ptrs.values()];mv.pin=Math.hypot(a[0]-b[0],a[1]-b[1]);if(mv.drag)mv.drag.m=99}});
+if(mv.ptrs.size==1)mv.drag={m:0,t:performance.now()};else{const[a,b]=[...mv.ptrs.values()];mv.pin=Math.hypot(a[0]-b[0],a[1]-b[1]);mv.g={mode:null,turn:0,lift:0,scale:0};if(mv.drag)mv.drag.m=99}});
 mc.addEventListener("pointermove",e=>{if(!mv.ptrs.has(e.pointerId))return;const o=mv.ptrs.get(e.pointerId),dx=e.clientX-o[0],dy=e.clientY-o[1];mv.ptrs.set(e.pointerId,[e.clientX,e.clientY]);
-if(mv.ptrs.size>=2){const[a,b]=[...mv.ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),my=(a[1]+b[1])/2,an=Math.atan2(b[1]-a[1],b[0]-a[0]);if(mv.an!=null){let da=an-mv.an;da=Math.atan2(Math.sin(da),Math.cos(da));mv.yaw-=da}mv.an=an;if(mv.mid!=null)mv.pitch=Math.max(-1.5,Math.min(1.5,mv.pitch+(my-mv.mid)*.006));mv.mid=my;if(mv.pin)mapZoom(d/mv.pin);mv.pin=d;return}
+/* Zwei Finger: Die Geste wird wie in Karten-Apps einmal eingeordnet, statt alles zugleich zu verstellen.
+   Beide Finger gemeinsam hoch oder runter = kippen, deutlich gedreht (über 12°) = drehen und zoomen, sonst nur zoomen.
+   Früher drehte und kippte schon ein gewöhnliches Zoomen die Karte mit. */
+if(mv.ptrs.size>=2){const[a,b]=[...mv.ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),my=(a[1]+b[1])/2,an=Math.atan2(b[1]-a[1],b[0]-a[0]),g=mv.g||(mv.g={mode:null,turn:0,lift:0,scale:0});
+ let da=0,dm=0,ds=0;if(mv.an!=null){da=an-mv.an;da=Math.atan2(Math.sin(da),Math.cos(da))}if(mv.mid!=null)dm=my-mv.mid;if(mv.pin&&d>10)ds=Math.log(d/mv.pin);
+ mv.an=an;mv.mid=my;mv.pin=d;g.turn+=da;g.lift+=dm;g.scale+=ds;
+ if(g.mode!=="tilt"&&g.mode!=="turn"){if(Math.abs(g.turn)>.21)g.mode="turn";else if(!g.mode&&Math.abs(g.lift)>18&&Math.abs(g.scale)<.08)g.mode="tilt";else if(!g.mode&&Math.abs(g.scale)>.08)g.mode="zoom"}
+ if(g.mode==="tilt")mv.pitch=Math.max(-1.5,Math.min(1.5,mv.pitch+dm*.006));
+ else if(g.mode){if(g.mode==="turn")mv.yaw-=da;if(ds)mapZoom(Math.exp(ds))}
+ return}
 if(!mv.drag)return;mv.drag.m+=Math.abs(dx)+Math.abs(dy);if(mv.drag.m<=5)return;const n=performance.now(),t=Math.max(1,n-mv.drag.t);mv.drag.t=n;
 if(e.shiftKey||e.buttons==2){mv.pitch=Math.max(-1.5,Math.min(1.5,mv.pitch+dy*.008));return}mv.yaw-=dx*.008;mv.vy=mv.vy*.6+(-dx*.008/t)*.4;mv.vp=0});
-const mup=e=>{if(!mv.ptrs.has(e.pointerId))return;const d=mv.drag;mv.ptrs.delete(e.pointerId);if(mv.ptrs.size<2){mv.pin=0;mv.mid=null;mv.an=null}
+const mup=e=>{if(!mv.ptrs.has(e.pointerId))return;const d=mv.drag;mv.ptrs.delete(e.pointerId);if(mv.ptrs.size<2){mv.pin=0;mv.mid=null;mv.an=null;mv.g=null}
 if(d&&mv.ptrs.size==0){if(performance.now()-d.t>90)mv.vy=mv.vp=0;if(d.m<=5){mv.vy=mv.vp=0;const r=mc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null,bd=20;for(const[hx,hy,o]of mhits){const q=Math.hypot(hx-x,hy-y);if(q<bd){bd=q;b=o}}if(b){closeMap();select(b)}}mv.drag=null}};
-mc.addEventListener("pointerup",mup);mc.addEventListener("contextmenu",e=>e.preventDefault());mc.addEventListener("pointercancel",e=>{mv.ptrs.delete(e.pointerId);mv.drag=null});
+mc.addEventListener("pointerup",mup);mc.addEventListener("contextmenu",e=>e.preventDefault());mc.addEventListener("pointercancel",e=>{mv.ptrs.delete(e.pointerId);if(mv.ptrs.size<2){mv.pin=0;mv.mid=null;mv.an=null;mv.g=null}mv.drag=null});
 mc.addEventListener("wheel",e=>{e.preventDefault();mv.auto=false;mapZoom(Math.exp(-e.deltaY*.0015))},{passive:false});
 function mapZoom(f){mv.zt=null;if(mv.zoom>=5.99&&f>1){mv.over=(mv.over||1)*f;if(mv.over>1.5){mv.over=1;fromMap()}return}mv.over=1;mv.zoom=Math.max(.6,Math.min(6,mv.zoom*f))}
 function toMap(){if(!mapEl.hidden)return;camClear();unfocus(false);sysZ=sysZt=1;sysOff=[0,0];sysOffT=[0,0];openMap();mv.zoom=6;mv.zt=1;mv.over=1}
@@ -56,7 +65,7 @@ document.getElementById("mapReset").onclick=()=>{mv.yaw=0;mv.pitch=1;mv.zoom=1;m
 document.getElementById("mapTop").onclick=()=>{mv.pitch=Math.PI/2-.001;mv.vy=mv.vp=0;mv.auto=false};
 function renderMlist(){setup();for(const [kind,id] of [["qso","mlist"],["bh","mbhlist"]]){const l=OBJ.filter(o=>o.t===kind).sort((a,b)=>a.dist-b.dist);document.getElementById(id).replaceChildren(...l.map(o=>{const b=document.createElement("button"),n=document.createElement("span"),m=document.createElement("small"),d=document.createElement("span"),vis=altaz(o.v)[0]>=0;
 d.className="dot";d.style.background=vis?col(o):"transparent";d.style.border="1.5px solid "+col(o);n.append(d,o.name);m.textContent=kind==="qso"?`z ${nf(o.z,2)} · ${fly(o.dist)}`:`${fly(o.dist)} · ${vis?"über":"unter"} dem Horizont`;b.append(n,m);b.onclick=()=>{closeMap();select(o)};return b}))}}
-function openMap(){closePanels();mapEl.hidden=false;mv.auto=!REDUCED.matches;drawMap(0);renderMlist()}
+function openMap(){if(mapEl.hidden)playSceneTheme("quasar-karte");closePanels();mapEl.hidden=false;mv.auto=!REDUCED.matches;drawMap(0);renderMlist()}
 function closeMap(){mapEl.hidden=true}
 document.getElementById("openMap").onclick=openMap;document.getElementById("home").onclick=()=>{closeMap();closeSize();closeGal();closeCon();closePanels();vel=[0,0];if(diveSt||ascSt)return;if(st.sel===SUN&&st.fov<12)openSolar();else ascend()};document.getElementById("closeMap").onclick=closeMap;
 function returnSky(){closeMap();closeSize();closeGal();closeCon();closePanels();if(diveSt||ascSt)return;if(st.sel)sceneBegin("sky",()=>sceneSky(false));else{sceneSky(false);camClear()}}
