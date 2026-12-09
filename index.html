@@ -8,7 +8,7 @@
 <title>Sternhimmel live – Planetarium</title>
 <!-- Lokale Systemschriften: die Sternkarte funktioniert auch ohne Netzwerk. -->
 <link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=6ebc96cc">
-<link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=86182906">
+<link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=2e56bc3f">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -251,6 +251,7 @@
   <h3 class="navHead" id="navTryTitle">Verstehen und ausprobieren</h3>
   <div class="cardGrid" role="group" aria-labelledby="navTryTitle">
     <button type="button" data-go="p-modelle"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><b>Erklärungsmodelle</b><small>Quasar, Sonne, Kepler und Horizontsystem Schritt für Schritt</small></button>
+    <a class="modeCard" href="./solar-smash/"><svg class="ic" aria-hidden="true"><use href="#i-planet"/></svg><b>Solar Smash</b><small>Eigenes 3D-Sonnensystem mit Meteoriten und Sonnenwind</small></a>
     <button type="button" id="openLab"><svg class="ic" aria-hidden="true"><use href="#i-lab"/></svg><b>Physik-Labor</b><small>Pulsare, Sternentwicklung, Planet X, Gravitationslinsen, Universum, Relativität</small></button>
     <button type="button" data-go="p-qsim"><svg class="ic" aria-hidden="true"><use href="#i-qsim"/></svg><b>Quasar-Simulation</b><small>Echte Physik, live gerechnet oder vorgerechnet</small></button>
     <button type="button" data-earth-history><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><b>Entstehung der Erde</b><small>4,56 Milliarden Jahre mit eigenem Zeitschieber</small></button>
@@ -290,6 +291,13 @@
 </div>
 <section class="panel" id="p-settings" aria-labelledby="settingsTitle" hidden>
   <h2 id="settingsTitle">Einstellungen &amp; Hilfe</h2>
+  <section class="viewCard" aria-labelledby="setFullscreenTitle">
+    <h3 id="setFullscreenTitle">Bildschirm</h3>
+    <div class="viewToggles viewToggles1">
+      <button type="button" class="viewToggle" data-fullscreen aria-pressed="false" aria-describedby="skyFullscreenStatus"><span data-fullscreen-label>Vollbild</span><i aria-hidden="true" class="viewSwitch"></i></button>
+    </div>
+    <p class="nt" id="skyFullscreenStatus" data-fullscreen-status role="status" hidden></p>
+  </section>
   <section class="viewCard" aria-labelledby="setSoundTitle">
     <h3 id="setSoundTitle">Ton</h3>
     <div class="viewToggles viewToggles1">
@@ -688,5 +696,6 @@
 <script src="./sternkarte/design/bildpfade.js"></script>
 <script src="./sternkarte/design/3d-modelle/satellit-geometrie.js"></script>
 <script src="./gemeinsam/programm/app.js?v=468cd5b8"></script>
+<script src="./gemeinsam/programm/vollbild.js?v=ce13e471"></script>
 </body>
 </html>

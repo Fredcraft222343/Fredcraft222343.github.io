@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar Smash · Sternkarte</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;overflow:hidden;background:#02030a;color:#eef4ff;font-family:Arial,Helvetica,sans-serif}
+#scene{position:fixed;inset:0}
+canvas{display:block}
+header{position:fixed;z-index:4;top:max(17px,env(safe-area-inset-top));left:max(22px,env(safe-area-inset-left));pointer-events:none}
+header a{display:inline-block;pointer-events:auto;color:#b9d8ff;padding:7px 10px;margin-bottom:8px;background:#071126dc;border:1px solid #365783;border-radius:8px;text-decoration:none;font-size:13px}
+header h1{margin:0;font-size:clamp(19px,3vw,29px);letter-spacing:3px}
+header p{margin:6px 0;color:#9eb5db;font-size:11px;letter-spacing:1.5px}
+.panel{position:fixed;z-index:5;right:16px;top:50%;transform:translateY(-50%);width:260px;max-height:88vh;overflow:auto;padding:15px;border:1px solid #304a72;border-radius:15px;background:rgba(5,11,26,.9);backdrop-filter:blur(13px);box-shadow:0 12px 45px #0009}
+h2{font-size:12px;color:#9fc6ff;letter-spacing:1px;margin:9px 0 5px}
+button,select{width:100%;margin:4px 0;padding:10px;border:1px solid #365783;border-radius:8px;background:#142744;color:#fff;cursor:pointer;text-align:left;font-size:12px}
+button:hover,select:hover{background:#244a78;border-color:#8abaff}
+button.selected{background:#285487;border-color:#a2ceff}
+#status{min-height:28px;color:#8fc5ff;font-size:11px;margin-top:8px;line-height:1.4}
+.legend{position:fixed;z-index:4;left:17px;bottom:15px;padding:9px 12px;border-radius:9px;background:#050a16bb;color:#b5c5df;font-size:11px;max-width:48vw}
+#planetInfo{position:fixed;z-index:4;left:18px;top:105px;max-width:230px;padding:12px 14px;border:1px solid #304a72;border-radius:12px;background:#071126c9;backdrop-filter:blur(10px);display:none}
+#planetInfo strong{display:block;color:#a8ceff;margin-bottom:5px}
+#planetInfo span{font-size:12px;color:#c3cee2;line-height:1.4}
+@media(max-width:650px){
+ .panel{top:auto;bottom:48px;right:9px;transform:none;width:min(205px,55vw);padding:9px;max-height:65vh}
+ button,select{padding:7px;font-size:11px}
+ header{top:9px;left:12px}
+ #planetInfo{top:112px;left:10px;max-width:43vw;padding:8px}
+ .legend{left:9px;bottom:9px;font-size:9px;max-width:42vw}
+}
+@media(max-height:500px){
+ .panel{top:8px;bottom:8px;right:9px;transform:none;width:min(235px,46vw);max-height:none}
+ #planetInfo{top:auto;bottom:13px;max-width:45vw}
+ .legend{display:none}
+}
+</style>
+
+</head>
+<body>
+<div id="scene"></div>
+<header><a href="../">‹ Zur Sternkarte</a><h1>Solar Smash</h1><p>Sonnensystem in 3D · schematisch</p></header>
+
+<div id="planetInfo"><strong id="infoName">Erde</strong><span id="infoText">Unser Heimatplanet.</span></div>
+
+<aside class="panel">
+ <h2>PLANET AUSWÄHLEN</h2>
+ <select id="planetSelect" aria-label="Planet auswählen">
+  <option value="all">Gesamtes Sonnensystem</option>
+  <option value="Mercury">Merkur</option><option value="Venus">Venus</option>
+  <option value="Earth">Erde</option><option value="Mars">Mars</option>
+  <option value="Jupiter">Jupiter</option><option value="Saturn">Saturn</option>
+  <option value="Uranus">Uranus</option><option value="Neptune">Neptun</option>
+ </select>
+ <button id="focusBtn">◎ Ausgewählten Planeten ansehen</button>
+ <h2>ANSICHT</h2>
+ <button id="overviewBtn">☼ Gesamtes Sonnensystem</button>
+ <button id="pauseBtn">Ⅱ Umlaufbahnen pausieren</button>
+ <button id="labelsBtn">◉ Namen ein-/ausblenden</button>
+ <button id="resetBtn">↻ Ansicht zurücksetzen</button>
+ <button id="fullBtn" data-fullscreen aria-pressed="false" aria-describedby="solarFullscreenStatus"><span data-fullscreen-label>Vollbild</span></button>
+ <p id="solarFullscreenStatus" data-fullscreen-status role="status" hidden></p>
+ <h2>SIMULATION</h2>
+ <button data-effect="meteor">☄ Meteoriten vorbeifliegen lassen</button>
+ <button data-effect="pulse">✦ Sonnenwind-Effekt</button>
+ <div id="status" role="status">Lade Sonnensystem …</div>
+</aside>
+
+<div class="legend">Maus ziehen: Ansicht drehen · Mausrad: Zoom · Planet anklicken: auswählen · Rechtsklick ziehen: verschieben</div>
+
+<script src="../gemeinsam/programm/vollbild.js"></script>
+<script src="../schwarze-loecher/design/vendor/three-r128.min.js"></script>
+<script src="./vendor/OrbitControls-r128.js"></script>
+<script>
+const status=document.getElementById('status');
+try {
+const THREE=window.THREE;
+if (!THREE?.OrbitControls) throw new Error('3D-Bibliothek nicht geladen');
+
+const mount=document.getElementById('scene');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x02030a);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,1200);
+camera.position.set(0,34,72);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.physicallyCorrectLights=true;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.25;
+mount.appendChild(renderer.domElement);
+
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.055;
+controls.minDistance=5;controls.maxDistance=180;
+controls.target.set(0,0,0);
+
+scene.add(new THREE.AmbientLight(0x8292b4,.42));
+const sunLight=new THREE.PointLight(0xffffff,180,0,1.3);
+sunLight.position.set(0,0,0);scene.add(sunLight);
+
+// Background star field
+const starGeo=new THREE.BufferGeometry(), starPos=[];
+for(let i=0;i<6500;i++){
+ const r=250+Math.random()*500, a=Math.random()*Math.PI*2, z=(Math.random()-.5)*2;
+ const q=Math.sqrt(1-z*z);
+ starPos.push(r*q*Math.cos(a),r*z,r*q*Math.sin(a));
+}
+starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));
+scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffffff,size:.65,sizeAttenuation:true})));
+
+// Soft solar glow
+const sun=new THREE.Mesh(new THREE.SphereGeometry(3.2,64,64),new THREE.MeshBasicMaterial({color:0xffb52e}));
+scene.add(sun);
+const glow=new THREE.Mesh(new THREE.SphereGeometry(4.3,48,48),new THREE.MeshBasicMaterial({color:0xff8b20,transparent:true,opacity:.13,side:THREE.BackSide,depthWrite:false}));
+scene.add(glow);
+
+// Procedural simple planet textures
+function makeTexture(kind){
+ const c=document.createElement('canvas');c.width=1024;c.height=512;
+ const x=c.getContext('2d');
+ const palettes={
+ Mercury:['#655e58','#a69b8c'],Venus:['#a66b35','#e5bd79'],
+ Earth:['#07539b','#43804c'],Mars:['#8e3e28','#d8895a'],
+ Jupiter:['#bd8b64','#f0d2a8'],Saturn:['#b79b70','#e9d7aa'],
+ Uranus:['#4babb8','#9ce4e5'],Neptune:['#164bba','#4389ee']
+ };
+ const [base,detail]=palettes[kind];
+ x.fillStyle=base;x.fillRect(0,0,1024,512);
+ if(['Jupiter','Saturn'].includes(kind)){
+  const cols=[base,detail,'#9b694f','#e9cba2','#b77d5d'];
+  for(let y=0;y<512;y+=9){x.fillStyle=cols[Math.floor(y/9)%cols.length];x.fillRect(0,y,1024,7+Math.random()*5);}
+  if(kind==='Jupiter'){x.fillStyle='#a95339';x.beginPath();x.ellipse(690,320,65,28,-.15,0,Math.PI*2);x.fill();}
+ }else if(kind==='Earth'){
+  x.fillStyle=detail;
+  const shapes=[
+   [[65,95],[140,55],[220,90],[250,155],[205,205],[180,290],[120,250],[80,170]],
+   [[220,280],[285,300],[300,370],[260,465],[220,400]],
+   [[420,85],[500,60],[565,110],[580,180],[510,215],[450,170]],
+   [[480,220],[550,250],[570,350],[520,450],[480,350]],
+   [[650,80],[770,70],[830,135],[790,215],[700,205]],
+   [[800,285],[900,260],[940,330],[875,395],[820,360]]
+  ];
+  for(const p of shapes){x.beginPath();p.forEach((v,i)=>i?x.lineTo(...v):x.moveTo(...v));x.closePath();x.fill();}
+  x.fillStyle='rgba(255,255,255,.65)';x.fillRect(0,0,1024,16);x.fillRect(0,496,1024,16);
+ }else{
+  for(let i=0;i<850;i++){
+   x.fillStyle=`rgba(255,255,255,${Math.random()*.09})`;
+   x.beginPath();x.ellipse(Math.random()*1024,Math.random()*512,3+Math.random()*35,2+Math.random()*9,Math.random(),0,Math.PI*2);x.fill();
+  }
+ }
+ for(let i=0;i<2500;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.035})`;x.fillRect(Math.random()*1024,Math.random()*512,2,2);}
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;
+}
+
+const definitions=[
+ {name:'Mercury',de:'Merkur',size:.42,orbit:5.7,speed:.95,info:'Der kleinste Planet. Er besitzt kaum eine Atmosphäre.'},
+ {name:'Venus',de:'Venus',size:.72,orbit:8.1,speed:.7,info:'Ein heißer Planet mit dichter Wolkenhülle.'},
+ {name:'Earth',de:'Erde',size:.78,orbit:11,speed:.53,info:'Unser Heimatplanet mit flüssigem Wasser an der Oberfläche.'},
+ {name:'Mars',de:'Mars',size:.58,orbit:14.2,speed:.42,info:'Der rote Planet. Er besitzt zwei kleine Monde.'},
+ {name:'Jupiter',de:'Jupiter',size:1.75,orbit:20.5,speed:.23,info:'Der größte Planet des Sonnensystems.'},
+ {name:'Saturn',de:'Saturn',size:1.48,orbit:27.5,speed:.17,info:'Ein Gasplanet mit einem auffälligen Ringsystem.'},
+ {name:'Uranus',de:'Uranus',size:1.05,orbit:34.5,speed:.12,info:'Ein eisiger Planet, der stark auf der Seite rotiert.'},
+ {name:'Neptune',de:'Neptun',size:1.02,orbit:41.5,speed:.095,info:'Ein weit entfernter, blauer Eisriese.'}
+];
+
+const planets=[];
+const labels=[];
+const labelCanvas=document.createElement('canvas');
+labelCanvas.width=256;labelCanvas.height=64;
+function makeLabel(text){
+ const c=document.createElement('canvas');c.width=256;c.height=64;
+ const ctx=c.getContext('2d');
+ ctx.fillStyle='rgba(2,8,20,.72)';ctx.roundRect(2,5,252,54,12);ctx.fill();
+ ctx.font='bold 25px Arial';ctx.textAlign='center';ctx.fillStyle='#eaf3ff';ctx.fillText(text,128,40);
+ const tex=new THREE.CanvasTexture(c);
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+ sprite.scale.set(4.4,1.1,1);return sprite;
+}
+
+function orbitLine(radius){
+ const pts=[];
+ for(let i=0;i<=256;i++){const a=i/256*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*radius,0,Math.sin(a)*radius));}
+ const geo=new THREE.BufferGeometry().setFromPoints(pts);
+ const line=new THREE.LineLoop(geo,new THREE.LineBasicMaterial({color:0x34445e,transparent:true,opacity:.48}));
+ scene.add(line);
+}
+
+for(const d of definitions){
+ orbitLine(d.orbit);
+ const pivot=new THREE.Group();scene.add(pivot);
+ const mesh=new THREE.Mesh(
+  new THREE.SphereGeometry(d.size,48,48),
+  new THREE.MeshStandardMaterial({map:makeTexture(d.name),roughness:.88})
+ );
+ mesh.position.x=d.orbit;mesh.userData.planetName=d.name;pivot.add(mesh);
+ const label=makeLabel(d.de);
+ label.position.set(d.orbit,d.size+1.15,0);scene.add(label);labels.push(label);
+ if(d.name==='Saturn'){
+  const ring=new THREE.Mesh(
+   new THREE.RingGeometry(d.size*1.35,d.size*2.15,96),
+   new THREE.MeshBasicMaterial({color:0xcab18a,side:THREE.DoubleSide,transparent:true,opacity:.7})
+  );
+  ring.rotation.x=Math.PI/2.35;mesh.add(ring);
+ }
+ if(d.name==='Earth'){
+  const moonPivot=new THREE.Group();mesh.add(moonPivot);
+  const moon=new THREE.Mesh(new THREE.SphereGeometry(.19,24,24),new THREE.MeshStandardMaterial({color:0xaaaeb8,roughness:1}));
+  moon.position.x=1.35;moonPivot.add(moon);mesh.userData.moonPivot=moonPivot;
+ }
+ planets.push({...d,pivot,mesh,label,angle:Math.random()*Math.PI*2});
+}
+
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+let paused=false,showLabels=true,extraEffects=[],following=null;
+const followPos=new THREE.Vector3(),followDelta=new THREE.Vector3();
+function showInfo(p){
+ const box=document.getElementById('planetInfo');
+ if(!p){box.style.display='none';return;}
+ box.style.display='block';
+ document.getElementById('infoName').textContent=p.de;
+ document.getElementById('infoText').textContent=p.info;
+}
+function selectPlanet(name,focus=true){
+ const p=planets.find(v=>v.name===name);
+ if(!p)return;
+ if(!focus)following=null;
+ document.getElementById('planetSelect').value=name;
+ showInfo(p);
+ status.textContent=p.de+' ausgewählt.';
+ if(focus){
+  const pos=p.mesh.getWorldPosition(new THREE.Vector3());
+  const direction=new THREE.Vector3().subVectors(camera.position,controls.target).normalize();
+  controls.target.copy(pos);
+  following=p;followPos.copy(pos);
+  camera.position.copy(pos).add(direction.multiplyScalar(Math.max(5,p.size*5)));
+  controls.update();
+ }
+}
+function overview(){
+ following=null;document.getElementById('planetSelect').value='all';showInfo(null);
+ controls.target.set(0,0,0);camera.position.set(0,34,72);controls.update();
+ status.textContent='Gesamtes Sonnensystem.';
+}
+document.getElementById('planetSelect').addEventListener('change',e=>{
+ if(e.target.value==='all')overview();else selectPlanet(e.target.value);
+});
+document.getElementById('focusBtn').addEventListener('click',()=>{
+ const v=document.getElementById('planetSelect').value;
+ if(v==='all')overview();else selectPlanet(v);
+});
+document.getElementById('overviewBtn').addEventListener('click',overview);
+document.getElementById('pauseBtn').addEventListener('click',()=>{
+ paused=!paused;document.getElementById('pauseBtn').textContent=paused?'▶ Umlaufbahnen starten':'Ⅱ Umlaufbahnen pausieren';
+ status.textContent=paused?'Planetenbewegung pausiert.':'Planeten bewegen sich.';
+});
+document.getElementById('labelsBtn').addEventListener('click',()=>{
+ showLabels=!showLabels;labels.forEach(l=>l.visible=showLabels);
+ status.textContent=showLabels?'Planetennamen sichtbar.':'Planetennamen ausgeblendet.';
+});
+document.getElementById('resetBtn').addEventListener('click',overview);
+renderer.domElement.addEventListener('pointerdown',e=>{
+ const rect=renderer.domElement.getBoundingClientRect();
+ pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
+ pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+ raycaster.setFromCamera(pointer,camera);
+ const hits=raycaster.intersectObjects(planets.map(p=>p.mesh),false);
+ if(hits.length)selectPlanet(hits[0].object.userData.planetName,false);
+});
+
+function addMeteor(){
+ const mesh=new THREE.Mesh(new THREE.SphereGeometry(.16,12,12),new THREE.MeshBasicMaterial({color:0xffa34a}));
+ const trail=new THREE.Mesh(new THREE.ConeGeometry(.1,1.3,10),new THREE.MeshBasicMaterial({color:0xff582b,transparent:true,opacity:.8}));
+ const group=new THREE.Group();group.add(mesh,trail);trail.position.y=-.7;
+ const start=new THREE.Vector3(48,18,0),end=new THREE.Vector3(-3,0,0);
+ group.position.copy(start);group.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),end.clone().sub(start).normalize());
+ scene.add(group);extraEffects.push({kind:'meteor',object:group,start,end,t:0});
+}
+function addSolarWind(){
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.06,8,100),new THREE.MeshBasicMaterial({color:0xffb344,transparent:true,opacity:.9}));
+ ring.rotation.x=Math.PI/2;scene.add(ring);extraEffects.push({kind:'wind',object:ring,t:0});
+}
+document.querySelectorAll('[data-effect]').forEach(b=>b.addEventListener('click',()=>{
+ if(b.dataset.effect==='meteor')addMeteor();else addSolarWind();
+ status.textContent=b.dataset.effect==='meteor'?'Meteor fliegt durch das Sonnensystem.':'Sonnenwind-Effekt aktiviert.';
+}));
+
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.05);
+ if(!paused){
+  for(const p of planets){
+   p.angle+=p.speed*dt*.16;
+   p.pivot.rotation.y=p.angle;
+   p.mesh.rotation.y+=dt*.18;
+   if(p.mesh.userData.moonPivot)p.mesh.userData.moonPivot.rotation.y+=dt*.8;
+  }
+  sun.rotation.y+=dt*.035;
+ }
+ extraEffects=extraEffects.filter(e=>{
+  e.t+=dt;
+  if(e.kind==='meteor'){
+   const t=Math.min(e.t/2.2,1);e.object.position.lerpVectors(e.start,e.end,t);
+   if(t>=1){scene.remove(e.object);e.object.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});return false;}
+  }else{
+   const t=Math.min(e.t/2,1);e.object.scale.setScalar(1+t*5);e.object.material.opacity=.9*(1-t);
+   if(t>=1){scene.remove(e.object);e.object.geometry.dispose();e.object.material.dispose();return false;}
+  }
+  return true;
+ });
+ if(following){
+  following.mesh.getWorldPosition(followDelta).sub(followPos);
+  followPos.add(followDelta);camera.position.add(followDelta);controls.target.add(followDelta);
+ }
+ controls.update();renderer.render(scene,camera);
+}
+animate();
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+});
+status.textContent='Sonnensystem bereit – wähle einen Planeten.';
+} catch(error){
+ status.textContent='3D konnte nicht gestartet werden. Prüfe die WebGL-Unterstützung deines Browsers oder gehe zurück zur Sternkarte.';
+ console.warn('Solar Smash:',error);
+}
+</script>
+</body>
+</html>

@@ -221,8 +221,9 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
 .navHead{margin:4px 2px 8px;font:600 13px/1.3 var(--font);color:var(--mut)}
 .navList+.navHead,.cardGrid+.navHead{margin-top:18px}
 .cardGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.cardGrid button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:112px;padding:12px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--s2);color:var(--ink);text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
-.cardGrid button:hover{border-color:var(--accln);background:#13203a}
+.cardGrid :is(button,.modeCard){display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:112px;padding:12px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--s2);color:var(--ink);text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.cardGrid :is(button,.modeCard):hover{border-color:var(--accln);background:#13203a}
+.cardGrid .modeCard{text-decoration:none}
 .cardGrid .ic{width:24px;height:24px;margin-bottom:4px;color:var(--acc)}
 .cardGrid b{font-size:14.5px;line-height:1.25}
 .cardGrid small{font-size:12px;line-height:1.35;color:var(--mut)}
@@ -435,7 +436,7 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
   body.ev-open:not(.ui-panel-open):not(:has(#info:not([hidden]))) .zoomctl{display:none}
   .evCardTitle b{font-size:16px}
   .evCardSub{font-size:12.5px}
-  .cardGrid button{min-height:104px}
+  .cardGrid :is(button,.modeCard){min-height:104px}
 }
 @media(max-width:379px){
   .modeBtn{padding:0 10px}
@@ -446,7 +447,7 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
   .pillbtn{padding:0 8px}
   #orbitControls .chip{padding:0 7px;font-size:11.5px}
   .cardGrid{grid-template-columns:1fr}
-  .cardGrid button{min-height:0}
+  .cardGrid :is(button,.modeCard){min-height:0}
   .viewJumps,.viewToggles{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.panel,#info,.evCard{animation:none!important}}
