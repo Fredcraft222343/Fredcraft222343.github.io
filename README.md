@@ -20,7 +20,7 @@ Die Oberfläche hat drei feste Zonen: **oben** Ort, der Umschalter **Himmel / So
 | Finsternisse, Mondphasen, Jahreszeiten, Sternschnuppen, Planetenbegegnungen, Transits, Geschichte | **Ereignisse** im Dock (Taste E): Jahr wählen, filtern, antippen – Zeit, Blickrichtung und auf Wunsch der beste Beobachtungsort werden eingestellt |
 | Beobachtungsort, eigener Standort, Koordinaten, Tag-und-Nacht-Karte | **Ort** oben links (Taste O) |
 | Darstellung der aktuellen Szene | **Ansicht** zeigt passend zur Szene die Einstellungen für den **Sternenhimmel** (Atlas/Beobachtung, Lichtverschmutzung, Ebenen, Hervorheben, Legende) oder das **Sonnensystem** (Kompakte Abstände, Bahnneigungen, Drehen/Verschieben, Gesichtssonne, Gürtel, Planeten-Designs) |
-| Weitere Ansichten und Wissen | **Entdecken**: Astrokarte, Milchstraße, Größenvergleich, Satelliten und 3D-Modelle, Stern- und Zwergplanetendesigns, Physik-Labor, Entstehung der Erde, Himmelsereignisse, Heute Nacht, Weltraumwissen, Planeten-Steckbriefe, Quasar-Simulation, Erklärungsmodelle (Quasar, Schwarzes Loch, Sonne) |
+| Weitere Ansichten und Wissen | **Entdecken**, in drei Gruppen: *Universum erkunden* (Milchstraße von außen, Astrokarte, Größenvergleich, 3D-Modelle mit Satelliten, Sternen und Zwergplaneten), *Verstehen und ausprobieren* (Erklärungsmodelle mit Quasar, Sonne, Kepler und Horizontsystem, Physik-Labor, Quasar-Simulation live oder vorgerechnet, Entstehung der Erde), *Beobachten und Wissen* (Heute Nacht, Planeten-Steckbriefe, Weltraumwissen, Astronomie lernen). Himmelsereignisse haben einen eigenen Knopf im Dock. |
 | Musik, Anleitung, Legende, Tastenkürzel, Quellen | **Einstellungen & Hilfe** (Zahnrad oben rechts) |
 | Kamera im Sonnensystem | direkt auf der Karte: Objekte, Draufsicht, Innere Planeten, Zurücksetzen; darüber die Reihe der Himmelskörper |
 
@@ -28,7 +28,7 @@ Die Oberfläche hat drei feste Zonen: **oben** Ort, der Umschalter **Himmel / So
 
 ## Quasar-Simulation
 
-**Entdecken → Quasar-Simulation** oder in der Objektkarte eines Quasars der Knopf **Simulation** öffnet die Simulation „Wie ein Quasar entsteht“ als Vollbild-Fenster. Gas und Magnetfeld werden live auf der Grafikkarte gerechnet (WebGPU, Chrome/Edge empfohlen), das Licht folgt den gekrümmten Bahnen um das Schwarze Loch. **Zurück** oder Esc schließt sie. Direkt aufrufbar unter `/quasare/simulation/`, ohne WebGPU startet automatisch eine einfachere 2D-Version. Die Datei `quasare/simulation/index.html` wird im eigenen Projekt Quasar-Simulation gebaut und hierher kopiert.
+**Entdecken → Quasar-Simulation** (dort live gerechnet oder vorgerechnet) oder in der Objektkarte eines Quasars der Knopf **Simulation** öffnet die Simulation „Wie ein Quasar entsteht“ als Vollbild-Fenster. Gas und Magnetfeld werden live auf der Grafikkarte gerechnet (WebGPU, Chrome/Edge empfohlen), das Licht folgt den gekrümmten Bahnen um das Schwarze Loch. **Zurück** oder Esc schließt sie. Direkt aufrufbar unter `/quasare/simulation/`, ohne WebGPU startet automatisch eine einfachere 2D-Version. Die Datei `quasare/simulation/index.html` wird im eigenen Projekt Quasar-Simulation gebaut und hierher kopiert.
 
 ## Erklärungsmodelle: Quasar, Schwarzes Loch und Sonne in 3D
 
@@ -41,7 +41,7 @@ Neben der Simulation gibt es die **Erklärungsmodelle** (WebGL 2, läuft auf pra
 
 ## Erklärungsmodelle: Himmelsmechanik und Horizontsystem (Sek II)
 
-Sieben interaktive 2D-Modelle (Canvas, läuft auf jedem Gerät) mit Reglern, Messwerten, Formeln, Erklärung, Modellgrenzen und „Prüfe dich“-Aufgaben mit Lösungen. Geöffnet über **Entdecken → Himmelsmechanik und Horizontsystem**, über die Knöpfe in den Lerntexten (Astronomie lernen) oder in den 3D-Erklärungsmodellen oben mit **Himmelsmechanik**.
+Sieben interaktive 2D-Modelle (Canvas, läuft auf jedem Gerät) mit Reglern, Messwerten, Formeln, Erklärung, Modellgrenzen und „Prüfe dich“-Aufgaben mit Lösungen. Geöffnet über **Entdecken → Erklärungsmodelle** (Gruppe Himmelsmechanik und Horizontsystem), über die Knöpfe in den Lerntexten (Astronomie lernen) oder in den 3D-Erklärungsmodellen oben mit **Himmelsmechanik**.
 
 | Modell | Adresse | Inhalt |
 |---|---|---|
@@ -74,7 +74,7 @@ In jedem der neun Themen-Unterordner gibt es **UMSETZUNG.txt**. DXF-Dateien enth
 - Bei einer öffentlichen Veröffentlichung die Quellenverzeichnisse und Lizenzhinweise nicht entfernen. Historisch übernommene Werte ohne sicher zugeordneten Einzelbeleg sind als solche gekennzeichnet.
 
 ## 3D-Modelle und Gürtel
-**Entdecken → Satelliten und 3D-Modelle** (im Sonnensystem) oder in der Infokarte der Erde **Satelliten live** öffnet die drehbare Ansicht.
+**Entdecken → 3D-Modelle** (im Sonnensystem) oder in der Infokarte der Erde **Satelliten live** öffnet die drehbare Ansicht.
 GlTF-Binärdateien liegen unter `sternkarte/design/3d-modelle/`. Die gezeichneten Erdbahnen sind Demonstrationen, keine Live-Positionen.
 Der Hauptasteroidengürtel ist sichtbar; alle Gürtel lassen sich unter **Ansicht → Sonnensystem → Gürtel** getrennt umschalten.
 Die Sonne öffnet wie die Planeten per Klick oder Tipp eine Nahansicht mit Informationen.
