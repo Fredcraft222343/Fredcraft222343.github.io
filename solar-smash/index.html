@@ -19,11 +19,14 @@ h2{font-size:12px;color:#9fc6ff;letter-spacing:1px;margin:9px 0 5px}
 button,select{width:100%;margin:4px 0;padding:10px;border:1px solid #365783;border-radius:8px;background:#142744;color:#fff;cursor:pointer;text-align:left;font-size:12px}
 button:hover,select:hover{background:#244a78;border-color:#8abaff}
 button.selected{background:#285487;border-color:#a2ceff}
+button:disabled{opacity:.47;cursor:not-allowed}
+.hint{margin:4px 0;color:#b5c5df;font-size:11px;line-height:1.35}
 #status{min-height:28px;color:#8fc5ff;font-size:11px;margin-top:8px;line-height:1.4}
 .legend{position:fixed;z-index:4;left:17px;bottom:15px;padding:9px 12px;border-radius:9px;background:#050a16bb;color:#b5c5df;font-size:11px;max-width:48vw}
 #planetInfo{position:fixed;z-index:4;left:18px;top:105px;max-width:230px;padding:12px 14px;border:1px solid #304a72;border-radius:12px;background:#071126c9;backdrop-filter:blur(10px);display:none}
 #planetInfo strong{display:block;color:#a8ceff;margin-bottom:5px}
 #planetInfo span{font-size:12px;color:#c3cee2;line-height:1.4}
+#infoDamage{display:block;color:#ffca91!important;margin-top:8px;font-weight:bold}
 @media(max-width:650px){
  .panel{top:auto;bottom:48px;right:9px;transform:none;width:min(205px,55vw);padding:9px;max-height:65vh}
  button,select{padding:7px;font-size:11px}
@@ -31,7 +34,16 @@ button.selected{background:#285487;border-color:#a2ceff}
  #planetInfo{top:112px;left:10px;max-width:43vw;padding:8px}
  .legend{left:9px;bottom:9px;font-size:9px;max-width:42vw}
 }
-@media(max-height:500px){
+@media(max-width:650px) and (orientation:portrait){
+ .panel{bottom:max(8px,env(safe-area-inset-bottom));right:9px;width:calc(100% - 18px);max-height:42vh;max-height:42dvh;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 7px}
+ .panel h2,.panel .hint,#status,#solarFullscreenStatus{grid-column:1/-1}
+ .panel h2{margin:4px 0 1px}
+ .panel .hint{margin:0}
+ .panel button,.panel select{margin:0;min-height:34px}
+ #planetInfo{max-width:48vw}
+ .legend{display:none}
+}
+@media(max-height:500px) and (orientation:landscape){
  .panel{top:8px;bottom:8px;right:9px;transform:none;width:min(235px,46vw);max-height:none}
  #planetInfo{top:auto;bottom:13px;max-width:45vw}
  .legend{display:none}
@@ -43,7 +55,7 @@ button.selected{background:#285487;border-color:#a2ceff}
 <div id="scene"></div>
 <header><a href="../">‹ Zur Sternkarte</a><h1>Solar Smash</h1><p>Sonnensystem in 3D · schematisch</p></header>
 
-<div id="planetInfo"><strong id="infoName">Erde</strong><span id="infoText">Unser Heimatplanet.</span></div>
+<div id="planetInfo"><strong id="infoName">Erde</strong><span id="infoText">Unser Heimatplanet.</span><span id="infoDamage" aria-live="polite"></span></div>
 
 <aside class="panel">
  <h2>PLANET AUSWÄHLEN</h2>
@@ -55,6 +67,11 @@ button.selected{background:#285487;border-color:#a2ceff}
   <option value="Uranus">Uranus</option><option value="Neptune">Neptun</option>
  </select>
  <button id="focusBtn">◎ Ausgewählten Planeten ansehen</button>
+ <h2>SOLAR SMASH</h2>
+ <p class="hint">Wähle einen Planeten. Nach drei Treffern zerbricht er.</p>
+ <button data-effect="meteor">☄ Meteorit auf Planeten schicken</button>
+ <button data-effect="pulse">✦ Sonnenwind-Effekt</button>
+ <button id="repairBtn">↺ Alle Planeten wiederherstellen</button>
  <h2>ANSICHT</h2>
  <button id="overviewBtn">☼ Gesamtes Sonnensystem</button>
  <button id="pauseBtn">Ⅱ Umlaufbahnen pausieren</button>
@@ -62,9 +79,6 @@ button.selected{background:#285487;border-color:#a2ceff}
  <button id="resetBtn">↻ Ansicht zurücksetzen</button>
  <button id="fullBtn" data-fullscreen aria-pressed="false" aria-describedby="solarFullscreenStatus"><span data-fullscreen-label>Vollbild</span></button>
  <p id="solarFullscreenStatus" data-fullscreen-status role="status" hidden></p>
- <h2>SIMULATION</h2>
- <button data-effect="meteor">☄ Meteorit auf Planeten schicken</button>
- <button data-effect="pulse">✦ Sonnenwind-Effekt</button>
  <div id="status" role="status">Lade Sonnensystem …</div>
 </aside>
 
@@ -95,6 +109,12 @@ renderer.toneMappingExposure=1.25;
 mount.appendChild(renderer.domElement);
 
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
+function updateFraming(){
+ const w=innerWidth,h=innerHeight;
+ if(w<=650&&h>w)camera.setViewOffset(w,h,0,Math.round(h*.16),w,h);
+ else {camera.clearViewOffset();camera.aspect=w/h;camera.updateProjectionMatrix();}
+}
+updateFraming();
 controls.enableDamping=true;controls.dampingFactor=.055;
 controls.minDistance=5;controls.maxDistance=180;
 controls.target.set(0,0,0);
@@ -199,7 +219,7 @@ for(const d of definitions){
  );
  mesh.position.x=d.orbit;mesh.userData.planetName=d.name;pivot.add(mesh);
  const label=makeLabel(d.de);
- label.position.set(d.orbit,d.size+1.15,0);scene.add(label);labels.push(label);
+ label.position.set(d.orbit,d.size+1.15,0);pivot.add(label);labels.push(label);
  if(d.name==='Saturn'){
   const ring=new THREE.Mesh(
    new THREE.RingGeometry(d.size*1.35,d.size*2.15,96),
@@ -212,11 +232,25 @@ for(const d of definitions){
   const moon=new THREE.Mesh(new THREE.SphereGeometry(.19,24,24),new THREE.MeshStandardMaterial({color:0xaaaeb8,roughness:1}));
   moon.position.x=1.35;moonPivot.add(moon);mesh.userData.moonPivot=moonPivot;
  }
- planets.push({...d,pivot,mesh,label,angle:Math.random()*Math.PI*2});
+ const angle=Math.random()*Math.PI*2;pivot.rotation.y=angle;
+ planets.push({...d,pivot,mesh,label,angle,hits:0,pending:false,cracks:[]});
 }
 
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 let paused=false,showLabels=true,extraEffects=[],following=null;
+const MAX_HITS=3;
+const soften=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const selection=document.getElementById('planetSelect');
+const chosen=()=>planets.find(p=>p.name===selection.value);
+const damageText=p=>p.hits>=MAX_HITS?'Zerstört':p.hits?'Treffer: '+p.hits+' / '+MAX_HITS:'Intakt';
+function refreshDamage(){
+ const p=chosen();
+ document.getElementById('infoDamage').textContent=p?damageText(p):'';
+ labels.forEach((label,i)=>{label.visible=showLabels&&planets[i].hits<MAX_HITS;});
+ const button=document.querySelector('[data-effect="meteor"]');
+ const blocked=Boolean(p&&(p.pending||p.hits>=MAX_HITS));
+ if(button.disabled!==blocked)button.disabled=blocked;
+}
 const followPos=new THREE.Vector3(),followDelta=new THREE.Vector3();
 function showInfo(p){
  const box=document.getElementById('planetInfo');
@@ -224,6 +258,7 @@ function showInfo(p){
  box.style.display='block';
  document.getElementById('infoName').textContent=p.de;
  document.getElementById('infoText').textContent=p.info;
+ refreshDamage();
 }
 function selectPlanet(name,focus=true){
  const p=planets.find(v=>v.name===name);
@@ -242,7 +277,7 @@ function selectPlanet(name,focus=true){
  }
 }
 function overview(){
- following=null;document.getElementById('planetSelect').value='all';showInfo(null);
+ following=null;selection.value='all';showInfo(null);refreshDamage();
  controls.target.set(0,0,0);camera.position.set(0,34,72);controls.update();
  status.textContent='Gesamtes Sonnensystem.';
 }
@@ -259,7 +294,7 @@ document.getElementById('pauseBtn').addEventListener('click',()=>{
  status.textContent=paused?'Planetenbewegung pausiert.':'Planeten bewegen sich.';
 });
 document.getElementById('labelsBtn').addEventListener('click',()=>{
- showLabels=!showLabels;labels.forEach(l=>l.visible=showLabels);
+ showLabels=!showLabels;refreshDamage();
  status.textContent=showLabels?'Planetennamen sichtbar.':'Planetennamen ausgeblendet.';
 });
 document.getElementById('resetBtn').addEventListener('click',overview);
@@ -268,7 +303,7 @@ renderer.domElement.addEventListener('pointerdown',e=>{
  pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
  pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
  raycaster.setFromCamera(pointer,camera);
- const hits=raycaster.intersectObjects(planets.map(p=>p.mesh),false);
+ const hits=raycaster.intersectObjects(planets.filter(p=>p.hits<MAX_HITS).map(p=>p.mesh),false);
  if(hits.length)selectPlanet(hits[0].object.userData.planetName,false);
 });
 
@@ -286,31 +321,103 @@ function addMeteor(target){
  outward.y+=1.35;outward.normalize();
  group.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),outward.clone().negate());
  const flight={kind:'meteor',object:group,target,outward,from:target.size+10,to:target.size+radius,t:0};
+ target.pending=true;
+ refreshDamage();
  placeMeteorEffect(flight,flight.from);
  scene.add(group);extraEffects.push(flight);
 }
-function meteorImpact(effect){
- effect.object.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});
- scene.remove(effect.object);
- const flash=new THREE.Mesh(new THREE.SphereGeometry(.35,16,12),new THREE.MeshBasicMaterial({color:0xffb548,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending}));
- effect.kind='impact';effect.object=flash;effect.t=0;
- placeMeteorEffect(effect,effect.target.size);
- scene.add(flash);
- const statusText='Meteorit fliegt auf '+effect.target.de+' zu.';
- if(status.textContent===statusText)status.textContent='Einschlag auf '+effect.target.de+'.';
+function disposeEffect(object){
+ scene.remove(object);
+ const geometries=new Set(),materials=new Set();
+ object.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)materials.add(o.material);});
+ geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());
 }
+function cutCracks(p,normal){
+ const point=p.mesh.worldToLocal(p.mesh.getWorldPosition(new THREE.Vector3()).addScaledVector(normal,p.size)).normalize();
+ const tangent=new THREE.Vector3().crossVectors(point,Math.abs(point.y)>.9?new THREE.Vector3(1,0,0):new THREE.Vector3(0,1,0)).normalize();
+ const bitangent=new THREE.Vector3().crossVectors(point,tangent);
+ const lines=new THREE.Group(),radius=p.size*1.014;
+ const count=3+p.hits*2;
+ for(let i=0;i<count;i++){
+  const angle=i*Math.PI*2/count+p.hits*.61;
+  const dir=tangent.clone().multiplyScalar(Math.cos(angle)).addScaledVector(bitangent,Math.sin(angle));
+  const across=new THREE.Vector3().crossVectors(point,dir);
+  const pts=[];
+  for(let j=0;j<=9;j++){
+   const k=j/9,theta=k*(.43+.19*Math.sin(i*2.7)+p.hits*.15);
+   const v=point.clone().multiplyScalar(Math.cos(theta)).addScaledVector(dir,Math.sin(theta));
+   v.addScaledVector(across,Math.sin(j*3.2+i*.9)*Math.sin(Math.PI*k)*.058).normalize().multiplyScalar(radius);
+   pts.push(v);
+  }
+  lines.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:p.hits===1?0xffba70:0xff6937,transparent:true,opacity:.95})));
+ }
+ p.mesh.add(lines);p.cracks.push(lines);
+}
+function removeCracks(p){
+ for(const cracks of p.cracks){p.mesh.remove(cracks);disposeEffect(cracks);}
+ p.cracks.length=0;
+}
+function makeBurst(effect,destroyed){
+ const p=effect.target,center=p.mesh.getWorldPosition(new THREE.Vector3());
+ const origin=destroyed?center:center.addScaledVector(effect.outward,p.size);
+ const group=new THREE.Group();group.position.copy(origin);
+ const blast=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),new THREE.MeshBasicMaterial({color:0xffbf6a,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending}));
+ const wave=new THREE.Mesh(new THREE.RingGeometry(.9,1,36),new THREE.MeshBasicMaterial({color:0xff9661,transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+ wave.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),effect.outward);
+ group.add(blast,wave);
+ const shards=[],count=destroyed?(soften?9:24):(soften?3:8);
+ const rockGeo=new THREE.IcosahedronGeometry(1,0);
+ const rockTone={Mercury:0x9e8d7f,Venus:0xdfa767,Earth:0x547ea9,Mars:0xba694e,Jupiter:0xbf8766,Saturn:0xd9b57d,Uranus:0x82bdc7,Neptune:0x638dca}[p.name];
+ const palette=destroyed?[rockTone,new THREE.Color(rockTone).multiplyScalar(.48),0xff8e43]:[0xffb459,0xe26e33,rockTone];
+ const mats=palette.map(color=>new THREE.MeshLambertMaterial({color,emissive:new THREE.Color(color).multiplyScalar(.34),flatShading:true,transparent:true}));
+ for(let i=0;i<count;i++){
+  const direction=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize();
+  if(!destroyed)direction.addScaledVector(effect.outward,1.08).normalize();
+  const rock=new THREE.Mesh(rockGeo,mats[i%3]);
+  rock.scale.setScalar(Math.max(.075,p.size*(destroyed?.25:.12))*(.4+Math.random()*.95));
+  rock.rotation.set(Math.random()*3,Math.random()*3,0);
+  group.add(rock);
+  shards.push({rock,dir:direction,speed:(.5+Math.random()*1.25)*Math.max(1,p.size)*(destroyed?2.45:1.4)});
+ }
+ scene.add(group);
+ Object.assign(effect,{object:group,kind:'burst',t:0,blast,wave,shards,mats,destroyed,duration:destroyed?2.1:1});
+}
+function meteorImpact(effect){
+ const p=effect.target;
+ disposeEffect(effect.object);
+ p.pending=false;p.hits++;
+ const destroyed=p.hits>=MAX_HITS;
+ if(destroyed){p.mesh.visible=false;removeCracks(p);}
+ else cutCracks(p,effect.outward);
+ makeBurst(effect,destroyed);
+ refreshDamage();
+ const statusText='Meteorit fliegt auf '+p.de+' zu.';
+ if(status.textContent===statusText||chosen()===p){
+  status.textContent=destroyed?p.de+' ist zerbrochen.':p.de+': Treffer '+p.hits+' von '+MAX_HITS+'.';
+ }
+}
+function repairTargets(){
+ for(const effect of extraEffects)disposeEffect(effect.object);
+ extraEffects=[];
+ for(const p of planets){p.hits=0;p.pending=false;p.mesh.visible=true;removeCracks(p);}
+ refreshDamage();
+ status.textContent='Alle Planeten sind wieder intakt.';
+}
+document.getElementById('repairBtn').addEventListener('click',repairTargets);
 function addSolarWind(){
  const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.06,8,100),new THREE.MeshBasicMaterial({color:0xffb344,transparent:true,opacity:.9}));
  ring.rotation.x=Math.PI/2;scene.add(ring);extraEffects.push({kind:'wind',object:ring,t:0});
 }
 document.querySelectorAll('[data-effect]').forEach(b=>b.addEventListener('click',()=>{
  if(b.dataset.effect==='meteor'){
-  const target=planets.find(p=>p.name===document.getElementById('planetSelect').value);
+  const target=chosen();
   if(!target){status.textContent='Wähle zuerst einen Planeten als Ziel.';return;}
+  if(target.pending||target.hits>=MAX_HITS)return;
   addMeteor(target);status.textContent='Meteorit fliegt auf '+target.de+' zu.';
  }else{addSolarWind();status.textContent='Sonnenwind-Effekt aktiviert.';}
 }));
 
+refreshDamage();
 const clock=new THREE.Clock();
 function animate(){
  requestAnimationFrame(animate);
@@ -327,18 +434,28 @@ function animate(){
  extraEffects=extraEffects.filter(e=>{
   e.t+=dt;
   if(e.kind==='meteor'){
-   const t=Math.min(e.t/1.35,1);
-   placeMeteorEffect(e,e.from+(e.to-e.from)*t);
+   const t=Math.min(e.t/1.25,1), eased=.38*t+.62*t*t;
+   placeMeteorEffect(e,e.from+(e.to-e.from)*eased);
+   e.object.children[1].scale.y=.7+t*1.1;
    if(t>=1)meteorImpact(e);
-  }else if(e.kind==='impact'){
-   const t=Math.min(e.t/.48,1);
-   placeMeteorEffect(e,e.target.size);
-   e.object.scale.setScalar(Math.max(.5,e.target.size*.7)*(1+t*2.7));
-   e.object.material.opacity=.95*(1-t);
-   if(t>=1){scene.remove(e.object);e.object.geometry.dispose();e.object.material.dispose();return false;}
+  }else if(e.kind==='burst'){
+   const t=Math.min(e.t/e.duration,1),p=e.target;
+   const flash=Math.min(1,e.t/(e.destroyed?.48:.31));
+   const shock=1-(1-t)**3;
+   e.blast.scale.setScalar(Math.max(.28,p.size*(e.destroyed?1.2:.49))*(.26+2.7*flash));
+   e.blast.material.opacity=(soften?.59:.93)*(1-flash)**2;
+   e.wave.scale.setScalar(Math.max(.22,p.size*(e.destroyed?.97:.5))*(.3+4.4*shock));
+   e.wave.material.opacity=.75*(1-t)**2;
+   for(const {rock,dir,speed} of e.shards){
+    rock.position.copy(dir).multiplyScalar(speed*(.14+e.t*(1-.32*t)));
+    rock.rotation.x+=dt*2.1;rock.rotation.y+=dt*1.35;
+   }
+   for(const m of e.mats)m.opacity=1-Math.max(0,(t-.44)/.56);
+   if(t>=1){disposeEffect(e.object);return false;}
   }else{
-   const t=Math.min(e.t/2,1);e.object.scale.setScalar(1+t*5);e.object.material.opacity=.9*(1-t);
-   if(t>=1){scene.remove(e.object);e.object.geometry.dispose();e.object.material.dispose();return false;}
+   const t=Math.min(e.t/2,1),ease=1-(1-t)**2;
+   e.object.scale.setScalar(1+5*ease);e.object.material.opacity=.9*(1-t)**2;
+   if(t>=1){disposeEffect(e.object);return false;}
   }
   return true;
  });
@@ -350,7 +467,7 @@ function animate(){
 }
 animate();
 addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ updateFraming();
  renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 });
 status.textContent='Sonnensystem bereit – wähle einen Planeten.';
