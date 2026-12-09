@@ -4,12 +4,11 @@ const uploadedSkyObjects=[
 ["Sonne",[1,.74,.14],.62,1],["Roter Zwerg",[.9,.26,.15],.45,1],["Orangener Zwerg",[1,.5,.13],.55,1],["Weißer Zwerg",[.82,.89,1],.28,1],["Blauer Riese",[.3,.55,1],.72,1],["Roter Überriese",[.95,.32,.1],.8,1],
 ["Pluto",[.8,.66,.53],.66,0,[1,1,1],1],["Eris",[.86,.86,.84],.65,0,[1,1,1],2],["Haumea",[.84,.86,.9],.62,0,[1,.52,.72],3],["Makemake",[.76,.45,.3],.55,0,[1,.95,1],2],["Ceres",[.55,.52,.5],.45,0,[1,.93,1],4]];
 const uploadedSkyHelp=`vec3 h3(vec3 p){return vec3(h(p),h(p+19.1),h(p+47.7));}
-float heart(vec3 u){vec3 c=normalize(vec3(0,-.08,1));vec2 p=vec2(dot(u,normalize(cross(vec3(0,1,0),c))),u.y+.08)/.5;p+=(vec2(fb(u*7.),fb(u*7.+4.))-.5)*.34;p.y+=.1;float x=abs(p.x);float y=p.y-.75*sqrt(x+.02)+.25;return invstep(.93,1.03,x*x*1.15+y*y*1.5)*step(0.,dot(u,c));}
 float cr(vec3 p,float dens){vec3 i=floor(p-.5);float s=0.;for(int x=0;x<2;x++)for(int y=0;y<2;y++)for(int z=0;z<2;z++){vec3 c=i+vec3(x,y,z),r=h3(c);if(h(c+5.3)<dens){float rad=.18+.3*r.x*r.x,e=length(p-c-.25-.5*h3(c+9.))/rad;e+=(n(p*7.)-.5)*.25;s+=rad*(min(e*e-1.,0.)*.55*step(e,1.)+.28*exp(-((e-1.)*(e-1.)*25.)));}}return s;}
 float hgt(vec3 u){float dn=kind==4.?.8:kind==1.?.3:.4;
 float v=cr(u*3.,dn*.6)/3.+cr(u*8.+3.,dn)/8.+cr(u*21.+7.,dn)/21.;
 v=v*(kind==4.?.5:.28)+fb(u*4.)*.07+fb(u*15.)*.018;
-if(kind==1.){float ice=heart(u);v=mix(v,fb(u*30.)*.006+.05,ice);}return v;}
+return v;}
 `;
 const uploadedSkyFragment=`precision highp float;uniform vec2 res;uniform vec3 col,ax,Ld;uniform float R,star,kind,t,zoom;uniform mat3 M;
 float invstep(float a,float b,float x){return 1.-smoothstep(a,b,x);}
@@ -26,7 +25,7 @@ else{float H=hgt(u),E=.004;vec3 gr=(vec3(hgt(u+vec3(E,0,0)),hgt(u+vec3(0,E,0)),h
 float a1=fb(u*2.5+fb(u*4.)*1.5),a2=fb(u*11.),a3=n(u*60.);vec3 b=col;
 if(kind==1.){b=mix(vec3(.55,.37,.26),vec3(.87,.72,.56),smoothstep(.35,.62,a1));
 b=mix(b,vec3(.23,.11,.08),invstep(-.06,.16,abs(u.y+.22+(a2-.5)*.4)-.17)*smoothstep(.3,.5,fb(u*2.+8.)));
-b=mix(b,vec3(.8,.72,.66),smoothstep(.55,.8,u.y+(a2-.5)*.5));b=mix(b,vec3(.97,.93,.86)*(.9+.2*a2),heart(u));}
+b=mix(b,vec3(.8,.72,.66),smoothstep(.55,.8,u.y+(a2-.5)*.5));}
 else if(kind==3.){b=mix(vec3(.7,.74,.8),vec3(.95,.96,.98),smoothstep(.35,.65,a1));b=mix(b,vec3(.66,.37,.3),invstep(.15,.45,length(u-normalize(vec3(.7,.2,.6)))+(a2-.5)*.3));}
 else if(kind==4.){b=mix(vec3(.32,.31,.3),vec3(.58,.55,.52),smoothstep(.3,.68,a1));
 vec3 s1=normalize(vec3(.5,.3,.8));float d1=length(u-s1);b=mix(b,vec3(1.,.98,.95),invstep(.01,.055,d1+(a2-.5)*.08));b+=.2*exp(-d1*14.)*a2;}
@@ -124,9 +123,6 @@ function uploadedSkyCpu(ctx,o,side,pad,t,m,Ld=[-.655,.403,.655]){
     if(kind===1){
      const belt=1-uploadedSkySmooth(.10,.30,Math.abs(uy+.23+.14*field));
      rr-=.27*belt;gg-=.28*belt;bb-=.27*belt;
-     const px=Math.abs(ux/.5+.11*ridge),py=(uy+.08)/.5+.1+.1*field-.75*Math.sqrt(px+.02)+.25;
-     const ice=uz>0?1-uploadedSkySmooth(.93,1.03,1.15*px*px+1.5*py*py):0;
-     rr+=(.97-rr)*ice;gg+=(.93-gg)*ice;bb+=(.86-bb)*ice;
     }else if(kind===3){
      const marking=1-uploadedSkySmooth(.10,.48,Math.hypot(ux-.74,uy-.21,uz-.63)+.09*ridge);
      rr-=.18*marking;gg-=.44*marking;bb-=.53*marking;
