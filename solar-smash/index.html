@@ -63,7 +63,7 @@ button.selected{background:#285487;border-color:#a2ceff}
  <button id="fullBtn" data-fullscreen aria-pressed="false" aria-describedby="solarFullscreenStatus"><span data-fullscreen-label>Vollbild</span></button>
  <p id="solarFullscreenStatus" data-fullscreen-status role="status" hidden></p>
  <h2>SIMULATION</h2>
- <button data-effect="meteor">☄ Meteoriten vorbeifliegen lassen</button>
+ <button data-effect="meteor">☄ Meteorit auf Planeten schicken</button>
  <button data-effect="pulse">✦ Sonnenwind-Effekt</button>
  <div id="status" role="status">Lade Sonnensystem …</div>
 </aside>
@@ -272,21 +272,43 @@ renderer.domElement.addEventListener('pointerdown',e=>{
  if(hits.length)selectPlanet(hits[0].object.userData.planetName,false);
 });
 
-function addMeteor(){
- const mesh=new THREE.Mesh(new THREE.SphereGeometry(.16,12,12),new THREE.MeshBasicMaterial({color:0xffa34a}));
- const trail=new THREE.Mesh(new THREE.ConeGeometry(.1,1.3,10),new THREE.MeshBasicMaterial({color:0xff582b,transparent:true,opacity:.8}));
- const group=new THREE.Group();group.add(mesh,trail);trail.position.y=-.7;
- const start=new THREE.Vector3(48,18,0),end=new THREE.Vector3(-3,0,0);
- group.position.copy(start);group.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),end.clone().sub(start).normalize());
- scene.add(group);extraEffects.push({kind:'meteor',object:group,start,end,t:0});
+const meteorCenter=new THREE.Vector3();
+function placeMeteorEffect(effect,distance){
+ effect.target.mesh.getWorldPosition(meteorCenter);
+ effect.object.position.copy(meteorCenter).addScaledVector(effect.outward,distance);
+}
+function addMeteor(target){
+ const radius=Math.min(.26,Math.max(.09,target.size*.2));
+ const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,12,12),new THREE.MeshBasicMaterial({color:0xffa34a}));
+ const trail=new THREE.Mesh(new THREE.ConeGeometry(radius*.7,radius*8,10),new THREE.MeshBasicMaterial({color:0xff582b,transparent:true,opacity:.8,depthWrite:false}));
+ const group=new THREE.Group();group.add(mesh,trail);trail.position.y=-radius*4;
+ const outward=target.mesh.getWorldPosition(new THREE.Vector3()).normalize();
+ outward.y+=1.35;outward.normalize();
+ group.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),outward.clone().negate());
+ const flight={kind:'meteor',object:group,target,outward,from:target.size+10,to:target.size+radius,t:0};
+ placeMeteorEffect(flight,flight.from);
+ scene.add(group);extraEffects.push(flight);
+}
+function meteorImpact(effect){
+ effect.object.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});
+ scene.remove(effect.object);
+ const flash=new THREE.Mesh(new THREE.SphereGeometry(.35,16,12),new THREE.MeshBasicMaterial({color:0xffb548,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending}));
+ effect.kind='impact';effect.object=flash;effect.t=0;
+ placeMeteorEffect(effect,effect.target.size);
+ scene.add(flash);
+ const statusText='Meteorit fliegt auf '+effect.target.de+' zu.';
+ if(status.textContent===statusText)status.textContent='Einschlag auf '+effect.target.de+'.';
 }
 function addSolarWind(){
  const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.06,8,100),new THREE.MeshBasicMaterial({color:0xffb344,transparent:true,opacity:.9}));
  ring.rotation.x=Math.PI/2;scene.add(ring);extraEffects.push({kind:'wind',object:ring,t:0});
 }
 document.querySelectorAll('[data-effect]').forEach(b=>b.addEventListener('click',()=>{
- if(b.dataset.effect==='meteor')addMeteor();else addSolarWind();
- status.textContent=b.dataset.effect==='meteor'?'Meteor fliegt durch das Sonnensystem.':'Sonnenwind-Effekt aktiviert.';
+ if(b.dataset.effect==='meteor'){
+  const target=planets.find(p=>p.name===document.getElementById('planetSelect').value);
+  if(!target){status.textContent='Wähle zuerst einen Planeten als Ziel.';return;}
+  addMeteor(target);status.textContent='Meteorit fliegt auf '+target.de+' zu.';
+ }else{addSolarWind();status.textContent='Sonnenwind-Effekt aktiviert.';}
 }));
 
 const clock=new THREE.Clock();
@@ -305,8 +327,15 @@ function animate(){
  extraEffects=extraEffects.filter(e=>{
   e.t+=dt;
   if(e.kind==='meteor'){
-   const t=Math.min(e.t/2.2,1);e.object.position.lerpVectors(e.start,e.end,t);
-   if(t>=1){scene.remove(e.object);e.object.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});return false;}
+   const t=Math.min(e.t/1.35,1);
+   placeMeteorEffect(e,e.from+(e.to-e.from)*t);
+   if(t>=1)meteorImpact(e);
+  }else if(e.kind==='impact'){
+   const t=Math.min(e.t/.48,1);
+   placeMeteorEffect(e,e.target.size);
+   e.object.scale.setScalar(Math.max(.5,e.target.size*.7)*(1+t*2.7));
+   e.object.material.opacity=.95*(1-t);
+   if(t>=1){scene.remove(e.object);e.object.geometry.dispose();e.object.material.dispose();return false;}
   }else{
    const t=Math.min(e.t/2,1);e.object.scale.setScalar(1+t*5);e.object.material.opacity=.9*(1-t);
    if(t>=1){scene.remove(e.object);e.object.geometry.dispose();e.object.material.dispose();return false;}
