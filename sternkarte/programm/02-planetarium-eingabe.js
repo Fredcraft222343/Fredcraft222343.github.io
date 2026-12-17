@@ -527,7 +527,8 @@ if(fv&&!diveSt?.earth&&br>14&&performance.now()-fv.t0>900){const hm=S.b.some(z=>
 const hint=b[0]=="Erde"&&st.sel===SUN?"Antippen: hinunter zum Sternenhimmel":fv.tip?"Nochmal tippen: Daten":`Wischen: drehen${hm?" · Herauszoomen: "+(S.b.filter(z=>z[8]==b[0]).length>1?"Monde":"Mond"):""} · Nochmal tippen: Daten`,hR=IFR.side?IFR.x1:W,hMax=Math.min(H-120,IFR.y1-12),hWant=by+br*(b[0]=="Saturn"?1.3:1)+26;
 let hLines=cx.measureText(hint).width>hR-24?hint.split(" · "):[hint];if((hLines.length>1||IFR.y1<H)&&hWant+(hLines.length-1)*17>hMax)hLines=[];const hY=Math.min(hMax-(hLines.length-1)*17,hWant);
 // Der Hinweis belegt seinen Platz: Mondnamen weichen ihm aus (zuletzt gesetzt, siehe unten).
-hLines.forEach((l,k)=>{const hw=cx.measureText(l).width/2,hx=Math.max(12+hw,Math.min(hR-12-hw,bx));cx.fillText(l,hx,hY+k*17);labelRects.push([hx-hw-3,hY+k*17-14,hx+hw+3,hY+k*17+5])});cx.textAlign="left"}
+// Dezenter Hintergrund, damit Bahnlinien den Hinweis nicht durchkreuzen
+hLines.forEach((l,k)=>{const hw=cx.measureText(l).width/2,hx=Math.max(12+hw,Math.min(hR-12-hw,bx)),hy=hY+k*17;cx.fillStyle="rgba(3,6,14,.62)";cx.fillRect(hx-hw-6,hy-13,2*hw+12,18);cx.fillStyle="rgba(200,212,240,.85)";cx.fillText(l,hx,hy);labelRects.push([hx-hw-3,hy-14,hx+hw+3,hy+5])});cx.textAlign="left"}
 if(o===SUN&&!focus&&b[0]=="Erde"&&!diveSt){cx.strokeStyle="rgba(95,224,255,.8)";cx.lineWidth=1.4;cx.beginPath();cx.arc(bx,by,br+5,0,7);cx.stroke()}
 if(i===sysSel&&!focus){cx.strokeStyle="#ffd98a";cx.lineWidth=1.5;cx.beginPath();cx.arc(bx,by,br+6,0,7);cx.stroke()}
 if(occ===1)cx.restore();
