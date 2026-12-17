@@ -13,7 +13,7 @@ const jLater=(ms,fn)=>{const t=JR.tok;return setTimeout(()=>{if(t===JR.tok)fn()}
 /* Punkte der Milchstraße in 3D: die Draufsicht aus 03-milchstrasse-sternbilder.js mit Dicke, dazu Sterne der Sonnenumgebung,
    die beim Anflug vorbeiziehen. Typen: 0 Balken und Kern, 1 Spiralarme, 2 Orion-Arm, 3 Scheibe, 4 Nachbarsterne,
    5 Sternentstehungsgebiete (rötlich leuchtende Wasserstoffwolken entlang der Arme) */
-let jPts=null,jBloom=null;const jDot=new Map();
+let jPts=null;const jDot=new Map();
 function jGalaxyPoints(){
  if(jPts)return jPts;
  const P=galPoints(),R=seeded(97),step=Q.id==="spar"?2:1,th=[1300,420,240,2400],a=[];
@@ -35,33 +35,63 @@ function jIntroCam(t,A,B){
  else{const b=Math.min(1,(t-A)/B),e=jEase(b),m=jSm(b/.45);T=[0,-R0*(.5+.5*m),0];d=Math.pow(10,4.85-5.37*Math.pow(b,1.6));el=38-30*e;az=248+22*e}
  const ce=Math.cos(el*D);return{T,C:[T[0]+d*ce*Math.cos(az*D),T[1]+d*ce*Math.sin(az*D),T[2]+d*Math.sin(el*D)],d};
 }
-const J_COL=["255,214,168","176,200,255","206,222,255","156,170,212","240,244,255","255,122,168","240,244,255"],J_AL=[.6,.62,.42,.16,.95,.85,1],J_NEAR=["255,236,214","214,226,255","255,206,160"];
+const J_COL=[[255,214,168],[176,200,255],[206,222,255],[156,170,212],[240,244,255],[255,122,168],[240,244,255]],J_AL=[.6,.62,.2,.16,.95,.85,1],J_NEAR=[[255,236,214],[214,226,255],[255,206,160]];
+/* Die Punkte werden nicht einzeln mit Canvas-Befehlen gezeichnet (zu langsam auf schwachen Handys), sondern additiv in
+   einen Pixelpuffer geschrieben; ein zweiter, sechzehnmal kleinerer Puffer wird leicht weichgezeichnet und vergrößert
+   darübergelegt (Glühen). Pro Bild bleiben so nur wenige Canvas-Befehle. Nur große Nachbarsterne kommen als Bild. */
+const JB={w:0,h:0,acc:null,cv:null,img:null,u32:null,sw:0,sh:0,sacc:null,scv:null,simg:null,su32:null,tmp:null};
+function jBuffers(w,h){
+ const k=Math.min(1,Math.sqrt((Q.id==="spar"?300000:520000)/(w*h))),bw=Math.max(8,Math.round(w*k)),bh=Math.max(8,Math.round(h*k));
+ if(bw!==JB.w||bh!==JB.h){
+  JB.w=bw;JB.h=bh;JB.acc=new Float32Array(bw*bh*3);JB.cv=JB.cv||document.createElement("canvas");JB.cv.width=bw;JB.cv.height=bh;JB.img=JB.cv.getContext("2d").createImageData(bw,bh);JB.u32=new Uint32Array(JB.img.data.buffer);
+  const sw=Math.ceil(bw/4),sh=Math.ceil(bh/4);JB.sw=sw;JB.sh=sh;JB.sacc=new Float32Array(sw*sh*3);JB.tmp=new Float32Array(sw*sh*3);JB.scv=JB.scv||document.createElement("canvas");JB.scv.width=sw;JB.scv.height=sh;JB.simg=JB.scv.getContext("2d").createImageData(sw,sh);JB.su32=new Uint32Array(JB.simg.data.buffer);
+ }
+ return k;
+}
+// Additiv und bilinear in einen Puffer: e ist die Lichtmenge je Farbkanal (0–255-Skala, über alle Pixel zusammen)
+function jSplat(acc,W,H,x,y,e,c){
+ const fx=x-.5,fy=y-.5,ix=Math.floor(fx),iy=Math.floor(fy),ax=fx-ix,ay=fy-iy;
+ for(let j=0;j<2;j++){const yy=iy+j;if(yy<0||yy>=H)continue;const wy=j?ay:1-ay;
+  for(let i=0;i<2;i++){const xx=ix+i;if(xx<0||xx>=W)continue;const wt=(i?ax:1-ax)*wy*e,o=(yy*W+xx)*3;acc[o]+=c[0]*wt;acc[o+1]+=c[1]*wt;acc[o+2]+=c[2]*wt}}
+}
+function jFlush(acc,u32,n,gain){for(let i=0,o=0;i<n;i++,o+=3){let r=acc[o]*gain,g=acc[o+1]*gain,b=acc[o+2]*gain;r=r>255?255:r;g=g>255?255:g;b=b>255?255:b;u32[i]=0xff000000|(b<<16)|(g<<8)|r}}
 function jDrawGalaxy(t,A,B){
  const w=jCv.clientWidth,h=jCv.clientHeight,dp=Math.min(devicePixelRatio||1,Q.dpr);if(!w||!h)return;
  if(jCv.width!==Math.round(w*dp)||jCv.height!==Math.round(h*dp)){jCv.width=Math.round(w*dp);jCv.height=Math.round(h*dp)}
  const g=jcx;g.setTransform(dp,0,0,dp,0,0);g.globalCompositeOperation="source-over";g.globalAlpha=1;g.fillStyle="#02030a";g.fillRect(0,0,w,h);
- const {T,C,d}=jIntroCam(t,A,B),fw=v3.norm(v3.sub(T,C)),rt=v3.norm(v3.cross(fw,[0,0,1])),up=v3.cross(rt,fw),f=Math.min(w,h*1.25)*.9,ox=w/2,oy=h*(.57-.07*jSm((t-A)/(B*.5)));
+ const {T,C,d}=jIntroCam(t,A,B),fw=v3.norm(v3.sub(T,C)),rt=v3.norm(v3.cross(fw,[0,0,1])),up=v3.cross(rt,fw),f=Math.min(w,h*1.25)*.82,ox=w/2,oy=h*(.56-.06*jSm((t-A)/(B*.5)));
  const pr=(x,y,z)=>{const vx=x-C[0],vy=y-C[1],vz=z-C[2],q=vx*fw[0]+vy*fw[1]+vz*fw[2];if(q<=1e-7)return null;return[ox+f*(vx*rt[0]+vy*rt[1]+vz*rt[2])/q,oy-f*(vx*up[0]+vy*up[1]+vz*up[2])/q,q]};
  g.globalCompositeOperation="lighter";
  // Schein von Kern und Scheibe
  const c=pr(0,0,0);if(c){for(const[R,a,col]of [[52000,.08,"110,130,205"],[13000,.2,"255,200,145"],[3400,.36,"255,228,184"]]){const r=f*R/c[2];if(r<1)continue;const gr=g.createRadialGradient(c[0],c[1],0,c[0],c[1],r);gr.addColorStop(0,`rgba(${col},${a})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(c[0]-r,c[1]-r,2*r,2*r)}}
- // Glühen: alle Punkte zusätzlich in ein Viertel so großes Bild, das weich vergrößert darübergelegt wird
- const bw=Math.ceil(w/4),bh=Math.ceil(h/4);if(!jBloom)jBloom=document.createElement("canvas");if(jBloom.width!==bw||jBloom.height!==bh){jBloom.width=bw;jBloom.height=bh}
- const bl=jBloom.getContext("2d");bl.globalCompositeOperation="source-over";bl.globalAlpha=1;bl.clearRect(0,0,bw,bh);bl.globalCompositeOperation="lighter";
- const P=jGalaxyPoints(),near=Math.max(.02,d*.004),on4=Math.min(1,Math.max(0,(9000-d)/6000)),on6=Math.min(1,Math.max(0,(150-d)/100));let ty=-1,tb=-1;
- for(let i=0;i<P.length;i+=5){const k=P[i+3],nb=k===4||k===6,on=k===4?on4:k===6?on6:1;if(on<=0)continue;const p=pr(P[i],P[i+1],P[i+2]);if(!p||p[0]<-8||p[0]>w+8||p[1]<-8||p[1]>h+8)continue;
-  const a=J_AL[k]*Math.min(1,p[2]/near)*on;if(a<.01)continue;
-  const col=nb?J_NEAR[(i/5)%3|0]:J_COL[k],s=nb?Math.min(7,Math.max(.8,P[i+4]*1.8*Math.sqrt(300/p[2]))):Math.min(2.8,Math.max(.9,P[i+4]*1.35*Math.pow(90000/p[2],.4)));
-  if(k!==tb){tb=k;bl.fillStyle=`rgb(${J_COL[k]})`}bl.globalAlpha=a*.6;bl.fillRect(p[0]/4-.5,p[1]/4-.5,1,1);
-  g.globalAlpha=a;if(s<2.2){if(k!==ty||nb){ty=k;g.fillStyle=`rgb(${col})`}g.fillRect(p[0]-s/2,p[1]-s/2,s,s)}else{const r=s*1.6;g.drawImage(jDotSprite(col),p[0]-r,p[1]-r,2*r,2*r)}}
- g.globalAlpha=1;g.imageSmoothingEnabled=true;g.drawImage(jBloom,0,0,w,h);
+ const k=jBuffers(w,h),W=JB.w,H=JB.h,acc=JB.acc,sacc=JB.sacc,SW=JB.sw,SH=JB.sh;acc.fill(0);sacc.fill(0);
+ const P=jGalaxyPoints(),near=Math.max(.02,d*.004),on4=Math.min(1,Math.max(0,(9000-d)/6000)),on6=Math.min(1,Math.max(0,(150-d)/100)),big=[];
+ const c0=C[0],c1=C[1],c2=C[2],f0=fw[0],f1=fw[1],f2=fw[2],r0=rt[0],r1=rt[1],r2=rt[2],u0=up[0],u1=up[1],u2=up[2];
+ for(let i=0;i<P.length;i+=5){const ty=P[i+3],nb=ty===4||ty===6,on=ty===4?on4:ty===6?on6:1;if(on<=0)continue;
+  const vx=P[i]-c0,vy=P[i+1]-c1,vz=P[i+2]-c2,q=vx*f0+vy*f1+vz*f2;if(q<=1e-7)continue;
+  const x=ox+f*(vx*r0+vy*r1+vz*r2)/q,y=oy-f*(vx*u0+vy*u1+vz*u2)/q;if(x<-8||x>w+8||y<-8||y>h+8)continue;
+  const a=J_AL[ty]*Math.min(1,q/near)*on;if(a<.01)continue;
+  const col=nb?J_NEAR[(i/5)%3|0]:J_COL[ty],s=nb?Math.min(7,Math.max(.8,P[i+4]*1.8*Math.sqrt(300/q))):Math.min(2.8,Math.max(.9,P[i+4]*1.38*Math.sqrt(Math.sqrt(90000/q))));
+  // Glühen nur für die Galaxie selbst; die großen Nachbarsterne leuchten als eigenes Bild
+  if(!nb)jSplat(sacc,SW,SH,x*k*.25,y*k*.25,a*.6,J_COL[ty]);
+  if(s>=2.2){big.push(x,y,s,a,(i/5)%3|0,ty);continue}
+  const sk=s*k;jSplat(acc,W,H,x*k,y*k,a*Math.max(1,sk*sk),col)}
+ jFlush(acc,JB.u32,W*H,1);JB.cv.getContext("2d").putImageData(JB.img,0,0);g.imageSmoothingEnabled=true;g.drawImage(JB.cv,0,0,w,h);
+ // Glühen: der kleine Puffer, zweimal mit einem 3×3-Kasten weichgezeichnet
+ for(let pass=0;pass<2;pass++){const src=pass?JB.tmp:sacc,dst=pass?sacc:JB.tmp;
+  for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){let r=0,gg=0,bb=0,n=0;for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=SH)continue;for(let dx=-1;dx<=1;dx++){const xx=x+dx;if(xx<0||xx>=SW)continue;const o=(yy*SW+xx)*3;r+=src[o];gg+=src[o+1];bb+=src[o+2];n++}}const o=(y*SW+x)*3;dst[o]=r/n;dst[o+1]=gg/n;dst[o+2]=bb/n}}
+ jFlush(sacc,JB.su32,SW*SH,.75);JB.scv.getContext("2d").putImageData(JB.simg,0,0);g.drawImage(JB.scv,0,0,w,h);
+ for(let i=0;i<big.length;i+=6){const[x,y,s,a,n,ty]=big.slice(i,i+6),col=(ty===4||ty===6?J_NEAR[n]:J_COL[ty]).join(","),r=s*1.6;g.globalAlpha=a;g.drawImage(jDotSprite(col),x-r,y-r,2*r,2*r)}
+ g.globalAlpha=1;
  // Die Sonne: zuerst ein markierter Punkt („du bist hier“), beim Anflug ein wachsender Stern, am Ende ein Lichtblitz
  const b=Math.max(0,(t-A)/B),sp=pr(0,-R0,0);
  if(sp){const r=4+70*jSm((b-.45)/.55)**2,gr=g.createRadialGradient(sp[0],sp[1],0,sp[0],sp[1],r*3);g.globalAlpha=Math.min(1,.4+b);
   gr.addColorStop(0,"rgba(255,250,235,1)");gr.addColorStop(.18,"rgba(255,226,160,.85)");gr.addColorStop(.5,"rgba(255,180,90,.22)");gr.addColorStop(1,"rgba(255,160,70,0)");g.fillStyle=gr;g.fillRect(sp[0]-r*3,sp[1]-r*3,r*6,r*6);
   const m=jSm((t-A*.35)/700)*(1-jSm((t-A-B*.12)/600));
   if(m>0){g.globalCompositeOperation="source-over";g.globalAlpha=m;g.strokeStyle="rgba(255,217,138,.9)";g.lineWidth=1.5;g.beginPath();g.arc(sp[0],sp[1],11,0,7);g.stroke();
-   g.font="600 13px Sora,Inter,sans-serif";g.textBaseline="middle";g.fillStyle="#fff";g.shadowColor="#000";g.shadowBlur=6;g.fillText("Sonne – du bist hier",sp[0]+18,sp[1]);g.shadowBlur=0}}
+   g.font="600 13px Sora,Inter,sans-serif";g.textBaseline="middle";g.fillStyle="#fff";g.shadowColor="#000";g.shadowBlur=6;
+   // rechts neben die Markierung, wenn dort Platz ist, sonst links davon
+   const lb="Sonne – du bist hier",right=sp[0]+18+g.measureText(lb).width<=w-8;g.textAlign=right?"left":"right";g.fillText(lb,sp[0]+(right?18:-18),sp[1]);g.textAlign="left";g.shadowBlur=0}}
  // Lichtschein der Sonne füllt zuletzt das Bild: in der Mitte weiß, außen golden; er geht in die Sonne der Systemansicht über
  const fl=jSm((b-.78)/.22);if(fl>0&&sp){g.globalCompositeOperation="lighter";g.globalAlpha=1;const R=Math.hypot(w,h)*(.3+.55*fl),gr=g.createRadialGradient(sp[0],sp[1],0,sp[0],sp[1],R);
   gr.addColorStop(0,`rgba(255,248,232,${fl})`);gr.addColorStop(.3,`rgba(255,214,150,${fl*.75})`);gr.addColorStop(.7,`rgba(255,160,80,${fl*.3})`);gr.addColorStop(1,"rgba(255,140,60,0)");g.fillStyle=gr;g.fillRect(0,0,w,h)}

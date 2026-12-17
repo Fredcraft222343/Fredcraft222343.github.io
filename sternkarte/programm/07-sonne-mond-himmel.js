@@ -55,7 +55,9 @@ function drawSkyMoon(o,p){
  if(r<10){if(!near||e.obsc<=0){const g=cx.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,`rgba(221,223,230,${.38*Math.max(.15,o.phase)})`);g.addColorStop(1,"rgba(221,223,230,0)");cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*3,0,7);cx.fill()}skyPhaseGlyph(x,y,r,L)}
  else{ // Die Nachtseite nimmt die Himmelsfarbe an: bei einer Finsternis „beißt“ der Mond in die Sonne
   cx.fillStyle=`rgb(${skyColorAt(y,x)})`;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
-  const yaw=simDays()/ROTP.Mond*2*Math.PI-Math.PI;if(!texSphere("Mond",x,y,r,L,0,yaw,near?.02:.04+.11*(1-skyTone)))skyPhaseGlyph(x,y,r,L)}
+  const yaw=simDays()/ROTP.Mond*2*Math.PI-Math.PI;// Erdlicht auf der Nachtseite nur bei dunklem Himmel; am Tag ist sie so hell wie der Himmel davor (unsichtbar)
+  const amb=Math.max(.001,(near?.02:.04+.11*(1-skyTone))*(1-.97*skyTone));
+  if(!texSphere("Mond",x,y,r,L,0,yaw,amb))skyPhaseGlyph(x,y,r,L)}
  // Mondfinsternis: Kern- und Halbschatten der Erde auf der Mondscheibe
  if(o.phase>.9){const g=astLunarGeom(st.simT);if(g.d<g.rp+g.sm){
   const P=astPrec(st.simT),pa=pj(ap(M,astMulT(P,g.anti))),pm=pj(ap(M,astMulT(P,g.mu)));
