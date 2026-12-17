@@ -58,6 +58,78 @@
 <symbol id="i-stepf" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/><path d="M17 6v12" opacity=".6"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M6.5 9.5L12 15l5.5-5.5"/></symbol>
 </defs></svg>
+<!-- Startbildschirm: Bei jedem Besuch zuerst die Darstellungsqualität wählen; erst danach lädt die Seite Kataloge, Programm und Texturen. -->
+<div id="startGate" class="startGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle" aria-describedby="gateIntro" hidden>
+  <div class="gateCard">
+    <div class="gateBrand"><svg class="gateMark" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="gateSun" cx=".38" cy=".36" r=".7"><stop offset="0" stop-color="#fff6d8"/><stop offset=".55" stop-color="#ffc861"/><stop offset="1" stop-color="#e2762b"/></radialGradient></defs><ellipse cx="24" cy="24" rx="21" ry="8" fill="none" stroke="#8ceaff" stroke-width="1.6" opacity=".75" transform="rotate(-18 24 24)"/><circle cx="24" cy="24" r="9" fill="url(#gateSun)"/><circle cx="42.5" cy="17" r="2.4" fill="#8ceaff"/><path d="M9 9.5l.9 2.3 2.3.9-2.3.9L9 15.9l-.9-2.3-2.3-.9 2.3-.9z" fill="#dbe7ff"/></svg><h1 id="gateTitle">Sternhimmel live</h1></div>
+    <p class="gateIntro" id="gateIntro">Planetarium im Browser: Sternenhimmel, Sonnensystem und Himmelsereignisse. Wähle zuerst, wie aufwendig die Darstellung sein soll – erst danach wird geladen.</p>
+    <fieldset class="gateChoices" id="gateChoices">
+      <legend class="sr">Darstellungsqualität</legend>
+      <label class="gateChoice"><input type="radio" name="gateQuality" value="spar"><span class="gateHead"><b>Sparsam</b></span><span class="gateText">Für ältere und einfache Handys: ruhigeres Zeichnen, einfachere Planeten, etwas weniger Hintergrundsterne. Lädt am wenigsten.</span></label>
+      <label class="gateChoice"><input type="radio" name="gateQuality" value="mittel"><span class="gateHead"><b>Ausgewogen</b></span><span class="gateText">Für die meisten Handys und Tablets: alle Sterne, Planeten in 3D, hochaufgelöste Oberflächen erst in der Nahansicht.</span></label>
+      <label class="gateChoice"><input type="radio" name="gateQuality" value="hoch"><span class="gateHead"><b>Hoch</b></span><span class="gateText">Für schnelle Handys, Tablets und Computer: volle Auflösung und alle Effekte, Oberflächen vorab geladen.</span></label>
+    </fieldset>
+    <button type="button" class="btn qs gateGo" id="gateGo">Starten</button>
+    <p class="gateNote" id="gateNote">Die Stufe lässt sich später unter <b>Einstellungen &amp; Hilfe</b> ändern. Nichts wird hochgeladen; die Wahl bleibt nur auf diesem Gerät gespeichert.</p>
+    <div class="gateLoad" id="gateLoad" hidden><div class="gateBar" aria-hidden="true"><i id="gateBar"></i></div><p id="gateStatus" role="status" aria-live="polite"></p></div>
+  </div>
+</div>
+<script>
+/* Startbildschirm. Empfehlung aus Gerätemerkmalen und einem kurzen Rechentest (rund 30 ms); die zuletzt gewählte Stufe
+   ist vorausgewählt. Nach „Starten“ werden die Skripte parallel geladen und in fester Reihenfolge ausgeführt.
+   Die Karte meldet sich mit window.skyReady(), sobald das erste Bild gezeichnet ist; dann blendet der Bildschirm aus. */
+(()=>{
+ const gate=document.getElementById("startGate");if(!gate)return;
+ const KEY="sky-quality",LEVELS=["spar","mittel","hoch"],$=id=>document.getElementById(id);
+ const FILES=[["./sternkarte/fakten/sternkatalog.js?v=1","Sternkatalog"],["./sternkarte/fakten/sternbild-katalog.js?v=1","Sternbilder"],["./sternkarte/design/bildpfade.js?v=1","Bildpfade"],["./gemeinsam/programm/app.js?v=1","Programm"],["./gemeinsam/programm/vollbild.js?v=1","Bedienung"]];
+ let last=null;try{last=localStorage.getItem(KEY)}catch(e){}
+ if(!LEVELS.includes(last))last=null;
+ const rec=(()=>{
+  const c=navigator.connection,mem=navigator.deviceMemory||8,coarse=matchMedia("(pointer: coarse)").matches;
+  let n=0,x=1;const t0=performance.now();
+  do{for(let i=1;i<3000;i++)x=(x*1.0000001+Math.sqrt(i))%1e6;n++}while(performance.now()-t0<30);
+  window.SKY_BENCH=n+(x<0?1:0);
+  if(c&&c.saveData)return"spar";
+  if(mem<=2||n<130)return"spar";
+  if(coarse&&mem<=4)return n<260?"spar":"mittel";
+  return n<300?"mittel":"hoch";
+ })();
+ const radios=[...gate.querySelectorAll("input[name=gateQuality]")];
+ for(const r of radios){
+  const head=r.parentElement.querySelector(".gateHead");
+  if(r.value===rec){const b=document.createElement("i");b.className="gateBadge";b.textContent="Empfohlen für dieses Gerät";head.append(b)}
+  if(r.value===last&&last!==rec){const b=document.createElement("i");b.className="gateBadge last";b.textContent="Zuletzt gewählt";head.append(b)}
+ }
+ const sync=()=>{for(const r of radios)r.parentElement.classList.toggle("on",r.checked)};
+ const pick=radios.find(r=>r.value===(last||rec))||radios[1];pick.checked=true;sync();
+ gate.addEventListener("change",sync);
+ const status=t=>{$("gateStatus").textContent=t},bar=f=>{$("gateBar").style.width=Math.round(f*100)+"%"};
+ let started=false;
+ function start(){
+  if(started)return;started=true;
+  const level=(radios.find(r=>r.checked)||pick).value;
+  try{localStorage.setItem(KEY,level)}catch(e){}
+  window.SKY_QUALITY=level;
+  gate.setAttribute("aria-busy","true");for(const r of radios)r.disabled=true;$("gateGo").disabled=true;$("gateGo").textContent="Wird geladen …";
+  $("gateLoad").hidden=false;status("Sternkatalog wird geladen …");bar(.04);
+  let done=0,failed=false;
+  for(const [src,name] of FILES){
+   const sc=document.createElement("script");sc.src=src;sc.async=false;
+   sc.onload=()=>{if(failed)return;done++;bar(.04+.9*done/FILES.length);status(done<FILES.length?FILES[done][1]+" wird geladen …":"Sternhimmel wird vorbereitet …")};
+   sc.onerror=()=>{if(failed)return;failed=true;gate.removeAttribute("aria-busy");status(name+" konnte nicht geladen werden. Verbindung prüfen und die Seite neu laden.");$("gateStatus").classList.add("gateError");$("gateGo").disabled=false;$("gateGo").textContent="Neu laden";$("gateGo").onclick=()=>location.reload()};
+   document.body.append(sc);
+  }
+ }
+ $("gateGo").addEventListener("click",start);
+ gate.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.name==="gateQuality"){e.preventDefault();start()}});
+ window.skyReady=()=>{
+  window.skyReady=null;bar(1);gate.classList.add("done");gate.removeAttribute("aria-busy");
+  const end=()=>{gate.hidden=true;gate.remove()};gate.addEventListener("transitionend",end,{once:true});setTimeout(end,700);
+  if(gate.contains(document.activeElement))document.activeElement.blur();
+ };
+ gate.hidden=false;$("gateGo").focus({preventScroll:true});
+})();
+</script>
 <canvas id="sky" aria-label="Interaktiver Sternhimmel"></canvas>
 <section id="skyFallback" aria-label="Statische Vorschau der Sternkarte"><article>
 <svg viewBox="0 0 360 130" aria-hidden="true"><path d="M25 92Q179 22 335 92" fill="none" stroke="#7186ba" stroke-width="2"/><path d="M65 45l42 17 26-28 55 18 42-16 45 12" fill="none" stroke="#608bd2" stroke-width="2"/><g fill="#e1edff"><circle cx="65" cy="45" r="3"/><circle cx="107" cy="62" r="3"/><circle cx="133" cy="34" r="4"/><circle cx="188" cy="52" r="4"/><circle cx="230" cy="36" r="3"/><circle cx="275" cy="48" r="4"/></g><circle cx="180" cy="91" r="11" fill="#ffd28c"/><ellipse cx="180" cy="91" rx="43" ry="14" fill="none" stroke="#e49c5a" stroke-dasharray="4 4"/></svg>
@@ -220,7 +292,7 @@
       <button type="button" class="viewToggle" id="orbitTilt" aria-pressed="false"><span>Bahnneigungen<small>Seitenansicht der Ekliptik</small></span><i class="viewSwitch" aria-hidden="true"></i></button>
       <button type="button" class="viewToggle on" id="orbitRotate" aria-pressed="true"><span>Drehen statt verschieben<small>Wirkt beim Ziehen</small></span><i class="viewSwitch" aria-hidden="true"></i></button>
     </div>
-    <p class="nt viewFootnote" id="orbitHint">Ziehen: drehen und kippen · Zwei Finger: zoomen und verschieben · Körper vergrößert</p>
+    <p class="nt viewFootnote" id="orbitHint">Ziehen: rundum drehen und kippen · Zwei Finger: zoomen und verschieben · Körper vergrößert</p>
     <p class="nt viewFootnote">Die Schalter gelten für die Sonnensystem-Übersicht. Objekte, Draufsicht, „Innere Planeten“ und Zurücksetzen stehen direkt auf der Karte.</p>
   </section>
   <section class="viewCard" data-view-scope="solar" aria-labelledby="viewOrbitTitle">
@@ -297,6 +369,7 @@
       <button type="button" class="viewToggle" data-fullscreen aria-pressed="false" aria-describedby="skyFullscreenStatus"><span data-fullscreen-label>Vollbild</span><i aria-hidden="true" class="viewSwitch"></i></button>
     </div>
     <p class="nt" id="skyFullscreenStatus" data-fullscreen-status role="status" hidden></p>
+    <div class="qualitySeg"><p class="nt" id="qualityLabel" style="margin:0 0 6px">Darstellungsqualität</p><div class="seg" id="qualitySeg" role="radiogroup" aria-labelledby="qualityLabel"><button type="button" role="radio" data-q="spar" aria-checked="false">Sparsam</button><button type="button" role="radio" data-q="mittel" aria-checked="false">Ausgewogen</button><button type="button" role="radio" data-q="hoch" aria-checked="false">Hoch</button></div><p class="nt" id="qualityHelp" aria-live="polite" style="margin:6px 0 0"></p></div>
   </section>
   <section class="viewCard" aria-labelledby="setSoundTitle">
     <h3 id="setSoundTitle">Ton</h3>
@@ -408,7 +481,7 @@
     <dt><kbd>H</kbd></dt><dd>Zum Sternenhimmel</dd>
     <dt><kbd>Pos1</kbd></dt><dd>Kamera zurücksetzen</dd>
     <dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Hinein- und herauszoomen</dd>
-    <dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></dt><dd>Blick bewegen, mit Umschalt feiner</dd>
+    <dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></dt><dd>Blick bewegen, mit Umschalt feiner; im Sonnensystem rundum drehen und kippen</dd>
     <dt><kbd>Leertaste</kbd></dt><dd>Zeitraffer starten oder anhalten</dd>
     <dt><kbd>Z</kbd></dt><dd>Zeit einstellen</dd>
     <dt><kbd>J</kbd></dt><dd>Zurück zur aktuellen Zeit (jetzt)</dd>
@@ -460,11 +533,6 @@
 <!-- MODUL quasare/programm/simulation.html -->
 <audio id="skyMusic" preload="none"></audio>
 
-<script src="./sternkarte/fakten/sternkatalog.js?v=bubup1"></script>
-<script src="./sternkarte/fakten/sternbild-katalog.js?v=sternbildpass1"></script>
-<script src="./sternkarte/design/bildpfade.js"></script>
-<script src="./sternkarte/design/3d-modelle/satellit-geometrie.js"></script>
-<script src="./gemeinsam/programm/app.js?v=ui4-fix1"></script>
-<script src="./gemeinsam/programm/vollbild.js?v=1"></script>
+<!-- Kataloge und Programm lädt der Startbildschirm (oben), sobald eine Qualitätsstufe gewählt ist. -->
 </body>
 </html>

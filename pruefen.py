@@ -1,6 +1,7 @@
 """Automatischer Website-Test (vor jedem Hochladen ausführen):  python pruefen.py
 
 Startet einen lokalen Server, öffnet die Seite in Chrome ohne Bildschirm und prüft:
+  - der Startbildschirm (Qualitätswahl) lädt nach „Starten“ alle Skripte
   - index.html und app.js laden ohne Skriptfehler, app.js ist aktuell (bauen.py ausgeführt)
   - jede Quasar-Objektansicht öffnet und zeichnet (3D-Modell, Bausteine aus, Linsenbild)
   - beide Simulationsvarianten (live und vorgerechnet) öffnen im Rahmen ohne Skriptfehler
@@ -50,7 +51,11 @@ def main():
         pg.on("console", lambda m: m.type == "error" and "favicon" not in m.text and fehler.append(f"Konsole: {m.text}"))
         pg.route(re.compile(r".*/app\.js(\?.*)?$"), lambda r: r.fulfill(body=app_test, content_type="application/javascript"))
         pg.goto(url)
-        pg.wait_for_timeout(3000)
+        # Startbildschirm: Qualitätsstufe wählen, erst dann lädt die Seite Kataloge und Programm
+        pg.check("input[name=gateQuality][value=hoch]")
+        pg.click("#gateGo")
+        pg.wait_for_function("() => !document.getElementById('startGate')", timeout=60000)
+        pg.wait_for_timeout(2500)
         namen = pg.evaluate("__test.OBJ.filter(o=>o.t==='qso').map(o=>o.name)")
         for n in namen:
             pg.evaluate("n=>__test.bh3Open(__test.OBJ.find(o=>o.t==='qso'&&o.name===n))", n)

@@ -309,7 +309,8 @@ function evRenderMini(){
 if($("evMini"))$("evMini").addEventListener("click",e=>{const b=e.target.closest("[data-ev]");if(!b)return;const ev=evFind(b.dataset.ev,b.dataset.evy);if(ev)evJump(ev)});
 function evLocChanged(){if(!$("p-events").hidden)evRender();if(!$("p-time").hidden)evRenderMini()}
 // Das Jahr des angezeigten Zeitpunkts im Leerlauf vorrechnen, damit „Ereignisse“ sofort aufgeht
-(window.requestIdleCallback||((f)=>setTimeout(f,2500)))(()=>{try{evYear(evYearOf(st.simT))}catch(e){}},{timeout:5000});
+// Auf der Stufe „Sparsam“ erst beim Öffnen rechnen: Ein Jahr kostet auf einfachen Handys spürbar Rechenzeit am Stück.
+if(Q.id!=="spar")(window.requestIdleCallback||((f)=>setTimeout(f,4000)))(()=>{try{evYear(evYearOf(st.simT))}catch(e){}},{timeout:15000});
 /* ---------- Ereignisse teilen: Link mit #e=<Art>.<Minute> ---------- */
 const evKey=e=>e.kind+"."+Math.round(e.t/6e4);
 async function evShare(ev,btn){

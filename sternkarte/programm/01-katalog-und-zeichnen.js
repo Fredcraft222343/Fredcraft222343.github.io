@@ -27,7 +27,7 @@ const cv=document.getElementById("sky"),cx=cv.getContext("2d");let W=0,H=0,DPR=1
 let IFR={x0:0,x1:0,y0:0,y1:0,side:false};
 function infoFrame(){const f={x0:0,x1:W,y0:0,y1:H,side:false};if(info.hidden)return f;const r=info.getBoundingClientRect();if(!r.width||!r.height)return f;
 if(r.left>W*.35&&r.top<H*.35){f.x1=Math.max(W*.4,r.left-8);f.side=true}else{f.y0=Math.min(64,r.top);f.y1=Math.max(f.y0+H*.2,r.top)}return f}
-let DPRC=9;function size(){DPR=Math.min(devicePixelRatio||1,2,DPRC);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
+let DPRC=9;function size(){DPR=Math.min(devicePixelRatio||1,Q.dpr,DPRC);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
 addEventListener("resize",()=>{size();if(!mapEl.hidden)drawMap()});size();
 
 /* ---------- Astronomie ---------- */
@@ -245,9 +245,9 @@ const zoomK=Math.min(3.2,Math.sqrt(95/st.fov));
 SUN.v=astSunJ2000(st.simT);sunAlt=altaz(SUN.v)[0];updateSkyBodies();skyEclipse=skyEclipseState();const day=Math.max(0,Math.min(1,(sunAlt+12)/18))*skyEclipse.dim,limit=st.real?Math.max(-1.6,[6.5,5,4,3][st.pollution]-day*8):7;
 const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgb(${3+18*day},${5+48*day},${14+105*day})`);g.addColorStop(1,`rgb(${9+80*day+(st.real?st.pollution*3:0)},${14+100*day},${32+105*day})`);
 cx.fillStyle=g;cx.fillRect(0,0,W,H);skyTone=day;hits=[];
-if(st.lay.mw&&(!st.real||day<.2&&st.pollution<2)&&!(st.sel&&SYS[st.sel.name]&&st.fov<=3.05)){cx.fillStyle="rgb(190,205,255)";for(const m of MW){const p=pj(ap(M,m));if(!p||p[0]<-5||p[0]>W+5||p[1]<-5||p[1]>H+5)continue;cx.globalAlpha=(.05+.07*m[3])*(st.hl?.35:1);const s=(1+m[3]*2.4)*zoomK;cx.fillRect(p[0],p[1],s,s)}cx.globalAlpha=1}
+if(st.lay.mw&&(!st.real||day<.2&&st.pollution<2)&&!(st.sel&&SYS[st.sel.name]&&st.fov<=3.05)){cx.fillStyle="rgb(190,205,255)";const mwStep=Q.mw<1?Math.round(1/Q.mw):1;for(let mi=0;mi<MW.length;mi+=mwStep){const m=MW[mi],p=pj(ap(M,m));if(!p||p[0]<-5||p[0]>W+5||p[1]<-5||p[1]>H+5)continue;cx.globalAlpha=(.05+.07*m[3])*(st.hl?.35:1);const s=(1+m[3]*2.4)*zoomK;cx.fillRect(p[0],p[1],s,s)}cx.globalAlpha=1}
 const tw=performance.now()/1000,sysFull=st.sel&&SYS[st.sel.name]&&st.fov<=3.05;
-if(!sysFull&&st.lay.star){let lc=null;const ga=cx.globalAlpha;for(const b of BG){if(b[3]>limit)continue;const p=pj(ap(M,b));if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;const c=b[5]||"225,232,255";if(c!==lc){cx.fillStyle="rgb("+c+")";lc=c}cx.globalAlpha=ga*Math.min(1,Math.max(.14,(7-b[3])/4.5))*(REDUCED.matches?1:.94+.06*Math.sin(tw*(.9+b[4]*1.8)+b[4]*40))*(st.hl?.3:1);const s=Math.max(.7,(6.9-b[3])*.42)*zoomK;if(s>2.2){cx.beginPath();cx.arc(p[0],p[1],s/2,0,7);cx.fill()}else cx.fillRect(p[0]-s/2,p[1]-s/2,s,s)}cx.globalAlpha=ga}
+if(!sysFull&&st.lay.star){let lc=null;const ga=cx.globalAlpha,bgLimit=Math.min(limit,Q.starMag),twinkle=Q.twinkle&&!REDUCED.matches;for(const b of BG){if(b[3]>bgLimit)continue;const p=pj(ap(M,b));if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;const c=b[5]||"225,232,255";if(c!==lc){cx.fillStyle="rgb("+c+")";lc=c}cx.globalAlpha=ga*Math.min(1,Math.max(.14,(7-b[3])/4.5))*(twinkle?.94+.06*Math.sin(tw*(.9+b[4]*1.8)+b[4]*40):1)*(st.hl?.3:1);const s=Math.max(.7,(6.9-b[3])*.42)*zoomK;if(s>2.2){cx.beginPath();cx.arc(p[0],p[1],s/2,0,7);cx.fill()}else cx.fillRect(p[0]-s/2,p[1]-s/2,s,s)}cx.globalAlpha=ga}
 if(!sysFull&&(st.lay.grid||st.lay.hgrid))drawGrid();if(!sysFull&&CONSD)drawCons();
 const holeMarks=[],quasarMarks=[];
 for(const o of (sysFull?[]:OBJ)){
@@ -307,7 +307,7 @@ function closeup(o,p,s,t,pitch=.29,roll=-.20){const[x,y]=p;
 if(o.t=="star"||o.t=="sun"){const c=col(o),sun=o.t=="sun",R=sun?2.2:1.9;const gl=cx.createRadialGradient(0,0,s*(sun?.95:.6),0,0,s*R);if(sun){gl.addColorStop(0,"rgba(255,206,120,.62)");gl.addColorStop(.18,"rgba(255,176,84,.26)");gl.addColorStop(.5,"rgba(255,150,60,.08)");gl.addColorStop(1,"rgba(255,140,50,0)")}else{gl.addColorStop(0,rgba(c,.55));gl.addColorStop(1,rgba(c,0))}cx.fillStyle=gl;cx.beginPath();cx.arc(0,0,s*R,0,7);cx.fill();
 const g=cx.createRadialGradient(-s*.25,-s*.25,s*.05,0,0,s);g.addColorStop(0,"#fff");g.addColorStop(.55,c);g.addColorStop(1,rgba(c,.75));cx.fillStyle=g;cx.beginPath();cx.arc(0,0,s,0,7);cx.fill();
 cx.globalCompositeOperation="multiply";const ld=cx.createRadialGradient(0,0,s*.5,0,0,s);ld.addColorStop(0,"rgba(255,255,255,1)");ld.addColorStop(1,"rgba(120,60,30,1)");cx.fillStyle=ld;cx.beginPath();cx.arc(0,0,s,0,7);cx.fill();cx.globalCompositeOperation="source-over";
-let sd=11;for(let i=0;i<70;i++){sd=(sd*9301+49297)%233280;const a=sd/233280*7;sd=(sd*9301+49297)%233280;const r=Math.sqrt(sd/233280)*s*.9;cx.fillStyle=`rgba(255,255,255,${.06+.05*Math.sin(t*2+i)})`;cx.beginPath();cx.arc(Math.cos(a+t*.05)*r,Math.sin(a+t*.05)*r,s*.06,0,7);cx.fill()}}
+let sd=11;for(let i=0,grains=Q.grain?70:28;i<grains;i++){sd=(sd*9301+49297)%233280;const a=sd/233280*7;sd=(sd*9301+49297)%233280;const r=Math.sqrt(sd/233280)*s*.9;cx.fillStyle=`rgba(255,255,255,${.06+.05*Math.sin(t*2+i)})`;cx.beginPath();cx.arc(Math.cos(a+t*.05)*r,Math.sin(a+t*.05)*r,s*.06,0,7);cx.fill()}}
 else if(o.t=="bh"){drawBHVisual(cx,o,s*.42,pitch,roll,REDUCED.matches?0:t)}
 cx.restore()}
 

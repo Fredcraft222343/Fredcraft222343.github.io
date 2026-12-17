@@ -476,3 +476,40 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
 @media(max-height:500px){
   :is(#map,#size,#galaxy,#conv) .mhead p{-webkit-line-clamp:1;line-clamp:1}
 }
+
+/* ---------- Startbildschirm: Qualität wählen, dann laden ----------
+   Erscheint bei jedem Besuch vor allem anderen. Erst nach der Wahl lädt die Seite Kataloge, Programm und Texturen. */
+.startGate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  background:radial-gradient(120% 80% at 50% 0%,#14234a 0%,#070b18 55%,#03050b 100%);transition:opacity .4s ease,visibility .4s}
+.startGate::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 27% 72%,#cfe0ff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 46% 34%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 63% 12%,#ffe9c4 50%,transparent 51%),radial-gradient(1.2px 1.2px at 78% 58%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 88% 26%,#cfe0ff 50%,transparent 51%),radial-gradient(1px 1px at 8% 86%,#fff 50%,transparent 51%),radial-gradient(1.3px 1.3px at 92% 88%,#ffe9c4 50%,transparent 51%),radial-gradient(1px 1px at 54% 92%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 36% 8%,#cfe0ff 50%,transparent 51%)}
+.startGate.done{opacity:0;visibility:hidden;pointer-events:none}
+.gateCard{position:relative;width:min(560px,100%);padding:clamp(18px,4vw,30px);border:1px solid var(--line2);border-radius:var(--r-l);background:rgba(9,14,29,.9);box-shadow:var(--shadow)}
+.gateBrand{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.gateMark{width:46px;height:46px;flex:none}
+.gateCard h1{font-size:clamp(24px,5vw,30px);letter-spacing:-.01em}
+.gateCard .gateIntro{margin:10px 0 16px;color:#c3cde2;font-size:15px;line-height:1.5}
+.gateChoices{display:grid;gap:10px;margin:0;padding:0;border:0;min-width:0}
+.gateChoice{position:relative;display:grid;gap:3px;width:100%;min-height:64px;padding:12px 14px 12px 46px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--s2);color:var(--ink);text-align:left;cursor:pointer;transition:border-color .15s,background .15s;box-sizing:border-box}
+.gateChoice input{position:absolute;left:15px;top:15px;width:18px;height:18px;margin:0;accent-color:var(--acc);cursor:pointer}
+.gateChoice:hover{border-color:var(--accln);background:#13203d}
+.gateChoice.on{border-color:var(--acc);background:#112a3b}
+.gateChoice input:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.gateChoice b{font:600 17px/1.25 var(--font-head)}
+.gateChoice .gateText{color:#aeb9d2;font-size:13.5px;line-height:1.42}
+.gateHead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.gateBadge{padding:2px 8px;border-radius:999px;background:var(--accbg);border:1px solid var(--accln);color:#bdf4ff;font:600 11.5px/1.5 var(--font);font-style:normal}
+.gateBadge.last{background:#ffd98a1a;border-color:#ffd98a70;color:#ffe3a8}
+.gateGo{width:100%;margin-top:14px;min-height:50px;font-size:16px}
+.gateNote{margin:10px 0 0;color:var(--mut);font-size:12.5px;line-height:1.45}
+.gateLoad{margin-top:14px}
+.gateBar{height:6px;border-radius:3px;background:#17223d;overflow:hidden}
+.gateBar i{display:block;width:0;height:100%;border-radius:3px;background:linear-gradient(90deg,#4aa3bb,var(--acc));transition:width .25s ease}
+.gateLoad p{margin:8px 0 0;color:#c3cde2;font-size:13.5px}
+.gateError{color:#ffb4a3!important}
+.startGate[aria-busy=true] .gateChoice{cursor:default;opacity:.55}
+.startGate[aria-busy=true] .gateChoice.on{opacity:1}
+@media (max-height:560px) and (orientation:landscape){.startGate{place-items:start center}.gateCard{width:min(880px,100%);padding:12px 18px}.gateBrand{margin:0}.gateMark{width:34px;height:34px}.gateCard h1{font-size:22px}.gateCard .gateIntro{margin:4px 0 10px;font-size:13.5px;line-height:1.4}.gateChoices{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gateChoice{min-height:0;padding:9px 10px 9px 36px}.gateChoice input{left:11px;top:11px}.gateChoice b{font-size:15px}.gateChoice .gateText{font-size:12.5px;line-height:1.35}.gateGo{margin-top:10px;min-height:44px}.gateNote{margin-top:6px;font-size:12px}}
+@media (prefers-reduced-motion:reduce){.startGate,.gateBar i{transition:none}}
+/* Qualität in den Einstellungen */
+.qualitySeg{margin-top:6px}

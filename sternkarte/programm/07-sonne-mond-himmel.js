@@ -90,7 +90,7 @@ function drawMeteorShower(day,dtm){
  const calm=st.live||Math.abs(st.speed)<=60;
  if(REDUCED.matches||day>.35||alt<-3||!calm||!st.lay.star){SKY_METEORS.length=0;return}
  skyMeteorClock+=dtm;const rate=Math.min(4,sh.m.zhr*sh.a/45);
- while(skyMeteorClock>0){skyMeteorClock-=1000/Math.max(.05,rate)*(.4+Math.random()*1.2);if(SKY_METEORS.length<14)SKY_METEORS.push(skyNewMeteor(sh.v))}
+ while(skyMeteorClock>0){skyMeteorClock-=1000/Math.max(.05,rate)*(.4+Math.random()*1.2);if(SKY_METEORS.length<Q.meteors)SKY_METEORS.push(skyNewMeteor(sh.v))}
  const now=performance.now();
  for(let i=SKY_METEORS.length-1;i>=0;i--){const m=SKY_METEORS[i],k=(now-m.t0)/m.dur;if(k>=1){SKY_METEORS.splice(i,1);continue}
   const head=m.d0+m.len*Math.min(1,k*1.15),tail=Math.max(m.d0,head-m.len*.55),A=pj(ap(M,m.at(head))),B=pj(ap(M,m.at(tail)));if(!A||!B)continue;

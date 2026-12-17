@@ -46,9 +46,15 @@ function refreshSunTexture(){
 rawSun.onload=()=>{try{sunFrontData=readModelImage(rawSun);refreshSunTexture()}catch(e){}};
 rawSunBack.onload=()=>{try{sunBackData=readModelImage(rawSunBack);refreshSunTexture()}catch(e){}};
 rawEarth.onload=()=>{try{earthData=readModelImage(rawEarth)}catch(e){}MS.dirty=true};
-rawSun.src=modelDir+"sonne-vorlage.jpg";
-rawSunBack.src=SKY_IMAGES.tex2["sonne.jpg"];
-rawEarth.src=SKY_IMAGES.tex["erde.jpg"];
+// Vorlagen und die Satellitengeometrie werden erst geladen, wenn eine 3D-Ansicht sie braucht (nicht beim Start der Karte).
+let modelAssetsAsked=false;
+function modelAssets(){
+ if(modelAssetsAsked)return;modelAssetsAsked=true;
+ rawSun.src=modelDir+"sonne-vorlage.jpg";
+ rawSunBack.src=SKY_IMAGES.tex2["sonne.jpg"];
+ rawEarth.src=SKY_IMAGES.tex["erde.jpg"];
+ if(typeof SKY_SAT_MESH==="undefined"){const sc=document.createElement("script");sc.src=modelDir+"satellit-geometrie.js";sc.onload=()=>{MS.dirty=true};document.head.append(sc)}
+}
 function modelCorona(g,x,y,r){
  const d=g.createRadialGradient(x,y,r*.76,x,y,r*1.56);d.addColorStop(0,"#ffdf65");d.addColorStop(.33,"#ff9b36b0");d.addColorStop(.66,"#ff471f30");d.addColorStop(1,"#ff3a0000");g.fillStyle=d;g.beginPath();g.arc(x,y,r*1.56,0,2*Math.PI);g.fill();
 }
@@ -95,6 +101,7 @@ function modelSat(g,cx0,cy0,scale,yaw,pitch,small=false){
  if(small){
   g.save();g.translate(cx0,cy0);g.rotate(-yaw*.35);g.fillStyle="#a5b8ca";g.fillRect(-6,-3,12,6);g.fillStyle="#4583c1";g.fillRect(-16,-4,9,8);g.fillRect(7,-4,9,8);g.restore();return;
  }
+ if(typeof SKY_SAT_MESH==="undefined"){modelAssets();return}
  const faces=[];
  const ca=Math.cos(yaw),sa=Math.sin(yaw),cb=Math.cos(pitch),sb=Math.sin(pitch);
  const R=([x,y,z])=>{const X=x*ca+z*sa,Z=z*ca-x*sa;return [X,y*cb-Z*sb,y*sb+Z*cb]};
@@ -356,6 +363,7 @@ $("uploadedDesignTarget").onchange=()=>{MS.yaw=0;MS.pitch=.42;MS.zoom=1;MS.dirty
 function modelPauseSync(){$("modelPause").textContent=MS.paused?(MS.mode==="live"?"Live fortsetzen":"Wiedergabe starten"):"Pause";$("modelPause").setAttribute("aria-pressed",String(MS.paused))}
 function modelOpen(mode){
  if(!MG)return;
+ modelAssets();
  MS.previous=document.activeElement;closePanels();camClear();MODEL.hidden=false;MS.last=0;MS.pointers.clear();modelSelect(mode);modelPauseSync();
  if(!MS.raf)MS.raf=requestAnimationFrame(modelFrame);$("modelClose").focus({preventScroll:true});
 }

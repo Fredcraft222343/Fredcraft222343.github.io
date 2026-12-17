@@ -1,5 +1,8 @@
 /* ---------- Info ---------- */
-const nf=(x,d=0)=>x.toLocaleString("de-DE",{maximumFractionDigits:d});
+// Zahlen deutsch formatieren. Ein Formatierer je Nachkommastelle wird wiederverwendet (toLocaleString legt bei jedem Aufruf
+// einen neuen an und kostet in der Zeichenschleife spürbar Zeit). „-0“ nach dem Runden wird zu „0“.
+const NF_CACHE=[];
+const nf=(x,d=0)=>{const s=(NF_CACHE[d]||(NF_CACHE[d]=new Intl.NumberFormat("de-DE",{maximumFractionDigits:d}))).format(x);return s==="-0"?"0":s};
 const fly=ly=>!Number.isFinite(ly)||ly<=0?"unbekannt":ly<1e4?nf(ly,ly<10?2:0)+" Lj":ly<1e6?nf(ly/1e3,1)+" Tsd. Lj":ly<1e9?nf(ly/1e6,1)+" Mio. Lj":nf(ly/1e9,2)+" Mrd. Lj";
 const fmass=m=>m<1e3?nf(m,1)+" Sonnen":m<1e9?nf(m/1e6,1)+" Mio. Sonnen":nf(m/1e9,1)+" Mrd. Sonnen";
 const fkm=k=>k<1e6?nf(k)+" km":k<0.1*AU_KM?nf(k/1e6,1)+" Mio. km":nf(k/AU_KM,1)+" AE";
