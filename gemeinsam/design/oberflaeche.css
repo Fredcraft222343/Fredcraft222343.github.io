@@ -152,7 +152,7 @@ body.solar #hlChip{display:none}
 /* Inhalt der Karte (Datenzeilen, Text, zweispaltig auf breiten Karten): sternhimmel.css */
 
 /* ---------- Ereigniskarte ---------- */
-.evCard{position:fixed;z-index:5;left:8px;right:8px;bottom:calc(var(--barH) + var(--solar-ui-h) + 8px);padding:10px 12px 12px;border:1px solid var(--line2);border-radius:var(--r-l);background:rgba(9,14,28,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:var(--shadow);animation:ui-in .22s ease-out}
+.evCard{position:fixed;z-index:5;left:8px;right:8px;bottom:calc(var(--barH) + var(--solar-ui-h) + 8px);padding:10px 12px 12px;border:1px solid var(--line2);border-radius:var(--r-l);background:rgba(9,14,28,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:var(--shadow)}
 .evCardHead{display:flex;align-items:center;gap:10px}
 .evCardTitle{flex:1;min-width:0;line-height:1.25}
 .evCardTitle small{display:block;font-size:12px;font-weight:600}
@@ -172,7 +172,7 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
 
 /* ---------- Fenster (Blätter) ---------- */
 .panel{position:fixed;z-index:9;left:0;right:0;bottom:var(--barH);max-height:min(74dvh,calc(100dvh - var(--barH) - var(--ui-top) + 8px));overflow:auto;overscroll-behavior:contain;padding:0 16px 18px;border:1px solid var(--line);border-bottom:0;border-radius:var(--r-l) var(--r-l) 0 0;background:var(--card);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 -12px 40px #0008;scrollbar-width:thin;animation:sheet-up .22s ease-out}
-.panel[data-anchor=top]{top:var(--ui-top);bottom:auto;left:8px;right:8px;max-height:calc(100dvh - var(--ui-top) - var(--barH) - 10px);border-bottom:1px solid var(--line);border-radius:var(--r-l);animation:ui-in .18s ease-out}
+.panel[data-anchor=top]{top:var(--ui-top);bottom:auto;left:8px;right:8px;max-height:calc(100dvh - var(--ui-top) - var(--barH) - 10px);border-bottom:1px solid var(--line);border-radius:var(--r-l)}
 .ui-panel-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;margin:0 -16px 12px;padding:6px 8px 6px 16px;border-bottom:1px solid var(--line);background:#0a1020f2;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .panel:not([data-anchor=top]) .ui-panel-head{touch-action:none;cursor:grab}
 .panel:not([data-anchor=top]) .ui-panel-head::before{content:"";position:absolute;left:50%;top:5px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#3a4670}
@@ -335,7 +335,6 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
 /* ---------- Bewegung ---------- */
 @keyframes ui-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes sheet-up{from{opacity:.4;transform:translateY(24px)}to{opacity:1;transform:none}}
-.panel[data-anchor=top],#info{animation-name:ui-in}
 
 /* ==========================================================================
    Breitere Bildschirme: schwebendes Dock in der Mitte
@@ -352,7 +351,7 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
   #hlChip{right:auto;left:50%;transform:translateX(-50%);max-width:min(420px,calc(100% - 780px))}
   #mm{width:112px;height:112px}
   #viewStatus{top:calc(var(--ui-top) + 120px)}
-  .evCard{left:50%;right:auto;width:min(560px,calc(100% - 250px));transform:translateX(-50%);bottom:calc(var(--barH) + var(--solar-ui-h) + 18px);animation:none}
+  .evCard{left:50%;right:auto;width:min(560px,calc(100% - 250px));transform:translateX(-50%);bottom:calc(var(--barH) + var(--solar-ui-h) + 18px)}
 }
 @media(min-width:761px) and (max-width:900px){.tab .full{display:none}.tab .short{display:inline}}
 @media(min-width:1100px){.modeSwitch{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%)}}
@@ -366,7 +365,7 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
 @media(min-width:821px){
   /* Die Objektkarte wächst mit dem Bildschirm, damit Beschriftungen und Text nicht in eine schmale Spalte gedrückt werden. */
   :root{--info-w:clamp(360px,41vw,440px)}
-  .panel,.panel[data-anchor=side]{left:var(--edge-l);right:auto;top:var(--ui-top);bottom:auto;width:min(var(--sheet-w),calc(100% - 24px));max-height:calc(100dvh - var(--ui-top) - var(--barH) - 26px);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow);animation:ui-in .18s ease-out}
+  .panel,.panel[data-anchor=side]{left:var(--edge-l);right:auto;top:var(--ui-top);bottom:auto;width:min(var(--sheet-w),calc(100% - 24px));max-height:calc(100dvh - var(--ui-top) - var(--barH) - 26px);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow)}
   .panel[data-anchor=top]{left:auto;right:var(--edge-r);width:min(440px,calc(100% - 24px))}
   .panel .ui-panel-head::before{display:none}
   .panel:not([data-anchor=top]) .ui-panel-head{touch-action:auto;cursor:default}
@@ -453,7 +452,7 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
   .cardGrid :is(button,.modeCard){min-height:0}
   .viewJumps,.viewToggles{grid-template-columns:1fr}
 }
-@media(prefers-reduced-motion:reduce){.panel,#info,.evCard{animation:none!important}}
+
 
 /* Quasar-Simulation als Vollbild-Fenster über der Seite (quasare/programm/simulation.js) */
 #qsim{position:fixed;inset:0;z-index:60;background:#000}
@@ -523,3 +522,70 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
 .fileInput:focus-visible+.fileChip{outline:2px solid var(--acc);outline-offset:2px}
 /* Überschriften, auf die beim Öffnen eines Fensters der Fokus springt (für Bildschirmleser), brauchen keinen Rahmen */
 h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:none}
+
+/* ==========================================================================
+   Bewegung: weiche Übergänge für Fenster, Karten, Dialoge und Vollbild-Ansichten
+   Erscheinen: @starting-style. Verschwinden: Das hidden-Attribut wirkt für das Programm sofort, die Anzeige blendet
+   über transition-behavior:allow-discrete noch kurz aus (ohne Klicks). Ältere Browser zeigen und verbergen sofort.
+   Verschoben wird mit translate/scale statt transform, damit vorhandene Zentrierungen (translateX(-50%)) erhalten bleiben.
+   ========================================================================== */
+:root{--ease-out:cubic-bezier(.16,1,.3,1);--ease-in:cubic-bezier(.55,0,.9,.4);--t-in:.42s;--t-out:.2s}
+.panel,#info,.evCard{transition:opacity var(--t-in) var(--ease-out),translate var(--t-in) var(--ease-out),scale var(--t-in) var(--ease-out),display var(--t-in) allow-discrete}
+:is(.panel,#info,.evCard)[hidden]{opacity:0;translate:0 22px;scale:.985;pointer-events:none;transition-duration:var(--t-out);transition-timing-function:var(--ease-in)}
+@starting-style{:is(.panel,#info,.evCard):not([hidden]){opacity:0;translate:0 26px;scale:.98}}
+@media(min-width:821px){
+  .panel[data-anchor=side][hidden]{translate:-18px 0}
+  @starting-style{.panel[data-anchor=side]:not([hidden]){translate:-22px 0}}
+  .panel[data-anchor=top][hidden]{translate:0 -10px}
+  @starting-style{.panel[data-anchor=top]:not([hidden]){translate:0 -12px}}
+  #info[hidden]{translate:18px 0}
+  @starting-style{#info:not([hidden]){translate:24px 0}}
+}
+/* Objektwechsel in der Karte: der neue Inhalt gleitet gestaffelt herein */
+@keyframes info-swap{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+#info.swap>*{animation:info-swap .46s var(--ease-out) both}
+#info.swap>:nth-child(3){animation-delay:.04s}
+#info.swap>:nth-child(4){animation-delay:.08s}
+#info.swap>:nth-child(n+5){animation-delay:.12s}
+/* Karte folgt beim Ziehen dem Finger (02-planetarium-eingabe.js setzt --drag) */
+#info.dragging{transition:none!important}
+/* Vollbild-Ansichten blenden über (nur Deckkraft: ihre Zeichenflächen messen ihre Größe) */
+:is(#galaxy,#size,#map,#conv,#lab,#modelView,#qsim,#bh3){transition:opacity .45s var(--ease-out),display .45s allow-discrete}
+:is(#galaxy,#size,#map,#conv,#lab,#modelView,#qsim,#bh3)[hidden]{opacity:0;pointer-events:none;transition-duration:.22s}
+@starting-style{:is(#galaxy,#size,#map,#conv,#lab,#modelView,#qsim,#bh3):not([hidden]){opacity:0}}
+/* Dialoge (Stern im Detail, Erdgeschichte) zoomen leicht auf */
+:is(#starDetail,#earthHistory){transition:opacity .4s var(--ease-out),scale .4s var(--ease-out),overlay .4s allow-discrete,display .4s allow-discrete}
+:is(#starDetail,#earthHistory):not([open]){opacity:0;scale:.965;transition-duration:.2s}
+@starting-style{:is(#starDetail,#earthHistory)[open]{opacity:0;scale:.95}}
+:is(#starDetail,#earthHistory)::backdrop{transition:background-color .4s,overlay .4s allow-discrete,display .4s allow-discrete}
+@starting-style{:is(#starDetail,#earthHistory)[open]::backdrop{background-color:transparent}}
+/* Listen und Kacheln in Fenstern erscheinen gestaffelt */
+@keyframes item-in{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+.panel:not([hidden]) :is(.cardGrid>*,.navList>*,.viewCard,.viewJumps>*,.linkRow,.evRow){animation:item-in .5s var(--ease-out) both}
+.panel:not([hidden]) :is(.cardGrid,.navList,.viewJumps)>:nth-child(2){animation-delay:.03s}
+.panel:not([hidden]) :is(.cardGrid,.navList,.viewJumps)>:nth-child(3){animation-delay:.06s}
+.panel:not([hidden]) :is(.cardGrid,.navList,.viewJumps)>:nth-child(4){animation-delay:.09s}
+.panel:not([hidden]) :is(.cardGrid,.navList,.viewJumps)>:nth-child(n+5){animation-delay:.12s}
+/* Knöpfe reagieren weich */
+.chip,.btn,.tab,.tb,.pchip,.linkRow,.cardGrid>*,.navList>*{transition:background-color .2s,border-color .2s,color .2s,transform .12s}
+@media(prefers-reduced-motion:reduce){
+  .panel,#info,.evCard,:is(#galaxy,#size,#map,#conv,#lab,#modelView,#qsim,#bh3),:is(#starDetail,#earthHistory){transition:none!important}
+  #info.swap>*,.panel :is(.cardGrid>*,.navList>*,.viewCard,.viewJumps>*,.linkRow,.evRow){animation:none!important}
+}
+
+/* Fokus-Einblendung beim Anflug (08-kamerafahrten.js): Art, großer Name, Kerndaten */
+.focusTitle{position:fixed;z-index:6;top:calc(var(--ui-top) + 40px);left:50%;translate:-50% 0;width:max-content;max-width:min(92vw,760px);text-align:center;pointer-events:none;color:#fff;text-shadow:0 2px 22px #000d,0 0 3px #000;transition:opacity .6s var(--ease-out),translate .6s var(--ease-out),display .6s allow-discrete}
+.focusTitle[hidden]{opacity:0;translate:-50% -10px;transition-duration:.5s}
+@starting-style{.focusTitle:not([hidden]){opacity:0;translate:-50% 12px}}
+.ftKind{display:block;color:var(--acc);font:650 12px/1.3 var(--font);letter-spacing:.16em;text-transform:uppercase}
+.ftName{display:block;margin:6px 0 8px;font:600 clamp(32px,6.4vw,56px)/1.02 var(--font-head);letter-spacing:.01em;text-wrap:balance}
+.focusTitle:not([hidden]) .ftName{animation:ft-name 1.2s var(--ease-out) both}
+@keyframes ft-name{from{opacity:0;letter-spacing:.22em;filter:blur(8px)}to{opacity:1;letter-spacing:.01em;filter:blur(0)}}
+.ftFacts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;color:#dbe5f6;font:500 15px/1.35 var(--font)}
+.ftFacts span{animation:item-in .7s var(--ease-out) both}
+.ftFacts span:nth-child(2){animation-delay:.12s}.ftFacts span:nth-child(3){animation-delay:.24s}
+@media(max-width:760px){.focusTitle{top:calc(var(--ui-top) + 52px)}.ftFacts{font-size:13.5px;gap:4px 12px}}
+@media(prefers-reduced-motion:reduce){.focusTitle,.focusTitle .ftName,.ftFacts span{transition:none!important;animation:none!important}}
+/* Während der Fokus-Einblendung tritt die Statuszeile oben links zurück (sie läge sonst auf den Kerndaten) */
+#viewStatus{transition:opacity .4s}
+body:has(#focusTitle:not([hidden])) #viewStatus{opacity:0}

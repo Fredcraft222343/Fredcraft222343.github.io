@@ -14,7 +14,7 @@
 <meta property="og:description" content="Sternenhimmel für deinen Ort, Sonnensystem in 3D, Finsternisse und Himmelsereignisse von 1800 bis 2050 – direkt im Browser.">
 <!-- Lokale Systemschriften: die Sternkarte funktioniert auch ohne Netzwerk. -->
 <link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=6ebc96cc">
-<link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=9f345187">
+<link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=d5ea8d15">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -87,7 +87,7 @@
 (()=>{
  const gate=document.getElementById("startGate");if(!gate)return;
  const KEY="sky-quality",LEVELS=["spar","mittel","hoch"],$=id=>document.getElementById(id);
- const FILES=[["./sternkarte/fakten/sternkatalog.js?v=dd27b4ac","Sternkatalog"],["./sternkarte/fakten/sternbild-katalog.js?v=87ea5766","Sternbilder"],["./sternkarte/design/bildpfade.js?v=293aad7a","Bildpfade"],["./gemeinsam/programm/app.js?v=c5965336","Programm"],["./gemeinsam/programm/vollbild.js?v=ce13e471","Bedienung"]];
+ const FILES=[["./sternkarte/fakten/sternkatalog.js?v=dd27b4ac","Sternkatalog"],["./sternkarte/fakten/sternbild-katalog.js?v=87ea5766","Sternbilder"],["./sternkarte/design/bildpfade.js?v=293aad7a","Bildpfade"],["./gemeinsam/programm/app.js?v=a5ac9012","Programm"],["./gemeinsam/programm/vollbild.js?v=ce13e471","Bedienung"]];
  let last=null;try{last=localStorage.getItem(KEY)}catch(e){}
  if(!LEVELS.includes(last))last=null;
  const rec=(()=>{
@@ -172,6 +172,7 @@
 
 <aside id="info" hidden aria-label="Objektinformationen"></aside>
 <div id="viewStatus" aria-hidden="true"></div>
+<div id="focusTitle" class="focusTitle" hidden aria-hidden="true"><small class="ftKind"></small><b class="ftName"></b><span class="ftFacts"></span></div>
 <div id="orbitControls" hidden role="toolbar" aria-label="Kamera im Sonnensystem"><button type="button" class="chip" id="orbitData" aria-pressed="false" title="Steckbrief der Sonne mit allen Planeten, Zwergplaneten und Monden"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>Objekte</span></button><button type="button" class="chip" id="orbitTop" aria-pressed="false" title="Senkrecht auf die Bahnebene schauen"><svg class="ic" aria-hidden="true"><use href="#i-top"/></svg><span>Draufsicht</span></button><button type="button" class="chip" id="orbitInner" aria-pressed="false" title="Merkur bis Mars maßstäblich heranholen"><svg class="ic" aria-hidden="true"><use href="#i-inner"/></svg><span>Innere Planeten</span></button><button type="button" class="chip orbitResetChip" id="orbitReset" aria-label="Kamera zurücksetzen" title="Kamera zurücksetzen (Taste Pos1)"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg><span>Zurücksetzen</span></button></div>
 <div id="sysbar" hidden role="region" aria-label="Himmelskörper im Sonnensystem anfliegen">
   <div class="pwrap"><button type="button" class="parr l" id="pL" aria-label="Weiter links" tabindex="-1" hidden><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><div class="prow" id="sysRow" role="toolbar" aria-label="Himmelskörper anfliegen"></div><button type="button" class="parr r" id="pR" aria-label="Weiter rechts" tabindex="-1" hidden><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button></div>
