@@ -695,7 +695,7 @@ function startVideoPlayer(meta){
  const box=document.createElement('div');box.className='q-vid';Object.assign(box.style,{position:'fixed',inset:'0',background:'#000',overflow:'hidden'});document.body.appendChild(box);
  // Kleine Bildschirme oder Datensparmodus: 480p-Fassung (etwa ein Fünftel der Datenmenge), falls vorhanden.
  // Nur die sichtbare Ansicht wird ganz vorgeladen, die anderen erst beim Umschalten (sonst lädt das Handy über 500 MB).
- const SD=innerWidth<900||!!(navigator.connection&&navigator.connection.saveData);
+ const SD=innerWidth<900||!!(navigator.connection&&navigator.connection.saveData)||/schwach|sparsam/.test(location.hash);
  const vids=meta.views.map((v,i)=>{const e=document.createElement('video');e.src=SD&&v.sd?v.sd:v.file;e.muted=true;e.playsInline=true;e.preload=i===0?'auto':'metadata';
   Object.assign(e.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'contain',opacity:'0',transition:'opacity .25s'});box.appendChild(e);return e});
  let cur=0;vids[0].style.opacity='1';

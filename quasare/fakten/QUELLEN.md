@@ -26,3 +26,4 @@ Quasarmassen sind meist indirekt bestimmt und oft nur auf einen Faktor 2–3 gen
 - Twin Quasar: (1,5 ± 0,5)·10⁹ aus Gravitationsrotverschiebung ([Fian et al. 2022, A&A 667, A67](https://doi.org/10.1051/0004-6361/202140977)).
 - Einsteinkreuz: umstritten, Schätzungen von 10⁷ bis über 10⁹; daher kein Wert eingetragen.
 - Übrige Massen aus dem bisherigen Katalogstand (TON 618, S5 0014+81, OJ 287, APM 08279+5255, SDSS J0100+2802, ULAS J1342+0928, J0313-1806).
+- J1504+6252 („Dún Aonghasa“): z = 8,13, Masse rund 3,6·10⁸ aus JWST-Spektren; ESA-Meldung vom 24. November 2026 (Euclid, Bestätigung mit Keck, LBT, Hubble und JWST). Die Position ist aus der Katalogbezeichnung abgeleitet (etwa 1′ genau), bis eine genaue Katalogposition eingetragen ist.

@@ -875,8 +875,9 @@ function show(id){
 }
 addEventListener("hashchange",()=>{const id=location.hash.slice(1);if(cur&&cur.id!==id&&MODELS.some(m=>m.id===id))show(id);});
 const EMB=window.parent!==window&&/(^|[?&])eingebettet\b/.test(location.search);
-const zurueck=()=>{try{window.parent.postMessage({quasarSim:"close"},"*");}catch(e){}};
-$("#back").hidden=!EMB;$("#back").onclick=zurueck;
+// Direkt aufgerufen (z. B. über einen geteilten Link) führt derselbe Knopf zur Sternkarte.
+const zurueck=()=>{if(!EMB){location.href="../?weiter";return}try{window.parent.postMessage({quasarSim:"close"},"*");}catch(e){}};
+$("#back").hidden=false;if(!EMB){$("#back").textContent="Zur Sternkarte";$("#back").title="Zur Sternkarte"}$("#back").onclick=zurueck;
 if(EMB)addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();zurueck();}});
 $("#toQ").href="./"+location.search+"#quasar";$("#toS").href="./"+location.search+"#sonne";
 for(const a of [$("#toQ"),$("#toS")])a.onclick=e=>{e.preventDefault();location.replace(a.href);};

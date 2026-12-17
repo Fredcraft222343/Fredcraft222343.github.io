@@ -31,6 +31,7 @@ button{-webkit-user-select:none;user-select:none}
 [hidden]{display:none!important}
 #sky{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #sky:active{cursor:grabbing}
+#skygl{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}#skygl[hidden]{display:none}
 .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 kbd{display:inline-block;min-width:22px;padding:2px 6px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;background:#0b1124;color:#cfd7ea;font:600 12px/1.3 var(--font);text-align:center}
 .live{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#3ddc84;box-shadow:0 0 6px #3ddc84;vertical-align:1px}
@@ -152,7 +153,7 @@ body.solar #hlChip{display:none}
 /* Inhalt der Karte (Datenzeilen, Text, zweispaltig auf breiten Karten): sternhimmel.css */
 
 /* ---------- Ereigniskarte ---------- */
-.evCard{position:fixed;z-index:5;left:8px;right:8px;bottom:calc(var(--barH) + var(--solar-ui-h) + 8px);padding:10px 12px 12px;border:1px solid var(--line2);border-radius:var(--r-l);background:rgba(9,14,28,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:var(--shadow);animation:ui-in .22s ease-out}
+.evCard{position:fixed;z-index:5;left:8px;right:8px;bottom:calc(var(--barH) + var(--solar-ui-h) + 8px);padding:10px 12px 12px;border:1px solid var(--line2);border-radius:var(--r-l);background:rgba(9,14,28,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:var(--shadow)}
 .evCardHead{display:flex;align-items:center;gap:10px}
 .evCardTitle{flex:1;min-width:0;line-height:1.25}
 .evCardTitle small{display:block;font-size:12px;font-weight:600}
@@ -172,7 +173,7 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
 
 /* ---------- Fenster (Blätter) ---------- */
 .panel{position:fixed;z-index:9;left:0;right:0;bottom:var(--barH);max-height:min(74dvh,calc(100dvh - var(--barH) - var(--ui-top) + 8px));overflow:auto;overscroll-behavior:contain;padding:0 16px 18px;border:1px solid var(--line);border-bottom:0;border-radius:var(--r-l) var(--r-l) 0 0;background:var(--card);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 -12px 40px #0008;scrollbar-width:thin;animation:sheet-up .22s ease-out}
-.panel[data-anchor=top]{top:var(--ui-top);bottom:auto;left:8px;right:8px;max-height:calc(100dvh - var(--ui-top) - var(--barH) - 10px);border-bottom:1px solid var(--line);border-radius:var(--r-l);animation:ui-in .18s ease-out}
+.panel[data-anchor=top]{top:var(--ui-top);bottom:auto;left:8px;right:8px;max-height:calc(100dvh - var(--ui-top) - var(--barH) - 10px);border-bottom:1px solid var(--line);border-radius:var(--r-l)}
 .ui-panel-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;margin:0 -16px 12px;padding:6px 8px 6px 16px;border-bottom:1px solid var(--line);background:#0a1020f2;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .panel:not([data-anchor=top]) .ui-panel-head{touch-action:none;cursor:grab}
 .panel:not([data-anchor=top]) .ui-panel-head::before{content:"";position:absolute;left:50%;top:5px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#3a4670}
@@ -335,7 +336,6 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
 /* ---------- Bewegung ---------- */
 @keyframes ui-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes sheet-up{from{opacity:.4;transform:translateY(24px)}to{opacity:1;transform:none}}
-.panel[data-anchor=top],#info{animation-name:ui-in}
 
 /* ==========================================================================
    Breitere Bildschirme: schwebendes Dock in der Mitte
@@ -352,7 +352,7 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
   #hlChip{right:auto;left:50%;transform:translateX(-50%);max-width:min(420px,calc(100% - 780px))}
   #mm{width:112px;height:112px}
   #viewStatus{top:calc(var(--ui-top) + 120px)}
-  .evCard{left:50%;right:auto;width:min(560px,calc(100% - 250px));transform:translateX(-50%);bottom:calc(var(--barH) + var(--solar-ui-h) + 18px);animation:none}
+  .evCard{left:50%;right:auto;width:min(560px,calc(100% - 250px));transform:translateX(-50%);bottom:calc(var(--barH) + var(--solar-ui-h) + 18px)}
 }
 @media(min-width:761px) and (max-width:900px){.tab .full{display:none}.tab .short{display:inline}}
 @media(min-width:1100px){.modeSwitch{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%)}}
@@ -366,7 +366,7 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
 @media(min-width:821px){
   /* Die Objektkarte wächst mit dem Bildschirm, damit Beschriftungen und Text nicht in eine schmale Spalte gedrückt werden. */
   :root{--info-w:clamp(360px,41vw,440px)}
-  .panel,.panel[data-anchor=side]{left:var(--edge-l);right:auto;top:var(--ui-top);bottom:auto;width:min(var(--sheet-w),calc(100% - 24px));max-height:calc(100dvh - var(--ui-top) - var(--barH) - 26px);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow);animation:ui-in .18s ease-out}
+  .panel,.panel[data-anchor=side]{left:var(--edge-l);right:auto;top:var(--ui-top);bottom:auto;width:min(var(--sheet-w),calc(100% - 24px));max-height:calc(100dvh - var(--ui-top) - var(--barH) - 26px);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow)}
   .panel[data-anchor=top]{left:auto;right:var(--edge-r);width:min(440px,calc(100% - 24px))}
   .panel .ui-panel-head::before{display:none}
   .panel:not([data-anchor=top]) .ui-panel-head{touch-action:auto;cursor:default}
@@ -444,13 +444,16 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
   .pillbtn .ic:not(.pillMore){display:none}
 }
 @media(max-width:359px){
-  .pillbtn{padding:0 8px}
+  /* Sehr schmal: Ort nur als Symbol (der Name bleibt für Bildschirmleser lesbar), sonst stünde dort „Be…“ */
+  .pillbtn{width:44px;min-width:44px;justify-content:center;padding:0}
+  .pillbtn .ic:not(.pillMore){display:block}
+  .pillbtn #locl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   #orbitControls .chip{padding:0 7px;font-size:11.5px}
   .cardGrid{grid-template-columns:1fr}
   .cardGrid :is(button,.modeCard){min-height:0}
   .viewJumps,.viewToggles{grid-template-columns:1fr}
 }
-@media(prefers-reduced-motion:reduce){.panel,#info,.evCard{animation:none!important}}
+
 
 /* Quasar-Simulation als Vollbild-Fenster über der Seite (quasare/programm/simulation.js) */
 #qsim{position:fixed;inset:0;z-index:60;background:#000}
@@ -476,3 +479,176 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
 @media(max-height:500px){
   :is(#map,#size,#galaxy,#conv) .mhead p{-webkit-line-clamp:1;line-clamp:1}
 }
+
+/* ---------- Startbildschirm: Qualität wählen, dann laden ----------
+   Erscheint bei jedem Besuch vor allem anderen. Erst nach der Wahl lädt die Seite Kataloge, Programm und Texturen. */
+.startGate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  background:radial-gradient(120% 80% at 50% 0%,#14234a 0%,#070b18 55%,#03050b 100%);transition:opacity .4s ease,visibility .4s}
+.startGate::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 27% 72%,#cfe0ff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 46% 34%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 63% 12%,#ffe9c4 50%,transparent 51%),radial-gradient(1.2px 1.2px at 78% 58%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 88% 26%,#cfe0ff 50%,transparent 51%),radial-gradient(1px 1px at 8% 86%,#fff 50%,transparent 51%),radial-gradient(1.3px 1.3px at 92% 88%,#ffe9c4 50%,transparent 51%),radial-gradient(1px 1px at 54% 92%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 36% 8%,#cfe0ff 50%,transparent 51%)}
+.startGate.done{opacity:0;visibility:hidden;pointer-events:none}
+.gateCard{position:relative;width:min(560px,100%);padding:clamp(18px,4vw,30px);border:1px solid var(--line2);border-radius:var(--r-l);background:rgba(9,14,29,.9);box-shadow:var(--shadow)}
+.gateBrand{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.gateMark{width:46px;height:46px;flex:none}
+.gateCard h1{font-size:clamp(24px,5vw,30px);letter-spacing:-.01em}
+.gateCard .gateIntro{margin:10px 0 16px;color:#c3cde2;font-size:15px;line-height:1.5}
+.gateChoices{display:grid;gap:10px;margin:0;padding:0;border:0;min-width:0}
+.gateChoice{position:relative;display:grid;gap:3px;width:100%;min-height:64px;padding:12px 14px 12px 46px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--s2);color:var(--ink);text-align:left;cursor:pointer;transition:border-color .15s,background .15s;box-sizing:border-box}
+.gateChoice input{position:absolute;left:15px;top:15px;width:18px;height:18px;margin:0;accent-color:var(--acc);cursor:pointer}
+.gateChoice:hover{border-color:var(--accln);background:#13203d}
+.gateChoice.on{border-color:var(--acc);background:#112a3b}
+.gateChoice input:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.gateChoice b{font:600 17px/1.25 var(--font-head)}
+.gateChoice .gateText{color:#aeb9d2;font-size:13.5px;line-height:1.42}
+.gateHead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.gateBadge{padding:2px 8px;border-radius:999px;background:var(--accbg);border:1px solid var(--accln);color:#bdf4ff;font:600 11.5px/1.5 var(--font);font-style:normal}
+.gateBadge.last{background:#ffd98a1a;border-color:#ffd98a70;color:#ffe3a8}
+.gateGo{width:100%;margin-top:14px;min-height:50px;font-size:16px}
+.gateNote{margin:10px 0 0;color:var(--mut);font-size:12.5px;line-height:1.45}
+.gateLoad{margin-top:14px}
+.gateBar{height:6px;border-radius:3px;background:#17223d;overflow:hidden}
+.gateBar i{display:block;width:0;height:100%;border-radius:3px;background:linear-gradient(90deg,#4aa3bb,var(--acc));transition:width .25s ease}
+.gateLoad p{margin:8px 0 0;color:#c3cde2;font-size:13.5px}
+.gateError{color:#ffb4a3!important}
+.startGate[aria-busy=true] .gateChoice{cursor:default;opacity:.55}
+.startGate[aria-busy=true] .gateChoice.on{opacity:1}
+@media (max-height:560px) and (orientation:landscape){.startGate{place-items:start center}.gateCard{width:min(880px,100%);padding:12px 18px}.gateBrand{margin:0}.gateMark{width:34px;height:34px}.gateCard h1{font-size:22px}.gateCard .gateIntro{margin:4px 0 10px;font-size:13.5px;line-height:1.4}.gateChoices{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gateChoice{min-height:0;padding:9px 10px 9px 36px}.gateChoice input{left:11px;top:11px}.gateChoice b{font-size:15px}.gateChoice .gateText{font-size:12.5px;line-height:1.35}.gateGo{margin-top:10px;min-height:44px}.gateNote{margin-top:6px;font-size:12px}}
+@media (prefers-reduced-motion:reduce){.startGate,.gateBar i{transition:none}}
+/* Qualität in den Einstellungen */
+.qualitySeg{margin-top:6px}
+
+/* Dateiauswahl: das Eingabefeld bleibt bedienbar (Tastatur, Bildschirmleser), sichtbar ist ein deutscher Knopf */
+.fileInput{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+.fileChip{margin-top:6px;cursor:pointer}
+.fileInput:focus-visible+.fileChip{outline:2px solid var(--acc);outline-offset:2px}
+/* Überschriften, auf die beim Öffnen eines Fensters der Fokus springt (für Bildschirmleser), brauchen keinen Rahmen */
+h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:none}
+
+/* ==========================================================================
+   Bewegung: weiche Übergänge für Fenster, Karten, Dialoge und Vollbild-Ansichten
+   Erscheinen: @starting-style. Verschwinden: Das hidden-Attribut wirkt für das Programm sofort, die Anzeige blendet
+   über transition-behavior:allow-discrete noch kurz aus (ohne Klicks). Ältere Browser zeigen und verbergen sofort.
+   Verschoben wird mit translate/scale statt transform, damit vorhandene Zentrierungen (translateX(-50%)) erhalten bleiben.
+   ========================================================================== */
+:root{--ease-out:cubic-bezier(.16,1,.3,1);--ease-in:cubic-bezier(.55,0,.9,.4);--t-in:.42s;--t-out:.2s}
+.panel,#info,.evCard{transition:opacity var(--t-in) var(--ease-out),translate var(--t-in) var(--ease-out),scale var(--t-in) var(--ease-out),display var(--t-in) allow-discrete}
+:is(.panel,#info,.evCard)[hidden]{opacity:0;translate:0 22px;scale:.985;pointer-events:none;transition-duration:var(--t-out);transition-timing-function:var(--ease-in)}
+@starting-style{:is(.panel,#info,.evCard):not([hidden]){opacity:0;translate:0 26px;scale:.98}}
+@media(min-width:821px){
+  .panel[data-anchor=side][hidden]{translate:-18px 0}
+  @starting-style{.panel[data-anchor=side]:not([hidden]){translate:-22px 0}}
+  .panel[data-anchor=top][hidden]{translate:0 -10px}
+  @starting-style{.panel[data-anchor=top]:not([hidden]){translate:0 -12px}}
+  #info[hidden]{translate:18px 0}
+  @starting-style{#info:not([hidden]){translate:24px 0}}
+}
+/* Objektwechsel in der Karte: der neue Inhalt gleitet gestaffelt herein */
+@keyframes info-swap{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+#info.swap>*{animation:info-swap .46s var(--ease-out) backwards}
+/* Das Kreuz liegt immer obenauf: animierte (transformierte) Nachbarn würden das schwebende Kreuz sonst überdecken */
+#info>.x{position:relative;z-index:3}
+#info.swap>:nth-child(3){animation-delay:.04s}
+#info.swap>:nth-child(4){animation-delay:.08s}
+#info.swap>:nth-child(n+5){animation-delay:.12s}
+/* Karte folgt beim Ziehen dem Finger (02-planetarium-eingabe.js setzt --drag) */
+#info.dragging{transition:none!important}
+/* Vollbild-Ansichten blenden über (nur Deckkraft: ihre Zeichenflächen messen ihre Größe) */
+:is(#galaxy,#size,#map,#conv,#lab,#modelView,#qsim,#bh3){transition:opacity .45s var(--ease-out),display .45s allow-discrete}
+:is(#galaxy,#size,#map,#conv,#lab,#modelView,#qsim,#bh3)[hidden]{opacity:0;pointer-events:none;transition-duration:.22s}
+@starting-style{:is(#galaxy,#size,#map,#conv,#lab,#modelView,#qsim,#bh3):not([hidden]){opacity:0}}
+/* Dialoge (Stern im Detail, Erdgeschichte) zoomen leicht auf */
+:is(#starDetail,#earthHistory){transition:opacity .4s var(--ease-out),scale .4s var(--ease-out),overlay .4s allow-discrete,display .4s allow-discrete}
+:is(#starDetail,#earthHistory):not([open]){opacity:0;scale:.965;transition-duration:.2s}
+@starting-style{:is(#starDetail,#earthHistory)[open]{opacity:0;scale:.95}}
+:is(#starDetail,#earthHistory)::backdrop{transition:background-color .4s,overlay .4s allow-discrete,display .4s allow-discrete}
+@starting-style{:is(#starDetail,#earthHistory)[open]::backdrop{background-color:transparent}}
+/* Listen und Kacheln in Fenstern erscheinen gestaffelt */
+@keyframes item-in{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+.panel:not([hidden]) :is(.cardGrid>*,.navList>*,.viewCard,.viewJumps>*,.linkRow,.evRow){animation:item-in .5s var(--ease-out) both}
+.panel:not([hidden]) :is(.cardGrid,.navList,.viewJumps)>:nth-child(2){animation-delay:.03s}
+.panel:not([hidden]) :is(.cardGrid,.navList,.viewJumps)>:nth-child(3){animation-delay:.06s}
+.panel:not([hidden]) :is(.cardGrid,.navList,.viewJumps)>:nth-child(4){animation-delay:.09s}
+.panel:not([hidden]) :is(.cardGrid,.navList,.viewJumps)>:nth-child(n+5){animation-delay:.12s}
+/* Knöpfe reagieren weich */
+.chip,.btn,.tab,.tb,.pchip,.linkRow,.cardGrid>*,.navList>*{transition:background-color .2s,border-color .2s,color .2s,transform .12s}
+@media(prefers-reduced-motion:reduce){
+  .panel,#info,.evCard,:is(#galaxy,#size,#map,#conv,#lab,#modelView,#qsim,#bh3),:is(#starDetail,#earthHistory){transition:none!important}
+  #info.swap>*,.panel :is(.cardGrid>*,.navList>*,.viewCard,.viewJumps>*,.linkRow,.evRow){animation:none!important}
+}
+
+/* Fokus-Einblendung beim Anflug (08-kamerafahrten.js): Art, großer Name, Kerndaten */
+.focusTitle{position:fixed;z-index:6;top:calc(var(--ui-top) + 40px);left:50%;translate:-50% 0;width:max-content;max-width:min(92vw,760px);text-align:center;pointer-events:none;color:#fff;text-shadow:0 2px 22px #000d,0 0 3px #000;transition:opacity .6s var(--ease-out),translate .6s var(--ease-out),display .6s allow-discrete}
+.focusTitle[hidden]{opacity:0;translate:-50% -10px;transition-duration:.5s}
+@starting-style{.focusTitle:not([hidden]){opacity:0;translate:-50% 12px}}
+.ftKind{display:block;color:var(--acc);font:650 12px/1.3 var(--font);letter-spacing:.16em;text-transform:uppercase}
+.ftName{display:block;margin:6px 0 8px;font:600 clamp(32px,6.4vw,56px)/1.02 var(--font-head);letter-spacing:.01em;text-wrap:balance}
+.focusTitle:not([hidden]) .ftName{animation:ft-name 1.2s var(--ease-out) both}
+@keyframes ft-name{from{opacity:0;letter-spacing:.22em;filter:blur(8px)}to{opacity:1;letter-spacing:.01em;filter:blur(0)}}
+.ftFacts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;color:#dbe5f6;font:500 15px/1.35 var(--font)}
+.ftFacts span{animation:item-in .7s var(--ease-out) both}
+.ftFacts span:nth-child(2){animation-delay:.12s}.ftFacts span:nth-child(3){animation-delay:.24s}
+@media(max-width:760px){.focusTitle{top:calc(var(--ui-top) + 52px)}.ftFacts{font-size:13.5px;gap:4px 12px}}
+@media(prefers-reduced-motion:reduce){.focusTitle,.focusTitle .ftName,.ftFacts span{transition:none!important;animation:none!important}}
+/* Während der Fokus-Einblendung tritt die Statuszeile oben links zurück (sie läge sonst auf den Kerndaten) */
+#viewStatus{transition:opacity .4s}
+body:has(#focusTitle:not([hidden])) #viewStatus{opacity:0}
+
+/* ---------- Einstieg und geführte Reisen ---------- */
+.journey{position:fixed;inset:0;z-index:30;pointer-events:none}
+.journey.intro{pointer-events:auto;cursor:pointer}
+#jCv{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .55s ease-out}
+#jCv[hidden]{display:none}
+.jTitle{position:absolute;left:50%;top:27%;translate:-50% -50%;width:max-content;max-width:92vw;text-align:center;color:#fff;pointer-events:none;text-shadow:0 2px 30px #000c;transition:opacity 1.1s var(--ease-out),filter 1.1s var(--ease-out),scale 1.4s var(--ease-out),display 1.1s allow-discrete}
+.jTitle b{display:block;font:600 clamp(34px,7.2vw,76px)/1.05 Sora,var(--font);letter-spacing:.01em}
+.jTitle span{display:block;margin-top:14px;font:400 clamp(15px,2.2vw,20px)/1.4 var(--font);color:#c9d6f2;letter-spacing:.05em}
+.jTitle[hidden]{display:none;opacity:0;filter:blur(8px);scale:.97}
+@starting-style{.jTitle:not([hidden]){opacity:0;filter:blur(12px);scale:1.05}}
+.jSkip{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 28px);translate:-50% 0;pointer-events:auto;min-height:44px;padding:0 22px;border:1px solid rgba(255,255,255,.24);border-radius:999px;background:rgba(8,12,24,.5);color:#e8eefb;font:500 14px var(--font);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;transition:background .2s}
+.jSkip:hover{background:rgba(30,42,74,.72)}
+.jSkip[hidden]{display:none}
+body.intro :is(.top,.dock,#zoomCtl,#mm,#viewStatus,#orbitControls,#sysbar,#sysBack,#hlChip,#info,.evCard){opacity:0!important;pointer-events:none!important}
+body.intro .focusTitle{z-index:31}
+body.introEnd :is(.top,.dock,#zoomCtl,#mm,#viewStatus){animation:jUiIn 1s var(--ease-out) both}
+@keyframes jUiIn{from{opacity:0}}
+.jCard{position:absolute;pointer-events:auto;left:8px;right:8px;bottom:calc(var(--barH) + 8px);padding:12px 14px;border:1px solid var(--line2);border-radius:var(--r-l);background:rgba(9,14,28,.93);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:var(--shadow);transition:opacity var(--t-in) var(--ease-out),translate var(--t-in) var(--ease-out),display var(--t-in) allow-discrete}
+.jCard[hidden]{display:none;opacity:0;translate:0 16px;transition-duration:var(--t-out)}
+@starting-style{.jCard:not([hidden]){opacity:0;translate:0 16px}}
+.jTop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px}
+.jTop small{font:600 11.5px/1.2 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.jBtns{display:flex;gap:2px;margin:-6px -6px -6px 0}
+.jx{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--mut);cursor:pointer}
+#jFold .ic{transition:rotate .3s var(--ease-out)}
+.jCard.zu #jFold .ic{rotate:180deg}
+.jCard.zu :is(#jText,.jBar){display:none}
+.jx:hover{background:var(--s3);color:var(--ink)}
+.jCard h2{margin:2px 0 4px;font:600 19px/1.25 Sora,var(--font);color:#fff}
+.jCard p{margin:0;font-size:14.5px;line-height:1.5;color:#cfd8ec}
+.jCard.swap :is(h2,p){animation:jSwap .5s var(--ease-out) both}
+@keyframes jSwap{from{opacity:0;translate:0 6px}}
+.jBar{height:3px;margin:12px 0 10px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
+.jBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5fe0ff,#b8f2ff)}
+.jCtl{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.jCtl .chip.qs{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.jCtl .chip:disabled{opacity:.45;cursor:default}
+body.reise :is(#info,.evCard){display:none!important}
+body.reise.ui-panel-open .jCard{display:none}
+/* Kleine Bildschirme: dichter gesetzt, damit vom Himmel genug zu sehen bleibt */
+@media (max-height:700px){
+  .jCard{padding:9px 12px 10px}
+  .jCard h2{font-size:17px;margin:0 0 3px}
+  .jCard p{font-size:13.5px;line-height:1.42}
+  .jBar{margin:8px 0}
+  .jCtl .chip{min-height:36px;padding:0 12px}
+}
+@media (min-width:821px){
+  .jCard{left:50%;right:auto;width:min(540px,calc(100% - 48px));translate:-50% 0;bottom:calc(var(--barH) + 18px)}
+  .jCard[hidden]{translate:-50% 16px}
+  @starting-style{.jCard:not([hidden]){translate:-50% 16px}}
+}
+/* Querformat am Handy: Karte links, rechts bleibt das Bild frei */
+@media (max-height:500px) and (orientation:landscape){
+  .jCard{left:max(8px,env(safe-area-inset-left));right:auto;width:min(400px,46%);translate:0 0;bottom:calc(var(--barH) + 8px)}
+  .jCard[hidden]{translate:0 16px}
+  @starting-style{.jCard:not([hidden]){translate:0 16px}}
+}
+@media (prefers-reduced-motion:reduce){.jCard.swap :is(h2,p),body.introEnd :is(.top,.dock,#zoomCtl,#mm,#viewStatus){animation:none}}
