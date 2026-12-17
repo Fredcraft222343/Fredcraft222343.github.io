@@ -615,7 +615,11 @@ body.introEnd :is(.top,.dock,#zoomCtl,#mm,#viewStatus){animation:jUiIn 1s var(--
 @starting-style{.jCard:not([hidden]){opacity:0;translate:0 16px}}
 .jTop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px}
 .jTop small{font:600 11.5px/1.2 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
-.jx{display:grid;place-items:center;width:36px;height:36px;margin:-6px -6px -6px 0;border:0;border-radius:50%;background:transparent;color:var(--mut);cursor:pointer}
+.jBtns{display:flex;gap:2px;margin:-6px -6px -6px 0}
+.jx{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--mut);cursor:pointer}
+#jFold .ic{transition:rotate .3s var(--ease-out)}
+.jCard.zu #jFold .ic{rotate:180deg}
+.jCard.zu :is(#jText,.jBar){display:none}
 .jx:hover{background:var(--s3);color:var(--ink)}
 .jCard h2{margin:2px 0 4px;font:600 19px/1.25 Sora,var(--font);color:#fff}
 .jCard p{margin:0;font-size:14.5px;line-height:1.5;color:#cfd8ec}
@@ -628,9 +632,23 @@ body.introEnd :is(.top,.dock,#zoomCtl,#mm,#viewStatus){animation:jUiIn 1s var(--
 .jCtl .chip:disabled{opacity:.45;cursor:default}
 body.reise :is(#info,.evCard){display:none!important}
 body.reise.ui-panel-open .jCard{display:none}
+/* Kleine Bildschirme: dichter gesetzt, damit vom Himmel genug zu sehen bleibt */
+@media (max-height:700px){
+  .jCard{padding:9px 12px 10px}
+  .jCard h2{font-size:17px;margin:0 0 3px}
+  .jCard p{font-size:13.5px;line-height:1.42}
+  .jBar{margin:8px 0}
+  .jCtl .chip{min-height:36px;padding:0 12px}
+}
 @media (min-width:821px){
   .jCard{left:50%;right:auto;width:min(540px,calc(100% - 48px));translate:-50% 0;bottom:calc(var(--barH) + 18px)}
   .jCard[hidden]{translate:-50% 16px}
   @starting-style{.jCard:not([hidden]){translate:-50% 16px}}
+}
+/* Querformat am Handy: Karte links, rechts bleibt das Bild frei */
+@media (max-height:500px) and (orientation:landscape){
+  .jCard{left:max(8px,env(safe-area-inset-left));right:auto;width:min(400px,46%);translate:0 0;bottom:calc(var(--barH) + 8px)}
+  .jCard[hidden]{translate:0 16px}
+  @starting-style{.jCard:not([hidden]){translate:0 16px}}
 }
 @media (prefers-reduced-motion:reduce){.jCard.swap :is(h2,p),body.introEnd :is(.top,.dock,#zoomCtl,#mm,#viewStatus){animation:none}}

@@ -4601,6 +4601,8 @@ $("jNext").onclick=()=>{const r=JR.reise;if(!r)return;if(JR.i>=r.steps.length-1)
 $("jPrev").onclick=()=>{if(JR.reise&&JR.i>0)reiseGo(JR.i-1)};
 $("jAuto").onclick=()=>{if(!JR.reise)return;if(JR.auto){reisePause();return}JR.auto=true;syncAuto();reiseGo(JR.i+1<JR.reise.steps.length?JR.i+1:JR.i)};
 $("jEnd").onclick=()=>reiseEnd();
+// Erzähltext einklappen (bleibt für die laufende Reise so); die Automatik läuft weiter
+$("jFold").onclick=()=>{const zu=!jCard.classList.contains("zu");jCard.classList.toggle("zu",zu);const b=$("jFold");b.setAttribute("aria-expanded",String(!zu));b.setAttribute("aria-label",zu?"Erzähltext aufklappen":"Erzähltext einklappen")};
 // Eigene Bedienung während einer Reise (Ziehen, Zoomen, Zeitleiste) hält die Automatik an
 document.addEventListener("pointerdown",e=>{if(JR.reise&&!jCard.contains(e.target))reisePause()},true);
 addEventListener("wheel",()=>{if(JR.reise)reisePause()},{capture:true,passive:true});

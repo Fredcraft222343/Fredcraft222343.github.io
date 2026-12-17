@@ -14,7 +14,7 @@
 <meta property="og:description" content="Sternenhimmel für deinen Ort, Sonnensystem in 3D, Finsternisse und Himmelsereignisse von 1800 bis 2050 – direkt im Browser.">
 <!-- Lokale Systemschriften: die Sternkarte funktioniert auch ohne Netzwerk. -->
 <link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=6ebc96cc">
-<link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=8ad001ca">
+<link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=300b51e0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -87,7 +87,7 @@
 (()=>{
  const gate=document.getElementById("startGate");if(!gate)return;
  const KEY="sky-quality",LEVELS=["spar","mittel","hoch"],$=id=>document.getElementById(id);
- const FILES=[["./sternkarte/fakten/sternkatalog.js?v=dd27b4ac","Sternkatalog"],["./sternkarte/fakten/sternbild-katalog.js?v=87ea5766","Sternbilder"],["./sternkarte/design/bildpfade.js?v=293aad7a","Bildpfade"],["./gemeinsam/programm/app.js?v=91c3da5d","Programm"],["./gemeinsam/programm/vollbild.js?v=ce13e471","Bedienung"]];
+ const FILES=[["./sternkarte/fakten/sternkatalog.js?v=dd27b4ac","Sternkatalog"],["./sternkarte/fakten/sternbild-katalog.js?v=87ea5766","Sternbilder"],["./sternkarte/design/bildpfade.js?v=293aad7a","Bildpfade"],["./gemeinsam/programm/app.js?v=e97654ee","Programm"],["./gemeinsam/programm/vollbild.js?v=ce13e471","Bedienung"]];
  let last=null;try{last=localStorage.getItem(KEY)}catch(e){}
  if(!LEVELS.includes(last))last=null;
  const rec=(()=>{
@@ -177,7 +177,7 @@
   <canvas id="jCv" aria-hidden="true" hidden></canvas>
   <div id="jTitle" class="jTitle" hidden aria-hidden="true"><b>Sternhimmel live</b><span>Vom Rand der Milchstraße bis ins Sonnensystem</span></div>
   <section id="jCard" class="jCard" hidden aria-labelledby="jHead">
-    <div class="jTop"><small id="jStep"></small><button type="button" class="jx" id="jEnd" aria-label="Reise beenden" title="Reise beenden (Esc)"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="jTop"><small id="jStep"></small><span class="jBtns"><button type="button" class="jx" id="jFold" aria-expanded="true" aria-controls="jText" aria-label="Erzähltext einklappen" title="Erzähltext ein- oder ausklappen"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button><button type="button" class="jx" id="jEnd" aria-label="Reise beenden" title="Reise beenden (Esc)"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
     <h2 id="jHead"></h2>
     <p id="jText" aria-live="polite"></p>
     <div class="jBar" aria-hidden="true"><i id="jProg"></i></div>
