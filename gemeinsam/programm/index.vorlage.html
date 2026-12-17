@@ -146,7 +146,7 @@
  gate.hidden=false;$("gateGo").focus({preventScroll:true});
  // Rückweg aus einer Unterseite (Solar Smash, Erklärungsmodelle: Adresse mit ?weiter): dieselbe Stufe gleich weiter laden.
  // Die Markierung verschwindet sofort aus der Adresse, damit Neuladen wieder die Auswahl zeigt.
- if(/[?&]weiter\b/.test(location.search)){try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}if(last)start()}
+ if(/[?&]weiter\b/.test(location.search)){window.SKY_RESUME=true;try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}if(last)start()}
 })();
 </script>
 <canvas id="sky" aria-label="Interaktiver Sternhimmel"></canvas>
@@ -173,6 +173,18 @@
 <aside id="info" hidden aria-label="Objektinformationen"></aside>
 <div id="viewStatus" aria-hidden="true"></div>
 <div id="focusTitle" class="focusTitle" hidden aria-hidden="true"><small class="ftKind"></small><b class="ftName"></b><span class="ftFacts"></span></div>
+<div id="journey" class="journey" hidden>
+  <canvas id="jCv" aria-hidden="true" hidden></canvas>
+  <div id="jTitle" class="jTitle" hidden aria-hidden="true"><b>Sternhimmel live</b><span>Vom Rand der Milchstraße bis ins Sonnensystem</span></div>
+  <section id="jCard" class="jCard" hidden aria-labelledby="jHead">
+    <div class="jTop"><small id="jStep"></small><button type="button" class="jx" id="jEnd" aria-label="Reise beenden" title="Reise beenden (Esc)"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <h2 id="jHead"></h2>
+    <p id="jText" aria-live="polite"></p>
+    <div class="jBar" aria-hidden="true"><i id="jProg"></i></div>
+    <div class="jCtl"><button type="button" class="chip" id="jPrev">Zurück</button><button type="button" class="chip" id="jAuto" aria-pressed="true">Pause</button><button type="button" class="chip qs" id="jNext">Weiter</button></div>
+  </section>
+  <button type="button" id="jSkip" class="jSkip" hidden aria-label="Einstieg überspringen (Esc)">Überspringen</button>
+</div>
 <div id="orbitControls" hidden role="toolbar" aria-label="Kamera im Sonnensystem"><button type="button" class="chip" id="orbitData" aria-pressed="false" title="Steckbrief der Sonne mit allen Planeten, Zwergplaneten und Monden"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>Objekte</span></button><button type="button" class="chip" id="orbitTop" aria-pressed="false" title="Senkrecht auf die Bahnebene schauen"><svg class="ic" aria-hidden="true"><use href="#i-top"/></svg><span>Draufsicht</span></button><button type="button" class="chip" id="orbitInner" aria-pressed="false" title="Merkur bis Mars maßstäblich heranholen"><svg class="ic" aria-hidden="true"><use href="#i-inner"/></svg><span>Innere Planeten</span></button><button type="button" class="chip orbitResetChip" id="orbitReset" aria-label="Kamera zurücksetzen" title="Kamera zurücksetzen (Taste Pos1)"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg><span>Zurücksetzen</span></button></div>
 <div id="sysbar" hidden role="region" aria-label="Himmelskörper im Sonnensystem anfliegen">
   <div class="pwrap"><button type="button" class="parr l" id="pL" aria-label="Weiter links" tabindex="-1" hidden><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><div class="prow" id="sysRow" role="toolbar" aria-label="Himmelskörper anfliegen"></div><button type="button" class="parr r" id="pR" aria-label="Weiter rechts" tabindex="-1" hidden><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button></div>
@@ -339,6 +351,7 @@
     <button type="button" id="openMap"><svg class="ic" aria-hidden="true"><use href="#i-quasar"/></svg><b>Astrokarte</b><small>Die Erde im Netz der Quasare und Schwarzen Löcher</small></button>
     <button type="button" id="openSize"><svg class="ic" aria-hidden="true"><use href="#i-size"/></svg><b>Größenvergleich</b><small>Größenleiter oder zwei Körper nebeneinander</small></button>
     <button type="button" data-model="live"><svg class="ic" aria-hidden="true"><use href="#i-sat"/></svg><b>3D-Modelle</b><small>Satelliten live, Erdumlaufbahnen, Sterne und Zwergplaneten</small></button>
+    <button type="button" data-go="p-reisen"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><b>Geführte Reisen</b><small>Erzählte Touren: vom eigenen Himmel bis zum Rand des Universums</small></button>
   </div>
   <h3 class="navHead" id="navTryTitle">Verstehen und ausprobieren</h3>
   <div class="cardGrid" role="group" aria-labelledby="navTryTitle">
@@ -354,6 +367,16 @@
     <button type="button" data-go="p-planeten"><svg class="ic" aria-hidden="true"><use href="#i-planet"/></svg><span><b>Planeten-Steckbriefe</b><small>Alle acht Planeten im Vergleich</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button type="button" data-go="p-wissen"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span><b>Weltraumwissen</b><small>Sterne, Schwarze Löcher, Quasare, Pulsare, Supernovae, Galaxien</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button type="button" data-go="p-lernen"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span><b>Astronomie lernen</b><small>Grundlagen und Objekte am Himmel</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+  </div>
+</div>
+<div class="panel" id="p-reisen" hidden>
+  <button type="button" class="back" data-go="p-menu">‹ Entdecken</button>
+  <h2>Geführte Reisen</h2>
+  <p class="nt">Erzählte Touren durch die Ansichten dieser Seite. Sie laufen von selbst weiter; mit „Weiter“ und „Zurück“ gehst du in deinem Tempo, Esc oder das Kreuz beendet die Reise.</p>
+  <div class="navList" role="group" aria-label="Reise wählen">
+    <button type="button" data-reise="kosmos"><svg class="ic" aria-hidden="true"><use href="#i-galaxy"/></svg><span><b>Von der Erde bis zum Rand des Universums</b><small>8 Stationen: Mond, Sonnensystem, Saturn, Proxima Centauri, Milchstraße, Andromeda und die fernsten Quasare</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button type="button" data-reise="abend"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><span><b>Ein Abend unter freiem Himmel</b><small>6 Stationen an deinem Ort: Sonnenuntergang, Erdschatten, erste Sterne, Milchstraße und Lichtverschmutzung</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button type="button" id="introReplay"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span><b>Einstieg noch einmal ansehen</b><small>Der Flug von außerhalb der Milchstraße ins Sonnensystem, etwa 9 Sekunden</small></span><svg class="ic navNext" aria-hidden="true"><use href="#i-next"/></svg></button>
   </div>
 </div>
 <div class="panel" id="p-modelle" hidden>

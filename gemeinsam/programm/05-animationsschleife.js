@@ -20,7 +20,7 @@ function sceneBusy(now){
 }
 function loop(now){advanceClock();
 if(Q.idleFps<60&&$("lab").hidden&&!(BH3.full||!MODEL.hidden||QSIM.on)&&!document.hidden){const busy=sceneBusy(now),want=1000/(busy?Q.fps:Q.idleFps);if(now-last0<want-3){requestAnimationFrame(loop);return}pacedPrev=!busy||Q.fps<60}
-const dtm=Math.min(100,Math.max(0,now-last));last=now;if(!$("lab").hidden){last0=now;labFrame(now,dtm);requestAnimationFrame(loop);return}if(BH3.full||!MODEL.hidden||QSIM.on){last0=now;requestAnimationFrame(loop);return}SYSV.on=false;if(!pacedPrev)perfTune(now-last0);FDT=Math.min(100,Math.max(1,now-last0));last0=now;SUN.v=astSunJ2000(st.simT);updateSkyBodies();
+const dtm=Math.min(100,Math.max(0,now-last));last=now;if(!$("lab").hidden){last0=now;labFrame(now,dtm);requestAnimationFrame(loop);return}if(BH3.full||!MODEL.hidden||QSIM.on||JR.cover){last0=now;requestAnimationFrame(loop);return}SYSV.on=false;if(!pacedPrev)perfTune(now-last0);FDT=Math.min(100,Math.max(1,now-last0));last0=now;SUN.v=astSunJ2000(st.simT);updateSkyBodies();
 if(camFlight)camFlightStep(now);else{
 if(st.goto&&!(st.sel&&st.track)){let d=((st.goto[0]-st.az+540)%360)-180;st.az=(st.az+d*ek(.1)+360)%360;st.alt+=(st.goto[1]-st.alt)*ek(.1);if(Math.abs(d)<.3&&Math.abs(st.goto[1]-st.alt)<.3)st.goto=null}
 evFollowStep();if(st.sel&&st.track){setup();const[a,z]=altaz(st.sel.v);let d=((z-st.az+540)%360)-180;st.az=(st.az+d*ek(.12)+360)%360;st.alt+=(Math.max(-85,Math.min(89.5,a))-st.alt)*ek(.12)}
@@ -28,7 +28,7 @@ st.fov+=(st.tfov-st.fov)*ek(.07)}if(orbitTarget!==null){KT+=(orbitTarget-KT)*ek(
 if(earthFlight)compactMix=REDUCED.matches?0:earthFlight.mix*(1-sceneEase((earthFlight.age-450)/670));
 else compactMix+=((solar&&orbitCompact&&(!focus||focus.sun)&&!orbitInner?1:0)-compactMix)*ek(.13);if(compactMix<.001)compactMix=0;if(compactMix>.999)compactMix=1;document.body.classList.toggle("solar",solar);$("orbitControls").hidden=!solar||!!focus;syncSolarUI(solar);
 if(!REDUCED.matches&&!ptr.size&&Math.abs(vel[0])+Math.abs(vel[1])>.01){pan(vel[0]*dtm,vel[1]*dtm);const fr=Math.exp(-dtm/135);vel=[vel[0]*fr,vel[1]*fr]}
-if(!cvEl.hidden)drawCon(dtm);else if(!galEl.hidden)drawGal(dtm);else if(!szEl.hidden){if(szMode=="cmp")drawCmp();else drawSize(now/1000)}else if(mapEl.hidden){frame();const fallback=$("skyFallback");if(!fallback.hidden)fallback.hidden=true;if(window.skyReady)window.skyReady();sceneFlight(FDT);}else drawMap(dtm);
+if(!cvEl.hidden)drawCon(dtm);else if(!galEl.hidden)drawGal(dtm);else if(!szEl.hidden){if(szMode=="cmp")drawCmp();else drawSize(now/1000)}else if(mapEl.hidden){frame();const fallback=$("skyFallback");if(!fallback.hidden)fallback.hidden=true;if(window.skyReady){if(introWanted())introStart();window.skyReady()}sceneFlight(FDT);}else drawMap(dtm);
 if(now-tick>500){tick=now;const d=new Date(st.simT);syncTimeDock(d);locl.textContent=locName;$("viewStatus").textContent=sysMode()&&!camFlight?(st.sel.t==="bh"?"Systemansicht · Schwarzes Loch vergrößert":orbitInspection&&!focus?"Bahnneigungen · Seitenansicht der Ekliptik":"Systemansicht · Maßstab der Bahnen"):"Azimut "+nf(st.az)+"° · Höhe "+nf(st.alt)+"° · "+nf(st.fov)+"° Blickfeld · "+(st.real?"Beobachtung":"Atlas");if(!$("p-time").hidden)setTT(st.simT-Date.now());else if(!$("p-loc").hidden)drawDN();setup();nowLine()}
 {const sig=sceneSig();sceneMoving=sig!==sceneSigPrev;sceneSigPrev=sig}
 requestAnimationFrame(loop)}
@@ -110,7 +110,7 @@ function syncSolarUI(solar){
   $("skyBack").setAttribute("aria-pressed",String(!solar));
   if(solar)requestAnimationFrame(uiRailArrows);
  }
- if(!solar){if(uiRailHeight!==0){uiRailHeight=0;document.documentElement.style.setProperty("--solar-ui-h","0px")}return}
+ if(!solar){if(uiInfoOpen){uiInfoOpen=false;document.body.classList.remove("ui-info-open");orbitPressed($("orbitData"),false)}if(uiRailHeight!==0){uiRailHeight=0;document.documentElement.style.setProperty("--solar-ui-h","0px")}return}
  const index=focus?.i??-1,showInfo=!info.hidden;
  if(uiInfoOpen!==showInfo){uiInfoOpen=showInfo;document.body.classList.toggle("ui-info-open",showInfo);orbitPressed($("orbitData"),showInfo)}
  const topView=(orbitTarget??KT)>.9;if(uiTopView!==topView){uiTopView=topView;orbitPressed($("orbitTop"),topView)}

@@ -46,7 +46,25 @@ def main():
     app_test = app[:i] + "window.__test={bh3Open,bh3Close,OBJ,openQsim,closeQsim};\n" + app[i:]
     with sync_playwright() as p:
         b = p.chromium.launch()
+        # Einstieg: läuft beim ersten Besuch nach dem Startbildschirm und lässt sich mit Esc überspringen
+        ctx0 = b.new_context(viewport={"width": 1280, "height": 760})
+        p0 = ctx0.new_page()
+        p0.on("pageerror", lambda e: fehler.append(f"Skriptfehler (Einstieg): {e}"))
+        p0.goto(url)
+        p0.check("input[name=gateQuality][value=mittel]")
+        p0.click("#gateGo")
+        p0.wait_for_function("() => !document.getElementById('startGate')", timeout=60000)
+        if not p0.evaluate("() => document.body.classList.contains('intro')"):
+            fehler.append("Einstieg: startet beim ersten Besuch nicht")
+        p0.wait_for_timeout(1500)
+        p0.keyboard.press("Escape")
+        p0.wait_for_timeout(900)
+        if p0.evaluate("() => !document.getElementById('journey').hidden || document.body.classList.contains('intro')"):
+            fehler.append("Einstieg: lässt sich mit Esc nicht überspringen")
+        ctx0.close()
         pg = b.new_page(viewport={"width": 1280, "height": 760})
+        # Für die übrigen Prüfungen gilt der Einstieg als gesehen
+        pg.add_init_script("try{localStorage.setItem('sky-intro','1')}catch(e){}")
         pg.on("pageerror", lambda e: fehler.append(f"Skriptfehler: {e}"))
         pg.on("console", lambda m: m.type == "error" and "favicon" not in m.text and fehler.append(f"Konsole: {m.text}"))
         pg.route(re.compile(r".*/app\.js(\?.*)?$"), lambda r: r.fulfill(body=app_test, content_type="application/javascript"))

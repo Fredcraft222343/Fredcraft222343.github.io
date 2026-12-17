@@ -25,7 +25,10 @@ const cv=document.getElementById("sky"),cx=cv.getContext("2d");let W=0,H=0,DPR=1
 // weil ihre Größe vom Bildschirm abhängt: rechts als Seitenkarte (Tablet, Computer, Handy quer), sonst als Blatt unten.
 // Himmel und Planet zentrieren sich in diesem Bereich; side=true heißt Seitenkarte.
 let IFR={x0:0,x1:0,y0:0,y1:0,side:false};
-function infoFrame(){const f={x0:0,x1:W,y0:0,y1:H,side:false};if(info.hidden)return f;const r=info.getBoundingClientRect();if(!r.width||!r.height)return f;
+function infoFrame(){const f={x0:0,x1:W,y0:0,y1:H,side:false};
+// Erzählkarte einer Reise: auf schmalen Bildschirmen blickt die Kamera in den freien Bereich darüber
+if(JR.reise&&!jCard.hidden){const r=jCard.getBoundingClientRect();if(r.width>W*.6&&r.height){f.y0=Math.min(64,r.top);f.y1=Math.max(f.y0+H*.2,r.top)}return f}
+if(info.hidden)return f;const r=info.getBoundingClientRect();if(!r.width||!r.height)return f;
 if(r.left>W*.35&&r.top<H*.35){f.x1=Math.max(W*.4,r.left-8);f.side=true}else{f.y0=Math.min(64,r.top);f.y1=Math.max(f.y0+H*.2,r.top)}return f}
 let DPRC=9;function size(){DPR=Math.min(devicePixelRatio||1,Q.dpr,DPRC);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
 addEventListener("resize",()=>{size();if(!mapEl.hidden)drawMap()});size();

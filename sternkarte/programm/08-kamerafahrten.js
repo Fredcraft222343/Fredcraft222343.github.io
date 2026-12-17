@@ -33,7 +33,7 @@ function camFlightCancel(){if(!camFlight)return;camFlight=null;st.tfov=st.fov;if
 /* Fokus-Einblendung: Art, Name und zwei, drei Kerndaten, groß und ruhig über dem Bild */
 function focusEl(){return document.getElementById("focusTitle")}
 function focusFacts(o){
- if(o.t==="star")return{kind:"Fixstern"+(o.con?" · "+o.con:""),facts:[o.dist?fly(o.dist):"",o.rad?nf(o.rad,o.rad<10?1:0)+" × Sonnenradius":"",Number.isFinite(o.mag)?nf(o.mag,2)+" mag":""]};
+ if(o.t==="star")return{kind:"Fixstern"+(o.con?" · "+o.con:""),facts:[o.dist?fly(o.dist):"",o.rad?nf(o.rad,o.rad<1?2:o.rad<10?1:0)+" × Sonnenradius":"",Number.isFinite(o.mag)?nf(o.mag,2)+" mag":""]};
  if(o.t==="bh")return{kind:o.mass>1e5?"Supermassereiches Schwarzes Loch":"Stellares Schwarzes Loch",facts:[fly(o.dist),fmass(o.mass)]};
  if(o.t==="qso")return{kind:"Quasar · aktiver Galaxienkern",facts:["z = "+nf(o.z,2),"Licht "+nf(o.lt/1e9,1)+" Mrd. Jahre unterwegs"]};
  if(o.t==="skybody")return{kind:o.name==="Mond"?"Mond · am Himmel":"Planet · am Himmel",facts:[fkm(o.au*AU_KM),nf(o.phase*100)+" % beleuchtet"]};

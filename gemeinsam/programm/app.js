@@ -1138,7 +1138,10 @@ const cv=document.getElementById("sky"),cx=cv.getContext("2d");let W=0,H=0,DPR=1
 // weil ihre Größe vom Bildschirm abhängt: rechts als Seitenkarte (Tablet, Computer, Handy quer), sonst als Blatt unten.
 // Himmel und Planet zentrieren sich in diesem Bereich; side=true heißt Seitenkarte.
 let IFR={x0:0,x1:0,y0:0,y1:0,side:false};
-function infoFrame(){const f={x0:0,x1:W,y0:0,y1:H,side:false};if(info.hidden)return f;const r=info.getBoundingClientRect();if(!r.width||!r.height)return f;
+function infoFrame(){const f={x0:0,x1:W,y0:0,y1:H,side:false};
+// Erzählkarte einer Reise: auf schmalen Bildschirmen blickt die Kamera in den freien Bereich darüber
+if(JR.reise&&!jCard.hidden){const r=jCard.getBoundingClientRect();if(r.width>W*.6&&r.height){f.y0=Math.min(64,r.top);f.y1=Math.max(f.y0+H*.2,r.top)}return f}
+if(info.hidden)return f;const r=info.getBoundingClientRect();if(!r.width||!r.height)return f;
 if(r.left>W*.35&&r.top<H*.35){f.x1=Math.max(W*.4,r.left-8);f.side=true}else{f.y0=Math.min(64,r.top);f.y1=Math.max(f.y0+H*.2,r.top)}return f}
 let DPRC=9;function size(){DPR=Math.min(devicePixelRatio||1,Q.dpr,DPRC);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
 addEventListener("resize",()=>{size();if(!mapEl.hidden)drawMap()});size();
@@ -1445,7 +1448,7 @@ cx.restore()}
 const NF_CACHE=[];
 const nf=(x,d=0)=>{const s=(NF_CACHE[d]||(NF_CACHE[d]=new Intl.NumberFormat("de-DE",{maximumFractionDigits:d}))).format(x);return s==="-0"?"0":s};
 const fly=ly=>!Number.isFinite(ly)||ly<=0?"unbekannt":ly<1e4?nf(ly,ly<10?2:0)+" Lj":ly<1e6?nf(ly/1e3,1)+" Tsd. Lj":ly<1e9?nf(ly/1e6,1)+" Mio. Lj":nf(ly/1e9,2)+" Mrd. Lj";
-const fmass=m=>m<1e3?nf(m,1)+" Sonnen":m<1e9?nf(m/1e6,1)+" Mio. Sonnen":nf(m/1e9,1)+" Mrd. Sonnen";
+const fmass=m=>m<1e3?nf(m,1)+" Sonnenmassen":m<1e9?nf(m/1e6,1)+" Mio. Sonnenmassen":nf(m/1e9,1)+" Mrd. Sonnenmassen";
 const fkm=k=>k<1e6?nf(k)+" km":k<0.1*AU_KM?nf(k/1e6,1)+" Mio. km":nf(k/AU_KM,1)+" AE";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function bars(rows){const mn=Math.min(...rows.map(r=>r[1])),mx=Math.max(...rows.map(r=>r[1]));const scale=v=>mx===mn?100:Math.max(2,100*Math.log1p(v/mn)/Math.log1p(mx/mn));return`<div class="cmp"><small class="nt">Logarithmischer Größenvergleich</small>${rows.map(r=>`<div><span>${esc(r[0])}</span><i style="width:${scale(r[1])}%;${r[2]?"background:"+r[2]:""}"></i></div>`).join("")}</div>`}
@@ -3294,7 +3297,7 @@ const TOUR=[["Willkommen","Du startest im Sonnensystem – mit den echten Planet
 ["Minikarte","Zeigt von oben, wohin du gerade schaust. Antippen dreht den Blick dorthin. Ein- und ausschalten kannst du sie unter Ansicht → Orientierung.","#mm"],
 ["Suche","Finde jedes Objekt per Name oder Kategorie.","#searchBtn"],
 ["Ansicht","Zeigt die Einstellungen für das, was du gerade siehst: am Himmel Ebenen, Hervorheben und Legende, im Sonnensystem Bahnen, Gürtel und Planeten-Designs.","#tabView"],
-["Entdecken","Weitere Ansichten wie Milchstraße, Astrokarte, Größenvergleich und 3D-Modelle, dazu Erklärungsmodelle, Physik-Labor, Quasar-Simulation und die Entstehung der Erde – und Beobachtungstipps und Weltraumwissen.","#tabExplore"],
+["Entdecken","Weitere Ansichten wie Milchstraße, Astrokarte, Größenvergleich, 3D-Modelle und geführte Reisen, dazu Erklärungsmodelle, Physik-Labor, Quasar-Simulation und die Entstehung der Erde – und Beobachtungstipps und Weltraumwissen.","#tabExplore"],
 ["Einstellungen & Hilfe","Hinter dem Zahnrad findest du Musik, diese Anleitung, die Legende, Tastenkürzel und die Quellen.","#settingsBtn"]];
 const tourEl=$("tour"),tring=$("tring"),tcard=$("tcard");let tourI=-1;
 function tourShow(){const s=TOUR[tourI];$("tst").textContent=`Schritt ${tourI+1} von ${TOUR.length}`;$("tti").textContent=s[0];$("ttx").textContent=s[1];$("tnext").textContent=tourI==TOUR.length-1?"Los geht’s":"Weiter";
@@ -3988,7 +3991,7 @@ function sceneBusy(now){
 }
 function loop(now){advanceClock();
 if(Q.idleFps<60&&$("lab").hidden&&!(BH3.full||!MODEL.hidden||QSIM.on)&&!document.hidden){const busy=sceneBusy(now),want=1000/(busy?Q.fps:Q.idleFps);if(now-last0<want-3){requestAnimationFrame(loop);return}pacedPrev=!busy||Q.fps<60}
-const dtm=Math.min(100,Math.max(0,now-last));last=now;if(!$("lab").hidden){last0=now;labFrame(now,dtm);requestAnimationFrame(loop);return}if(BH3.full||!MODEL.hidden||QSIM.on){last0=now;requestAnimationFrame(loop);return}SYSV.on=false;if(!pacedPrev)perfTune(now-last0);FDT=Math.min(100,Math.max(1,now-last0));last0=now;SUN.v=astSunJ2000(st.simT);updateSkyBodies();
+const dtm=Math.min(100,Math.max(0,now-last));last=now;if(!$("lab").hidden){last0=now;labFrame(now,dtm);requestAnimationFrame(loop);return}if(BH3.full||!MODEL.hidden||QSIM.on||JR.cover){last0=now;requestAnimationFrame(loop);return}SYSV.on=false;if(!pacedPrev)perfTune(now-last0);FDT=Math.min(100,Math.max(1,now-last0));last0=now;SUN.v=astSunJ2000(st.simT);updateSkyBodies();
 if(camFlight)camFlightStep(now);else{
 if(st.goto&&!(st.sel&&st.track)){let d=((st.goto[0]-st.az+540)%360)-180;st.az=(st.az+d*ek(.1)+360)%360;st.alt+=(st.goto[1]-st.alt)*ek(.1);if(Math.abs(d)<.3&&Math.abs(st.goto[1]-st.alt)<.3)st.goto=null}
 evFollowStep();if(st.sel&&st.track){setup();const[a,z]=altaz(st.sel.v);let d=((z-st.az+540)%360)-180;st.az=(st.az+d*ek(.12)+360)%360;st.alt+=(Math.max(-85,Math.min(89.5,a))-st.alt)*ek(.12)}
@@ -3996,7 +3999,7 @@ st.fov+=(st.tfov-st.fov)*ek(.07)}if(orbitTarget!==null){KT+=(orbitTarget-KT)*ek(
 if(earthFlight)compactMix=REDUCED.matches?0:earthFlight.mix*(1-sceneEase((earthFlight.age-450)/670));
 else compactMix+=((solar&&orbitCompact&&(!focus||focus.sun)&&!orbitInner?1:0)-compactMix)*ek(.13);if(compactMix<.001)compactMix=0;if(compactMix>.999)compactMix=1;document.body.classList.toggle("solar",solar);$("orbitControls").hidden=!solar||!!focus;syncSolarUI(solar);
 if(!REDUCED.matches&&!ptr.size&&Math.abs(vel[0])+Math.abs(vel[1])>.01){pan(vel[0]*dtm,vel[1]*dtm);const fr=Math.exp(-dtm/135);vel=[vel[0]*fr,vel[1]*fr]}
-if(!cvEl.hidden)drawCon(dtm);else if(!galEl.hidden)drawGal(dtm);else if(!szEl.hidden){if(szMode=="cmp")drawCmp();else drawSize(now/1000)}else if(mapEl.hidden){frame();const fallback=$("skyFallback");if(!fallback.hidden)fallback.hidden=true;if(window.skyReady)window.skyReady();sceneFlight(FDT);}else drawMap(dtm);
+if(!cvEl.hidden)drawCon(dtm);else if(!galEl.hidden)drawGal(dtm);else if(!szEl.hidden){if(szMode=="cmp")drawCmp();else drawSize(now/1000)}else if(mapEl.hidden){frame();const fallback=$("skyFallback");if(!fallback.hidden)fallback.hidden=true;if(window.skyReady){if(introWanted())introStart();window.skyReady()}sceneFlight(FDT);}else drawMap(dtm);
 if(now-tick>500){tick=now;const d=new Date(st.simT);syncTimeDock(d);locl.textContent=locName;$("viewStatus").textContent=sysMode()&&!camFlight?(st.sel.t==="bh"?"Systemansicht · Schwarzes Loch vergrößert":orbitInspection&&!focus?"Bahnneigungen · Seitenansicht der Ekliptik":"Systemansicht · Maßstab der Bahnen"):"Azimut "+nf(st.az)+"° · Höhe "+nf(st.alt)+"° · "+nf(st.fov)+"° Blickfeld · "+(st.real?"Beobachtung":"Atlas");if(!$("p-time").hidden)setTT(st.simT-Date.now());else if(!$("p-loc").hidden)drawDN();setup();nowLine()}
 {const sig=sceneSig();sceneMoving=sig!==sceneSigPrev;sceneSigPrev=sig}
 requestAnimationFrame(loop)}
@@ -4078,7 +4081,7 @@ function syncSolarUI(solar){
   $("skyBack").setAttribute("aria-pressed",String(!solar));
   if(solar)requestAnimationFrame(uiRailArrows);
  }
- if(!solar){if(uiRailHeight!==0){uiRailHeight=0;document.documentElement.style.setProperty("--solar-ui-h","0px")}return}
+ if(!solar){if(uiInfoOpen){uiInfoOpen=false;document.body.classList.remove("ui-info-open");orbitPressed($("orbitData"),false)}if(uiRailHeight!==0){uiRailHeight=0;document.documentElement.style.setProperty("--solar-ui-h","0px")}return}
  const index=focus?.i??-1,showInfo=!info.hidden;
  if(uiInfoOpen!==showInfo){uiInfoOpen=showInfo;document.body.classList.toggle("ui-info-open",showInfo);orbitPressed($("orbitData"),showInfo)}
  const topView=(orbitTarget??KT)>.9;if(uiTopView!==topView){uiTopView=topView;orbitPressed($("orbitTop"),topView)}
@@ -4150,7 +4153,7 @@ function camFlightCancel(){if(!camFlight)return;camFlight=null;st.tfov=st.fov;if
 /* Fokus-Einblendung: Art, Name und zwei, drei Kerndaten, groß und ruhig über dem Bild */
 function focusEl(){return document.getElementById("focusTitle")}
 function focusFacts(o){
- if(o.t==="star")return{kind:"Fixstern"+(o.con?" · "+o.con:""),facts:[o.dist?fly(o.dist):"",o.rad?nf(o.rad,o.rad<10?1:0)+" × Sonnenradius":"",Number.isFinite(o.mag)?nf(o.mag,2)+" mag":""]};
+ if(o.t==="star")return{kind:"Fixstern"+(o.con?" · "+o.con:""),facts:[o.dist?fly(o.dist):"",o.rad?nf(o.rad,o.rad<1?2:o.rad<10?1:0)+" × Sonnenradius":"",Number.isFinite(o.mag)?nf(o.mag,2)+" mag":""]};
  if(o.t==="bh")return{kind:o.mass>1e5?"Supermassereiches Schwarzes Loch":"Stellares Schwarzes Loch",facts:[fly(o.dist),fmass(o.mass)]};
  if(o.t==="qso")return{kind:"Quasar · aktiver Galaxienkern",facts:["z = "+nf(o.z,2),"Licht "+nf(o.lt/1e9,1)+" Mrd. Jahre unterwegs"]};
  if(o.t==="skybody")return{kind:o.name==="Mond"?"Mond · am Himmel":"Planet · am Himmel",facts:[fkm(o.au*AU_KM),nf(o.phase*100)+" % beleuchtet"]};
@@ -4329,6 +4332,250 @@ function drawSilhouette(){
  for(let az=a0;az<=a1+1e-6;az+=step){const t=at(az,silhouetteAlt(az)),b=at(az,0);if(ok(t)&&ok(b))run.push([t,b]);else flush()}
  flush();cx.fill();
 }
+
+/* Quelle: sternkarte/programm/10-reisen.js */
+/* ---------- Einstieg und geführte Reisen ----------
+   Einstieg: Beim ersten Besuch fliegt die Kamera nach dem Startbildschirm von außerhalb der Milchstraße zur Sonne
+   und landet im Sonnensystem, der Startansicht der Seite. Jede Berührung, Esc, Eingabe- und Leertaste überspringen. Unter „Entdecken → Geführte Reisen“ lässt er sich erneut abspielen.
+   Nicht bei reduzierter Bewegung, beim Rückweg aus einer Unterseite (?weiter) und bei einem Ereignis-Link (#e=…).
+   Reisen: erzählte Abfolgen aus den vorhandenen Ansichten mit einer Erzählkarte, automatisch oder Schritt für Schritt. */
+const JR={intro:false,cover:false,tok:0,raf:0,reise:null,i:-1,auto:true,timer:0};
+const jEl=$("journey"),jCv=$("jCv"),jcx=jCv.getContext("2d");
+const jEase=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const jSm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+// Nach Ablauf von ms, solange derselbe Einstieg bzw. dieselbe Reise läuft
+const jLater=(ms,fn)=>{const t=JR.tok;return setTimeout(()=>{if(t===JR.tok)fn()},ms)};
+
+/* Punkte der Milchstraße in 3D: die Draufsicht aus 03-milchstrasse-sternbilder.js mit Dicke, dazu Sterne der Sonnenumgebung,
+   die beim Anflug vorbeiziehen. Typen: 0 Balken und Kern, 1 Spiralarme, 2 Orion-Arm, 3 Scheibe, 4 Nachbarsterne,
+   5 Sternentstehungsgebiete (rötlich leuchtende Wasserstoffwolken entlang der Arme) */
+let jPts=null,jBloom=null;const jDot=new Map();
+function jGalaxyPoints(){
+ if(jPts)return jPts;
+ const P=galPoints(),R=seeded(97),step=Q.id==="spar"?2:1,th=[1300,420,240,2400],a=[];
+ for(let i=0;i<P.length;i+=step){const p=P[i],k=p[2]===1&&R()<.045?5:p[2],j=k===2?1400:0;a.push(p[0]+(R()-.5)*j,p[1]+(R()-.5)*j,(R()+R()+R()-1.5)*th[p[2]],k,p[3]*(step>1?1.2:1))}
+ // Nachbarsterne: in der Umgebung flach wie die Scheibe (Typ 4), die allernächsten ringsum (Typ 6, erst ganz zum Schluss),
+ // damit sie beim Anflug vorbeiziehen, ohne vorher wie ein Sternhaufen auszusehen
+ const sph=(r,fl,k,n)=>{for(let i=0;i<n;i++){const rr=r(),u=R()*2-1,f=R()*6.283,s=Math.sqrt(1-u*u);a.push(s*Math.cos(f)*rr,-R0+s*Math.sin(f)*rr,u*rr*fl,k,.7+R()*.8)}};
+ sph(()=>20+3000*R()**1.3,.35,4,Q.id==="spar"?260:600);sph(()=>.5*10**(R()*2),1,6,Q.id==="spar"?60:130);
+ return jPts=new Float32Array(a);
+}
+// Weicher runder Punkt je Farbe für größere Sterne
+function jDotSprite(c){let s=jDot.get(c);if(s)return s;s=document.createElement("canvas");s.width=s.height=32;const g=s.getContext("2d"),gr=g.createRadialGradient(16,16,0,16,16,16);
+ gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(.18,`rgba(${c},.95)`);gr.addColorStop(.45,`rgba(${c},.28)`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(0,0,32,32);jDot.set(c,s);return s}
+// Kamera des Einstiegs: Blickziel T und Abstand d (Lichtjahre), Höhe el und Richtung az der Kamera über dem Ziel
+function jIntroCam(t,A,B){
+ let T,d,el,az;
+ if(t<A){const e=jEase(t/A);T=[0,-R0*.5*e*e,0];d=120000*Math.pow(70000/120000,e);el=58-20*e;az=212+36*e}
+ // Anflug: erst das Blickziel zur Sonne, dann der Abstand – logarithmisch und zum Ende hin schneller
+ else{const b=Math.min(1,(t-A)/B),e=jEase(b),m=jSm(b/.45);T=[0,-R0*(.5+.5*m),0];d=Math.pow(10,4.85-5.37*Math.pow(b,1.6));el=38-30*e;az=248+22*e}
+ const ce=Math.cos(el*D);return{T,C:[T[0]+d*ce*Math.cos(az*D),T[1]+d*ce*Math.sin(az*D),T[2]+d*Math.sin(el*D)],d};
+}
+const J_COL=["255,214,168","176,200,255","206,222,255","156,170,212","240,244,255","255,122,168","240,244,255"],J_AL=[.6,.62,.42,.16,.95,.85,1],J_NEAR=["255,236,214","214,226,255","255,206,160"];
+function jDrawGalaxy(t,A,B){
+ const w=jCv.clientWidth,h=jCv.clientHeight,dp=Math.min(devicePixelRatio||1,Q.dpr);if(!w||!h)return;
+ if(jCv.width!==Math.round(w*dp)||jCv.height!==Math.round(h*dp)){jCv.width=Math.round(w*dp);jCv.height=Math.round(h*dp)}
+ const g=jcx;g.setTransform(dp,0,0,dp,0,0);g.globalCompositeOperation="source-over";g.globalAlpha=1;g.fillStyle="#02030a";g.fillRect(0,0,w,h);
+ const {T,C,d}=jIntroCam(t,A,B),fw=v3.norm(v3.sub(T,C)),rt=v3.norm(v3.cross(fw,[0,0,1])),up=v3.cross(rt,fw),f=Math.min(w,h*1.25)*.9,ox=w/2,oy=h*(.57-.07*jSm((t-A)/(B*.5)));
+ const pr=(x,y,z)=>{const vx=x-C[0],vy=y-C[1],vz=z-C[2],q=vx*fw[0]+vy*fw[1]+vz*fw[2];if(q<=1e-7)return null;return[ox+f*(vx*rt[0]+vy*rt[1]+vz*rt[2])/q,oy-f*(vx*up[0]+vy*up[1]+vz*up[2])/q,q]};
+ g.globalCompositeOperation="lighter";
+ // Schein von Kern und Scheibe
+ const c=pr(0,0,0);if(c){for(const[R,a,col]of [[52000,.08,"110,130,205"],[13000,.2,"255,200,145"],[3400,.36,"255,228,184"]]){const r=f*R/c[2];if(r<1)continue;const gr=g.createRadialGradient(c[0],c[1],0,c[0],c[1],r);gr.addColorStop(0,`rgba(${col},${a})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(c[0]-r,c[1]-r,2*r,2*r)}}
+ // Glühen: alle Punkte zusätzlich in ein Viertel so großes Bild, das weich vergrößert darübergelegt wird
+ const bw=Math.ceil(w/4),bh=Math.ceil(h/4);if(!jBloom)jBloom=document.createElement("canvas");if(jBloom.width!==bw||jBloom.height!==bh){jBloom.width=bw;jBloom.height=bh}
+ const bl=jBloom.getContext("2d");bl.globalCompositeOperation="source-over";bl.globalAlpha=1;bl.clearRect(0,0,bw,bh);bl.globalCompositeOperation="lighter";
+ const P=jGalaxyPoints(),near=Math.max(.02,d*.004),on4=Math.min(1,Math.max(0,(9000-d)/6000)),on6=Math.min(1,Math.max(0,(150-d)/100));let ty=-1,tb=-1;
+ for(let i=0;i<P.length;i+=5){const k=P[i+3],nb=k===4||k===6,on=k===4?on4:k===6?on6:1;if(on<=0)continue;const p=pr(P[i],P[i+1],P[i+2]);if(!p||p[0]<-8||p[0]>w+8||p[1]<-8||p[1]>h+8)continue;
+  const a=J_AL[k]*Math.min(1,p[2]/near)*on;if(a<.01)continue;
+  const col=nb?J_NEAR[(i/5)%3|0]:J_COL[k],s=nb?Math.min(7,Math.max(.8,P[i+4]*1.8*Math.sqrt(300/p[2]))):Math.min(2.8,Math.max(.9,P[i+4]*1.35*Math.pow(90000/p[2],.4)));
+  if(k!==tb){tb=k;bl.fillStyle=`rgb(${J_COL[k]})`}bl.globalAlpha=a*.6;bl.fillRect(p[0]/4-.5,p[1]/4-.5,1,1);
+  g.globalAlpha=a;if(s<2.2){if(k!==ty||nb){ty=k;g.fillStyle=`rgb(${col})`}g.fillRect(p[0]-s/2,p[1]-s/2,s,s)}else{const r=s*1.6;g.drawImage(jDotSprite(col),p[0]-r,p[1]-r,2*r,2*r)}}
+ g.globalAlpha=1;g.imageSmoothingEnabled=true;g.drawImage(jBloom,0,0,w,h);
+ // Die Sonne: zuerst ein markierter Punkt („du bist hier“), beim Anflug ein wachsender Stern, am Ende ein Lichtblitz
+ const b=Math.max(0,(t-A)/B),sp=pr(0,-R0,0);
+ if(sp){const r=4+70*jSm((b-.45)/.55)**2,gr=g.createRadialGradient(sp[0],sp[1],0,sp[0],sp[1],r*3);g.globalAlpha=Math.min(1,.4+b);
+  gr.addColorStop(0,"rgba(255,250,235,1)");gr.addColorStop(.18,"rgba(255,226,160,.85)");gr.addColorStop(.5,"rgba(255,180,90,.22)");gr.addColorStop(1,"rgba(255,160,70,0)");g.fillStyle=gr;g.fillRect(sp[0]-r*3,sp[1]-r*3,r*6,r*6);
+  const m=jSm((t-A*.35)/700)*(1-jSm((t-A-B*.12)/600));
+  if(m>0){g.globalCompositeOperation="source-over";g.globalAlpha=m;g.strokeStyle="rgba(255,217,138,.9)";g.lineWidth=1.5;g.beginPath();g.arc(sp[0],sp[1],11,0,7);g.stroke();
+   g.font="600 13px Sora,Inter,sans-serif";g.textBaseline="middle";g.fillStyle="#fff";g.shadowColor="#000";g.shadowBlur=6;g.fillText("Sonne – du bist hier",sp[0]+18,sp[1]);g.shadowBlur=0}}
+ // Lichtschein der Sonne füllt zuletzt das Bild: in der Mitte weiß, außen golden; er geht in die Sonne der Systemansicht über
+ const fl=jSm((b-.78)/.22);if(fl>0&&sp){g.globalCompositeOperation="lighter";g.globalAlpha=1;const R=Math.hypot(w,h)*(.3+.55*fl),gr=g.createRadialGradient(sp[0],sp[1],0,sp[0],sp[1],R);
+  gr.addColorStop(0,`rgba(255,248,232,${fl})`);gr.addColorStop(.3,`rgba(255,214,150,${fl*.75})`);gr.addColorStop(.7,`rgba(255,160,80,${fl*.3})`);gr.addColorStop(1,"rgba(255,140,60,0)");g.fillStyle=gr;g.fillRect(0,0,w,h)}
+ g.globalAlpha=1;g.globalCompositeOperation="source-over";
+}
+// Während des Einstiegs sind die (unsichtbaren) Bedienelemente auch für Tastatur und Vorlesehilfen gesperrt
+function jChromeInert(on){for(const el of document.querySelectorAll(".top,.dock,#zoomCtl,#mm,#sysbar,#orbitControls,#sysBack,#hlChip,#info,#evCard"))el.inert=on}
+function introWanted(){
+ if(REDUCED.matches||window.SKY_RESUME||/^#e=/.test(location.hash))return false;
+ try{return localStorage.getItem("sky-intro")!=="1"}catch(e){return false}
+}
+// Startet den Einstieg; das erste Bild steht, bevor der Startbildschirm ausblendet
+function introStart(){
+ JR.tok++;const tok=JR.tok,spar=Q.id==="spar",A=spar?2600:3600,B=spar?2600:3400;
+ if(JR.reise)reiseEnd(false);
+ evLeaveViews();closePanels();if(BH3.full)bh3Close();deselect();camClear();
+ JR.intro=true;JR.cover=true;jEl.className="journey intro";jEl.hidden=false;jCv.hidden=false;jCv.style.opacity="1";
+ document.body.classList.add("intro");$("jCard").hidden=true;$("jSkip").hidden=false;
+ const title=$("jTitle");title.hidden=true;
+ const t0=performance.now(),cap=[[250,()=>{title.hidden=false}],[A-350,()=>{title.hidden=true}],
+  [A+150,()=>focusShow("Die Milchstraße","Unsere Galaxie",["rund 100.000 Lichtjahre Durchmesser","100 bis 400 Milliarden Sterne"],B*.5)],
+  [A+B*.62,()=>focusShow("Die Sonne","Unser Stern",["27.000 Lichtjahre vom Zentrum der Milchstraße"],B*.38+300)]];
+ let ci=0;
+ const tick=now=>{if(tok!==JR.tok)return;const t=now-t0;
+  while(ci<cap.length&&t>=cap[ci][0])cap[ci++][1]();
+  if(t<A+B){jDrawGalaxy(t,A,B);JR.raf=requestAnimationFrame(tick);return}
+  jDrawGalaxy(A+B,A,B);
+  // Im Lichtblitz ins Sonnensystem wechseln; die Fläche blendet aus und gibt die Planeten frei
+  JR.cover=false;openSolar(true);jCv.style.opacity="0";
+  setTimeout(()=>focusShow("Das Sonnensystem","Unsere Heimat im All",["acht Planeten","Positionen von heute"],3400),350);
+  jLater(spar?1300:1700,()=>introFinish(false))};
+ jDrawGalaxy(0,A,B);JR.raf=requestAnimationFrame(tick);
+ // erst nach dem Startbildschirm sperren: der gibt beim Ausblenden alles wieder frei
+ requestAnimationFrame(()=>{if(JR.intro)jChromeInert(true)});
+}
+// Ende oder Überspringen: Seite wie nach einem Start ohne Einstieg (Sonnensystem mit Anflug), Bedienelemente blenden ein
+function introFinish(skip){
+ if(!JR.intro)return;const covered=JR.cover;JR.intro=false;JR.cover=false;const tk=++JR.tok;cancelAnimationFrame(JR.raf);
+ try{localStorage.setItem("sky-intro","1")}catch(e){}
+ if(skip&&covered){focusHide();openSolar(true)}
+ if(jEl.contains(document.activeElement))document.activeElement.blur();
+ jChromeInert(false);
+ // Die Fläche blendet aus (beim Überspringen mitten im Flug sichtbar), erst dann verschwindet die Ebene
+ jEl.className="journey";$("jSkip").hidden=true;$("jTitle").hidden=true;jCv.style.opacity="0";
+ setTimeout(()=>{if(tk!==JR.tok)return;if(!JR.reise)jEl.hidden=true;jCv.hidden=true;jCv.style.opacity=""},600);
+ document.body.classList.remove("intro");document.body.classList.add("introEnd");setTimeout(()=>document.body.classList.remove("introEnd"),1100);
+}
+jEl.addEventListener("pointerdown",e=>{if(JR.intro){e.preventDefault();introFinish(true)}});
+$("jSkip").onclick=()=>introFinish(true);
+addEventListener("keydown",e=>{if(!JR.intro)return;if(e.key==="Escape"||e.key==="Enter"||e.key===" "){e.preventDefault();e.stopImmediatePropagation();introFinish(true)}},true);
+
+/* ---------- Geführte Reisen ----------
+   Jede Station führt eine Aktion mit den vorhandenen Ansichten aus und zeigt dazu einen kurzen Erzähltext; Zahlen kommen,
+   wo es geht, aus den Daten der Seite (Entfernungen, Massen, Sonnenstand am eigenen Ort). Automatisch weiter nach der
+   angegebenen Dauer; jede eigene Bedienung hält die Automatik an. Während einer Reise bleibt die Objektkarte verborgen;
+   Atlas- oder Beobachtungsmodus und Lichtverschmutzung werden am Ende wiederhergestellt. */
+const jCard=$("jCard");
+// Wartet, bis cond() gilt (höchstens 8 s), solange dieselbe Station läuft
+function jWhen(cond,fn){const t=JR.tok,t0=performance.now();const f=()=>{if(t!==JR.tok)return;if(cond()||performance.now()-t0>8000){fn();return}setTimeout(f,90)};f()}
+const jInSolar=()=>st.sel===SUN&&sysMode()&&!diveSt&&!ascSt;
+const jBusy=()=>!!(diveSt||ascSt);
+// Am Himmel ankommen (aus Sonnensystem, Milchstraße oder Astrokarte), dann fn
+function jSky(fn){closeGal();closeMap();closeSize();closeCon();if(BH3.full)bh3Close();
+ if(st.sel===SUN&&sysMode()){if(!jBusy())returnSky();jWhen(()=>!jBusy()&&!(st.sel===SUN&&sysMode()),fn)}else jWhen(()=>!jBusy(),fn)}
+// Ins Sonnensystem (mit dem Flug nach oben), dann fn
+function jSolar(fn){closeGal();closeMap();closeSize();closeCon();if(BH3.full)bh3Close();
+ if(jInSolar()){fn();return}if(!jBusy())ascend();jWhen(jInSolar,fn)}
+// Am Himmel anfliegen, ohne Objektkarte und ohne 3D-Ansicht bei der Ankunft
+function jFly(o,fov){if(!o)return;select(o);info.hidden=true;delete info.dataset.pending;if(camFlight){camFlight.done=()=>{};if(fov)camFlight.fov1=fov}if(fov)st.tfov=fov}
+function jLook(az,alt,fov){if(st.sel)deselect();st.track=false;st.goto=[(az+360)%360,Math.max(-20,Math.min(85,alt))];st.tfov=fov}
+function jTime(t,speed){st.simT=Math.max(TMIN,Math.min(TMAX,t));uiSetSpeed(speed)}
+function jPollution(v){const el=$("pollution");el.value=String(v);el.dispatchEvent(new Event("input"))}
+function jMode(real){if(st.real!==real)setReal(real)}
+// Zeitpunkt, zu dem die Sonne von oben kommend die Höhe h (Grad) unterschreitet; null, wenn nicht im Suchfenster
+function jSunDown(h,t0,hours){let prev=evSunAlt(t0);for(let t=t0+3e5;t<=t0+hours*36e5;t+=3e5){const a=evSunAlt(t);if(prev>=h&&a<h){let lo=t-3e5,hi=t;for(let k=0;k<12;k++){const m=(lo+hi)/2;if(evSunAlt(m)>=h)lo=m;else hi=m}return hi}prev=a}return null}
+// Galaktische Länge und Breite (Grad) → J2000-Richtung
+function jGal(l,b){const c=Math.cos(b*D),g=[c*Math.cos(l*D),c*Math.sin(l*D),Math.sin(b*D)];return[GT[0][0]*g[0]+GT[1][0]*g[1]+GT[2][0]*g[2],GT[0][1]*g[0]+GT[1][1]*g[1]+GT[2][1]*g[2],GT[0][2]*g[0]+GT[1][2]*g[1]+GT[2][2]*g[2]]}
+const jBody=n=>SKY_BODIES.find(o=>o.name===n);
+const jPlace=()=>locName||"deinem Ort";
+
+const REISEN=[
+{id:"kosmos",title:"Von der Erde bis zum Rand des Universums",short:"Reise durchs All",sub:"8 Stationen vom eigenen Himmel bis zu den fernsten Quasaren",
+ // Die Reise spielt in der kommenden Nacht: Tiefer Himmel wirkt am Tag nicht. Danach gilt wieder die vorherige Zeit.
+ init(){const c=JR.ctx,now=st.live?Date.now():st.simT;c.night=evSunAlt(now)<-15?now:jSunDown(-15,now,30);if(!c.night){let best=now,ba=99;for(let t=now;t<now+24*36e5;t+=6e5){const a=evSunAlt(t);if(a<ba){ba=a;best=t}}c.night=best}c.isNow=c.night===now},
+ steps:[
+ {head:"Dein Himmel",dur:10000,go(c){jMode(false);if(c.isNow)uiSetSpeed(1,true);else jTime(c.night,1);jSky(()=>{if(st.sel)deselect();sceneSky(false)})},
+  text:c=>`Wir starten zu Hause: der Himmel über ${jPlace()}, ${c.isNow?"genau jetzt":(new Date(c.night).toDateString()===new Date().toDateString()?"heute":"in der kommenden Nacht")+" um "+uiClockFormat.format(new Date(c.night))+" Uhr"}. Jeder Lichtpunkt ist Licht, das irgendwann aufgebrochen ist – vom Mond vor gut einer Sekunde, von den Sternen vor Jahren bis Jahrtausenden.`},
+ {head:"Der Mond",dur:11000,go(){jSky(()=>jFly(jBody("Mond")))},
+  text:()=>{const o=jBody("Mond");updateSkyBodies();const km=o.au*AST_AU_KM,up=altaz(o.v)[0]>0;
+   return`Unser nächster Nachbar ist gerade ${nf(Math.round(km/100)*100)} Kilometer entfernt; sein Licht braucht ${nf(km/299792.458,2)} Sekunden zu dir.${up?"":" Im Moment steht er unter dem Horizont – die Karte zeigt ihn trotzdem."}`}},
+ {head:"Das Sonnensystem",dur:11000,go(){jSolar(()=>{})},
+  text:"Von außen gesehen: die Planeten auf ihren Bahnen um die Sonne, an den Positionen von heute. Die Erde braucht für eine Runde ein Jahr, Neptun fast 165 Jahre."},
+ {head:"Saturn",dur:11000,go(){jSolar(()=>{const i=SYS.Sonne.b.findIndex(b=>b[0]==="Saturn");if(i>=0)selBody(i);info.hidden=true})},
+  text:"Saturn ist im Mittel 9,6-mal so weit von der Sonne entfernt wie die Erde. Seine hellen Hauptringe reichen rund 137.000 Kilometer weit hinaus, sind aber meist nur etwa zehn Meter dick."},
+ {head:"Proxima Centauri",dur:12000,go(){jSky(()=>jFly(byName["Proxima Centauri"]))},
+  text:()=>{const o=byName["Proxima Centauri"],dec=Math.asin(o.v[2])/D,never=st.lat>=0?dec<-(90-st.lat):dec>90+st.lat;
+   return`Der nächste Stern nach der Sonne, ${fly(o.dist)} entfernt, mit mindestens zwei Planeten. Voyager 1, eine der schnellsten Raumsonden, bräuchte bei ihrem Tempo rund 75.000 Jahre bis dorthin.${never?` Von ${jPlace()} aus geht Proxima nie auf; sie steht am Südhimmel.`:""}`}},
+ {head:"Die Milchstraße",dur:12000,go(){jSky(()=>{openGal();galTo(0,-R0,14);setTimeout(()=>{if(!galEl.hidden)galTo(0,-9000,1,true)},700)})},
+  text:"Die Sonne ist einer von 100 bis 400 Milliarden Sternen unserer Galaxie. Bis zum Zentrum mit dem Schwarzen Loch Sagittarius A* sind es rund 27.000 Lichtjahre, quer durch die ganze Scheibe etwa 100.000."},
+ {head:"Die Andromedagalaxie",dur:12000,go(){jSky(()=>jFly(byName["M31*"]))},
+  text:()=>{const o=byName["M31*"];return`Unsere große Nachbargalaxie, ${fly(o.dist)} entfernt und in dunklen Nächten mit bloßem Auge als matter Fleck zu sehen. In ihrem Zentrum sitzt ein Schwarzes Loch von etwa ${fmass(o.mass)}.`}},
+ {head:"Am Rand des sichtbaren Universums",dur:0,go(){jSky(()=>openMap())},
+  text:()=>{const q=OBJ.filter(o=>o.t==="qso"&&o.lt).sort((a,b)=>b.lt-a.lt)[0];
+   return q?`Quasare sind die hellen Kerne ferner Galaxien, angetrieben von Schwarzen Löchern. Das Licht von ${q.name} war rund ${nf(q.lt/1e9,1)} Milliarden Jahre unterwegs: Es ist aufgebrochen, als das Universum noch keine Milliarde Jahre alt war. Die Astrokarte zeigt die Erde in diesem Netz.`:"Die Astrokarte zeigt die Erde im Netz der Quasare und Schwarzen Löcher."}}
+]},
+{id:"abend",title:"Ein Abend unter freiem Himmel",short:"Ein Abend",sub:"Sonnenuntergang, Dämmerung und Milchstraße an deinem Ort",keepTime:true,
+ init(){const c=JR.ctx,t0=(st.live?Date.now():st.simT)-4*36e5;c.ts=jSunDown(-.833,t0,30);
+  if(c.ts){c.tc=jSunDown(-6,c.ts,8)||c.ts+40*6e4;c.ta=jSunDown(-18,c.ts,12);let best=c.ts,ba=99;for(let t=c.ts;t<c.ts+14*36e5;t+=6e5){const a=evSunAlt(t);if(a<ba){ba=a;best=t}}c.dark=c.ta?c.ta+20*6e4:best;c.minAlt=ba}},
+ steps:[
+ {head:"Sonnenuntergang",dur:13000,go(c){jSky(()=>{if(!c.ts){jMode(true);return}jMode(true);jPollution(0);jTime(c.ts-25*6e4,60);setup();const[a,z]=altaz(SUN.v);jLook(z,Math.max(6,a+4),95)})},
+  text:c=>c.ts?`Abend über ${jPlace()}. Die Sonne sinkt; ihr Licht nimmt jetzt einen langen Weg durch die Luft. Blaues Licht wird dabei aus dem Strahl herausgestreut – Gelb, Orange und Rot kommen durch.`:`Bei ${jPlace()} geht die Sonne in den nächsten Stunden nicht unter (Polartag oder Polarnacht). Wähle unter „Ort“ einen anderen Ort und starte die Reise neu.`},
+ {head:"Erdschatten und Venusgürtel",dur:12000,go(c){if(!c.ts)return;jSky(()=>{jTime(c.ts+4*6e4,60);setup();const[,z]=altaz(SUN.v);jLook(z+180,9,100)})},
+  text:"Dreh dich um: Gegenüber der Sonne steigt der Schatten der Erde als blaugrauer Streifen über den Horizont. Darüber leuchtet rosa der Venusgürtel – Sonnenlicht, das in dieser Höhe noch ankommt."},
+ {head:"Die ersten Lichtpunkte",dur:12000,go(c){if(!c.ts)return;jSky(()=>{jTime(c.tc+8*6e4,60);setup();updateSkyBodies();
+   const pl=[["Venus",-4.2],["Jupiter",-2.3],["Mars",.5],["Saturn",.7]].map(([n,m])=>[jBody(n),m]),stars=OBJ.filter(o=>o.t==="star"&&o.mag<1.5).map(o=>[o,o.mag]);
+   const cand=[...pl,...stars].filter(([o])=>o&&altaz(o.v)[0]>8).sort((a,b)=>a[1]-b[1]);c.first=cand[0]?.[0]||null;if(c.first)jFly(c.first,60);else jLook(180,30,95)})},
+  text:c=>c.first?`Zuerst tauchen Planeten und die hellsten Sterne auf – hier ${c.first.name}. Je dunkler der Himmel wird, desto mehr Sterne folgen.`:"Zuerst tauchen Planeten und die hellsten Sterne auf. Je dunkler der Himmel wird, desto mehr Sterne folgen."},
+ {head:"Die Milchstraße",dur:13000,go(c){if(!c.ts)return;jSky(()=>{jTime(c.dark,60);jPollution(0);setup();
+   let best=null,bs=-1;for(const[l,b,w]of [[0,0,1],[20,0,.9],[75,1,.85],[120,0,.6],[165,0,.45],[285,-1,.9],[305,0,.85],[330,0,.8]]){const v=jGal(l,b),a=altaz(v)[0],s=a>10?w*Math.sin(a*D):a/1000;if(s>bs){bs=s;best=v}}
+   const[a,z]=altaz(best);jLook(z,Math.max(25,Math.min(70,a)),110)})},
+  text:c=>`Fernab der Stadtlichter erscheint das Band der Milchstraße: das Licht von Milliarden Sternen unserer eigenen Galaxie, durchzogen von dunklen Staubwolken.${c.minAlt>-12?" Um diese Jahreszeit wird es hier nachts nicht ganz dunkel; die Milchstraße bleibt blass.":""}`},
+ {head:"Lichtverschmutzung",dur:12000,go(c){if(!c.ts)return;jSky(()=>{jPollution(0);[1,2,3].forEach((v,k)=>jLater(700+k*750,()=>jPollution(v)))})},
+  text:"So sähe derselbe Himmel mitten in einer Großstadt aus: Die Lichtglocke überstrahlt die Milchstraße und alle schwächeren Sterne. Nur die hellsten Sterne und die Planeten bleiben."},
+ {head:"Und jetzt du",dur:0,go(c){if(!c.ts)return;jPollution(0);uiSetSpeed(0)},
+  text:"Zurück am dunklen Himmel, die Zeit steht. Ziehe zum Umsehen, tippe Sterne an, und lass die Nacht mit dem Zeitregler unten weiterlaufen – oder kehre mit „Jetzt“ in die Gegenwart zurück."}
+ ]}
+];
+
+function reiseStart(id){
+ const r=REISEN.find(x=>x.id===id);if(!r)return;
+ if(JR.intro)introFinish(true);if(JR.reise)reiseEnd(false);
+ closePanels();evLeaveViews();if(BH3.full)bh3Close();if(evActive)evHideCard();camClear();
+ JR.reise=r;JR.auto=true;JR.ctx={};JR.prev={real:st.real,pollution:st.pollution,live:st.live,t:st.simT,speed:st.speed};
+ r.init?.();
+ jEl.className="journey reise";jEl.hidden=false;jCv.hidden=true;$("jSkip").hidden=true;$("jTitle").hidden=true;
+ document.body.classList.add("reise");syncAuto();reiseGo(0);
+ setTimeout(()=>{if(JR.reise===r)$("jNext").focus({preventScroll:true})},80);
+}
+function reiseGo(i){
+ const r=JR.reise;if(!r)return;i=Math.max(0,Math.min(r.steps.length-1,i));JR.i=i;JR.tok++;clearTimeout(JR.timer);
+ const s=r.steps[i],last=i===r.steps.length-1;focusHide();
+ try{s.go(JR.ctx)}catch(e){console.warn("Reise:",e)}
+ let text="";try{text=typeof s.text==="function"?s.text(JR.ctx):s.text}catch(e){console.warn("Reise:",e)}
+ $("jStep").textContent=`${r.short} · ${i+1} von ${r.steps.length}`;$("jHead").textContent=s.head;$("jText").textContent=text;
+ $("jPrev").disabled=i===0;$("jNext").textContent=last?"Fertig":"Weiter";$("jAuto").hidden=last;
+ jCard.hidden=false;jCard.classList.remove("swap");void jCard.offsetWidth;jCard.classList.add("swap");
+ reiseTimer();
+}
+// Fortschrittsbalken und automatisches Weiterschalten der aktuellen Station
+function reiseTimer(){
+ clearTimeout(JR.timer);const r=JR.reise,bar=$("jProg");if(!r)return;const s=r.steps[JR.i],last=JR.i===r.steps.length-1;
+ bar.style.transition="none";bar.style.width=last?"100%":"0";void bar.offsetWidth;
+ if(!JR.auto||last||!s.dur)return;
+ bar.style.transition=`width ${s.dur}ms linear`;bar.style.width="100%";
+ const tok=JR.tok;JR.timer=setTimeout(()=>{if(tok===JR.tok&&JR.reise===r)reiseGo(JR.i+1)},s.dur);
+}
+function syncAuto(){const b=$("jAuto");b.textContent=JR.auto?"Pause":"Abspielen";b.setAttribute("aria-pressed",String(JR.auto));b.title=JR.auto?"Automatisches Weiterschalten anhalten":"Automatisch weiterschalten"}
+function reisePause(){if(!JR.reise||!JR.auto)return;JR.auto=false;syncAuto();clearTimeout(JR.timer);const bar=$("jProg"),w=getComputedStyle(bar).width;bar.style.transition="none";bar.style.width=w}
+function reiseEnd(restore=true){
+ const r=JR.reise;if(!r)return;JR.reise=null;JR.tok++;clearTimeout(JR.timer);
+ const hadFocus=jEl.contains(document.activeElement);
+ jCard.hidden=true;document.body.classList.remove("reise");focusHide();
+ setTimeout(()=>{if(!JR.reise&&!JR.intro)jEl.hidden=true},320);
+ if(restore){const p=JR.prev;jMode(p.real);if(st.pollution!==p.pollution)jPollution(p.pollution);
+  if(!r.keepTime){if(p.live)uiSetSpeed(1,true);else jTime(p.t,p.speed)}}
+ if(hadFocus)$("tabExplore").focus({preventScroll:true});
+}
+$("jNext").onclick=()=>{const r=JR.reise;if(!r)return;if(JR.i>=r.steps.length-1)reiseEnd();else reiseGo(JR.i+1)};
+$("jPrev").onclick=()=>{if(JR.reise&&JR.i>0)reiseGo(JR.i-1)};
+$("jAuto").onclick=()=>{if(!JR.reise)return;if(JR.auto){reisePause();return}JR.auto=true;syncAuto();reiseGo(JR.i+1<JR.reise.steps.length?JR.i+1:JR.i)};
+$("jEnd").onclick=()=>reiseEnd();
+// Eigene Bedienung während einer Reise (Ziehen, Zoomen, Zeitleiste) hält die Automatik an
+document.addEventListener("pointerdown",e=>{if(JR.reise&&!jCard.contains(e.target))reisePause()},true);
+addEventListener("wheel",()=>{if(JR.reise)reisePause()},{capture:true,passive:true});
+addEventListener("keydown",e=>{if(!JR.reise)return;if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();reiseEnd()}else if(!jCard.contains(e.target))reisePause()},true);
+// Einträge unter Entdecken → Geführte Reisen
+document.querySelectorAll("[data-reise]").forEach(b=>b.onclick=()=>reiseStart(b.dataset.reise));
+$("introReplay").onclick=()=>{closePanels();introStart()};
 
 /* Quelle: sternkarte/programm/05-physiklabor.js */
 /* ---------- Physik-Labor (V3, ohne externe Bibliotheken) ---------- */
