@@ -136,7 +136,13 @@
   window.skyReady=null;bar(1);gate.classList.add("done");gate.removeAttribute("aria-busy");
   const end=()=>{gate.hidden=true;gate.remove()};gate.addEventListener("transitionend",end,{once:true});setTimeout(end,700);
   if(gate.contains(document.activeElement))document.activeElement.blur();
+  for(const el of behind)el.inert=false;
  };
+ // Solange der Startbildschirm steht, ist die Seite dahinter nicht erreichbar (auch nicht mit der Tabulatortaste).
+ // Dieses Skript läuft, bevor der Rest der Seite gelesen ist; deshalb erst nach DOMContentLoaded sperren.
+ const behind=[];
+ const lock=()=>{if(!window.skyReady)return;for(const el of document.body.children)if(el!==gate&&el.tagName!=="SCRIPT"&&!el.inert){el.inert=true;behind.push(el)}};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",lock,{once:true});else lock();
  gate.hidden=false;$("gateGo").focus({preventScroll:true});
 })();
 </script>
@@ -193,7 +199,7 @@
 <!-- Fenster: Hauptfenster hängen an Knöpfen der Leisten, Unterseiten führen mit „Zurück“ dorthin, woher man kam. -->
 <div class="panel" id="p-search" hidden>
   <h2>Objekt suchen</h2>
-  <input type="search" id="q" placeholder="Name, Sternbild, Planet … z. B. Betelgeuse, Orion, Saturn" autocomplete="off">
+  <input type="search" id="q" placeholder="Name, Sternbild, Planet … z. B. Beteigeuze, Orion, Saturn" autocomplete="off">
   <div class="row" id="qcats"></div>
   <p class="nt" id="qcount" style="margin:6px 0 0"></p>
   <div class="list" id="qres"></div>
@@ -227,7 +233,7 @@
     <h3 id="timeEvTitle">Als Nächstes am Himmel</h3>
     <div class="evMini" id="evMini"></div>
     <button type="button" class="linkRow" data-go="p-events"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span><b>Alle Ereignisse</b><small>Finsternisse, Mondphasen, Sternschnuppen, Planeten, Geschichte</small></span><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
-    <button type="button" class="linkRow" data-earth-history><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span><b>Entstehung der Erde</b><small>Eigener Zeitschieber über 4,56 Milliarden Jahre</small></span><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button type="button" class="linkRow" data-earth-history><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span><b>Entstehung der Erde</b><small>Eigener Zeitschieber über 4,54 Milliarden Jahre</small></span><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
   </section>
   <p class="nt sheetFoot">Zeitanzeige in Gerätezeit. Planeten, Sonne und Mond werden für 1800–2050 berechnet.</p>
 </div>
@@ -336,7 +342,7 @@
     <a class="modeCard" href="./solar-smash/"><svg class="ic" aria-hidden="true"><use href="#i-planet"/></svg><b>Solar Smash</b><small>Eigenes 3D-Sonnensystem mit Meteoriten und Sonnenwind</small></a>
     <button type="button" id="openLab"><svg class="ic" aria-hidden="true"><use href="#i-lab"/></svg><b>Physik-Labor</b><small>Pulsare, Sternentwicklung, Planet X, Gravitationslinsen, Universum, Relativität</small></button>
     <button type="button" data-go="p-qsim"><svg class="ic" aria-hidden="true"><use href="#i-qsim"/></svg><b>Quasar-Simulation</b><small>Echte Physik, live gerechnet oder vorgerechnet</small></button>
-    <button type="button" data-earth-history><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><b>Entstehung der Erde</b><small>4,56 Milliarden Jahre mit eigenem Zeitschieber</small></button>
+    <button type="button" data-earth-history><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><b>Entstehung der Erde</b><small>4,54 Milliarden Jahre mit eigenem Zeitschieber</small></button>
   </div>
   <h3 class="navHead" id="navLearnTitle">Beobachten und Wissen</h3>
   <div class="navList" role="group" aria-labelledby="navLearnTitle">
@@ -389,8 +395,8 @@
     <div class="sky-music-volume"><label for="skyMusicVolume">Lautstärke <output id="skyMusicNumber">25 %</output></label><input id="skyMusicVolume" type="range" min="0" max="100" step="1" value="25"></div>
     <div class="sky-music-options">
       <label for="skyMusicChoice">Hintergrund nach Zarathustra</label>
-      <select id="skyMusicChoice"><option value="floating">Floating Cities</option><option value="clair">Clair de lune</option><option value="original">Sternenruhe (bisher)</option></select>
-      <p class="nt">Zarathustra erklingt zuerst und kann beim Erdanflug und in der Quasarkarte je einmal wiederkehren.</p>
+      <select id="skyMusicChoice"><option value="floating">Floating Cities</option><option value="clair">Clair de lune</option><option value="original">Sternenruhe (eigene Komposition)</option></select>
+      <p class="nt">Zarathustra erklingt zuerst und kann beim Erdanflug und in der Astrokarte je einmal wiederkehren.</p>
       <details class="sky-music-credits">
         <summary>Musik-Credits</summary>
         <ul>

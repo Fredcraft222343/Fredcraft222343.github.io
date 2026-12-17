@@ -1137,7 +1137,7 @@ function closeSize(){szEl.hidden=true}
 $("openSize").onclick=openSize;$("closeSize").onclick=closeSize;
 /* Anleitung */
 const TOUR=[["Willkommen","Du startest im Sonnensystem – mit den echten Planetenpositionen von heute. Diese kurze Tour zeigt dir in einer Minute die Bedienung.",null],
-["Zur Erde fliegen","Tippe einmal auf die Erde für die Nahansicht und erneut für den Sternenhimmel über deinem Ort. Am Sternenhimmel ganz herauszoomen bringt dich zurück ins Sonnensystem. Die Quasar-Karte findest du unter Entdecken.",null],
+["Zur Erde fliegen","Tippe einmal auf die Erde für die Nahansicht und erneut für den Sternenhimmel über deinem Ort. Am Sternenhimmel ganz herauszoomen bringt dich zurück ins Sonnensystem. Die Astrokarte mit Quasaren und Schwarzen Löchern findest du unter Entdecken.",null],
 ["Umsehen und zoomen","Mit einem Finger wischen dreht am Sternenhimmel den Blick und im Sonnensystem das ganze System – rundum, auch von unten; mit Schwung gleitet es weiter. Zwei Finger auseinander oder das Mausrad zoomen genau an die Stelle, auf die du zeigst. Im Sonnensystem verschieben zwei Finger außerdem die Ansicht.",null],
 ["Objekte antippen","Tippe einen Stern, ein Schwarzes Loch (Ring) oder einen Quasar (Kreuz) an: Die Ansicht fliegt hin und unten erscheint die Infokarte. Nach oben wischen zeigt alle Details.",null],
 ["Sternbilder","Tippe auf die Linien oder in das Feld eines Sternbilds: Es öffnet sich räumlich, und du kannst es drehen und sehen, wie weit seine Sterne wirklich entfernt sind.",null],
