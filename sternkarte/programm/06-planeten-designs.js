@@ -106,7 +106,7 @@ designBoot();
 
 function cameraButton(f){if(!mainCameraActive())return;closePanels();camClear(false);zoomBy(f,CX,CY,"step")}
 function resetOrbitCamera(){
-  camClear();leaveOrbitInspection(false);KT=.55;ROT=-.12;ORBY=.38;orbitTarget=null;rollTarget=null;sysZ=sysZt=orbitInner?18:1;
+  camClear();leaveOrbitInspection(false);KT=SOLAR_CAM0.KT;ROT=SOLAR_CAM0.ROT;ORBY=SOLAR_CAM0.ORBY;orbitTarget=null;rollTarget=null;sysZ=sysZt=orbitInner?18:1;
   sysOff=[0,0];sysOffT=[0,0];
 }
 $("camMinus").onclick=()=>cameraButton(.8);

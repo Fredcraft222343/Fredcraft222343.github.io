@@ -1,9 +1,14 @@
 /* ---------- Einstieg und geführte Reisen ----------
-   Einstieg: Beim ersten Besuch fliegt die Kamera nach dem Startbildschirm von außerhalb der Milchstraße zur Sonne
-   und landet im Sonnensystem, der Startansicht der Seite. Jede Berührung, Esc, Eingabe- und Leertaste überspringen. Unter „Entdecken → Geführte Reisen“ lässt er sich erneut abspielen.
+   Einstieg: Beim ersten Besuch fliegt die Kamera nach dem Startbildschirm in einer einzigen, durchgehenden Fahrt von
+   außerhalb der Milchstraße zur Sonne und weiter ins Sonnensystem, der Startansicht der Seite. Unterwegs schwenkt sie in
+   die Blickrichtung dieser Ansicht ein; die Milchstraße steht dabei schon dort, wo sie danach am Hintergrund leuchtet.
+   Ganz nah an der Sonne übernimmt die Systemansicht unter der ausblendenden Fläche und zoomt im selben Tempo weiter.
+   Kein Schnitt, kein Blitz. Jede Berührung, Esc, Eingabe- und Leertaste überspringen. Unter „Entdecken → Geführte Reisen“ lässt er sich erneut abspielen.
    Nicht bei reduzierter Bewegung, beim Rückweg aus einer Unterseite (?weiter) und bei einem Ereignis-Link (#e=…).
    Reisen: erzählte Abfolgen aus den vorhandenen Ansichten mit einer Erzählkarte, automatisch oder Schritt für Schritt. */
 const JR={intro:false,cover:false,tok:0,raf:0,reise:null,i:-1,auto:true,timer:0};
+// Zustand des Einstiegs: Ziel-Quaternion, Dauer, Übergabe an die Systemansicht
+const JI={qS:null,Ttot:0,handed:false,uH:0};
 const jEl=$("journey"),jCv=$("jCv"),jcx=jCv.getContext("2d");
 const jEase=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
 const jSm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
@@ -18,22 +23,45 @@ function jGalaxyPoints(){
  if(jPts)return jPts;
  const P=galPoints(),R=seeded(97),step=Q.id==="spar"?2:1,th=[1300,420,240,2400],a=[];
  for(let i=0;i<P.length;i+=step){const p=P[i],k=p[2]===1&&R()<.045?5:p[2],j=k===2?1400:0;a.push(p[0]+(R()-.5)*j,p[1]+(R()-.5)*j,(R()+R()+R()-1.5)*th[p[2]],k,p[3]*(step>1?1.2:1))}
- // Nachbarsterne: in der Umgebung flach wie die Scheibe (Typ 4), die allernächsten ringsum (Typ 6, erst ganz zum Schluss),
- // damit sie beim Anflug vorbeiziehen, ohne vorher wie ein Sternhaufen auszusehen
- const sph=(r,fl,k,n)=>{for(let i=0;i<n;i++){const rr=r(),u=R()*2-1,f=R()*6.283,s=Math.sqrt(1-u*u);a.push(s*Math.cos(f)*rr,-R0+s*Math.sin(f)*rr,u*rr*fl,k,.7+R()*.8)}};
- sph(()=>20+3000*R()**1.3,.35,4,Q.id==="spar"?260:600);sph(()=>.5*10**(R()*2),1,6,Q.id==="spar"?60:130);
+ // Nachbarsterne: gleichmäßig in der Scheibe um die Sonne (Typ 4, ohne Häufung bei der Sonne), die allernächsten ringsum
+ // (Typ 6, gleichmäßig bis 60 Lichtjahre, erst ganz zum Schluss). Sie ziehen beim Anflug vorbei, ohne vorher wie ein Sternhaufen auszusehen.
+ for(let i=0,n=Q.id==="spar"?260:600;i<n;i++){const rr=3500*Math.sqrt(R()),f=R()*6.283;a.push(Math.cos(f)*rr,-R0+Math.sin(f)*rr,(R()-.5)*600,4,.7+R()*.8)}
+ for(let i=0,n=Q.id==="spar"?60:130;i<n;i++){const rr=60*Math.cbrt(R()),u=R()*2-1,f=R()*6.283,s=Math.sqrt(1-u*u);a.push(s*Math.cos(f)*rr,-R0+s*Math.sin(f)*rr,u*rr,6,.7+R()*.8)}
  return jPts=new Float32Array(a);
 }
 // Weicher runder Punkt je Farbe für größere Sterne
 function jDotSprite(c){let s=jDot.get(c);if(s)return s;s=document.createElement("canvas");s.width=s.height=32;const g=s.getContext("2d"),gr=g.createRadialGradient(16,16,0,16,16,16);
  gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(.18,`rgba(${c},.95)`);gr.addColorStop(.45,`rgba(${c},.28)`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(0,0,32,32);jDot.set(c,s);return s}
-// Kamera des Einstiegs: Blickziel T und Abstand d (Lichtjahre), Höhe el und Richtung az der Kamera über dem Ziel
-function jIntroCam(t,A,B){
- let T,d,el,az;
- if(t<A){const e=jEase(t/A);T=[0,-R0*.5*e*e,0];d=120000*Math.pow(70000/120000,e);el=58-20*e;az=212+36*e}
- // Anflug: erst das Blickziel zur Sonne, dann der Abstand – logarithmisch und zum Ende hin schneller
- else{const b=Math.min(1,(t-A)/B),e=jEase(b),m=jSm(b/.45);T=[0,-R0*(.5+.5*m),0];d=Math.pow(10,4.85-5.37*Math.pow(b,1.6));el=38-30*e;az=248+22*e}
- const ce=Math.cos(el*D);return{T,C:[T[0]+d*ce*Math.cos(az*D),T[1]+d*ce*Math.sin(az*D),T[2]+d*Math.sin(el*D)],d};
+/* Kamera des Einstiegs als eine durchgehende Fahrt über u = 0…1:
+   L = log10(Abstand in Lichtjahren) sinkt glatt von 5 (100.000 Lj) auf −3 (rund 60 AE); erst gleitet die Kamera über der
+   Galaxie, dann taucht sie ein und bremst am Ende sanft. Das Blickziel wandert vom Zentrum zur Sonne, schneller als der
+   Abstand schrumpft, damit die Sonne in die Bildmitte kommt. Die Blickrichtung geht per Quaternion-Slerp von „über der
+   Galaxie“ in genau die Kamera der Systemansicht über (sysBasisFor mit SOLAR_CAM0), Brennweite und Bildmitte ebenso. */
+const jS5=x=>{x=Math.max(0,Math.min(1,x));return x*x*x*(10+x*(-15+6*x))};
+const jL=u=>5-.35*jS5(u/.3)-7.65*jS5((u-.22)/.78);
+// Drehung aus Basis (rechts, oben, hinten) als Quaternion [w,x,y,z] und zurück
+function jQuat(a,b,c){const m00=a[0],m01=b[0],m02=c[0],m10=a[1],m11=b[1],m12=c[1],m20=a[2],m21=b[2],m22=c[2],tr=m00+m11+m22;let w,x,y,z,s;
+ if(tr>0){s=Math.sqrt(tr+1)*2;w=.25*s;x=(m21-m12)/s;y=(m02-m20)/s;z=(m10-m01)/s}
+ else if(m00>m11&&m00>m22){s=Math.sqrt(1+m00-m11-m22)*2;w=(m21-m12)/s;x=.25*s;y=(m01+m10)/s;z=(m02+m20)/s}
+ else if(m11>m22){s=Math.sqrt(1+m11-m00-m22)*2;w=(m02-m20)/s;x=(m01+m10)/s;y=.25*s;z=(m12+m21)/s}
+ else{s=Math.sqrt(1+m22-m00-m11)*2;w=(m10-m01)/s;x=(m02+m20)/s;y=(m12+m21)/s;z=.25*s}return[w,x,y,z]}
+function jSlerp(a,b,t){let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];if(d<0){b=b.map(v=>-v);d=-d}
+ if(d>.9995){const r=a.map((v,i)=>v+(b[i]-v)*t),n=Math.hypot(...r);return r.map(v=>v/n)}const th=Math.acos(d),s=Math.sin(th),k0=Math.sin((1-t)*th)/s,k1=Math.sin(t*th)/s;return a.map((v,i)=>v*k0+b[i]*k1)}
+function jBasis(q){const[w,x,y,z]=q;return[[1-2*(y*y+z*z),2*(x*y+w*z),2*(x*z-w*y)],[2*(x*y-w*z),1-2*(x*x+z*z),2*(y*z+w*x)],[2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y)]]}
+// Kamera der Systemansicht beim Start, umgerechnet ins Galaxiemodell (x = −Y, y = X, z = Z galaktisch; Sonne bei y = −R0)
+function jSolarQuat(){
+ const [sx,sy,sz]=sysBasisFor(SOLAR_CAM0.KT,SOLAR_CAM0.ORBY,SOLAR_CAM0.ROT),ce=Math.cos(EPS),se=Math.sin(EPS);
+ const toGal=v=>{const g=ap(GT,[v[0],v[1]*ce-v[2]*se,v[1]*se+v[2]*ce]);return[-g[1],g[0],g[2]]};
+ // Systemansicht: rechts = sx, unten = sy, vorn = −sz; also (rechts, oben, hinten) = (sx, −sy, sz)
+ return jQuat(toGal(sx),toGal(sy.map(v=>-v)),toGal(sz));
+}
+function jIntroCam(t,Ttot,w,h){
+ const u=Math.max(0,Math.min(1,t/Ttot)),L=jL(u),d=10**L,off=27000*Math.min(1,(d/100000)**1.2),T=[0,-R0+off,0];
+ const el=(58-44*jS5(u/.56))*D,az=(212+40*jS5(u/.65))*D,back=[Math.cos(el)*Math.cos(az),Math.cos(el)*Math.sin(az),Math.sin(el)];
+ const fw0=back.map(v=>-v),rt0=v3.norm(v3.cross(fw0,[0,0,1])),up0=v3.cross(rt0,fw0);
+ const b=jS5((u-.48)/.17),[rt,up,bk]=jBasis(jSlerp(jQuat(rt0,up0,back),JI.qS,b)),fw=bk.map(v=>-v);
+ const fG=Math.min(w,h*1.25)*.82,fS=Math.max(w,h)*.62;
+ return{u,L,d,T,C:[T[0]+d*bk[0],T[1]+d*bk[1],T[2]+d*bk[2]],rt,up,fw,f:fG+(fS-fG)*b,ox:w/2,oy:h*(.56-.06*b)};
 }
 const J_COL=[[255,214,168],[176,200,255],[206,222,255],[156,170,212],[240,244,255],[255,122,168],[240,244,255]],J_AL=[.6,.62,.2,.16,.95,.85,1],J_NEAR=[[255,236,214],[214,226,255],[255,206,160]];
 /* Die Punkte werden nicht einzeln mit Canvas-Befehlen gezeichnet (zu langsam auf schwachen Handys), sondern additiv in
@@ -55,11 +83,11 @@ function jSplat(acc,W,H,x,y,e,c){
   for(let i=0;i<2;i++){const xx=ix+i;if(xx<0||xx>=W)continue;const wt=(i?ax:1-ax)*wy*e,o=(yy*W+xx)*3;acc[o]+=c[0]*wt;acc[o+1]+=c[1]*wt;acc[o+2]+=c[2]*wt}}
 }
 function jFlush(acc,u32,n,gain){for(let i=0,o=0;i<n;i++,o+=3){let r=acc[o]*gain,g=acc[o+1]*gain,b=acc[o+2]*gain;r=r>255?255:r;g=g>255?255:g;b=b>255?255:b;u32[i]=0xff000000|(b<<16)|(g<<8)|r}}
-function jDrawGalaxy(t,A,B){
+function jDrawGalaxy(t,Ttot){
  const w=jCv.clientWidth,h=jCv.clientHeight,dp=Math.min(devicePixelRatio||1,Q.dpr);if(!w||!h)return;
  if(jCv.width!==Math.round(w*dp)||jCv.height!==Math.round(h*dp)){jCv.width=Math.round(w*dp);jCv.height=Math.round(h*dp)}
  const g=jcx;g.setTransform(dp,0,0,dp,0,0);g.globalCompositeOperation="source-over";g.globalAlpha=1;g.fillStyle="#02030a";g.fillRect(0,0,w,h);
- const {T,C,d}=jIntroCam(t,A,B),fw=v3.norm(v3.sub(T,C)),rt=v3.norm(v3.cross(fw,[0,0,1])),up=v3.cross(rt,fw),f=Math.min(w,h*1.25)*.82,ox=w/2,oy=h*(.56-.06*jSm((t-A)/(B*.5)));
+ const cam=jIntroCam(t,Ttot,w,h),{C,d,fw,rt,up,f,ox,oy,u}=cam;
  const pr=(x,y,z)=>{const vx=x-C[0],vy=y-C[1],vz=z-C[2],q=vx*fw[0]+vy*fw[1]+vz*fw[2];if(q<=1e-7)return null;return[ox+f*(vx*rt[0]+vy*rt[1]+vz*rt[2])/q,oy-f*(vx*up[0]+vy*up[1]+vz*up[2])/q,q]};
  g.globalCompositeOperation="lighter";
  // Schein von Kern und Scheibe
@@ -83,18 +111,16 @@ function jDrawGalaxy(t,A,B){
  jFlush(sacc,JB.su32,SW*SH,.75);JB.scv.getContext("2d").putImageData(JB.simg,0,0);g.drawImage(JB.scv,0,0,w,h);
  for(let i=0;i<big.length;i+=6){const[x,y,s,a,n,ty]=big.slice(i,i+6),col=(ty===4||ty===6?J_NEAR[n]:J_COL[ty]).join(","),r=s*1.6;g.globalAlpha=a;g.drawImage(jDotSprite(col),x-r,y-r,2*r,2*r)}
  g.globalAlpha=1;
- // Die Sonne: zuerst ein markierter Punkt („du bist hier“), beim Anflug ein wachsender Stern, am Ende ein Lichtblitz
- const b=Math.max(0,(t-A)/B),sp=pr(0,-R0,0);
- if(sp){const r=4+70*jSm((b-.45)/.55)**2,gr=g.createRadialGradient(sp[0],sp[1],0,sp[0],sp[1],r*3);g.globalAlpha=Math.min(1,.4+b);
-  gr.addColorStop(0,"rgba(255,250,235,1)");gr.addColorStop(.18,"rgba(255,226,160,.85)");gr.addColorStop(.5,"rgba(255,180,90,.22)");gr.addColorStop(1,"rgba(255,160,70,0)");g.fillStyle=gr;g.fillRect(sp[0]-r*3,sp[1]-r*3,r*6,r*6);
-  const m=jSm((t-A*.35)/700)*(1-jSm((t-A-B*.12)/600));
+ // Die Sonne: zuerst ein markierter Punkt („du bist hier“), beim Anflug ein heller Stern in der Bildmitte – so groß,
+ // wie die Systemansicht sie bei der Übergabe zeigt (kein Blitz)
+ const sp=pr(0,-R0,0);
+ if(sp){const r=3+5*jS5((3.5-cam.L)/4.5),gr=g.createRadialGradient(sp[0],sp[1],0,sp[0],sp[1],r*3.2);g.globalAlpha=Math.min(1,.45+.55*jS5((4.6-cam.L)/2));
+  gr.addColorStop(0,"rgba(255,250,235,1)");gr.addColorStop(.2,"rgba(255,226,160,.85)");gr.addColorStop(.5,"rgba(255,180,90,.2)");gr.addColorStop(1,"rgba(255,160,70,0)");g.fillStyle=gr;g.fillRect(sp[0]-r*3.2,sp[1]-r*3.2,r*6.4,r*6.4);
+  const m=jS5((u-.08)/.06)*(1-jS5((u-.36)/.06));
   if(m>0){g.globalCompositeOperation="source-over";g.globalAlpha=m;g.strokeStyle="rgba(255,217,138,.9)";g.lineWidth=1.5;g.beginPath();g.arc(sp[0],sp[1],11,0,7);g.stroke();
    g.font="600 13px Sora,Inter,sans-serif";g.textBaseline="middle";g.fillStyle="#fff";g.shadowColor="#000";g.shadowBlur=6;
    // rechts neben die Markierung, wenn dort Platz ist, sonst links davon
    const lb="Sonne – du bist hier",right=sp[0]+18+g.measureText(lb).width<=w-8;g.textAlign=right?"left":"right";g.fillText(lb,sp[0]+(right?18:-18),sp[1]);g.textAlign="left";g.shadowBlur=0}}
- // Lichtschein der Sonne füllt zuletzt das Bild: in der Mitte weiß, außen golden; er geht in die Sonne der Systemansicht über
- const fl=jSm((b-.78)/.22);if(fl>0&&sp){g.globalCompositeOperation="lighter";g.globalAlpha=1;const R=Math.hypot(w,h)*(.3+.55*fl),gr=g.createRadialGradient(sp[0],sp[1],0,sp[0],sp[1],R);
-  gr.addColorStop(0,`rgba(255,248,232,${fl})`);gr.addColorStop(.3,`rgba(255,214,150,${fl*.75})`);gr.addColorStop(.7,`rgba(255,160,80,${fl*.3})`);gr.addColorStop(1,"rgba(255,140,60,0)");g.fillStyle=gr;g.fillRect(0,0,w,h)}
  g.globalAlpha=1;g.globalCompositeOperation="source-over";
 }
 // Während des Einstiegs sind die (unsichtbaren) Bedienelemente auch für Tastatur und Vorlesehilfen gesperrt
@@ -105,37 +131,44 @@ function introWanted(){
 }
 // Startet den Einstieg; das erste Bild steht, bevor der Startbildschirm ausblendet
 function introStart(){
- JR.tok++;const tok=JR.tok,spar=Q.id==="spar",A=spar?2600:3600,B=spar?2600:3400;
+ JR.tok++;const tok=JR.tok,Ttot=Q.id==="spar"?9000:11000;
  if(JR.reise)reiseEnd(false);
  evLeaveViews();closePanels();if(BH3.full)bh3Close();deselect();camClear();
- JR.intro=true;JR.cover=true;jEl.className="journey intro";jEl.hidden=false;jCv.hidden=false;jCv.style.opacity="1";
+ JI.qS=jSolarQuat();JI.Ttot=Ttot;JI.handed=false;
+ JR.intro=true;JR.cover=true;jEl.className="journey intro";jEl.hidden=false;jCv.hidden=false;jCv.style.transition="none";jCv.style.opacity="1";
  document.body.classList.add("intro");$("jCard").hidden=true;$("jSkip").hidden=false;
  const title=$("jTitle");title.hidden=true;
- const t0=performance.now(),cap=[[250,()=>{title.hidden=false}],[A-350,()=>{title.hidden=true}],
-  [A+150,()=>focusShow("Die Milchstraße","Unsere Galaxie",["rund 100.000 Lichtjahre Durchmesser","100 bis 400 Milliarden Sterne"],B*.5)],
-  [A+B*.62,()=>focusShow("Die Sonne","Unser Stern",["27.000 Lichtjahre vom Zentrum der Milchstraße"],B*.38+300)]];
- let ci=0;
- const tick=now=>{if(tok!==JR.tok)return;const t=now-t0;
+ // Einblendungen; „Die Sonne“ endet vor der Übergabe (bei u ≈ 0,69), weil select() die Einblendung schließt
+ const cap=[[250,()=>{title.hidden=false}],[.2*Ttot,()=>{title.hidden=true}],
+  [.24*Ttot,()=>focusShow("Die Milchstraße","Unsere Galaxie",["rund 100.000 Lichtjahre Durchmesser","100 bis 400 Milliarden Sterne"],.2*Ttot)],
+  [.5*Ttot,()=>focusShow("Die Sonne","Unser Stern",["27.000 Lichtjahre vom Zentrum der Milchstraße"],.16*Ttot)],
+  [.8*Ttot,()=>focusShow("Das Sonnensystem","Unsere Heimat im All",["acht Planeten","Positionen von heute"],3600)]];
+ let ci=0;const t0=performance.now(),Lend=jL(1);
+ const tick=now=>{if(tok!==JR.tok)return;const t=Math.min(now-t0,Ttot),L=jL(t/Ttot);
   while(ci<cap.length&&t>=cap[ci][0])cap[ci++][1]();
-  if(t<A+B){jDrawGalaxy(t,A,B);JR.raf=requestAnimationFrame(tick);return}
-  jDrawGalaxy(A+B,A,B);
-  // Im Lichtblitz ins Sonnensystem wechseln; die Fläche blendet aus und gibt die Planeten frei
-  JR.cover=false;openSolar(true);jCv.style.opacity="0";
-  setTimeout(()=>focusShow("Das Sonnensystem","Unsere Heimat im All",["acht Planeten","Positionen von heute"],3400),350);
-  jLater(spar?1300:1700,()=>introFinish(false))};
- jDrawGalaxy(0,A,B);JR.raf=requestAnimationFrame(tick);
+  // Übergabe bei 0,25 Lichtjahren: Systemansicht startet unter der Fläche in derselben Blickrichtung und zoomt im selben
+  // logarithmischen Tempo weiter; die Fläche blendet bis 0,03 Lichtjahre aus
+  if(!JI.handed&&L<=-.6){JI.handed=true;openSolar(false);info.hidden=true;JR.cover=false}
+  if(JI.handed){solarArrival=null;sysZ=sysZt=Math.min(1,10**(Lend-L));const o=1-jS5((-.6-L)/.9);if(o>0)jCv.style.opacity=o.toFixed(3);else if(!jCv.hidden)jCv.hidden=true}
+  // Während der Überblendung bleibt das letzte Galaxie-Bild stehen: Alles darin ist Lichtjahre entfernt und bewegt sich
+  // aus Sicht der Kamera kaum noch; so muss das Gerät nicht zwei Szenen zugleich zeichnen
+  else jDrawGalaxy(t,Ttot);
+  if(t>=Ttot){introFinish(false);return}
+  JR.raf=requestAnimationFrame(tick)};
+ jDrawGalaxy(0,Ttot);JR.raf=requestAnimationFrame(tick);
  // erst nach dem Startbildschirm sperren: der gibt beim Ausblenden alles wieder frei
  requestAnimationFrame(()=>{if(JR.intro)jChromeInert(true)});
 }
-// Ende oder Überspringen: Seite wie nach einem Start ohne Einstieg (Sonnensystem mit Anflug), Bedienelemente blenden ein
+// Ende oder Überspringen. Vor der Übergabe: Start wie ohne Einstieg (Sonnensystem mit Anflug); danach zoomt die
+// Systemansicht einfach weiter bis zur vollen Größe. Bedienelemente blenden ein.
 function introFinish(skip){
- if(!JR.intro)return;const covered=JR.cover;JR.intro=false;JR.cover=false;const tk=++JR.tok;cancelAnimationFrame(JR.raf);
+ if(!JR.intro)return;const handed=JI.handed;JR.intro=false;JR.cover=false;const tk=++JR.tok;cancelAnimationFrame(JR.raf);
  try{localStorage.setItem("sky-intro","1")}catch(e){}
- if(skip&&covered){focusHide();openSolar(true)}
+ if(skip){focusHide();if(handed)sysZt=1;else openSolar(true)}
  if(jEl.contains(document.activeElement))document.activeElement.blur();
  jChromeInert(false);
  // Die Fläche blendet aus (beim Überspringen mitten im Flug sichtbar), erst dann verschwindet die Ebene
- jEl.className="journey";$("jSkip").hidden=true;$("jTitle").hidden=true;jCv.style.opacity="0";
+ jEl.className="journey";$("jSkip").hidden=true;$("jTitle").hidden=true;jCv.style.transition="";jCv.style.opacity="0";
  setTimeout(()=>{if(tk!==JR.tok)return;if(!JR.reise)jEl.hidden=true;jCv.hidden=true;jCv.style.opacity=""},600);
  document.body.classList.remove("intro");document.body.classList.add("introEnd");setTimeout(()=>document.body.classList.remove("introEnd"),1100);
 }
