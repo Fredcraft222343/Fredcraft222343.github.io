@@ -14,7 +14,7 @@ const D=Math.PI/180, LY_KM=9.4607e12, AU_KM=1.496e8, RS_KM=2.953;
    tex2: hochaufgelöste Planetenkarten (0 = nie, 1 = immer, sonst ab diesem Radius in px)
    belts: Anteil der Gürtelpunkte · grain: Granulation der Sonne · preload: Texturen vorab laden · meteors: höchstens gleichzeitige Leuchtspuren */
 const Q_LEVELS={
- spar:{id:"spar",name:"Sparsam",dpr:1,fps:30,idleFps:4,starMag:5.6,mw:.5,twinkle:false,glMin:22,tex2:0,belts:.5,grain:false,preload:false,meteors:6},
+ spar:{id:"spar",name:"Sparsam",dpr:1,fps:30,idleFps:2,starMag:5.6,mw:.5,twinkle:false,glMin:22,tex2:0,belts:.5,grain:false,preload:false,meteors:6},
  mittel:{id:"mittel",name:"Ausgewogen",dpr:1.5,fps:60,idleFps:12,starMag:6.5,mw:1,twinkle:true,glMin:6,tex2:110,belts:1,grain:true,preload:false,meteors:12},
  hoch:{id:"hoch",name:"Hoch",dpr:2,fps:60,idleFps:60,starMag:6.5,mw:1,twinkle:true,glMin:3,tex2:1,belts:1,grain:true,preload:true,meteors:14}
 };
@@ -2659,7 +2659,7 @@ cx.globalAlpha=cl;
 if(eclipticLabel)drawEclipticLabel(eclipticLabel);
 const km=110/ppa*AU_KM,useKm=km<.02*AU_KM,L=useKm?niceLen(km):niceLen(110/ppa),lp=useKm?L/AU_KM*ppa:L*ppa,sx=16,sy=H-(document.querySelector(".bar").offsetHeight||68)-(o===SUN&&!$("sysbar").hidden?$("sysbar").offsetHeight+7:0)-32;
 if(o!==SUN||compactMix<.01){cx.strokeStyle="rgba(235,240,250,.8)";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(sx,sy);cx.lineTo(sx+lp,sy);cx.moveTo(sx,sy-4);cx.lineTo(sx,sy+4);cx.moveTo(sx+lp,sy-4);cx.lineTo(sx+lp,sy+4);cx.stroke();
-cx.fillStyle="rgba(235,240,250,.85)";cx.font="12px Inter,sans-serif";cx.fillText(useKm?nf(L)+" km":`${L<1?nf(L,4):nf(L)} AE`,sx,sy+16)}else if(systemFade>.002){cx.globalAlpha=cl*systemFade;cx.font="11px Inter,sans-serif";cx.fillStyle="#aabbd5";cx.fillText("Kompakte Übersicht · Abstände und Größen gestaucht",sx,sy+8)}
+cx.fillStyle="rgba(235,240,250,.85)";cx.font="12px Inter,sans-serif";cx.fillText(useKm?nf(L)+" km":`${L<1?nf(L,4):nf(L)} AE`,sx,sy+16)}else if(systemFade>.002){cx.globalAlpha=cl*systemFade;cx.font="11px Inter,sans-serif";cx.fillStyle="#aabbd5";{const full="Kompakte Übersicht · Abstände und Größen gestaucht";cx.fillText(cx.measureText(full).width>W-sx-84?"Kompakte Übersicht · gestaucht":full,sx,sy+8)}}
 cx.globalAlpha=1}
 const fau=a=>(a<.1?nf(a,4):a<10?nf(a,2):nf(a))+" AE",fdi=b=>b[6]=="m"?fkm(b[1]*AU_KM):fau(b[1]);
 const fP=d=>d<2?nf(d*24,1)+" Std.":d<1000?nf(d,1)+" Tage":nf(d/365.25,d>36500?0:1)+" Jahre";

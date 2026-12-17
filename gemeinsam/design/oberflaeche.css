@@ -444,7 +444,10 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
   .pillbtn .ic:not(.pillMore){display:none}
 }
 @media(max-width:359px){
-  .pillbtn{padding:0 8px}
+  /* Sehr schmal: Ort nur als Symbol (der Name bleibt für Bildschirmleser lesbar), sonst stünde dort „Be…“ */
+  .pillbtn{width:44px;min-width:44px;justify-content:center;padding:0}
+  .pillbtn .ic:not(.pillMore){display:block}
+  .pillbtn #locl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   #orbitControls .chip{padding:0 7px;font-size:11.5px}
   .cardGrid{grid-template-columns:1fr}
   .cardGrid :is(button,.modeCard){min-height:0}
