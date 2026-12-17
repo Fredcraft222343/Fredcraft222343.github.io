@@ -1660,7 +1660,7 @@ const NOOP={start(){},stop(){}};
 // In der Sternkarte geöffnet (Adresse mit ?eingebettet): „Zurück“ und Esc schließen das Vollbild-Fenster der Sternkarte
 const EMB=window.parent!==window&&/(^|[?&])eingebettet\b/.test(location.search);
 // Direkt aufgerufen (z. B. über einen geteilten Link) führt derselbe Knopf zur Sternkarte.
-const zurueck=()=>{if(!EMB){location.href="../";return}try{window.parent.postMessage({quasarSim:"close"},"*");}catch(e){}};
+const zurueck=()=>{if(!EMB){location.href="../?weiter";return}try{window.parent.postMessage({quasarSim:"close"},"*");}catch(e){}};
 document.querySelectorAll("[data-back]").forEach(b=>{b.hidden=false;if(!EMB){b.textContent="Zur Sternkarte";b.title="Zur Sternkarte"}b.onclick=zurueck;});
 if(EMB)addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();zurueck();}});
 function show(k){

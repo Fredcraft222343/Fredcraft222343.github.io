@@ -144,6 +144,9 @@
  const lock=()=>{if(!window.skyReady)return;for(const el of document.body.children)if(el!==gate&&el.tagName!=="SCRIPT"&&!el.inert){el.inert=true;behind.push(el)}};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",lock,{once:true});else lock();
  gate.hidden=false;$("gateGo").focus({preventScroll:true});
+ // Rückweg aus einer Unterseite (Solar Smash, Erklärungsmodelle: Adresse mit ?weiter): dieselbe Stufe gleich weiter laden.
+ // Die Markierung verschwindet sofort aus der Adresse, damit Neuladen wieder die Auswahl zeigt.
+ if(/[?&]weiter\b/.test(location.search)){try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}if(last)start()}
 })();
 </script>
 <canvas id="sky" aria-label="Interaktiver Sternhimmel"></canvas>
