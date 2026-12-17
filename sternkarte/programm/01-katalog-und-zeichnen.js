@@ -252,11 +252,12 @@ function frame(){
 setup();SC=(H/2)/(2*Math.tan((st.fov+zoomEdgeFrame(performance.now(),FDT))*D/4));IFR=infoFrame();if(!CX){CX=W/2;CY=H/2}CX+=((IFR.x0+IFR.x1)/2-CX)*ek(.15);CY+=((IFR.y0+IFR.y1)/2-CY)*ek(.15);sysHits=[];centralInfoHit=null;
 const zoomK=Math.min(3.2,Math.sqrt(95/st.fov));
 SUN.v=astSunJ2000(st.simT);sunAlt=altaz(SUN.v)[0];updateSkyBodies();skyEclipse=skyEclipseState();const day=Math.max(0,Math.min(1,(sunAlt+12)/18))*skyEclipse.dim,limit=st.real?Math.max(-1.6,[6.5,5,4,3][st.pollution]-day*8):7;
-const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgb(${3+18*day},${5+48*day},${14+105*day})`);g.addColorStop(1,`rgb(${9+80*day+(st.real?st.pollution*3:0)},${14+100*day},${32+105*day})`);
-cx.fillStyle=g;cx.fillRect(0,0,W,H);skyTone=day;hits=[];
-if(st.lay.mw&&(!st.real||day<.2&&st.pollution<2)&&!(st.sel&&SYS[st.sel.name]&&st.fov<=3.05)){cx.fillStyle="rgb(190,205,255)";const mwStep=Q.mw<1?Math.round(1/Q.mw):1;for(let mi=0;mi<MW.length;mi+=mwStep){const m=MW[mi],p=pj(ap(M,m));if(!p||p[0]<-5||p[0]>W+5||p[1]<-5||p[1]>H+5)continue;cx.globalAlpha=(.05+.07*m[3])*(st.hl?.35:1);const s=(1+m[3]*2.4)*zoomK;cx.fillRect(p[0],p[1],s,s)}cx.globalAlpha=1}
-const tw=performance.now()/1000,sysFull=st.sel&&SYS[st.sel.name]&&st.fov<=3.05;
-if(!sysFull&&st.lay.star){let lc=null;const ga=cx.globalAlpha,bgLimit=Math.min(limit,Q.starMag),twinkle=Q.twinkle&&!REDUCED.matches;for(const b of BG){if(b[3]>bgLimit)continue;const p=pj(ap(M,b));if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;const c=b[5]||"225,232,255";if(c!==lc){cx.fillStyle="rgb("+c+")";lc=c}cx.globalAlpha=ga*Math.min(1,Math.max(.14,(7-b[3])/4.5))*(twinkle?.94+.06*Math.sin(tw*(.9+b[4]*1.8)+b[4]*40):1)*(st.hl?.3:1);const s=Math.max(.7,(6.9-b[3])*.42)*zoomK;if(s>2.2){cx.beginPath();cx.arc(p[0],p[1],s/2,0,7);cx.fill()}else cx.fillRect(p[0]-s/2,p[1]-s/2,s,s)}cx.globalAlpha=ga}
+const tw=performance.now()/1000,sysFull=st.sel&&SYS[st.sel.name]&&st.fov<=3.05,twk=Q.twinkle&&!REDUCED.matches,glSky=skyGLFrame(day,!sysFull);
+// Mit WebGL-Himmel bleibt diese Fläche durchsichtig; sonst der bisherige Verlauf mit Milchstraßen-Punkten
+if(glSky)cx.clearRect(0,0,W,H);else{const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgb(${3+18*day},${5+48*day},${14+105*day})`);g.addColorStop(1,`rgb(${9+80*day+(st.real?st.pollution*3:0)},${14+100*day},${32+105*day})`);cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+skyTone=day;hits=[];
+if(!glSky&&st.lay.mw&&(!st.real||day<.2&&st.pollution<2)&&!(st.sel&&SYS[st.sel.name]&&st.fov<=3.05)){cx.fillStyle="rgb(190,205,255)";const mwStep=Q.mw<1?Math.round(1/Q.mw):1;for(let mi=0;mi<MW.length;mi+=mwStep){const m=MW[mi],p=pj(ap(M,m));if(!p||p[0]<-5||p[0]>W+5||p[1]<-5||p[1]>H+5)continue;cx.globalAlpha=(.05+.07*m[3])*(st.hl?.35:1);const s=(1+m[3]*2.4)*zoomK;cx.fillRect(p[0],p[1],s,s)}cx.globalAlpha=1}
+if(!sysFull&&st.lay.star){let lc=null;const ga=cx.globalAlpha,bgLimit=Math.min(limit,Q.starMag),twinkle=twk,ex=st.real,a0=A[2][0],a1=A[2][1],a2=A[2][2];for(const b of BG){if(b[3]>bgLimit)continue;let e=1;if(ex){const z=a0*b[0]+a1*b[1]+a2*b[2];if(z<=0)continue;e=extAt(z)}const p=pj(ap(M,b));if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;const c=b[5]||"225,232,255";if(c!==lc){cx.fillStyle="rgb("+c+")";lc=c}cx.globalAlpha=ga*e*Math.min(1,Math.max(.14,(7-b[3])/4.5))*(twinkle?.94+.06*Math.sin(tw*(.9+b[4]*1.8)+b[4]*40):1)*(st.hl?.3:1);const s=Math.max(.7,(6.9-b[3])*.42)*zoomK;if(s>2.2){cx.beginPath();cx.arc(p[0],p[1],s/2,0,7);cx.fill()}else cx.fillRect(p[0]-s/2,p[1]-s/2,s,s)}cx.globalAlpha=ga}
 if(!sysFull&&(st.lay.grid||st.lay.hgrid))drawGrid();if(!sysFull&&CONSD)drawCons();
 const holeMarks=[],quasarMarks=[];
 for(const o of (sysFull?[]:OBJ)){
@@ -265,10 +266,11 @@ const p=pj(ap(M,o.v));if(!p||p[0]<-40||p[0]>W+40||p[1]<-40||p[1]>H+40)continue;o
 if(o.dim){cx.fillStyle="rgba(120,128,145,.4)";cx.beginPath();cx.arc(p[0],p[1],o.t=="star"?Math.max(.7,(6.8-Math.min(o.mag,6.5))*.35)*zoomK:2.5,0,7);cx.fill();continue}
 if(st.hl&&o!=st.sel){cx.strokeStyle="rgba(95,224,255,.55)";cx.lineWidth=1.2;cx.beginPath();cx.arc(p[0],p[1],(o.t=="star"?Math.max(.9,(6.8-Math.min(o.mag,6.5))*.62)*zoomK:6)+8,0,7);cx.stroke()}
 if(o.t=="sun"){drawSkySun(o,p,c,zoomK);continue}
-if(o.t=="star"||o.t=="sun"){const r=o.t=="sun"?9*zoomK:Math.max(.9,(6.8-Math.min(o.mag,6.5))*.62)*zoomK;
+if(o.t=="star"){const r=Math.max(.9,(6.8-Math.min(o.mag,6.5))*.62)*zoomK,z=A[2][0]*o.v[0]+A[2][1]*o.v[1]+A[2][2]*o.v[2],e=st.real?extAt(z):1;
 if(SYS[o.name]&&o.t=="star"&&o!=st.sel&&(o.mag<5||st.fov<40)){cx.strokeStyle="rgba(255,217,138,.5)";cx.setLineDash([2,3]);cx.lineWidth=1;cx.beginPath();cx.arc(p[0],p[1],r+5,0,7);cx.stroke();cx.setLineDash([])}
-if(o.mag<2.2||o.t=="sun"){const gl=cx.createRadialGradient(p[0],p[1],0,p[0],p[1],r*4);gl.addColorStop(0,rgba(c,.5));gl.addColorStop(1,rgba(c,0));cx.fillStyle=gl;cx.beginPath();cx.arc(p[0],p[1],r*4,0,7);cx.fill()}
-cx.fillStyle=c;cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill()}
+// Helle Sterne leuchten mit Lichthof; nahe am Horizont funkeln sie stärker (mehr Luft im Weg)
+if(o.mag<2.5){const k=twk?1+(.05+.2*Math.max(0,1-z*3))*(.6*Math.sin(tw*11.3+o.v[0]*97)+.4*Math.sin(tw*17.9+o.v[1]*131)):1,R=r*(4+Math.max(0,1.5-o.mag)*1.2)*k;cx.globalAlpha=Math.min(1,.5+(2.5-o.mag)*.18)*e;cx.drawImage(glowSprite(c),p[0]-R,p[1]-R,2*R,2*R)}
+cx.globalAlpha=Math.max(.15,e);cx.fillStyle=c;cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill();cx.globalAlpha=1}
 }
 if(st.sel){const q=ap(M,st.sel.v);st.sel.q=q;st.sel.p=pj(q)}
 if(!sysFull){drawSkyBodies(day);drawMeteorShower(day,FDT);drawGround();holeMarks.forEach(drawBlackHoleMarker);for(const o of quasarMarks){const under=st.lay.ground&&altaz(o.v)[0]<0,r=o===st.sel?7:5;drawQuasarMarker(cx,o.p[0],o.p[1],r,o.dim?"rgba(120,128,145,.65)":col(o),under)}}
@@ -276,7 +278,7 @@ const cl=Math.max(0,Math.min(1,(12-st.fov)/9));if(st.sel&&cl>0&&(SYS[st.sel.name
   const s=cl*Math.min(W,H)*.24*Math.min(3,sysZ);
   closeup(st.sel,st.sel.p,st.sel.t==="bh"?Math.max(s,bhOverviewRadius(W,H)/.42):s,tw);
 }}
-if(st.lay.labels&&!sysFull){cx.font="500 12px system-ui,sans-serif";cx.textBaseline="middle";cx.textAlign="left";const lim=st.fov>60?1:1.7+Math.log2(95/st.fov)*1.4,placed=[];
+if(st.lay.labels&&!sysFull){cx.font="500 12px system-ui,sans-serif";cx.textBaseline="middle";cx.textAlign="left";const lim=st.fov>60?1:1.7+Math.log2(95/st.fov)*1.4,placed=uiObstacles().slice();
 const order=hits.slice().sort((a,b)=>(b===st.sel)-(a===st.sel)||(b.t==="bh")-(a.t==="bh")||(a.mag??1)-(b.mag??1));
 for(const o of order){const big=o===st.sel;if(big&&st.fov<12&&o.t!=="skybody")continue;if(st.hl&&!big){if(o.dim)continue}else{if(!big&&o.t==="star"&&o.mag>lim)continue;if(!big&&(o.t==="qso"||o.t==="bh"&&st.hl!=="bh")&&st.fov>45)continue}const under=altaz(o.v)[0]<0&&st.lay.ground;if(st.real&&under&&!big)continue;
 const label=o.name,twid=cx.measureText(label).width,xx=o.p[0],yy=o.p[1],opts=[[xx+10,yy-10],[xx-twid-10,yy-10],[xx+10,yy+12]];for(const [x,y] of opts){const r=[x-2,y-8,x+twid+2,y+8];if(r[0]<5||r[2]>W-5||r[1]<46||r[3]>H-72||!big&&placed.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1]))continue;placed.push(r);cx.globalAlpha=under?.4:.94;cx.fillStyle=big?"#8ceaff":o.t==="bh"?"#ffb48a":o.t==="qso"?"#9becff":"#dfe6f7";cx.fillText(label,x,y);break}}
@@ -288,11 +290,14 @@ let tt=1e9;if(dx>1e-6)tt=Math.min(tt,(xR-30-CX)/dx);if(dx<-1e-6)tt=Math.min(tt,(
 const ax=CX+dx*tt,ay=CY+dy*tt,c=col(st.sel);cx.save();cx.translate(ax,ay);cx.rotate(Math.atan2(dy,dx));cx.fillStyle=rgba(c,.95);cx.beginPath();cx.moveTo(15,0);cx.lineTo(-8,-11);cx.lineTo(-3,0);cx.lineTo(-8,11);cx.closePath();cx.fill();cx.restore();
 cx.font="500 12px Inter,sans-serif";cx.fillStyle="rgba(235,240,250,.92)";cx.textBaseline="middle";cx.textAlign=ax>W/2?"right":"left";cx.fillText(st.sel.name+" – antippen",ax+(ax>W/2?-20:20),ay+(ay>H/2?-18:18));cx.textAlign="left";arrowHit=[ax,ay]}}
 drawMM()}
+// Beschriftungen meiden Übersichtskarte und Statuszeile oben links (Lage aus dem Layout, zweimal pro Sekunde gelesen)
+let uiObs=[],uiObsT=0;
+function uiObstacles(){const now=performance.now();if(now-uiObsT>500){uiObsT=now;uiObs=[];for(const id of ["mm","viewStatus"]){const r=document.getElementById(id)?.getBoundingClientRect();if(r&&r.width&&r.height)uiObs.push([r.left-4,r.top-4,r.right+4,r.bottom+4])}}return uiObs}
 function drawGround(){
 const h=a=>pj(ap(B,[Math.sin(a*D),Math.cos(a*D),0]));
-const a=st.alt*D,sh=Math.sin(a),ch=Math.cos(a);cx.save();cx.fillStyle=st.real?"#060b12":"rgba(6,9,16,.8)";cx.strokeStyle="rgba(130,160,210,.55)";cx.lineWidth=1.2;
-if(Math.abs(sh)<.0005){if(st.lay.ground)cx.fillRect(0,CY,W,H-CY);cx.beginPath();cx.moveTo(0,CY);cx.lineTo(W,CY);cx.stroke()}
-else{const cy=CY-2*SC*ch/sh,R=Math.abs(2*SC/sh);if(st.lay.ground){cx.beginPath();if(sh>0){cx.rect(0,0,W,H);cx.moveTo(CX+R,cy)}cx.arc(CX,cy,R,0,Math.PI*2);cx.fill("evenodd")}cx.beginPath();cx.arc(CX,cy,R,0,Math.PI*2);cx.stroke()}
+const a=st.alt*D,sh=Math.sin(a),ch=Math.cos(a),dl=skyTone,gr=`${6+14*dl|0},${(st.real?11:9)+17*dl|0},${(st.real?18:16)+15*dl|0}`;cx.save();cx.fillStyle=st.real?`rgb(${gr})`:`rgba(${gr},.8)`;cx.strokeStyle="rgba(130,160,210,.55)";cx.lineWidth=1.2;
+if(Math.abs(sh)<.0005){if(st.lay.ground){cx.fillRect(0,CY,W,H-CY);drawSilhouette()}cx.beginPath();cx.moveTo(0,CY);cx.lineTo(W,CY);cx.stroke()}
+else{const cy=CY-2*SC*ch/sh,R=Math.abs(2*SC/sh);if(st.lay.ground){cx.beginPath();if(sh>0){cx.rect(0,0,W,H);cx.moveTo(CX+R,cy)}cx.arc(CX,cy,R,0,Math.PI*2);cx.fill("evenodd");drawSilhouette()}cx.beginPath();cx.arc(CX,cy,R,0,Math.PI*2);cx.stroke()}
 cx.restore();
 cx.font="600 14px Sora,sans-serif";cx.textAlign="center";cx.textBaseline="top";
 ["N","NO","O","SO","S","SW","W","NW"].forEach((n,i)=>{const p=h(i*45);if(p&&p[2]>.05&&p[0]>0&&p[0]<W){cx.fillStyle=i%2?"rgba(170,185,220,.7)":"#ffd98a";cx.fillText(n,p[0],Math.min(H-110,p[1]+6))}});

@@ -31,6 +31,7 @@ button{-webkit-user-select:none;user-select:none}
 [hidden]{display:none!important}
 #sky{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #sky:active{cursor:grabbing}
+#skygl{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}#skygl[hidden]{display:none}
 .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 kbd{display:inline-block;min-width:22px;padding:2px 6px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;background:#0b1124;color:#cfd7ea;font:600 12px/1.3 var(--font);text-align:center}
 .live{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#3ddc84;box-shadow:0 0 6px #3ddc84;vertical-align:1px}

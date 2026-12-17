@@ -16,8 +16,10 @@ function skyEclipseState(){
 }
 let skyEclipse={dim:1,obsc:0,sep:180,rs:.267,rm:.26,transit:false},skyTone=0;
 // Farbe des Himmelsverlaufs an der Bildschirmhöhe y (wie im Hintergrund von frame)
-function skyColorAt(y){const d=skyTone,f=Math.max(0,Math.min(1,y/(H||1))),top=[3+18*d,5+48*d,14+105*d],bot=[9+80*d+(st.real?st.pollution*3:0),14+100*d,32+105*d];return top.map((v,i)=>Math.round(v+(bot[i]-v)*f))}
+function skyColorAt(y,x){if(SKYGL.on&&x!=null)return skyAtmoRGB(skyDirAt(x,y),skyTone);const d=skyTone,f=Math.max(0,Math.min(1,y/(H||1))),top=[3+18*d,5+48*d,14+105*d],bot=[9+80*d+(st.real?st.pollution*3:0),14+100*d,32+105*d];return top.map((v,i)=>Math.round(v+(bot[i]-v)*f))}
 function drawSkySun(o,p,c,zoomK){
+ // Tief am Horizont färbt der lange Weg durch die Luft die Sonne orange
+ if(sunAlt<10){const k=Math.min(1,(10-sunAlt)/12)*.85,f=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),a=f(c),b=f("#ff7a35");c="#"+a.map((v,i)=>Math.round(v+(b[i]-v)*k).toString(16).padStart(2,"0")).join("")}
  const e=skyEclipse,[x,y]=p,tr=skyPx(p,e.rs),near=e.sep<3||e.transit,r=near?Math.max(tr,4):Math.max(tr,9*zoomK),big=tr>=9*zoomK||near;
  const fade=1-Math.min(1,e.obsc)*.92,halo=big?r*1.9+6:r*4;
  const gl=cx.createRadialGradient(x,y,big?r*.8:0,x,y,halo);gl.addColorStop(0,rgba(c,.5*fade));gl.addColorStop(1,rgba(c,0));
@@ -41,7 +43,7 @@ function skyMoonLight(o){
 }
 // Kleines Mondsymbol mit Phase: helle Seite zeigt zur Sonne
 function skyPhaseGlyph(x,y,r,L){
- const k=(1+L[2])/2,a=Math.atan2(L[1],L[0]),sky=skyColorAt(y),dark=sky.map(v=>Math.min(255,v+22+30*(1-skyTone)));
+ const k=(1+L[2])/2,a=Math.atan2(L[1],L[0]),sky=skyColorAt(y,x),dark=sky.map(v=>Math.min(255,v+22+30*(1-skyTone)));
  cx.fillStyle=`rgb(${dark})`;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
  if(k>.01){cx.save();cx.translate(x,y);cx.rotate(a);cx.fillStyle="#e4e6ee";cx.beginPath();cx.arc(0,0,r,-Math.PI/2,Math.PI/2,false);
   const w=r*Math.abs(2*k-1);cx.ellipse(0,0,Math.max(.01,w),r,0,Math.PI/2,-Math.PI/2,k<.5);cx.fill();cx.restore()}
@@ -52,7 +54,7 @@ function drawSkyMoon(o,p){
  o.r=r;
  if(r<10){if(!near||e.obsc<=0){const g=cx.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,`rgba(221,223,230,${.38*Math.max(.15,o.phase)})`);g.addColorStop(1,"rgba(221,223,230,0)");cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*3,0,7);cx.fill()}skyPhaseGlyph(x,y,r,L)}
  else{ // Die Nachtseite nimmt die Himmelsfarbe an: bei einer Finsternis „beißt“ der Mond in die Sonne
-  cx.fillStyle=`rgb(${skyColorAt(y)})`;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+  cx.fillStyle=`rgb(${skyColorAt(y,x)})`;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
   const yaw=simDays()/ROTP.Mond*2*Math.PI-Math.PI;if(!texSphere("Mond",x,y,r,L,0,yaw,near?.02:.04+.11*(1-skyTone)))skyPhaseGlyph(x,y,r,L)}
  // Mondfinsternis: Kern- und Halbschatten der Erde auf der Mondscheibe
  if(o.phase>.9){const g=astLunarGeom(st.simT);if(g.d<g.rp+g.sm){

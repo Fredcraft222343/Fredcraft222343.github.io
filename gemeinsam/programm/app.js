@@ -14,9 +14,9 @@ const D=Math.PI/180, LY_KM=9.4607e12, AU_KM=1.496e8, RS_KM=2.953;
    tex2: hochaufgelöste Planetenkarten (0 = nie, 1 = immer, sonst ab diesem Radius in px)
    belts: Anteil der Gürtelpunkte · grain: Granulation der Sonne · preload: Texturen vorab laden · meteors: höchstens gleichzeitige Leuchtspuren */
 const Q_LEVELS={
- spar:{id:"spar",name:"Sparsam",dpr:1,fps:30,idleFps:2,starMag:5.6,mw:.5,twinkle:false,glMin:22,tex2:0,belts:.5,grain:false,preload:false,meteors:6},
- mittel:{id:"mittel",name:"Ausgewogen",dpr:1.5,fps:60,idleFps:12,starMag:6.5,mw:1,twinkle:true,glMin:6,tex2:110,belts:1,grain:true,preload:false,meteors:12},
- hoch:{id:"hoch",name:"Hoch",dpr:2,fps:60,idleFps:60,starMag:6.5,mw:1,twinkle:true,glMin:3,tex2:1,belts:1,grain:true,preload:true,meteors:14}
+ spar:{id:"spar",name:"Sparsam",dpr:1,fps:30,idleFps:2,starMag:5.6,mw:.5,twinkle:false,glMin:22,tex2:0,belts:.5,grain:false,preload:false,meteors:6,skyRes:.45,skyOct:3},
+ mittel:{id:"mittel",name:"Ausgewogen",dpr:1.5,fps:60,idleFps:12,starMag:6.5,mw:1,twinkle:true,glMin:6,tex2:110,belts:1,grain:true,preload:false,meteors:12,skyRes:.7,skyOct:4},
+ hoch:{id:"hoch",name:"Hoch",dpr:2,fps:60,idleFps:60,starMag:6.5,mw:1,twinkle:true,glMin:3,tex2:1,belts:1,grain:true,preload:true,meteors:14,skyRes:1,skyOct:5}
 };
 const Q={...Q_LEVELS[Object.hasOwn(Q_LEVELS,window.SKY_QUALITY||"")?window.SKY_QUALITY:"hoch"]};
 
@@ -1365,11 +1365,12 @@ function frame(){
 setup();SC=(H/2)/(2*Math.tan((st.fov+zoomEdgeFrame(performance.now(),FDT))*D/4));IFR=infoFrame();if(!CX){CX=W/2;CY=H/2}CX+=((IFR.x0+IFR.x1)/2-CX)*ek(.15);CY+=((IFR.y0+IFR.y1)/2-CY)*ek(.15);sysHits=[];centralInfoHit=null;
 const zoomK=Math.min(3.2,Math.sqrt(95/st.fov));
 SUN.v=astSunJ2000(st.simT);sunAlt=altaz(SUN.v)[0];updateSkyBodies();skyEclipse=skyEclipseState();const day=Math.max(0,Math.min(1,(sunAlt+12)/18))*skyEclipse.dim,limit=st.real?Math.max(-1.6,[6.5,5,4,3][st.pollution]-day*8):7;
-const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgb(${3+18*day},${5+48*day},${14+105*day})`);g.addColorStop(1,`rgb(${9+80*day+(st.real?st.pollution*3:0)},${14+100*day},${32+105*day})`);
-cx.fillStyle=g;cx.fillRect(0,0,W,H);skyTone=day;hits=[];
-if(st.lay.mw&&(!st.real||day<.2&&st.pollution<2)&&!(st.sel&&SYS[st.sel.name]&&st.fov<=3.05)){cx.fillStyle="rgb(190,205,255)";const mwStep=Q.mw<1?Math.round(1/Q.mw):1;for(let mi=0;mi<MW.length;mi+=mwStep){const m=MW[mi],p=pj(ap(M,m));if(!p||p[0]<-5||p[0]>W+5||p[1]<-5||p[1]>H+5)continue;cx.globalAlpha=(.05+.07*m[3])*(st.hl?.35:1);const s=(1+m[3]*2.4)*zoomK;cx.fillRect(p[0],p[1],s,s)}cx.globalAlpha=1}
-const tw=performance.now()/1000,sysFull=st.sel&&SYS[st.sel.name]&&st.fov<=3.05;
-if(!sysFull&&st.lay.star){let lc=null;const ga=cx.globalAlpha,bgLimit=Math.min(limit,Q.starMag),twinkle=Q.twinkle&&!REDUCED.matches;for(const b of BG){if(b[3]>bgLimit)continue;const p=pj(ap(M,b));if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;const c=b[5]||"225,232,255";if(c!==lc){cx.fillStyle="rgb("+c+")";lc=c}cx.globalAlpha=ga*Math.min(1,Math.max(.14,(7-b[3])/4.5))*(twinkle?.94+.06*Math.sin(tw*(.9+b[4]*1.8)+b[4]*40):1)*(st.hl?.3:1);const s=Math.max(.7,(6.9-b[3])*.42)*zoomK;if(s>2.2){cx.beginPath();cx.arc(p[0],p[1],s/2,0,7);cx.fill()}else cx.fillRect(p[0]-s/2,p[1]-s/2,s,s)}cx.globalAlpha=ga}
+const tw=performance.now()/1000,sysFull=st.sel&&SYS[st.sel.name]&&st.fov<=3.05,twk=Q.twinkle&&!REDUCED.matches,glSky=skyGLFrame(day,!sysFull);
+// Mit WebGL-Himmel bleibt diese Fläche durchsichtig; sonst der bisherige Verlauf mit Milchstraßen-Punkten
+if(glSky)cx.clearRect(0,0,W,H);else{const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgb(${3+18*day},${5+48*day},${14+105*day})`);g.addColorStop(1,`rgb(${9+80*day+(st.real?st.pollution*3:0)},${14+100*day},${32+105*day})`);cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+skyTone=day;hits=[];
+if(!glSky&&st.lay.mw&&(!st.real||day<.2&&st.pollution<2)&&!(st.sel&&SYS[st.sel.name]&&st.fov<=3.05)){cx.fillStyle="rgb(190,205,255)";const mwStep=Q.mw<1?Math.round(1/Q.mw):1;for(let mi=0;mi<MW.length;mi+=mwStep){const m=MW[mi],p=pj(ap(M,m));if(!p||p[0]<-5||p[0]>W+5||p[1]<-5||p[1]>H+5)continue;cx.globalAlpha=(.05+.07*m[3])*(st.hl?.35:1);const s=(1+m[3]*2.4)*zoomK;cx.fillRect(p[0],p[1],s,s)}cx.globalAlpha=1}
+if(!sysFull&&st.lay.star){let lc=null;const ga=cx.globalAlpha,bgLimit=Math.min(limit,Q.starMag),twinkle=twk,ex=st.real,a0=A[2][0],a1=A[2][1],a2=A[2][2];for(const b of BG){if(b[3]>bgLimit)continue;let e=1;if(ex){const z=a0*b[0]+a1*b[1]+a2*b[2];if(z<=0)continue;e=extAt(z)}const p=pj(ap(M,b));if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;const c=b[5]||"225,232,255";if(c!==lc){cx.fillStyle="rgb("+c+")";lc=c}cx.globalAlpha=ga*e*Math.min(1,Math.max(.14,(7-b[3])/4.5))*(twinkle?.94+.06*Math.sin(tw*(.9+b[4]*1.8)+b[4]*40):1)*(st.hl?.3:1);const s=Math.max(.7,(6.9-b[3])*.42)*zoomK;if(s>2.2){cx.beginPath();cx.arc(p[0],p[1],s/2,0,7);cx.fill()}else cx.fillRect(p[0]-s/2,p[1]-s/2,s,s)}cx.globalAlpha=ga}
 if(!sysFull&&(st.lay.grid||st.lay.hgrid))drawGrid();if(!sysFull&&CONSD)drawCons();
 const holeMarks=[],quasarMarks=[];
 for(const o of (sysFull?[]:OBJ)){
@@ -1378,10 +1379,11 @@ const p=pj(ap(M,o.v));if(!p||p[0]<-40||p[0]>W+40||p[1]<-40||p[1]>H+40)continue;o
 if(o.dim){cx.fillStyle="rgba(120,128,145,.4)";cx.beginPath();cx.arc(p[0],p[1],o.t=="star"?Math.max(.7,(6.8-Math.min(o.mag,6.5))*.35)*zoomK:2.5,0,7);cx.fill();continue}
 if(st.hl&&o!=st.sel){cx.strokeStyle="rgba(95,224,255,.55)";cx.lineWidth=1.2;cx.beginPath();cx.arc(p[0],p[1],(o.t=="star"?Math.max(.9,(6.8-Math.min(o.mag,6.5))*.62)*zoomK:6)+8,0,7);cx.stroke()}
 if(o.t=="sun"){drawSkySun(o,p,c,zoomK);continue}
-if(o.t=="star"||o.t=="sun"){const r=o.t=="sun"?9*zoomK:Math.max(.9,(6.8-Math.min(o.mag,6.5))*.62)*zoomK;
+if(o.t=="star"){const r=Math.max(.9,(6.8-Math.min(o.mag,6.5))*.62)*zoomK,z=A[2][0]*o.v[0]+A[2][1]*o.v[1]+A[2][2]*o.v[2],e=st.real?extAt(z):1;
 if(SYS[o.name]&&o.t=="star"&&o!=st.sel&&(o.mag<5||st.fov<40)){cx.strokeStyle="rgba(255,217,138,.5)";cx.setLineDash([2,3]);cx.lineWidth=1;cx.beginPath();cx.arc(p[0],p[1],r+5,0,7);cx.stroke();cx.setLineDash([])}
-if(o.mag<2.2||o.t=="sun"){const gl=cx.createRadialGradient(p[0],p[1],0,p[0],p[1],r*4);gl.addColorStop(0,rgba(c,.5));gl.addColorStop(1,rgba(c,0));cx.fillStyle=gl;cx.beginPath();cx.arc(p[0],p[1],r*4,0,7);cx.fill()}
-cx.fillStyle=c;cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill()}
+// Helle Sterne leuchten mit Lichthof; nahe am Horizont funkeln sie stärker (mehr Luft im Weg)
+if(o.mag<2.5){const k=twk?1+(.05+.2*Math.max(0,1-z*3))*(.6*Math.sin(tw*11.3+o.v[0]*97)+.4*Math.sin(tw*17.9+o.v[1]*131)):1,R=r*(4+Math.max(0,1.5-o.mag)*1.2)*k;cx.globalAlpha=Math.min(1,.5+(2.5-o.mag)*.18)*e;cx.drawImage(glowSprite(c),p[0]-R,p[1]-R,2*R,2*R)}
+cx.globalAlpha=Math.max(.15,e);cx.fillStyle=c;cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill();cx.globalAlpha=1}
 }
 if(st.sel){const q=ap(M,st.sel.v);st.sel.q=q;st.sel.p=pj(q)}
 if(!sysFull){drawSkyBodies(day);drawMeteorShower(day,FDT);drawGround();holeMarks.forEach(drawBlackHoleMarker);for(const o of quasarMarks){const under=st.lay.ground&&altaz(o.v)[0]<0,r=o===st.sel?7:5;drawQuasarMarker(cx,o.p[0],o.p[1],r,o.dim?"rgba(120,128,145,.65)":col(o),under)}}
@@ -1389,7 +1391,7 @@ const cl=Math.max(0,Math.min(1,(12-st.fov)/9));if(st.sel&&cl>0&&(SYS[st.sel.name
   const s=cl*Math.min(W,H)*.24*Math.min(3,sysZ);
   closeup(st.sel,st.sel.p,st.sel.t==="bh"?Math.max(s,bhOverviewRadius(W,H)/.42):s,tw);
 }}
-if(st.lay.labels&&!sysFull){cx.font="500 12px system-ui,sans-serif";cx.textBaseline="middle";cx.textAlign="left";const lim=st.fov>60?1:1.7+Math.log2(95/st.fov)*1.4,placed=[];
+if(st.lay.labels&&!sysFull){cx.font="500 12px system-ui,sans-serif";cx.textBaseline="middle";cx.textAlign="left";const lim=st.fov>60?1:1.7+Math.log2(95/st.fov)*1.4,placed=uiObstacles().slice();
 const order=hits.slice().sort((a,b)=>(b===st.sel)-(a===st.sel)||(b.t==="bh")-(a.t==="bh")||(a.mag??1)-(b.mag??1));
 for(const o of order){const big=o===st.sel;if(big&&st.fov<12&&o.t!=="skybody")continue;if(st.hl&&!big){if(o.dim)continue}else{if(!big&&o.t==="star"&&o.mag>lim)continue;if(!big&&(o.t==="qso"||o.t==="bh"&&st.hl!=="bh")&&st.fov>45)continue}const under=altaz(o.v)[0]<0&&st.lay.ground;if(st.real&&under&&!big)continue;
 const label=o.name,twid=cx.measureText(label).width,xx=o.p[0],yy=o.p[1],opts=[[xx+10,yy-10],[xx-twid-10,yy-10],[xx+10,yy+12]];for(const [x,y] of opts){const r=[x-2,y-8,x+twid+2,y+8];if(r[0]<5||r[2]>W-5||r[1]<46||r[3]>H-72||!big&&placed.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1]))continue;placed.push(r);cx.globalAlpha=under?.4:.94;cx.fillStyle=big?"#8ceaff":o.t==="bh"?"#ffb48a":o.t==="qso"?"#9becff":"#dfe6f7";cx.fillText(label,x,y);break}}
@@ -1401,11 +1403,14 @@ let tt=1e9;if(dx>1e-6)tt=Math.min(tt,(xR-30-CX)/dx);if(dx<-1e-6)tt=Math.min(tt,(
 const ax=CX+dx*tt,ay=CY+dy*tt,c=col(st.sel);cx.save();cx.translate(ax,ay);cx.rotate(Math.atan2(dy,dx));cx.fillStyle=rgba(c,.95);cx.beginPath();cx.moveTo(15,0);cx.lineTo(-8,-11);cx.lineTo(-3,0);cx.lineTo(-8,11);cx.closePath();cx.fill();cx.restore();
 cx.font="500 12px Inter,sans-serif";cx.fillStyle="rgba(235,240,250,.92)";cx.textBaseline="middle";cx.textAlign=ax>W/2?"right":"left";cx.fillText(st.sel.name+" – antippen",ax+(ax>W/2?-20:20),ay+(ay>H/2?-18:18));cx.textAlign="left";arrowHit=[ax,ay]}}
 drawMM()}
+// Beschriftungen meiden Übersichtskarte und Statuszeile oben links (Lage aus dem Layout, zweimal pro Sekunde gelesen)
+let uiObs=[],uiObsT=0;
+function uiObstacles(){const now=performance.now();if(now-uiObsT>500){uiObsT=now;uiObs=[];for(const id of ["mm","viewStatus"]){const r=document.getElementById(id)?.getBoundingClientRect();if(r&&r.width&&r.height)uiObs.push([r.left-4,r.top-4,r.right+4,r.bottom+4])}}return uiObs}
 function drawGround(){
 const h=a=>pj(ap(B,[Math.sin(a*D),Math.cos(a*D),0]));
-const a=st.alt*D,sh=Math.sin(a),ch=Math.cos(a);cx.save();cx.fillStyle=st.real?"#060b12":"rgba(6,9,16,.8)";cx.strokeStyle="rgba(130,160,210,.55)";cx.lineWidth=1.2;
-if(Math.abs(sh)<.0005){if(st.lay.ground)cx.fillRect(0,CY,W,H-CY);cx.beginPath();cx.moveTo(0,CY);cx.lineTo(W,CY);cx.stroke()}
-else{const cy=CY-2*SC*ch/sh,R=Math.abs(2*SC/sh);if(st.lay.ground){cx.beginPath();if(sh>0){cx.rect(0,0,W,H);cx.moveTo(CX+R,cy)}cx.arc(CX,cy,R,0,Math.PI*2);cx.fill("evenodd")}cx.beginPath();cx.arc(CX,cy,R,0,Math.PI*2);cx.stroke()}
+const a=st.alt*D,sh=Math.sin(a),ch=Math.cos(a),dl=skyTone,gr=`${6+14*dl|0},${(st.real?11:9)+17*dl|0},${(st.real?18:16)+15*dl|0}`;cx.save();cx.fillStyle=st.real?`rgb(${gr})`:`rgba(${gr},.8)`;cx.strokeStyle="rgba(130,160,210,.55)";cx.lineWidth=1.2;
+if(Math.abs(sh)<.0005){if(st.lay.ground){cx.fillRect(0,CY,W,H-CY);drawSilhouette()}cx.beginPath();cx.moveTo(0,CY);cx.lineTo(W,CY);cx.stroke()}
+else{const cy=CY-2*SC*ch/sh,R=Math.abs(2*SC/sh);if(st.lay.ground){cx.beginPath();if(sh>0){cx.rect(0,0,W,H);cx.moveTo(CX+R,cy)}cx.arc(CX,cy,R,0,Math.PI*2);cx.fill("evenodd");drawSilhouette()}cx.beginPath();cx.arc(CX,cy,R,0,Math.PI*2);cx.stroke()}
 cx.restore();
 cx.font="600 14px Sora,sans-serif";cx.textAlign="center";cx.textBaseline="top";
 ["N","NO","O","SO","S","SW","W","NW"].forEach((n,i)=>{const p=h(i*45);if(p&&p[2]>.05&&p[0]>0&&p[0]<W){cx.fillStyle=i%2?"rgba(170,185,220,.7)":"#ffd98a";cx.fillText(n,p[0],Math.min(H-110,p[1]+6))}});
@@ -3321,8 +3326,10 @@ function skyEclipseState(){
 }
 let skyEclipse={dim:1,obsc:0,sep:180,rs:.267,rm:.26,transit:false},skyTone=0;
 // Farbe des Himmelsverlaufs an der Bildschirmhöhe y (wie im Hintergrund von frame)
-function skyColorAt(y){const d=skyTone,f=Math.max(0,Math.min(1,y/(H||1))),top=[3+18*d,5+48*d,14+105*d],bot=[9+80*d+(st.real?st.pollution*3:0),14+100*d,32+105*d];return top.map((v,i)=>Math.round(v+(bot[i]-v)*f))}
+function skyColorAt(y,x){if(SKYGL.on&&x!=null)return skyAtmoRGB(skyDirAt(x,y),skyTone);const d=skyTone,f=Math.max(0,Math.min(1,y/(H||1))),top=[3+18*d,5+48*d,14+105*d],bot=[9+80*d+(st.real?st.pollution*3:0),14+100*d,32+105*d];return top.map((v,i)=>Math.round(v+(bot[i]-v)*f))}
 function drawSkySun(o,p,c,zoomK){
+ // Tief am Horizont färbt der lange Weg durch die Luft die Sonne orange
+ if(sunAlt<10){const k=Math.min(1,(10-sunAlt)/12)*.85,f=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),a=f(c),b=f("#ff7a35");c="#"+a.map((v,i)=>Math.round(v+(b[i]-v)*k).toString(16).padStart(2,"0")).join("")}
  const e=skyEclipse,[x,y]=p,tr=skyPx(p,e.rs),near=e.sep<3||e.transit,r=near?Math.max(tr,4):Math.max(tr,9*zoomK),big=tr>=9*zoomK||near;
  const fade=1-Math.min(1,e.obsc)*.92,halo=big?r*1.9+6:r*4;
  const gl=cx.createRadialGradient(x,y,big?r*.8:0,x,y,halo);gl.addColorStop(0,rgba(c,.5*fade));gl.addColorStop(1,rgba(c,0));
@@ -3346,7 +3353,7 @@ function skyMoonLight(o){
 }
 // Kleines Mondsymbol mit Phase: helle Seite zeigt zur Sonne
 function skyPhaseGlyph(x,y,r,L){
- const k=(1+L[2])/2,a=Math.atan2(L[1],L[0]),sky=skyColorAt(y),dark=sky.map(v=>Math.min(255,v+22+30*(1-skyTone)));
+ const k=(1+L[2])/2,a=Math.atan2(L[1],L[0]),sky=skyColorAt(y,x),dark=sky.map(v=>Math.min(255,v+22+30*(1-skyTone)));
  cx.fillStyle=`rgb(${dark})`;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
  if(k>.01){cx.save();cx.translate(x,y);cx.rotate(a);cx.fillStyle="#e4e6ee";cx.beginPath();cx.arc(0,0,r,-Math.PI/2,Math.PI/2,false);
   const w=r*Math.abs(2*k-1);cx.ellipse(0,0,Math.max(.01,w),r,0,Math.PI/2,-Math.PI/2,k<.5);cx.fill();cx.restore()}
@@ -3357,7 +3364,7 @@ function drawSkyMoon(o,p){
  o.r=r;
  if(r<10){if(!near||e.obsc<=0){const g=cx.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,`rgba(221,223,230,${.38*Math.max(.15,o.phase)})`);g.addColorStop(1,"rgba(221,223,230,0)");cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*3,0,7);cx.fill()}skyPhaseGlyph(x,y,r,L)}
  else{ // Die Nachtseite nimmt die Himmelsfarbe an: bei einer Finsternis „beißt“ der Mond in die Sonne
-  cx.fillStyle=`rgb(${skyColorAt(y)})`;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+  cx.fillStyle=`rgb(${skyColorAt(y,x)})`;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
   const yaw=simDays()/ROTP.Mond*2*Math.PI-Math.PI;if(!texSphere("Mond",x,y,r,L,0,yaw,near?.02:.04+.11*(1-skyTone)))skyPhaseGlyph(x,y,r,L)}
  // Mondfinsternis: Kern- und Halbschatten der Erde auf der Mondscheibe
  if(o.phase>.9){const g=astLunarGeom(st.simT);if(g.d<g.rp+g.sm){
@@ -4163,6 +4170,164 @@ function camFlyFocus(o,fov1,done){
  // Karte sofort verbergen (ohne Ausblenden): showInfo hat sie eben schon gefüllt und angezeigt
  info.dataset.pending="1";info.style.transition="none";info.hidden=true;void info.offsetWidth;info.style.transition="";
  clearTimeout(focusTimer);focusTimer=setTimeout(()=>focusShow(o.name,F.kind,F.facts,dur*.55+2600),Math.max(0,dur*.45));
+}
+
+/* Quelle: sternkarte/programm/09-himmel-gl.js */
+/* ---------- Himmel: Atmosphäre nach Sonnenstand, Milchstraße als Leuchtband, Horizont-Silhouette ----------
+   Eine WebGL-Zeichenfläche (#skygl) liegt unter der Sternkarte und wird im selben Bild gezeichnet. Für jeden Bildpunkt
+   wird die stereografische Projektion von pj() umgekehrt: Bildpunkt → Blickrichtung (J2000) → Höhe über dem Horizont,
+   Richtung zur Sonne, galaktische Länge und Breite. Daraus entstehen Tagblau mit Sonnenglanz, Dämmerungsglühen auf der
+   Sonnenseite, Erdschatten und Venusgürtel gegenüber, die Lichtglocke einer Stadt und die Milchstraße mit Sternwolken,
+   hellerem Zentrum im Schützen, Großem Riss, Kohlensack und den Magellanschen Wolken. Das ist ein anschauliches Modell,
+   kein Strahlungstransport. Die Tagfarben bleiben bewusst gedämpft, damit Beschriftungen lesbar bleiben.
+   Ohne WebGL (oder ohne hohe Rechengenauigkeit im Shader) zeichnet frame() wie bisher Verlauf und Punkte. */
+const SKYGL={st:0,c:null,gl:null,u:null,on:false};
+const SKYGL_FS=`precision highp float;
+uniform vec2 uRes;uniform vec4 uView;uniform mat3 uN,uAt,uGt;uniform vec3 uSun;uniform vec4 uP,uQ;
+float hs(vec2 i){vec2 m=mod(i,289.);float h=mod((m.x*34.+1.)*m.x,289.);h=mod(((h+m.y)*34.+1.)*(h+m.y),289.);return h/289.;}
+float gd(vec2 i,vec2 f){float h=hs(i)*6.2832;return dot(vec2(cos(h),sin(h)),f);}
+float n2(vec2 p,float P){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);float a=mod(i.x,P),b=mod(i.x+1.,P);
+ return .5+.8*mix(mix(gd(vec2(a,i.y),f),gd(vec2(b,i.y),f-vec2(1.,0.)),u.x),mix(gd(vec2(a,i.y+1.),f-vec2(0.,1.)),gd(vec2(b,i.y+1.),f-vec2(1.,1.)),u.x),u.y);}
+float fbm(vec2 p,float P){float s=0.,a=.5,t=0.;for(int i=0;i<5;i++){if(float(i)>=uQ.x)break;s+=a*n2(p,P);t+=a;p=p*2.+vec2(17.,9.7);P*=2.;a*=.5;}return s/t;}
+float blob(vec3 g,vec3 c,float s){return exp(-(1.-dot(g,c))/s);}
+void main(){
+ vec2 css=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uView.w;
+ vec2 q=vec2(css.x-uView.x,uView.y-css.y)/uView.z;
+ float r2=dot(q,q),z=(4.-r2)/(4.+r2);
+ vec3 v=normalize(uN*vec3(q*(1.+z)*.5,z)),hz=v*uAt;
+ float alt=asin(clamp(hz.z,-1.,1.)),hA=max(alt,0.),up=pow(sin(hA),.45);
+ float day=uP.x,sAlt=asin(clamp(uSun.z,-1.,1.))*57.29578,gp=max(dot(hz,uSun),0.);
+ vec3 night=mix(vec3(.034,.052,.11),vec3(.008,.014,.04),up);
+ vec3 dayc=mix(vec3(.37,.49,.65),vec3(.07,.20,.47),up)+vec3(1.,.95,.84)*(pow(gp,24.)*.5+pow(gp,5.)*.12);
+ vec3 col=mix(night,dayc,day*day*(3.-2.*day));
+ vec2 hd=hz.xy/max(length(hz.xy),1e-4),sd=uSun.xy/max(length(uSun.xy),1e-4);
+ float ca=dot(hd,sd),toward=pow(max(ca*.5+.5,0.),2.5),away=pow(max(.5-ca*.5,0.),2.);
+ float tw=smoothstep(-18.,-3.,sAlt)*(1.-smoothstep(3.,14.,sAlt))*uP.y,kd=5.5+max(0.,-sAlt)*.55;
+ vec3 glow=mix(vec3(1.,.34,.09),vec3(1.,.80,.50),smoothstep(0.,.3,hA));
+ col+=glow*tw*(exp(-hA*kd)*toward*.9+exp(-hA*12.)*.12);
+ float sh=(1.5+max(0.,-sAlt))*.01745,vb=smoothstep(-9.,-1.,sAlt)*(1.-smoothstep(1.,5.,sAlt))*uP.y;
+ col+=vec3(.80,.44,.58)*vb*exp(-pow((alt-sh-.07)/.06,2.))*away*.3;
+ col=mix(col,col*vec3(.45,.52,.80),vb*(1.-smoothstep(sh-.012,sh+.012,alt))*away*.6*step(0.,alt));
+ col+=vec3(.42,.27,.15)*uP.w*exp(-hA*3.2)+vec3(.05,.045,.06)*uP.w+vec3(1.,.55,.28)*uQ.y*exp(-hA*7.)*.45;
+ if(uP.z>.002){
+  vec3 g=v*uGt;float l=atan(g.y,g.x),b=asin(clamp(g.z,-1.,1.)),lb=abs(l);
+  float w=.12+.10*exp(-lb*lb/.45),band=exp(-b*b/(w*w)),bulge=exp(-l*l/.26-b*b/.03),disk=.30+.70*exp(-lb/1.3);
+  float mc=blob(g,vec3(.15253,-.82576,-.543),.0016)*.75+blob(g,vec3(.3876,-.60125,-.69876),.0006)*.45;
+  if(band*disk+bulge+mc>.004){ // Rauschen nur dort rechnen, wo Milchstraße oder Magellansche Wolken sichtbar sind
+   float cl=fbm(vec2(l*6.3662,b*15.),40.),du=fbm(vec2(l*9.2309+3.,b*26.-2.3),58.);
+   float rift=exp(-pow((b-.025)/.035,2.))*smoothstep(-.45,.08,l)*(1.-smoothstep(1.15,1.6,l));
+   float I=band*disk*(.35+.9*cl)+bulge*(.7+.45*cl);
+   I*=1.-.75*rift*smoothstep(.32,.66,du);
+   I*=1.-.38*smoothstep(.55,.85,du)*band;
+   I*=1.-.65*exp(-(pow(l+1.0297,2.)+pow(b+.0175,2.))/.0012);
+   vec3 c=mix(vec3(.70,.78,1.),vec3(1.,.86,.66),clamp(bulge+.3*exp(-lb/1.4),0.,1.));
+   col+=(c*I+vec3(.80,.84,1.)*mc*(.75+.5*cl))*uP.z*.2*(.35+.65*smoothstep(0.,.35,hA));
+  }
+ }
+ col*=1.-.45*smoothstep(0.,.2,-alt);
+ col+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;
+ gl_FragColor=vec4(col,1.);
+}`;
+function skyGLInit(){
+ SKYGL.st=-1;
+ try{
+  const c=document.createElement("canvas");c.id="skygl";c.hidden=true;c.setAttribute("aria-hidden","true");
+  const gl=c.getContext("webgl",{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false,powerPreference:"low-power"});
+  if(!gl)return;
+  // Ohne hohe Genauigkeit im Fragment-Shader rauscht das Muster der Milchstraße sichtbar: dann lieber der bisherige Himmel
+  const hp=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT);if(!hp||hp.precision<16)return;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,SKYGL_FS));
+  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const al=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+  const u={};for(const k of ["uRes","uView","uN","uAt","uGt","uSun","uP","uQ"])u[k]=gl.getUniformLocation(pr,k);
+  c.addEventListener("webglcontextlost",e=>{e.preventDefault();SKYGL.st=-1;SKYGL.on=false;c.hidden=true;sceneSigPrev=""});
+  cv.before(c);Object.assign(SKYGL,{c,gl,u,st:1});
+ }catch(e){console.warn("Himmel ohne WebGL-Schicht:",e)}
+}
+const skyFlat=m=>new Float32Array([m[0][0],m[0][1],m[0][2],m[1][0],m[1][1],m[1][2],m[2][0],m[2][1],m[2][2]]);
+// Stärke der Milchstraße, der Lichtglocke und des Rundum-Leuchtens bei totaler Sonnenfinsternis (auch für skyAtmoRGB)
+function skyLightParams(day){
+ const mw=!st.lay.mw?0:(st.real?[1,.45,.1,0][st.pollution]*Math.max(0,1-day/.3)**2:1-.5*day)*(st.hl?.35:1);
+ const lp=st.real?[.1,.45,.8,1.2][st.pollution]*(1-day):0,ring=sunAlt>-1?Math.max(0,(skyEclipse.obsc-.95)/.05):0;
+ return{mw,lp,ring};
+}
+// Zeichnet den Himmelshintergrund; false = nicht möglich, dann zeichnet frame() Verlauf und Punkte wie bisher
+function skyGLFrame(day,show){
+ if(!show||!(Q.skyRes>0)){if(SKYGL.c&&!SKYGL.c.hidden)SKYGL.c.hidden=true;return SKYGL.on=false}
+ if(!SKYGL.st)skyGLInit();if(SKYGL.st!==1)return SKYGL.on=false;
+ const {c,gl,u}=SKYGL,k=Math.min(DPR,Q.skyRes),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+ gl.viewport(0,0,w,h);
+ gl.uniform2f(u.uRes,w,h);gl.uniform4f(u.uView,CX,CY,SC,w/W);
+ gl.uniformMatrix3fv(u.uN,false,skyFlat(M));gl.uniformMatrix3fv(u.uAt,false,skyFlat(A));gl.uniformMatrix3fv(u.uGt,false,skyFlat(GT));
+ const s=ap(A,SUN.v),L=skyLightParams(day);gl.uniform3f(u.uSun,s[0],s[1],s[2]);
+ gl.uniform4f(u.uP,day,skyEclipse.dim,L.mw,L.lp);gl.uniform4f(u.uQ,Q.skyOct||3,L.ring,0,0);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ if(c.hidden)c.hidden=false;
+ return SKYGL.on=true;
+}
+// Dieselbe Atmosphäre wie im Shader, ohne Milchstraße: für Flächen, die den Himmel dahinter verdecken (dunkle Mondseite)
+function skyAtmoRGB(hz,day){
+ const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+ const s=ap(A,SUN.v),alt=Math.asin(Math.max(-1,Math.min(1,hz[2]))),hA=Math.max(alt,0),up=Math.sin(hA)**.45;
+ const sAlt=Math.asin(Math.max(-1,Math.min(1,s[2])))/D,gp=Math.max(0,hz[0]*s[0]+hz[1]*s[1]+hz[2]*s[2]);
+ const aur=gp**24*.5+gp**5*.12,dayc=mix([.37,.49,.65],[.07,.2,.47],up).map((v,i)=>v+[1,.95,.84][i]*aur);
+ let col=mix(mix([.034,.052,.11],[.008,.014,.04],up),dayc,day*day*(3-2*day));
+ const hl=Math.hypot(hz[0],hz[1])||1e-4,sl=Math.hypot(s[0],s[1])||1e-4,ca=(hz[0]*s[0]+hz[1]*s[1])/(hl*sl);
+ const toward=Math.max(ca*.5+.5,0)**2.5,away=Math.max(.5-ca*.5,0)**2,dim=skyEclipse.dim;
+ const tw=sm(-18,-3,sAlt)*(1-sm(3,14,sAlt))*dim,kd=5.5+Math.max(0,-sAlt)*.55,glow=mix([1,.34,.09],[1,.8,.5],sm(0,.3,hA));
+ col=col.map((v,i)=>v+glow[i]*tw*(Math.exp(-hA*kd)*toward*.9+Math.exp(-hA*12)*.12));
+ const sh=(1.5+Math.max(0,-sAlt))*.01745,vb=sm(-9,-1,sAlt)*(1-sm(1,5,sAlt))*dim;
+ col=col.map((v,i)=>v+[.8,.44,.58][i]*vb*Math.exp(-(((alt-sh-.07)/.06)**2))*away*.3);
+ const shade=vb*(1-sm(sh-.012,sh+.012,alt))*away*.6*(alt>=0?1:0);col=col.map((v,i)=>v+(v*[.45,.52,.8][i]-v)*shade);
+ const L=skyLightParams(day);col=col.map((v,i)=>v+[.42,.27,.15][i]*L.lp*Math.exp(-hA*3.2)+[.05,.045,.06][i]*L.lp+[1,.55,.28][i]*L.ring*Math.exp(-hA*7)*.45);
+ const below=1-.45*sm(0,.2,-alt);return col.map(v=>Math.round(Math.max(0,Math.min(1,v*below))*255));
+}
+// Bildpunkt → Richtung im Horizontsystem (Umkehrung von pj)
+function skyDirAt(x,y){const X=(x-CX)/SC,Y=(CY-y)/SC,r2=X*X+Y*Y,z=(4-r2)/(4+r2),k=(1+z)/2,q=[X*k,Y*k,z];
+ return ap(A,[M[0][0]*q[0]+M[1][0]*q[1]+M[2][0]*q[2],M[0][1]*q[0]+M[1][1]*q[1]+M[2][1]*q[2],M[0][2]*q[0]+M[1][2]*q[1]+M[2][2]*q[2]])}
+
+/* Extinktion: Sterne werden zum Horizont hin schwächer (0,25 mag je Luftmasse, Luftmasse nach Kasten und Young 1989).
+   Nur im realistischen Modus; als Tabelle über sin(Höhe), damit die Sternschleife billig bleibt. */
+const EXT=(()=>{const t=new Float32Array(257);for(let i=0;i<=256;i++){const h=Math.asin(i/256)/D,X=1/(i/256+.50572*(h+6.07995)**-1.6364);t[i]=10**(-.1*(X-1))}return t})();
+const extAt=z=>z<=0?EXT[0]:EXT[Math.min(256,Math.round(z*256))];
+
+/* Leuchten heller Sterne: vorgerechnete Lichthöfe je Sternfarbe, weißer Kern, weicher Hof und schwacher breiter Saum */
+const GLOW=new Map();
+function glowSprite(c){
+ let s=GLOW.get(c);if(s)return s;
+ s=document.createElement("canvas");s.width=s.height=96;const g=s.getContext("2d"),im=g.createImageData(96,96);
+ const rgb=[1,3,5].map(i=>parseInt(c.length===4?c[(i+1)/2].repeat(2):c.slice(i,i+2),16));
+ for(let y=0;y<96;y++)for(let x=0;x<96;x++){const d=Math.hypot(x-47.5,y-47.5)/48,o=(y*96+x)*4,wh=Math.exp(-d*d*60);
+  for(let i=0;i<3;i++)im.data[o+i]=rgb[i]+(255-rgb[i])*wh;
+  im.data[o+3]=d>=1?0:Math.round((.62*Math.exp(-d*d*22)+.26*Math.exp(-d*5.2))*(1-d*d)*255)}
+ g.putImageData(im,0,0);GLOW.set(c,s);return s;
+}
+
+/* Horizont-Silhouette: sanfte Hügel mit Baumgruppen, fest nach Himmelsrichtung (an jedem Ort dieselbe Landschaft).
+   Höhe in Grad über dem mathematischen Horizont, als Tabelle in Schritten von 0,1°. */
+const SILH=(()=>{const N=3600,t=new Float32Array(N),R=seeded(4242);
+ const hills=[[1,.20],[2,.18],[3,.12],[5,.08],[8,.05],[13,.035],[21,.02]].map(([k,a])=>[k,a,R()*6.283]);
+ for(let i=0;i<N;i++){const a=i/N*6.283;let h=.52;for(const[k,am,ph]of hills)h+=am*Math.sin(a*k+ph);t[i]=Math.max(.06,h)}
+ const ground=t.slice();
+ for(let c=0;c<16;c++){const c0=R()*360,n=2+Math.floor(R()*9),spread=1+R()*7,conifer=R()<.5;
+  for(let j=0;j<n;j++){const az=c0+(R()-.5)*spread*2,ht=.45+R()*1.35,wd=conifer?ht*(.26+R()*.1):ht*(.5+R()*.3);
+   for(let i=Math.floor((az-wd)*10);i<=Math.ceil((az+wd)*10);i++){const k=((i%N)+N)%N,d=Math.abs(i/10-az)/wd;if(d>1)continue;
+    const y=ground[k]-.04+(conifer?ht*(1-d)*(.9+.1*Math.cos(d*42)):ht*(.4+.6*Math.sqrt(Math.max(0,1-d**2.4))));if(y>t[k])t[k]=y}}}
+ return t})();
+function silhouetteAlt(az){const f=((az%360+360)%360)*10,i=Math.floor(f),k=f-i;return SILH[i%3600]*(1-k)+SILH[(i+1)%3600]*k}
+// Füllt Hügel und Bäume zwischen Horizont und Silhouette; den Füllstil setzt drawGround
+function drawSilhouette(){
+ const fovW=st.fov*Math.max(1,W/H),ca=Math.max(.12,Math.cos(st.alt*D)),half=fovW<120?Math.min(180,fovW*.75/ca+6):180;
+ const step=Math.max(.1,Math.min(.5,st.fov/220)),a0=half>=180?0:st.az-half,a1=half>=180?360:st.az+half;
+ const at=(az,h)=>{const c=Math.cos(h*D);return pj(ap(B,[Math.sin(az*D)*c,Math.cos(az*D)*c,Math.sin(h*D)]))};
+ const ok=p=>p&&p[0]>-W&&p[0]<2*W&&p[1]>-H&&p[1]<2*H;
+ let run=[];const flush=()=>{if(run.length>1){cx.moveTo(run[0][0][0],run[0][0][1]);for(let i=1;i<run.length;i++)cx.lineTo(run[i][0][0],run[i][0][1]);for(let i=run.length-1;i>=0;i--)cx.lineTo(run[i][1][0],run[i][1][1]);cx.closePath()}run=[]};
+ cx.beginPath();
+ for(let az=a0;az<=a1+1e-6;az+=step){const t=at(az,silhouetteAlt(az)),b=at(az,0);if(ok(t)&&ok(b))run.push([t,b]);else flush()}
+ flush();cx.fill();
 }
 
 /* Quelle: sternkarte/programm/05-physiklabor.js */

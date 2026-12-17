@@ -14,7 +14,7 @@
 <meta property="og:description" content="Sternenhimmel für deinen Ort, Sonnensystem in 3D, Finsternisse und Himmelsereignisse von 1800 bis 2050 – direkt im Browser.">
 <!-- Lokale Systemschriften: die Sternkarte funktioniert auch ohne Netzwerk. -->
 <link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=6ebc96cc">
-<link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=d5ea8d15">
+<link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=174543a0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -87,7 +87,7 @@
 (()=>{
  const gate=document.getElementById("startGate");if(!gate)return;
  const KEY="sky-quality",LEVELS=["spar","mittel","hoch"],$=id=>document.getElementById(id);
- const FILES=[["./sternkarte/fakten/sternkatalog.js?v=dd27b4ac","Sternkatalog"],["./sternkarte/fakten/sternbild-katalog.js?v=87ea5766","Sternbilder"],["./sternkarte/design/bildpfade.js?v=293aad7a","Bildpfade"],["./gemeinsam/programm/app.js?v=a5ac9012","Programm"],["./gemeinsam/programm/vollbild.js?v=ce13e471","Bedienung"]];
+ const FILES=[["./sternkarte/fakten/sternkatalog.js?v=dd27b4ac","Sternkatalog"],["./sternkarte/fakten/sternbild-katalog.js?v=87ea5766","Sternbilder"],["./sternkarte/design/bildpfade.js?v=293aad7a","Bildpfade"],["./gemeinsam/programm/app.js?v=d1f585e9","Programm"],["./gemeinsam/programm/vollbild.js?v=ce13e471","Bedienung"]];
  let last=null;try{last=localStorage.getItem(KEY)}catch(e){}
  if(!LEVELS.includes(last))last=null;
  const rec=(()=>{
