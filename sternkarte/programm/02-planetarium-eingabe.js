@@ -496,7 +496,8 @@ if(systemFade>.002&&Math.hypot(x-W/2,y-H/2)-bhRadius*2.6<Math.hypot(W,H)/2){if(o
 // Drehung in 25,4 Tagen). Ziehen über der Sonne (sunTurn) oder in ihrer Nahansicht dreht nur sie, um die Bildachsen.
 const ty=sunTurn.yaw+(sunClose?focus.yaw:0),tp=sunTurn.pitch+(sunClose?focus.pitch-.32:0),y0=ORBY-.38+ty,p0=(KT-.55)*1.12+tp;
 const face=sunClose&&focus.sunTaps>=10&&modelReferenceSun(x,y,rc,focus.yaw+solarSpin()-focus.faceSpin,focus.pitch-.32);
-if(!face&&rc>=Math.max(6,Q.glMin)&&!glDraw("Sonne",x,y,rc,[0,0,1],.32+p0,y0,B0,[ty,tp])&&!drawUploadedSkyDesign(cx,"Sonne",x,y,rc,t,-y0-solarSpin(),-p0))texSphere("Sonne",x,y,rc,[0,0,1],.32+p0,y0);}}}
+// Ersatzzeichnungen nur, wenn WebGL fehlt: Lädt nur die Sonnenkarte noch, genügt die schon gezeichnete Scheibe (closeup).
+if(!face&&rc>=Math.max(6,Q.glMin)&&!glDraw("Sonne",x,y,rc,[0,0,1],.32+p0,y0,B0,[ty,tp])&&GLP.st!==1&&!drawUploadedSkyDesign(cx,"Sonne",x,y,rc,t,-y0-solarSpin(),-p0))texSphere("Sonne",x,y,rc,[0,0,1],.32+p0,y0);}}}
 const sorted=POS.map((p,i)=>i).sort((a,b)=>POS[b].depth-POS[a].depth),labelRects=o===SUN||!focus&&o.t==="bh"?[[x-bhRadius-3,y-bhRadius-3,x+bhRadius+3,y+bhRadius+3]]:[];
 if(eclipticLabel)labelRects.push(eclipticLabel.rect);
 sorted.forEach(i=>{const b=S.b[i],alpha=earthClose&&i!==focus.i&&b[8]!=="Erde"?systemFade:1;if(alpha<.002||(o===SUN?hideBody(b):gap(b)<4))return;cx.globalAlpha=cl*alpha;const pos=POS[i],{bx,by,br,depth}=pos;
@@ -930,7 +931,8 @@ qres.replaceChildren(...l.slice(0,50).map(x=>{const b=document.createElement("bu
 d.className="dot";d.style.background=x.col;n.append(d,x.name);m.textContent=x.sub;b.append(n,m);b.onclick=x.act;return b}))}
 $("qcats").innerHTML=[["all","Alle"],["star","Sterne"],["planet","Planeten & Monde"],["dwarf","Zwergplaneten"],["con","Sternbilder"],["bh","Schwarze Löcher"],["qso","Quasare"],["sys","Mit Planeten"]].map(c=>`<button class="chip${c[0]=="all"?" on":""}" data-c="${c[0]}">${c[1]}</button>`).join("");
 $("qcats").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;qcat=b.dataset.c;document.querySelectorAll("#qcats .chip").forEach(x=>x.classList.toggle("on",x==b));renderQ()};
-q.oninput=renderQ;q.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=qres.querySelector("button");if(b){e.preventDefault();b.click()}}});renderQ();
+// Die Trefferliste entsteht erst beim Öffnen der Suche (openPanel), nicht schon beim Start
+q.oninput=renderQ;q.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=qres.querySelector("button");if(b){e.preventDefault();b.click()}}});
 const lay=$("layers");
 const viewLayerGroups={
  objects:[["star","Sterne"],["planets","Planeten & Mond"],["bh","Schwarze Löcher","Atlasmarkierungen"],["qso","Quasare","Atlasmarkierungen"],["mw","Milchstraße"]],

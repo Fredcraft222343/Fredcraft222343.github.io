@@ -2601,7 +2601,8 @@ if(systemFade>.002&&Math.hypot(x-W/2,y-H/2)-bhRadius*2.6<Math.hypot(W,H)/2){if(o
 // Drehung in 25,4 Tagen). Ziehen über der Sonne (sunTurn) oder in ihrer Nahansicht dreht nur sie, um die Bildachsen.
 const ty=sunTurn.yaw+(sunClose?focus.yaw:0),tp=sunTurn.pitch+(sunClose?focus.pitch-.32:0),y0=ORBY-.38+ty,p0=(KT-.55)*1.12+tp;
 const face=sunClose&&focus.sunTaps>=10&&modelReferenceSun(x,y,rc,focus.yaw+solarSpin()-focus.faceSpin,focus.pitch-.32);
-if(!face&&rc>=Math.max(6,Q.glMin)&&!glDraw("Sonne",x,y,rc,[0,0,1],.32+p0,y0,B0,[ty,tp])&&!drawUploadedSkyDesign(cx,"Sonne",x,y,rc,t,-y0-solarSpin(),-p0))texSphere("Sonne",x,y,rc,[0,0,1],.32+p0,y0);}}}
+// Ersatzzeichnungen nur, wenn WebGL fehlt: Lädt nur die Sonnenkarte noch, genügt die schon gezeichnete Scheibe (closeup).
+if(!face&&rc>=Math.max(6,Q.glMin)&&!glDraw("Sonne",x,y,rc,[0,0,1],.32+p0,y0,B0,[ty,tp])&&GLP.st!==1&&!drawUploadedSkyDesign(cx,"Sonne",x,y,rc,t,-y0-solarSpin(),-p0))texSphere("Sonne",x,y,rc,[0,0,1],.32+p0,y0);}}}
 const sorted=POS.map((p,i)=>i).sort((a,b)=>POS[b].depth-POS[a].depth),labelRects=o===SUN||!focus&&o.t==="bh"?[[x-bhRadius-3,y-bhRadius-3,x+bhRadius+3,y+bhRadius+3]]:[];
 if(eclipticLabel)labelRects.push(eclipticLabel.rect);
 sorted.forEach(i=>{const b=S.b[i],alpha=earthClose&&i!==focus.i&&b[8]!=="Erde"?systemFade:1;if(alpha<.002||(o===SUN?hideBody(b):gap(b)<4))return;cx.globalAlpha=cl*alpha;const pos=POS[i],{bx,by,br,depth}=pos;
@@ -3035,7 +3036,8 @@ qres.replaceChildren(...l.slice(0,50).map(x=>{const b=document.createElement("bu
 d.className="dot";d.style.background=x.col;n.append(d,x.name);m.textContent=x.sub;b.append(n,m);b.onclick=x.act;return b}))}
 $("qcats").innerHTML=[["all","Alle"],["star","Sterne"],["planet","Planeten & Monde"],["dwarf","Zwergplaneten"],["con","Sternbilder"],["bh","Schwarze Löcher"],["qso","Quasare"],["sys","Mit Planeten"]].map(c=>`<button class="chip${c[0]=="all"?" on":""}" data-c="${c[0]}">${c[1]}</button>`).join("");
 $("qcats").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;qcat=b.dataset.c;document.querySelectorAll("#qcats .chip").forEach(x=>x.classList.toggle("on",x==b));renderQ()};
-q.oninput=renderQ;q.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=qres.querySelector("button");if(b){e.preventDefault();b.click()}}});renderQ();
+// Die Trefferliste entsteht erst beim Öffnen der Suche (openPanel), nicht schon beim Start
+q.oninput=renderQ;q.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=qres.querySelector("button");if(b){e.preventDefault();b.click()}}});
 const lay=$("layers");
 const viewLayerGroups={
  objects:[["star","Sterne"],["planets","Planeten & Mond"],["bh","Schwarze Löcher","Atlasmarkierungen"],["qso","Quasare","Atlasmarkierungen"],["mw","Milchstraße"]],
@@ -3497,14 +3499,15 @@ const R0=27000,gv={x:0,y:-9000,z:1,drag:null,ptrs:new Map(),pin:0,mid:null,vx:0,
 const gSel=document.getElementById("gsel");
 const GT=[[-.0548755604,-.8734370902,-.4838350155],[.4941094279,-.44482963,.7469822445],[-.867666149,-.1980763734,.4559837762]];
 function galPos(o){const g=ap(GT,o.v),l=Math.atan2(g[1],g[0]),b=Math.asin(Math.max(-1,Math.min(1,g[2]))),d=o.dist*Math.cos(b);return[-Math.sin(l)*d,-R0+Math.cos(l)*d]}
-const GP=(()=>{let sd=4242;const r=()=>(sd=(sd*16807)%2147483647)/2147483647,g=()=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(2*Math.PI*r()),P=[];
+// Punkte der Galaxie erst beim ersten Öffnen der Ansicht erzeugen (rund 16.000, beim Start nicht nötig)
+let GP=null;const galPoints=()=>GP||(GP=(()=>{let sd=4242;const r=()=>(sd=(sd*16807)%2147483647)/2147483647,g=()=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(2*Math.PI*r()),P=[];
 const add=(x,y,c,s)=>P.push([x,y,c,s]);
 for(let i=0;i<1600;i++){const t=g()*.35,u=g()*.11;const L=15000,ang=-.47;const x=t*L,y=u*L;add(x*Math.cos(ang)-y*Math.sin(ang),x*Math.sin(ang)+y*Math.cos(ang),0,1.2)}
 for(let i=0;i<1800;i++){const rr=Math.abs(g())*3500,a=r()*7;add(Math.cos(a)*rr,Math.sin(a)*rr,0,1.4)}
 for(let k=0;k<4;k++)for(let i=0;i<2600;i++){const th=Math.sqrt(r())*6.4,rad=7000*Math.exp(.3*th),a=th+k*Math.PI/2+.47,sc=700+rad*.07;add(Math.cos(a)*rad+g()*sc,Math.sin(a)*rad+g()*sc,1,1)}
 for(let i=0;i<700;i++){const th=r()*1.2-.6,rad=R0+g()*500+th*2500,a=-Math.PI/2+th*.35;add(Math.cos(a)*rad+g()*450,Math.sin(a)*rad+g()*450,2,.9)}
 for(let i=0;i<3500;i++){const rr=-Math.log(r()+1e-9)*12000,a=r()*7;if(rr<52000)add(Math.cos(a)*rr,Math.sin(a)*rr,3,.8)}
-return P})();
+return P})());
 function drawGal(dt){const r=gc.getBoundingClientRect(),dp=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height;if(!w)return;
 if(gc.width!==Math.round(w*dp)||gc.height!==Math.round(h*dp)){gc.width=Math.round(w*dp);gc.height=Math.round(h*dp)}gx.setTransform(dp,0,0,dp,0,0);
 if(gv.anim&&dt){const A=gv.anim,k=REDUCED.matches?1:1-Math.exp(-dt/110);gv.x+=(A.x-gv.x)*k;gv.y+=(A.y-gv.y)*k;gv.z*=Math.pow(A.z/gv.z,k);if(Math.abs(Math.log(A.z/gv.z))<.002&&Math.hypot(A.x-gv.x,A.y-gv.y)*gv.z<5){gv.x=A.x;gv.y=A.y;gv.z=A.z;gv.anim=null}}
@@ -3514,7 +3517,7 @@ gx.fillStyle="#03050b";gx.fillRect(0,0,w,h);
 const cg=S(0,0),hal=gx.createRadialGradient(cg[0],cg[1],0,cg[0],cg[1],52000*s);hal.addColorStop(0,"rgba(255,220,160,.32)");hal.addColorStop(.12,"rgba(255,200,140,.12)");hal.addColorStop(.5,"rgba(140,160,220,.06)");hal.addColorStop(1,"rgba(140,160,220,0)");gx.fillStyle=hal;gx.beginPath();gx.arc(cg[0],cg[1],52000*s,0,7);gx.fill();
 const COLS=["rgba(255,214,160,","rgba(190,210,255,","rgba(210,225,255,","rgba(170,180,215,"],A=[.4,.32,.45,.14];
 const ps=Math.max(.7,Math.min(3,s*260));
-for(const p of GP){const q=S(p[0],p[1]);if(q[0]<-4||q[0]>w+4||q[1]<-4||q[1]>h+4)continue;gx.fillStyle=COLS[p[2]]+A[p[2]]+")";const z=ps*p[3];gx.fillRect(q[0]-z/2,q[1]-z/2,z,z)}
+for(const p of galPoints()){const q=S(p[0],p[1]);if(q[0]<-4||q[0]>w+4||q[1]<-4||q[1]>h+4)continue;gx.fillStyle=COLS[p[2]]+A[p[2]]+")";const z=ps*p[3];gx.fillRect(q[0]-z/2,q[1]-z/2,z,z)}
 const LB=[],OBS=[],lab=(t,x,y,col,pri,font)=>LB.push({t,x,y,col,pri,font});
 gx.font="12px Inter,sans-serif";
 const sun=S(0,-R0);

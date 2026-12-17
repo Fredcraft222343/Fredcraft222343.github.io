@@ -119,10 +119,14 @@
   gate.setAttribute("aria-busy","true");for(const r of radios)r.disabled=true;$("gateGo").disabled=true;$("gateGo").textContent="Wird geladen …";
   $("gateLoad").hidden=false;status("Sternkatalog wird geladen …");bar(.04);
   let done=0,failed=false;
+  // Tritt beim Start ein Fehler auf oder dauert es ungewöhnlich lange, sagt der Startbildschirm das, statt stehen zu bleiben.
+  const fail=t=>{if(failed||!window.skyReady)return;failed=true;gate.removeAttribute("aria-busy");status(t);$("gateStatus").classList.add("gateError");$("gateGo").disabled=false;$("gateGo").textContent="Neu laden";$("gateGo").onclick=()=>location.reload()};
+  addEventListener("error",e=>{if(e.error||e.message)fail("Beim Start ist ein Fehler aufgetreten. Bitte neu laden; hilft das nicht, einen aktuellen Browser verwenden.")});
+  setTimeout(()=>{if(window.skyReady&&!failed)status("Das dauert ungewöhnlich lange … Bei langsamer Verbindung bitte noch etwas warten.")},30000);
   for(const [src,name] of FILES){
    const sc=document.createElement("script");sc.src=src;sc.async=false;
    sc.onload=()=>{if(failed)return;done++;bar(.04+.9*done/FILES.length);status(done<FILES.length?FILES[done][1]+" wird geladen …":"Sternhimmel wird vorbereitet …")};
-   sc.onerror=()=>{if(failed)return;failed=true;gate.removeAttribute("aria-busy");status(name+" konnte nicht geladen werden. Verbindung prüfen und die Seite neu laden.");$("gateStatus").classList.add("gateError");$("gateGo").disabled=false;$("gateGo").textContent="Neu laden";$("gateGo").onclick=()=>location.reload()};
+   sc.onerror=()=>fail(name+" konnte nicht geladen werden. Verbindung prüfen und die Seite neu laden.");
    document.body.append(sc);
   }
  }
