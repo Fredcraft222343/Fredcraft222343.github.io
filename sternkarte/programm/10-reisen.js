@@ -170,6 +170,8 @@ function jSunDown(h,t0,hours){let prev=evSunAlt(t0);for(let t=t0+3e5;t<=t0+hours
 // Galaktische Länge und Breite (Grad) → J2000-Richtung
 function jGal(l,b){const c=Math.cos(b*D),g=[c*Math.cos(l*D),c*Math.sin(l*D),Math.sin(b*D)];return[GT[0][0]*g[0]+GT[1][0]*g[1]+GT[2][0]*g[2],GT[0][1]*g[0]+GT[1][1]*g[1]+GT[2][1]*g[2],GT[0][2]*g[0]+GT[1][2]*g[1]+GT[2][2]*g[2]]}
 const jBody=n=>SKY_BODIES.find(o=>o.name===n);
+// Für Erzähltexte ausgeschrieben: „2,5 Millionen Lichtjahre“ statt „2,5 Mio. Lj“
+const jWords=t=>t.replace(/Tsd\. /g,"Tausend ").replace(/Mio\. /g,"Millionen ").replace(/Mrd\. /g,"Milliarden ").replace(/ Lj$/," Lichtjahre");
 const jPlace=()=>locName||"deinem Ort";
 
 const REISEN=[
@@ -188,11 +190,11 @@ const REISEN=[
   text:"Saturn ist im Mittel 9,6-mal so weit von der Sonne entfernt wie die Erde. Seine hellen Hauptringe reichen rund 137.000 Kilometer weit hinaus, sind aber meist nur etwa zehn Meter dick."},
  {head:"Proxima Centauri",dur:12000,go(){jSky(()=>jFly(byName["Proxima Centauri"]))},
   text:()=>{const o=byName["Proxima Centauri"],dec=Math.asin(o.v[2])/D,never=st.lat>=0?dec<-(90-st.lat):dec>90+st.lat;
-   return`Der nächste Stern nach der Sonne, ${fly(o.dist)} entfernt, mit mindestens zwei Planeten. Voyager 1, eine der schnellsten Raumsonden, bräuchte bei ihrem Tempo rund 75.000 Jahre bis dorthin.${never?` Von ${jPlace()} aus geht Proxima nie auf; sie steht am Südhimmel.`:""}`}},
+   return`Der nächste Stern nach der Sonne, ${jWords(fly(o.dist))} entfernt, mit mindestens zwei Planeten. Voyager 1, eine der schnellsten Raumsonden, bräuchte bei ihrem Tempo rund 75.000 Jahre bis dorthin.${never?` Von ${jPlace()} aus geht Proxima nie auf; sie steht am Südhimmel.`:""}`}},
  {head:"Die Milchstraße",dur:12000,go(){jSky(()=>{openGal();galTo(0,-R0,14);setTimeout(()=>{if(!galEl.hidden)galTo(0,-9000,1,true)},700)})},
   text:"Die Sonne ist einer von 100 bis 400 Milliarden Sternen unserer Galaxie. Bis zum Zentrum mit dem Schwarzen Loch Sagittarius A* sind es rund 27.000 Lichtjahre, quer durch die ganze Scheibe etwa 100.000."},
  {head:"Die Andromedagalaxie",dur:12000,go(){jSky(()=>jFly(byName["M31*"]))},
-  text:()=>{const o=byName["M31*"];return`Unsere große Nachbargalaxie, ${fly(o.dist)} entfernt und in dunklen Nächten mit bloßem Auge als matter Fleck zu sehen. In ihrem Zentrum sitzt ein Schwarzes Loch von etwa ${fmass(o.mass)}.`}},
+  text:()=>{const o=byName["M31*"];return`Unsere große Nachbargalaxie, ${jWords(fly(o.dist))} entfernt und in dunklen Nächten mit bloßem Auge als matter Fleck zu sehen. In ihrem Zentrum sitzt ein Schwarzes Loch von etwa ${jWords(fmass(o.mass))}.`}},
  {head:"Am Rand des sichtbaren Universums",dur:0,go(){jSky(()=>openMap())},
   text:()=>{const q=OBJ.filter(o=>o.t==="qso"&&o.lt).sort((a,b)=>b.lt-a.lt)[0];
    return q?`Quasare sind die hellen Kerne ferner Galaxien, angetrieben von Schwarzen Löchern. Das Licht von ${q.name} war rund ${nf(q.lt/1e9,1)} Milliarden Jahre unterwegs: Es ist aufgebrochen, als das Universum noch keine Milliarde Jahre alt war. Die Astrokarte zeigt die Erde in diesem Netz.`:"Die Astrokarte zeigt die Erde im Netz der Quasare und Schwarzen Löcher."}}

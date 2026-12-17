@@ -1448,7 +1448,8 @@ cx.restore()}
 const NF_CACHE=[];
 const nf=(x,d=0)=>{const s=(NF_CACHE[d]||(NF_CACHE[d]=new Intl.NumberFormat("de-DE",{maximumFractionDigits:d}))).format(x);return s==="-0"?"0":s};
 const fly=ly=>!Number.isFinite(ly)||ly<=0?"unbekannt":ly<1e4?nf(ly,ly<10?2:0)+" Lj":ly<1e6?nf(ly/1e3,1)+" Tsd. Lj":ly<1e9?nf(ly/1e6,1)+" Mio. Lj":nf(ly/1e9,2)+" Mrd. Lj";
-const fmass=m=>m<1e3?nf(m,1)+" Sonnenmassen":m<1e9?nf(m/1e6,1)+" Mio. Sonnenmassen":nf(m/1e9,1)+" Mrd. Sonnenmassen";
+// ab 100 ohne Nachkommastelle („140 Mio.“ statt „140,0 Mio.“)
+const fmass=m=>{const r=x=>nf(x,x<100?1:0);return m<1e3?r(m)+" Sonnenmassen":m<1e9?r(m/1e6)+" Mio. Sonnenmassen":r(m/1e9)+" Mrd. Sonnenmassen"};
 const fkm=k=>k<1e6?nf(k)+" km":k<0.1*AU_KM?nf(k/1e6,1)+" Mio. km":nf(k/AU_KM,1)+" AE";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function bars(rows){const mn=Math.min(...rows.map(r=>r[1])),mx=Math.max(...rows.map(r=>r[1]));const scale=v=>mx===mn?100:Math.max(2,100*Math.log1p(v/mn)/Math.log1p(mx/mn));return`<div class="cmp"><small class="nt">Logarithmischer Größenvergleich</small>${rows.map(r=>`<div><span>${esc(r[0])}</span><i style="width:${scale(r[1])}%;${r[2]?"background:"+r[2]:""}"></i></div>`).join("")}</div>`}
@@ -2493,15 +2494,19 @@ if(nm=="Saturn")ringHalf(x,y,r,true,tl)}
 let bgSys=null,mwCv=null,sysBgCanvas=document.createElement("canvas"),sysBgKey="";const SYSV={on:false};const EPS=23.4393*D;
 function bgPrep(){const n=BG.length,mwn=MW.length,X=new Float32Array(n+mwn),Y=new Float32Array(n+mwn),Z=new Float32Array(n+mwn),ce=Math.cos(EPS),se=Math.sin(EPS);
 const put=(i,v)=>{X[i]=v[0];Y[i]=v[1]*ce+v[2]*se;Z[i]=-v[1]*se+v[2]*ce};BG.forEach((b,i)=>put(i,b));MW.forEach((m,i)=>put(n+i,m));return bgSys={n,X,Y,Z}}
-function drawSysBg(cl){cx.fillStyle=`rgba(1,2,6,${Math.min(1,cl*1.15)})`;cx.fillRect(0,0,W,H);
+function drawSysBg(cl){
 // Dieselbe Kamerabasis wie Bahnen, Planeten und Licht (sysBasis): stimmt in jeder Lage, auch über die Pole hinweg.
 const [sx,sy,sz]=focus&&!focus.sun?sysBasis(focus.yaw||0,(focus.pitch??.32)-.32):sysBasis(),dx=-sz[0],dy=-sz[1],dz=-sz[2];
 const f=Math.max(W,H)*.62,ox=W/2,oy=H/2,ga=cx.globalAlpha;
+// Sobald die Systemansicht deckt, zeichnet die WebGL-Schicht den Weltraum mit leuchtender Milchstraße (09-himmel-gl.js);
+// diese Fläche bleibt dann durchsichtig und trägt nur die Sterne. Sonst wie bisher: dunkle Fläche und Milchstraßen-Punkte.
+const glSpace=cl>=.87&&skyGLSpace(sx,sy,sz,f,ox,oy);
+if(glSpace)cx.clearRect(0,0,W,H);else{cx.fillStyle=`rgba(1,2,6,${Math.min(1,cl*1.15)})`;cx.fillRect(0,0,W,H)}
 // Blickrichtung merken: die Erde wird damit so gezeichnet, wie sie gerade im Raum steht
 SYSV.on=true;SYSV.sx=sx;SYSV.sy=sy;SYSV.sz=sz;
-if(cl<.05)return;const qv=v=>v.map(c=>Math.round(c*160)).join(","),key=[W,H,qv(sx),qv(sy),st.lay.mw,st.lay.star,Q.starMag,Q.mw].join("|");if(sysBgKey===key){cx.globalAlpha=cl;cx.drawImage(sysBgCanvas,0,0,W,H);cx.globalAlpha=ga;return}sysBgKey=key;if(sysBgCanvas.width!==W||sysBgCanvas.height!==H){sysBgCanvas.width=W;sysBgCanvas.height=H}const bg= sysBgCanvas.getContext("2d");bg.clearRect(0,0,W,H);const B=bgSys||bgPrep(),{n,X,Y,Z}=B;
+if(cl<.05)return;const qv=v=>v.map(c=>Math.round(c*160)).join(","),key=[W,H,qv(sx),qv(sy),st.lay.mw&&!glSpace,st.lay.star,Q.starMag,Q.mw].join("|");if(sysBgKey===key){cx.globalAlpha=cl;cx.drawImage(sysBgCanvas,0,0,W,H);cx.globalAlpha=ga;return}sysBgKey=key;if(sysBgCanvas.width!==W||sysBgCanvas.height!==H){sysBgCanvas.width=W;sysBgCanvas.height=H}const bg= sysBgCanvas.getContext("2d");bg.clearRect(0,0,W,H);const B=bgSys||bgPrep(),{n,X,Y,Z}=B;
 const mw=mwCv||(mwCv=document.createElement("canvas")),mwW=Math.ceil(W/4),mwH=Math.ceil(H/4);if(mw.width!==mwW||mw.height!==mwH){mw.width=mwW;mw.height=mwH}const mx=mw.getContext("2d");mx.clearRect(0,0,mwW,mwH);mx.fillStyle="rgb(190,205,255)";const mk=Math.max(.5,f/2000);
-for(let i=n,m=n+(st.lay.mw?MW.length:0),mwStep=Q.mw<1?Math.round(1/Q.mw):1;i<m;i+=mwStep){const z=X[i]*dx+Y[i]*dy+Z[i]*dz;if(z<.2)continue;const px=ox+(X[i]*sx[0]+Y[i]*sx[1]+Z[i]*sx[2])/z*f,py=oy+(X[i]*sy[0]+Y[i]*sy[1]+Z[i]*sy[2])/z*f;
+for(let i=n,m=n+(st.lay.mw&&!glSpace?MW.length:0),mwStep=Q.mw<1?Math.round(1/Q.mw):1;i<m;i+=mwStep){const z=X[i]*dx+Y[i]*dy+Z[i]*dz;if(z<.2)continue;const px=ox+(X[i]*sx[0]+Y[i]*sx[1]+Z[i]*sx[2])/z*f,py=oy+(X[i]*sy[0]+Y[i]*sy[1]+Z[i]*sy[2])/z*f;
 if(px<-5||px>W+5||py<-5||py>H+5)continue;const q=MW[i-n][3];mx.globalAlpha=.07+.09*q;const s=(1+q*2.4)*mk;mx.fillRect(px/4,py/4,s,s)}bg.globalAlpha=1;bg.imageSmoothingEnabled=true;bg.drawImage(mw,0,0,W,H);
 let lc=null;for(let i=0;i<(st.lay.star?n:0);i++){if(BG[i][3]>Q.starMag)continue;const z=X[i]*dx+Y[i]*dy+Z[i]*dz;if(z<.2)continue;const px=ox+(X[i]*sx[0]+Y[i]*sx[1]+Z[i]*sx[2])/z*f,py=oy+(X[i]*sy[0]+Y[i]*sy[1]+Z[i]*sy[2])/z*f;
 if(px<0||px>W||py<0||py>H)continue;const g=BG[i],c=g[5]||"225,232,255";if(c!==lc){bg.fillStyle="rgb("+c+")";lc=c}
@@ -4197,14 +4202,18 @@ float fbm(vec2 p,float P){float s=0.,a=.5,t=0.;for(int i=0;i<5;i++){if(float(i)>
 float blob(vec3 g,vec3 c,float s){return exp(-(1.-dot(g,c))/s);}
 void main(){
  vec2 css=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uView.w;
+ vec3 v,col;float alt=1.,hA=1.5708;
+ // Weltraum (Systemansicht): Perspektive mit deren Kamera, keine Atmosphäre, nur Milchstraße auf fast schwarzem Grund
+ if(uQ.z>.5){v=normalize(uN*vec3((css-uView.xy)/uView.z,1.));col=vec3(.004,.007,.018);}
+ else{
  vec2 q=vec2(css.x-uView.x,uView.y-css.y)/uView.z;
  float r2=dot(q,q),z=(4.-r2)/(4.+r2);
- vec3 v=normalize(uN*vec3(q*(1.+z)*.5,z)),hz=v*uAt;
- float alt=asin(clamp(hz.z,-1.,1.)),hA=max(alt,0.),up=pow(sin(hA),.45);
+ v=normalize(uN*vec3(q*(1.+z)*.5,z));vec3 hz=v*uAt;
+ alt=asin(clamp(hz.z,-1.,1.));hA=max(alt,0.);float up=pow(sin(hA),.45);
  float day=uP.x,sAlt=asin(clamp(uSun.z,-1.,1.))*57.29578,gp=max(dot(hz,uSun),0.);
  vec3 night=mix(vec3(.034,.052,.11),vec3(.008,.014,.04),up);
  vec3 dayc=mix(vec3(.37,.49,.65),vec3(.07,.20,.47),up)+vec3(1.,.95,.84)*(pow(gp,24.)*.5+pow(gp,5.)*.12);
- vec3 col=mix(night,dayc,day*day*(3.-2.*day));
+ col=mix(night,dayc,day*day*(3.-2.*day));
  vec2 hd=hz.xy/max(length(hz.xy),1e-4),sd=uSun.xy/max(length(uSun.xy),1e-4);
  float ca=dot(hd,sd),toward=pow(max(ca*.5+.5,0.),2.5),away=pow(max(.5-ca*.5,0.),2.);
  float tw=smoothstep(-18.,-3.,sAlt)*(1.-smoothstep(3.,14.,sAlt))*uP.y,kd=5.5+max(0.,-sAlt)*.55;
@@ -4214,6 +4223,7 @@ void main(){
  col+=vec3(.80,.44,.58)*vb*exp(-pow((alt-sh-.07)/.06,2.))*away*.3;
  col=mix(col,col*vec3(.45,.52,.80),vb*(1.-smoothstep(sh-.012,sh+.012,alt))*away*.6*step(0.,alt));
  col+=vec3(.42,.27,.15)*uP.w*exp(-hA*3.2)+vec3(.05,.045,.06)*uP.w+vec3(1.,.55,.28)*uQ.y*exp(-hA*7.)*.45;
+ }
  if(uP.z>.002){
   vec3 g=v*uGt;float l=atan(g.y,g.x),b=asin(clamp(g.z,-1.,1.)),lb=abs(l);
   float w=.12+.10*exp(-lb*lb/.45),band=exp(-b*b/(w*w)),bulge=exp(-l*l/.26-b*b/.03),disk=.30+.70*exp(-lb/1.3);
@@ -4229,7 +4239,7 @@ void main(){
    col+=(c*I+vec3(.80,.84,1.)*mc*(.75+.5*cl))*uP.z*.2*(.35+.65*smoothstep(0.,.35,hA));
   }
  }
- col*=1.-.45*smoothstep(0.,.2,-alt);
+ if(uQ.z<.5)col*=1.-.45*smoothstep(0.,.2,-alt);
  col+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;
  gl_FragColor=vec4(col,1.);
 }`;
@@ -4269,6 +4279,20 @@ function skyGLFrame(day,show){
  gl.uniformMatrix3fv(u.uN,false,skyFlat(M));gl.uniformMatrix3fv(u.uAt,false,skyFlat(A));gl.uniformMatrix3fv(u.uGt,false,skyFlat(GT));
  const s=ap(A,SUN.v),L=skyLightParams(day);gl.uniform3f(u.uSun,s[0],s[1],s[2]);
  gl.uniform4f(u.uP,day,skyEclipse.dim,L.mw,L.lp);gl.uniform4f(u.uQ,Q.skyOct||3,L.ring,0,0);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ if(c.hidden)c.hidden=false;
+ return SKYGL.on=true;
+}
+/* Weltraum-Hintergrund der Systemansicht: dieselbe Perspektive wie drawSysBg (Bildpunkt = Mitte + f·(Richtung·sx, Richtung·sy)
+   bei Richtung·(−sz) = 1). Die Kamerabasis ist ekliptikal (J2000); die Spalten werden für die Milchstraße äquatorial gedreht. */
+function skyGLSpace(sx,sy,sz,f,ox,oy){
+ if(!(Q.skyRes>0))return false;if(!SKYGL.st)skyGLInit();if(SKYGL.st!==1)return false;
+ const {c,gl,u}=SKYGL,k=Math.min(DPR,Q.skyRes),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+ const ce=Math.cos(EPS),se=Math.sin(EPS),eq=v=>[v[0],v[1]*ce-v[2]*se,v[1]*se+v[2]*ce],a=eq(sx),b=eq(sy),d=eq([-sz[0],-sz[1],-sz[2]]);
+ gl.viewport(0,0,w,h);gl.uniform2f(u.uRes,w,h);gl.uniform4f(u.uView,ox,oy,f,w/W);
+ gl.uniformMatrix3fv(u.uN,false,new Float32Array([...a,...b,...d]));gl.uniformMatrix3fv(u.uGt,false,skyFlat(GT));
+ gl.uniform4f(u.uP,0,1,st.lay.mw?.6*(st.hl?.35:1):0,0);gl.uniform4f(u.uQ,Q.skyOct||3,0,1,0);
  gl.drawArrays(gl.TRIANGLES,0,3);
  if(c.hidden)c.hidden=false;
  return SKYGL.on=true;
@@ -4508,6 +4532,8 @@ function jSunDown(h,t0,hours){let prev=evSunAlt(t0);for(let t=t0+3e5;t<=t0+hours
 // Galaktische Länge und Breite (Grad) → J2000-Richtung
 function jGal(l,b){const c=Math.cos(b*D),g=[c*Math.cos(l*D),c*Math.sin(l*D),Math.sin(b*D)];return[GT[0][0]*g[0]+GT[1][0]*g[1]+GT[2][0]*g[2],GT[0][1]*g[0]+GT[1][1]*g[1]+GT[2][1]*g[2],GT[0][2]*g[0]+GT[1][2]*g[1]+GT[2][2]*g[2]]}
 const jBody=n=>SKY_BODIES.find(o=>o.name===n);
+// Für Erzähltexte ausgeschrieben: „2,5 Millionen Lichtjahre“ statt „2,5 Mio. Lj“
+const jWords=t=>t.replace(/Tsd\. /g,"Tausend ").replace(/Mio\. /g,"Millionen ").replace(/Mrd\. /g,"Milliarden ").replace(/ Lj$/," Lichtjahre");
 const jPlace=()=>locName||"deinem Ort";
 
 const REISEN=[
@@ -4526,11 +4552,11 @@ const REISEN=[
   text:"Saturn ist im Mittel 9,6-mal so weit von der Sonne entfernt wie die Erde. Seine hellen Hauptringe reichen rund 137.000 Kilometer weit hinaus, sind aber meist nur etwa zehn Meter dick."},
  {head:"Proxima Centauri",dur:12000,go(){jSky(()=>jFly(byName["Proxima Centauri"]))},
   text:()=>{const o=byName["Proxima Centauri"],dec=Math.asin(o.v[2])/D,never=st.lat>=0?dec<-(90-st.lat):dec>90+st.lat;
-   return`Der nächste Stern nach der Sonne, ${fly(o.dist)} entfernt, mit mindestens zwei Planeten. Voyager 1, eine der schnellsten Raumsonden, bräuchte bei ihrem Tempo rund 75.000 Jahre bis dorthin.${never?` Von ${jPlace()} aus geht Proxima nie auf; sie steht am Südhimmel.`:""}`}},
+   return`Der nächste Stern nach der Sonne, ${jWords(fly(o.dist))} entfernt, mit mindestens zwei Planeten. Voyager 1, eine der schnellsten Raumsonden, bräuchte bei ihrem Tempo rund 75.000 Jahre bis dorthin.${never?` Von ${jPlace()} aus geht Proxima nie auf; sie steht am Südhimmel.`:""}`}},
  {head:"Die Milchstraße",dur:12000,go(){jSky(()=>{openGal();galTo(0,-R0,14);setTimeout(()=>{if(!galEl.hidden)galTo(0,-9000,1,true)},700)})},
   text:"Die Sonne ist einer von 100 bis 400 Milliarden Sternen unserer Galaxie. Bis zum Zentrum mit dem Schwarzen Loch Sagittarius A* sind es rund 27.000 Lichtjahre, quer durch die ganze Scheibe etwa 100.000."},
  {head:"Die Andromedagalaxie",dur:12000,go(){jSky(()=>jFly(byName["M31*"]))},
-  text:()=>{const o=byName["M31*"];return`Unsere große Nachbargalaxie, ${fly(o.dist)} entfernt und in dunklen Nächten mit bloßem Auge als matter Fleck zu sehen. In ihrem Zentrum sitzt ein Schwarzes Loch von etwa ${fmass(o.mass)}.`}},
+  text:()=>{const o=byName["M31*"];return`Unsere große Nachbargalaxie, ${jWords(fly(o.dist))} entfernt und in dunklen Nächten mit bloßem Auge als matter Fleck zu sehen. In ihrem Zentrum sitzt ein Schwarzes Loch von etwa ${jWords(fmass(o.mass))}.`}},
  {head:"Am Rand des sichtbaren Universums",dur:0,go(){jSky(()=>openMap())},
   text:()=>{const q=OBJ.filter(o=>o.t==="qso"&&o.lt).sort((a,b)=>b.lt-a.lt)[0];
    return q?`Quasare sind die hellen Kerne ferner Galaxien, angetrieben von Schwarzen Löchern. Das Licht von ${q.name} war rund ${nf(q.lt/1e9,1)} Milliarden Jahre unterwegs: Es ist aufgebrochen, als das Universum noch keine Milliarde Jahre alt war. Die Astrokarte zeigt die Erde in diesem Netz.`:"Die Astrokarte zeigt die Erde im Netz der Quasare und Schwarzen Löcher."}}

@@ -17,14 +17,18 @@ float fbm(vec2 p,float P){float s=0.,a=.5,t=0.;for(int i=0;i<5;i++){if(float(i)>
 float blob(vec3 g,vec3 c,float s){return exp(-(1.-dot(g,c))/s);}
 void main(){
  vec2 css=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uView.w;
+ vec3 v,col;float alt=1.,hA=1.5708;
+ // Weltraum (Systemansicht): Perspektive mit deren Kamera, keine Atmosphäre, nur Milchstraße auf fast schwarzem Grund
+ if(uQ.z>.5){v=normalize(uN*vec3((css-uView.xy)/uView.z,1.));col=vec3(.004,.007,.018);}
+ else{
  vec2 q=vec2(css.x-uView.x,uView.y-css.y)/uView.z;
  float r2=dot(q,q),z=(4.-r2)/(4.+r2);
- vec3 v=normalize(uN*vec3(q*(1.+z)*.5,z)),hz=v*uAt;
- float alt=asin(clamp(hz.z,-1.,1.)),hA=max(alt,0.),up=pow(sin(hA),.45);
+ v=normalize(uN*vec3(q*(1.+z)*.5,z));vec3 hz=v*uAt;
+ alt=asin(clamp(hz.z,-1.,1.));hA=max(alt,0.);float up=pow(sin(hA),.45);
  float day=uP.x,sAlt=asin(clamp(uSun.z,-1.,1.))*57.29578,gp=max(dot(hz,uSun),0.);
  vec3 night=mix(vec3(.034,.052,.11),vec3(.008,.014,.04),up);
  vec3 dayc=mix(vec3(.37,.49,.65),vec3(.07,.20,.47),up)+vec3(1.,.95,.84)*(pow(gp,24.)*.5+pow(gp,5.)*.12);
- vec3 col=mix(night,dayc,day*day*(3.-2.*day));
+ col=mix(night,dayc,day*day*(3.-2.*day));
  vec2 hd=hz.xy/max(length(hz.xy),1e-4),sd=uSun.xy/max(length(uSun.xy),1e-4);
  float ca=dot(hd,sd),toward=pow(max(ca*.5+.5,0.),2.5),away=pow(max(.5-ca*.5,0.),2.);
  float tw=smoothstep(-18.,-3.,sAlt)*(1.-smoothstep(3.,14.,sAlt))*uP.y,kd=5.5+max(0.,-sAlt)*.55;
@@ -34,6 +38,7 @@ void main(){
  col+=vec3(.80,.44,.58)*vb*exp(-pow((alt-sh-.07)/.06,2.))*away*.3;
  col=mix(col,col*vec3(.45,.52,.80),vb*(1.-smoothstep(sh-.012,sh+.012,alt))*away*.6*step(0.,alt));
  col+=vec3(.42,.27,.15)*uP.w*exp(-hA*3.2)+vec3(.05,.045,.06)*uP.w+vec3(1.,.55,.28)*uQ.y*exp(-hA*7.)*.45;
+ }
  if(uP.z>.002){
   vec3 g=v*uGt;float l=atan(g.y,g.x),b=asin(clamp(g.z,-1.,1.)),lb=abs(l);
   float w=.12+.10*exp(-lb*lb/.45),band=exp(-b*b/(w*w)),bulge=exp(-l*l/.26-b*b/.03),disk=.30+.70*exp(-lb/1.3);
@@ -49,7 +54,7 @@ void main(){
    col+=(c*I+vec3(.80,.84,1.)*mc*(.75+.5*cl))*uP.z*.2*(.35+.65*smoothstep(0.,.35,hA));
   }
  }
- col*=1.-.45*smoothstep(0.,.2,-alt);
+ if(uQ.z<.5)col*=1.-.45*smoothstep(0.,.2,-alt);
  col+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;
  gl_FragColor=vec4(col,1.);
 }`;
@@ -89,6 +94,20 @@ function skyGLFrame(day,show){
  gl.uniformMatrix3fv(u.uN,false,skyFlat(M));gl.uniformMatrix3fv(u.uAt,false,skyFlat(A));gl.uniformMatrix3fv(u.uGt,false,skyFlat(GT));
  const s=ap(A,SUN.v),L=skyLightParams(day);gl.uniform3f(u.uSun,s[0],s[1],s[2]);
  gl.uniform4f(u.uP,day,skyEclipse.dim,L.mw,L.lp);gl.uniform4f(u.uQ,Q.skyOct||3,L.ring,0,0);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ if(c.hidden)c.hidden=false;
+ return SKYGL.on=true;
+}
+/* Weltraum-Hintergrund der Systemansicht: dieselbe Perspektive wie drawSysBg (Bildpunkt = Mitte + f·(Richtung·sx, Richtung·sy)
+   bei Richtung·(−sz) = 1). Die Kamerabasis ist ekliptikal (J2000); die Spalten werden für die Milchstraße äquatorial gedreht. */
+function skyGLSpace(sx,sy,sz,f,ox,oy){
+ if(!(Q.skyRes>0))return false;if(!SKYGL.st)skyGLInit();if(SKYGL.st!==1)return false;
+ const {c,gl,u}=SKYGL,k=Math.min(DPR,Q.skyRes),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+ const ce=Math.cos(EPS),se=Math.sin(EPS),eq=v=>[v[0],v[1]*ce-v[2]*se,v[1]*se+v[2]*ce],a=eq(sx),b=eq(sy),d=eq([-sz[0],-sz[1],-sz[2]]);
+ gl.viewport(0,0,w,h);gl.uniform2f(u.uRes,w,h);gl.uniform4f(u.uView,ox,oy,f,w/W);
+ gl.uniformMatrix3fv(u.uN,false,new Float32Array([...a,...b,...d]));gl.uniformMatrix3fv(u.uGt,false,skyFlat(GT));
+ gl.uniform4f(u.uP,0,1,st.lay.mw?.6*(st.hl?.35:1):0,0);gl.uniform4f(u.uQ,Q.skyOct||3,0,1,0);
  gl.drawArrays(gl.TRIANGLES,0,3);
  if(c.hidden)c.hidden=false;
  return SKYGL.on=true;
