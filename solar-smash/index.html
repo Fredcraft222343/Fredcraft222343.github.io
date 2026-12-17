@@ -99,9 +99,11 @@ scene.background=new THREE.Color(0x02030a);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,1200);
 camera.position.set(0,34,72);
 
-const renderer=new THREE.WebGLRenderer({antialias:true});
+// Darstellungsqualität der Sternkarte (Startbildschirm): Sparsam ohne Kantenglättung und mit einfacher Pixeldichte
+const SKY_Q=(()=>{try{return localStorage.getItem("sky-quality")||"hoch"}catch(e){return "hoch"}})();
+const renderer=new THREE.WebGLRenderer({antialias:SKY_Q!=="spar"});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,SKY_Q==="spar"?1:SKY_Q==="mittel"?1.5:2));
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.physicallyCorrectLights=true;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -193,13 +195,15 @@ const labels=[];
 const labelCanvas=document.createElement('canvas');
 labelCanvas.width=256;labelCanvas.height=64;
 function makeLabel(text){
- const c=document.createElement('canvas');c.width=256;c.height=64;
- const ctx=c.getContext('2d');
- ctx.fillStyle='rgba(2,8,20,.72)';ctx.roundRect(2,5,252,54,12);ctx.fill();
- ctx.font='bold 25px Arial';ctx.textAlign='center';ctx.fillStyle='#eaf3ff';ctx.fillText(text,128,40);
+ // Das Schild ist so breit wie der Name (nicht fest 256 px): so bleibt es klein, auch auf schmalen Bildschirmen
+ const c=document.createElement('canvas'),ctx=c.getContext('2d');ctx.font='bold 25px Arial';
+ c.width=Math.ceil(ctx.measureText(text).width)+30;c.height=64;
+ ctx.fillStyle='rgba(2,8,20,.72)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(2,5,c.width-4,54,12);else ctx.rect(2,5,c.width-4,54);ctx.fill();
+ ctx.font='bold 25px Arial';ctx.textAlign='center';ctx.fillStyle='#eaf3ff';ctx.fillText(text,c.width/2,40);
  const tex=new THREE.CanvasTexture(c);
- const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
- sprite.scale.set(4.4,1.1,1);return sprite;
+ // Feste Größe auf dem Bildschirm (sizeAttenuation aus): Namen bleiben auch weit herausgezoomt und auf dem Handy lesbar
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,sizeAttenuation:false}));
+ sprite.scale.set(.034*c.width/64,.034,1);return sprite;
 }
 
 function orbitLine(radius){

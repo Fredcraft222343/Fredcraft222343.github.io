@@ -79,7 +79,7 @@ document.getElementById("galPlus").onclick=()=>gZoomStep(2);document.getElementB
 gc.addEventListener("wheel",e=>{e.preventDefault();gZoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
 function galTo(x,y,z,glide=false){gv.vx=gv.vy=0;if(glide&&!REDUCED.matches){gv.anim={x,y,z};return}gv.anim=null;gv.x=x;gv.y=y;gv.z=z}
 document.getElementById("galAll").onclick=()=>galTo(0,-9000,1,true);document.getElementById("galSun").onclick=()=>galTo(0,-R0,14,true);
-function openGal(){closePanels();galEl.hidden=false;galPick(null);galTo(0,-9000,1)}function closeGal(){galEl.hidden=true}
+function openGal(){closePanels();closeMap();closeSize();closeCon();galEl.hidden=false;galPick(null);galTo(0,-9000,1)}function closeGal(){galEl.hidden=true}
 document.getElementById("openGal").onclick=openGal;document.getElementById("closeGal").onclick=closeGal;
 /* ---------- Flug zur Erde ---------- */
 let diveSt=null,ascSt=null;
@@ -172,5 +172,5 @@ const cdir=v3.norm(C);let amax=.05;nodes.forEach(n=>{amax=Math.max(amax,Math.aco
 document.getElementById("cvT").textContent=parts[0].n;const lys=nodes.map(n=>n.ly).filter(x=>x>0),mn=Math.min(...lys),mx=Math.max(...lys);
 document.getElementById("cvP").textContent=`${parts[0].la} · ${nodes.length} räumlich dargestellte Sterne · ${fly(mn)} bis ${fly(mx)} entfernt. Von der Erde aus wirken die Sterne wie eine Figur – dreh die Ansicht, und du siehst, wie unterschiedlich weit sie wirklich weg sind.`;
 document.getElementById("cvL").replaceChildren(...nodes.filter(n=>n.name||n.mag<3.5).sort((a,b)=>a.ly-b.ly).slice(0,24).map(n=>{const b=document.createElement("button"),l=document.createElement("span"),sm=document.createElement("small"),d=document.createElement("span");d.className="dot";d.style.background=`rgb(${n.col})`;l.append(d,n.name||`Stern (${nf(n.mag,1)} mag)`);sm.textContent=fly(n.ly);b.append(l,sm);b.onclick=()=>{if(n.o){closeCon();select(n.o)}};return b}));
-closePanels();CV.sel=[];cvSelUpd();cvFacts(parts,nodes);artCurrent=id;artSync();cvEl.hidden=false}
+closePanels();closeMap();closeSize();closeGal();CV.sel=[];cvSelUpd();cvFacts(parts,nodes);artCurrent=id;artSync();cvEl.hidden=false}
 

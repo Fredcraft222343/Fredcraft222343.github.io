@@ -57,7 +57,16 @@ const hlM=o=>!st.hl||HL[st.hl][1](o);
 /* ---------- Sternkatalog & Sternbilder (Dateien) ---------- */
 const CIC=[[-.3,[155,176,255]],[0,[202,215,255]],[.6,[255,244,234]],[1,[255,210,161]],[1.5,[255,180,110]],[2,[255,160,90]]];
 function ciCol(ci){ci=Math.max(-.3,Math.min(2,ci));for(let i=1;i<CIC.length;i++)if(ci<=CIC[i][0]){const[a,ca]=CIC[i-1],[b,cb]=CIC[i],t=(ci-a)/(b-a);return ca.map((v,k)=>Math.round(v+(cb[k]-v)*t)).join(",")}return"255,160,90"}
-Promise.resolve(INLINE.stars).then(J=>{const a=J.s,n=[];for(let i=0;i<a.length;i+=6){const v=vec(a[i],a[i+1]);n.push([v[0],v[1],v[2],a[i+2],rnd(),ciCol(Math.round(a[i+3]*12)/12),a[i+4],a[i+5],a[i],a[i+1],a[i+3]])}n.sort((x,y)=>x[5]<y[5]?-1:x[5]>y[5]?1:0);BG=n;bgSys=null;CATCONS=J.cons;addNamed(J.named)}).catch(()=>{});
+Promise.resolve(INLINE.stars).then(J=>{const a=J.s,n=[];for(let i=0;i<a.length;i+=6){const v=vec(a[i],a[i+1]);n.push([v[0],v[1],v[2],a[i+2],rnd(),ciCol(Math.round(a[i+3]*12)/12),a[i+4],a[i+5],a[i],a[i+1],a[i+3]])}n.sort((x,y)=>x[5]<y[5]?-1:x[5]>y[5]?1:0);BG=n;bgSys=null;CATCONS=J.cons;harmonizeDistances(n);addNamed(J.named)}).catch(()=>{});
+/* Eine Entfernung je Stern: Die geprüften Werte aus 01-helle-sterne.js gelten auch im Katalog, also in Sternbild-3D-Ansicht
+   und Linienabständen. Bei fernen Überriesen (Deneb, Alnitak, Alnilam, Beteigeuze …) weichen die Hipparcos-Parallaxen
+   des Katalogs deutlich von den heute angenommenen Entfernungen ab. Zuordnung: innerhalb von 2′ und 0,6 mag. */
+function harmonizeDistances(list){
+ const lim=Math.cos(2/60*D);
+ for(const o of OBJ){if(o.t!=="star"||o.cat||!(o.dist>0))continue;let best=null,bd=lim;
+  for(const b of list){const d=o.v[0]*b[0]+o.v[1]*b[1]+o.v[2]*b[2];if(d>bd&&Math.abs(b[3]-o.mag)<.6){bd=d;best=b}}
+  if(best)best[7]=o.dist}
+}
 
 let CATCONS=[];
 const SPEC_OK=/^[OBAFGKM]/;

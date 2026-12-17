@@ -513,3 +513,10 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
 @media (prefers-reduced-motion:reduce){.startGate,.gateBar i{transition:none}}
 /* Qualität in den Einstellungen */
 .qualitySeg{margin-top:6px}
+
+/* Dateiauswahl: das Eingabefeld bleibt bedienbar (Tastatur, Bildschirmleser), sichtbar ist ein deutscher Knopf */
+.fileInput{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+.fileChip{margin-top:6px;cursor:pointer}
+.fileInput:focus-visible+.fileChip{outline:2px solid var(--acc);outline-offset:2px}
+/* Überschriften, auf die beim Öffnen eines Fensters der Fokus springt (für Bildschirmleser), brauchen keinen Rahmen */
+h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:none}

@@ -6,6 +6,12 @@
 <meta name="theme-color" content="#04060d">
 <meta name="description" content="Interaktives Planetarium im Browser: Sternenhimmel live, Sonnensystem, Finsternisse und Himmelsereignisse von 1800 bis 2050.">
 <title>Sternhimmel live – Planetarium</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%2304060d'/%3E%3Cellipse cx='24' cy='24' rx='19' ry='7' fill='none' stroke='%238ceaff' stroke-width='2.2' transform='rotate(-18 24 24)'/%3E%3Ccircle cx='24' cy='24' r='8.5' fill='%23ffc861'/%3E%3Ccircle cx='41' cy='17.5' r='2.6' fill='%238ceaff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Sternhimmel live – Planetarium">
+<meta property="og:description" content="Sternenhimmel für deinen Ort, Sonnensystem in 3D, Finsternisse und Himmelsereignisse von 1800 bis 2050 – direkt im Browser.">
 <!-- Lokale Systemschriften: die Sternkarte funktioniert auch ohne Netzwerk. -->
 <link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=ui4">
 <link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=ui4-fix1">
@@ -304,7 +310,7 @@
     </div>
     <p class="nt viewFootnote">Gürtel sind schematisch dargestellt. Die Bahnen der Zwergplaneten sind gestrichelt.</p>
   </section>
-  <div class="viewJumps" data-view-scope="solar">
+  <div class="viewJumps viewJumps1" data-view-scope="solar">
     <button type="button" data-go="p-design" aria-controls="p-design"><svg class="ic" aria-hidden="true"><use href="#i-paint"/></svg><span><b>Planeten-Designs</b><small>Eigene Bilder als Oberfläche</small></span><svg class="ic viewNext" aria-hidden="true"><use href="#i-next"/></svg></button>
   </div>
   <div class="viewJumps contextJump viewJumps1"><button type="button" data-context-switch="p-layers"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg><span><b data-context-switch-title></b><small>Ansichtseinstellungen der anderen Szene öffnen</small></span><svg class="ic viewNext" aria-hidden="true"><use href="#i-next"/></svg></button></div>
@@ -425,7 +431,7 @@
   <label class="f" for="designBody">Himmelskörper</label><select id="designBody"></select>
   <label class="f" for="designPreset">Aktive Oberfläche</label><select id="designPreset"></select>
   <label class="f" for="designFile">Eigenes Bild ausprobieren</label>
-  <input id="designFile" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp">
+  <input id="designFile" class="fileInput" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"><label class="chip fileChip" for="designFile"><svg class="ic" aria-hidden="true"><use href="#i-paint"/></svg>Bild auswählen …</label>
   <p class="nt">PNG, JPG oder WebP bis 10 MB. Ideal ist eine flache Karte im Format 2:1, z. B. 1024 × 512. Andere Formate werden mittig zugeschnitten. Das Bild bleibt in diesem Tab und wird nicht hochgeladen.</p>
   <img id="designPreview" class="design-preview" alt="Vorschau der aktiven Bildtextur" hidden>
   <p id="designStatus" class="nt" role="status" aria-live="polite"></p>
@@ -464,13 +470,13 @@
 <div class="panel" id="p-about" hidden>
   <button type="button" class="back" data-go="p-settings">‹ Einstellungen</button>
   <h2>Über diese Seite</h2>
-  <p class="nt" style="margin:0 0 8px">Katalogdaten aus der Originalversion (November 2026); nicht erneut vollständig verifiziert. Alle Werte sind gerundet. Unsichere oder modellabhängige Angaben sind Näherungen.</p>
+  <p class="nt" style="margin:0 0 8px">Katalogdaten aus der Originalversion (November 2026), im Dezember 2026 erneut durchgesehen und an einzelnen Stellen berichtigt. Alle Werte sind gerundet. Unsichere oder modellabhängige Angaben sind Näherungen.</p>
   <div class="about">
     <p><b>Zahlen</b> – geprüft anhand von Wikipedia-Artikeln (mit Verweisen auf die Fachliteratur) sowie Primärquellen von NASA/JPL, ESA und der EHT-Kollaboration. Konkrete Quellen und offene Belege stehen in den Faktenordnern. Quasar-Entfernungen werden aus der Rotverschiebung berechnet (flaches ΛCDM-Modell, H₀ = 67,7).</p>
     <p><b>Planetenoberflächen</b> – Texturen von <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a>, basierend auf NASA-Daten, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; für die Seite verkleinert.</p>
     <p><b>Erde bei Nacht, Meere und Relief</b> – Stadtlichter (NASA Black Marble), Meeresmaske und Höhenrelief aus NASA-Daten, wie sie in den Beispielen von <a href="https://github.com/mrdoob/three.js" target="_blank" rel="noopener">three.js</a> (MIT) liegen. Die Planeten werden mit WebGL Bildpunkt für Bildpunkt als Kugel berechnet.</p>
     <p><b>Sternkatalog</b> – rund 8.900 Sterne bis 6,5 mag aus der <a href="https://github.com/astronexus/HYG-Database" target="_blank" rel="noopener">HYG-Datenbank</a> (CC BY-SA 4.0). <b>Sternbilder</b> – Linien, Namen und Grenzen aus <a href="https://github.com/ofrohn/d3-celestial" target="_blank" rel="noopener">d3-celestial</a> © 2015 Olaf Frohn (BSD-Lizenz). <b>Exoplaneten</b> – 46 weitere Systeme aus dem <a href="https://github.com/OpenExoplanetCatalogue/open_exoplanet_catalogue" target="_blank" rel="noopener">Open Exoplanet Catalogue</a> (MIT-Lizenz). <b>Planetenbahnen</b> – Näherungselemente des JPL (gültig 1800–2050).</p>
-    <p><b>Vereinfachungen</b> – Bahnen von Exoplaneten und Begleitern sind in ihrer Lage geschätzt; die Milchstraßen-Ansicht ist schematisch. Schwarze Löcher und Quasare sind mit bloßem Auge unsichtbar und als Markierungen eingetragen. Der Sternhimmel wird für den gewählten Ort und die gewählte Zeit berechnet. Planeten: geozentrische Näherung aus den JPL-Bahnelementen (1800–2050). Sonne, Mond, Mondphasen, Finsternisse und Jahreszeiten nach J. Meeus („Astronomical Algorithms“), der Mond mit Parallaxe für den Beobachtungsort; Sterne, Planeten, Sonne und Mond werden gemeinsam auf das Datum präzediert. Ohne atmosphärische Refraktion und Lichtlaufzeitkorrektur; Zeiten von Ereignissen sind auf etwa eine Minute genau. Die Beobachtungsansicht ist kein Wetter- oder Sichtbarkeitsversprechen. Die optionale WebGL-Ansicht schwarzer Löcher benötigt eine externe Bibliothek; offline steht eine schematische Animation bereit.</p>
+    <p><b>Vereinfachungen</b> – Bahnen von Exoplaneten und Begleitern sind in ihrer Lage geschätzt; die Milchstraßen-Ansicht ist schematisch. Schwarze Löcher und Quasare sind mit bloßem Auge unsichtbar und als Markierungen eingetragen. Der Sternhimmel wird für den gewählten Ort und die gewählte Zeit berechnet. Planeten: geozentrische Näherung aus den JPL-Bahnelementen (1800–2050). Sonne, Mond, Mondphasen, Finsternisse und Jahreszeiten nach J. Meeus („Astronomical Algorithms“), der Mond mit Parallaxe für den Beobachtungsort; Sterne, Planeten, Sonne und Mond werden gemeinsam auf das Datum präzediert. Ohne atmosphärische Refraktion und Lichtlaufzeitkorrektur; Zeiten von Ereignissen sind auf etwa eine Minute genau. Die Beobachtungsansicht ist kein Wetter- oder Sichtbarkeitsversprechen. Die WebGL-Ansicht schwarzer Löcher nutzt die mitgelieferte Bibliothek three.js (MIT-Lizenz); ohne WebGL steht eine schematische Animation bereit. Die Darstellungsqualität (Startbildschirm, Einstellungen) ändert nur die Darstellung, nicht die Rechnungen.</p>
   </div>
 </div>
 <section class="panel" id="p-keys" aria-labelledby="keysTitle" hidden>

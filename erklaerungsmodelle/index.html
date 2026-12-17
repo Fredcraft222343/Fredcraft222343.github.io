@@ -1291,6 +1291,8 @@ const HOME={surf:{yaw:.35,pitch:.2,dist:3.7},core:{yaw:.78,pitch:.5,dist:3.8}};
 const cam={...HOME.surf},shownCam={...HOME.surf};
 const S={mode:"surf",q:1,t:20,rot:0,dyn:1,still:false,act:.7,cutS:1.2,cutTarget:1.2,cutk:1,notes:true,topic:0,ease:14,flash:0};
 const Q=[{px:1.25,cap:1.6e6},{px:1.75,cap:3.6e6},{px:2,cap:8.5e6}];
+// Stufe „Sparsam“ der Sternkarte (Startbildschirm): hier mit „Flüssig“ beginnen
+try{if(localStorage.getItem("sky-quality")==="spar"){S.q=0;$("qual").value="0"}}catch(e){}
 const LEVELS=[1,.86,.74,.63,.54];
 
 /* ---------- Sonne: Flecken, Boegen, Protuberanzen ---------- */
@@ -1657,8 +1659,9 @@ const APPS={q:{id:"app-q",make:makeQuasar,hash:"quasar",inst:null},s:{id:"app-s"
 const NOOP={start(){},stop(){}};
 // In der Sternkarte geöffnet (Adresse mit ?eingebettet): „Zurück“ und Esc schließen das Vollbild-Fenster der Sternkarte
 const EMB=window.parent!==window&&/(^|[?&])eingebettet\b/.test(location.search);
-const zurueck=()=>{try{window.parent.postMessage({quasarSim:"close"},"*");}catch(e){}};
-document.querySelectorAll("[data-back]").forEach(b=>{b.hidden=!EMB;b.onclick=zurueck;});
+// Direkt aufgerufen (z. B. über einen geteilten Link) führt derselbe Knopf zur Sternkarte.
+const zurueck=()=>{if(!EMB){location.href="../";return}try{window.parent.postMessage({quasarSim:"close"},"*");}catch(e){}};
+document.querySelectorAll("[data-back]").forEach(b=>{b.hidden=false;if(!EMB){b.textContent="Zur Sternkarte";b.title="Zur Sternkarte"}b.onclick=zurueck;});
 if(EMB)addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();zurueck();}});
 function show(k){
   for(const a in APPS){
