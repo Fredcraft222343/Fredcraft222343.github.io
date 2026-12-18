@@ -81,8 +81,8 @@
   </div>
 </div>
 <script>
-/* Startbildschirm. Empfehlung aus Gerätemerkmalen und einem kurzen Rechentest (rund 30 ms); die zuletzt gewählte Stufe
-   ist vorausgewählt. Nach „Starten“ werden die Skripte parallel geladen und in fester Reihenfolge ausgeführt.
+/* Startbildschirm. Vorauswahl aus Gerätemerkmalen und einem kurzen Rechentest (rund 30 ms), ohne sichtbaren Empfehlungshinweis;
+   die zuletzt gewählte Stufe hat Vorrang. Nach „Starten“ werden die Skripte parallel geladen und in fester Reihenfolge ausgeführt.
    Die Karte meldet sich mit window.skyReady(), sobald das erste Bild gezeichnet ist; dann blendet der Bildschirm aus. */
 (()=>{
  const gate=document.getElementById("startGate");if(!gate)return;
@@ -103,7 +103,6 @@
  const radios=[...gate.querySelectorAll("input[name=gateQuality]")];
  for(const r of radios){
   const head=r.parentElement.querySelector(".gateHead");
-  if(r.value===rec){const b=document.createElement("i");b.className="gateBadge";b.textContent="Empfohlen für dieses Gerät";head.append(b)}
   if(r.value===last&&last!==rec){const b=document.createElement("i");b.className="gateBadge last";b.textContent="Zuletzt gewählt";head.append(b)}
  }
  const sync=()=>{for(const r of radios)r.parentElement.classList.toggle("on",r.checked)};
