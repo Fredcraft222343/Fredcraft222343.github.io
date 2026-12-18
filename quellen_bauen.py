@@ -93,6 +93,40 @@ def object_rows(section):
                   + (link(direct,"Publikation oder Missionsquelle") if direct else "Direkter Beleg noch offen")
                   + " · " + link(query,"SIMBAD-Prüfpfad") for name,direct,query in rows)
 
+def star_radius_audit():
+    raw = read("sternkarte/fakten/01-helle-sterne.js")
+    marker = "const STAR_RADIUS_AUDIT = "
+    if marker not in raw:
+        return ""
+    data = json.JSONDecoder().raw_decode(raw.split(marker,1)[1])[0]
+    rows = []
+    for name, r in data.items():
+        ref = (link(r["url"], r["label"]) if r.get("url") else "Kein ausreichender Einzelbeleg")
+        if r.get("extra"): ref += " · " + link(r["extra"],r.get("extraLabel","Zweite Messgrundlage"))
+        rows.append(f"<tr><th scope='row'>{esc(name)}</th><td>{esc(r['shown'])}</td><td>{ref}<br>{esc(r['note'])}</td></tr>")
+    return ("<h3>Einzelprüfung der zuvor offenen Sternradien</h3>"
+            "<p>Ein Radius aus einem Katalogmodell oder aus einem Winkeldurchmesser und einer Parallaxe ist als Schätzung oder Ableitung gekennzeichnet. Bei Mehrfachsternen muss die Komponente zur Karte passen. Ein offener Bestandswert ist kein bestätigter Messwert.</p>"
+            "<table><thead><tr><th>Stern</th><th>Radius und Status</th><th>Beleg und Methode</th></tr></thead><tbody>"
+            +"".join(rows)+"</tbody></table>")
+
+def quasar_photometry():
+    raw = read("quasare/fakten/objekte.js")
+    marker = "const QSO_PHOTOMETRY = "
+    if marker not in raw:
+        return ""
+    data = json.JSONDecoder().raw_decode(raw.split(marker,1)[1])[0]
+    rows = []
+    for name, measurements in data.items():
+        for r in measurements:
+            display = str(r["value"]).replace(".", ",") + " mag"
+            if r.get("error") is not None:
+                display += " (± " + str(r["error"]).replace(".", ",") + ")"
+            rows.append(f"<tr><th scope='row'>{esc(name)}</th><td>{esc(r['band'])}</td><td>{esc(display)}</td><td>{link(r['url'],r['label'])}<br>{esc(r['note'])}</td></tr>")
+    return ("<h3>Helligkeiten mit Messband</h3>"
+            "<p>Magnituden hängen vom Band und bei variablen Quasaren vom Zeitpunkt ab. Bei Gravitationslinsen steht jede gemessene Komponente für ein eigenes Bild desselben Quasars.</p>"
+            "<table><thead><tr><th>Objekt</th><th>Band</th><th>Messwert</th><th>Nachweis</th></tr></thead><tbody>"
+            +"".join(rows)+"</tbody></table>")
+
 def black_hole_measurements():
     raw = read("schwarze-loecher/fakten/objekte.js")
     data = json.JSONDecoder().raw_decode(raw.split("const BH_MEASUREMENTS = ",1)[1])[0]
@@ -138,7 +172,7 @@ def exoplanet_rows():
 
 def generate():
     data = [
-        ("sonnensystem","Sternkarte und Sonnensystem",markdown(read("sternkarte/fakten/QUELLEN.md"))
+        ("sonnensystem","Sternkarte und Sonnensystem",markdown(read("sternkarte/fakten/QUELLEN.md")) + star_radius_audit()
          + "<h3>Direkte Links aus den Planeten-Steckbriefen</h3>"
          + listed(link(u,n) for n,u in js_links("sternkarte/fakten/planeten-steckbriefe.js"))),
         ("exoplaneten","Einzelbelege für Exoplaneten",
@@ -147,7 +181,7 @@ def generate():
          "<p>Einzelne Einträge haben bisher nur eine Sekundärquelle. Solche Einträge sind als „Einzelprüfung offen“ markiert.</p>"
          + listed(link(u,n)+(" · Einzelprüfung offen (Wikipedia)" if "wikipedia.org" in u else "")
                   for n,u in re.findall(r'title:"([^"]+)",text:"[^"]*",src:"(https://[^"]+)"',read("sternkarte/fakten/ereignisse.js")))),
-        ("quasare","Quasare und Astrokarte",markdown(read("quasare/fakten/QUELLEN.md"))
+        ("quasare","Quasare und Astrokarte",markdown(read("quasare/fakten/QUELLEN.md")) + quasar_photometry()
          + "<h3>Einzelobjekte und Prüfpfade</h3>" + object_rows("quasare")),
         ("schwarze-loecher","Schwarze Löcher",markdown(read("schwarze-loecher/fakten/QUELLEN.md"))
          + black_hole_measurements() + "<h3>Einzelobjekte und Prüfpfade</h3>" + object_rows("schwarze-loecher")),

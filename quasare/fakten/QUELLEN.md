@@ -43,3 +43,5 @@ Quasarmassen sind meist indirekt bestimmt und oft nur auf einen Faktor 2–3 gen
 - **PG 1302−102:** [Graham et al. (2015), Abschnitt 5](https://arxiv.org/pdf/1501.01375#page=16): Pa-α ergibt log₁₀(M/M☉) = 8,4 ± 0,1, also rund 2,51 × 10⁸ Sonnenmassen als Gesamtschätzung. Hβ und Pa-β liefern andere Werte. Die beobachtete Periodizität allein bestätigt kein Doppel-Schwarzes-Loch.
 - **Twin Quasar Q0957+561:** [Fian et al.](https://arxiv.org/abs/2107.11791) schätzen (1,5 ± 0,5) × 10⁹ Sonnenmassen aus der Gravitationsrotverschiebung von Fe III.
 - **Einsteinkreuz Q2237+030:** [Huchra et al. (1985)](https://ntrs.nasa.gov/citations/19850050100), Entdeckung des Linsensystems und Rotverschiebung z = 1,695 des Hintergrundquasars. Kein Massenwert aus dieser Arbeit übernommen.
+
+- **Photometrie:** Die Quellenübersicht ersetzt die zuvor bandlosen Werte durch genau zugeordnete Messdaten. [ESA Gaia DR3](https://www.cosmos.esa.int/web/gaia/data-release-3) liefert mittlere G-Magnituden; [OGLE-III](https://ftp.astrouw.edu.pl/ogle/ogle3/huchra/) trennt die vier Bilder des Einsteinkreuzes. Zwischen Messbändern, Linsenbildern und Epochen nicht direkt vergleichen.
