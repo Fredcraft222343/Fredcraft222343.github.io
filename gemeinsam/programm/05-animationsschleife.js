@@ -12,7 +12,7 @@ let lastInput=0,sceneSigPrev="",sceneMoving=true,pacedPrev=false;
 for(const type of ["pointerdown","pointermove","wheel","keydown"])addEventListener(type,()=>{lastInput=performance.now()},{capture:true,passive:true});
 function sceneSig(){
  const r=v=>Math.round(v*1e3);
- return [st.az,st.alt,st.fov,KT,ORBY,ROT,sysZ,sysOff[0],sysOff[1],CX,CY,compactMix,focus?.mul??0,focus?.yaw??0,focus?.pitch??0,sunTurn.yaw,sunTurn.pitch,zoomEdge.visual,W,H,
+ return [st.az,st.alt,st.fov,KT,ORBY,ROT,sysZ,sysOff[0],sysOff[1],CX,CY,compactMix,focus?.mul??0,zoomEdge.visual,W,H,
   gv.x,gv.y,gv.z,szCur,CV.yaw,CV.pitch,CV.zoom,mv.yaw,mv.pitch,mv.zoom].map(r).join(",")+(st.sel?.name||"")+(focus?.i??"")+(cvEl.hidden?0:1)+(galEl.hidden?0:1)+(szEl.hidden?0:1)+(mapEl.hidden?0:1);
 }
 function sceneBusy(now){
@@ -45,10 +45,10 @@ function orbitPressed(el,on){if(!el)return;el.classList.toggle("on",on);el.setAt
 // Die Schalter stehen in Ansicht → Sonnensystem, „Innere Planeten“ in der Kamera-Leiste; alle zeigen ihren Zustand.
 function syncOrbit(){
  const inner=$("orbitInner");
- orbitPressed($("orbitRotate"),orbitDrag);orbitPressed($("orbitTilt"),!!orbitInspection);orbitPressed($("orbitScale"),orbitCompact&&!orbitInner);orbitPressed(inner,orbitInner);
+ orbitPressed($("orbitTilt"),!!orbitInspection);orbitPressed($("orbitScale"),orbitCompact&&!orbitInner);orbitPressed(inner,orbitInner);
  inner.querySelector("span").textContent=orbitInner?"Alle Planeten":"Innere Planeten";
  inner.title=orbitInner?"Wieder alle Planeten zeigen":"Merkur bis Mars maßstäblich heranholen";
- $("orbitHint").textContent=(orbitDrag?"Ziehen: rundum drehen und kippen":"Ziehen: verschieben (Umschalt + Ziehen dreht)")+" · Zwei Finger: zoomen und verschieben · "+(orbitInspection?"Seitenansicht: Ekliptik und reale Neigungen":"Reale Bahnneigungen")+" · Körper vergrößert";
+ $("orbitHint").textContent="Ein Finger: um die Sonne drehen und kippen · Zwei Finger: zoomen · "+(orbitInspection?"Seitenansicht: Ekliptik und reale Neigungen":"Reale Bahnneigungen")+" · Körper vergrößert";
 }
 /* Qualitätsstufe zur Laufzeit wechseln (Einstellungen & Hilfe). Wirkt sofort; die Zwischenspeicher der Planeten werden neu gefüllt. */
 function setQuality(id){
@@ -65,7 +65,7 @@ function syncQuality(){
 }
 $("qualitySeg").onclick=e=>{const b=e.target.closest("[data-q]");if(b)setQuality(b.dataset.q)};
 syncQuality();
-$("orbitRotate").onclick=()=>{orbitDrag=!orbitDrag;syncOrbit()};$("orbitTilt").onclick=()=>{
+$("orbitTilt").onclick=()=>{
  if(orbitInspection){leaveOrbitInspection(true);return}
  camClear(false);
  orbitInspection={pitch:orbitTarget??KT,roll:ROT};
@@ -78,8 +78,8 @@ function leaveOrbitInspection(restore){
  if(restore){ROT=before.roll;orbitTarget=before.pitch}
  syncOrbit();
 }
-// Draufsicht (und zurück) stellt ein auf dem Kopf stehendes Bild wieder aufrecht.
-$("orbitTop").onclick=()=>{leaveOrbitInspection(false);orbitTarget=KT>.9?.32:1;if(Math.cos(ROT)<0)rollTarget=turnDelta(ROT+Math.PI)};$("orbitInner").onclick=()=>{solarArrival=null;orbitInner=!orbitInner;sysZt=orbitInner?18:1;sysOffT=[0,0];syncOrbit()};$("orbitScale").onclick=()=>{if(orbitInner){orbitInner=false;sysZt=1;orbitCompact=true}else orbitCompact=!orbitCompact;solarArrival=null;syncOrbit()};$("orbitData").onclick=()=>{if(info.hidden){showInfo(SUN);info.classList.remove("min")}else info.hidden=true};openSolar(true);
+// Draufsicht und zurück in die Schrägansicht
+$("orbitTop").onclick=()=>{leaveOrbitInspection(false);orbitTarget=KT>.9?.32:1};$("orbitInner").onclick=()=>{solarArrival=null;orbitInner=!orbitInner;sysZt=orbitInner?18:1;sysOffT=[0,0];syncOrbit()};$("orbitScale").onclick=()=>{if(orbitInner){orbitInner=false;sysZt=1;orbitCompact=true}else orbitCompact=!orbitCompact;solarArrival=null;syncOrbit()};openSolar(true);
 
 const uiRail=$("sysbar"),uiRow=$("sysRow"),uiZoom=$("zoomCtl");
 const uiDayFormat=new Intl.DateTimeFormat("de-DE",{day:"numeric",month:"short",year:"numeric"}),uiClockFormat=new Intl.DateTimeFormat("de-DE",{hour:"2-digit",minute:"2-digit"});
@@ -110,9 +110,9 @@ function syncSolarUI(solar){
   $("skyBack").setAttribute("aria-pressed",String(!solar));
   if(solar)requestAnimationFrame(uiRailArrows);
  }
- if(!solar){if(uiInfoOpen){uiInfoOpen=false;document.body.classList.remove("ui-info-open");orbitPressed($("orbitData"),false)}if(uiRailHeight!==0){uiRailHeight=0;document.documentElement.style.setProperty("--solar-ui-h","0px")}return}
+ if(!solar){if(uiInfoOpen){uiInfoOpen=false;document.body.classList.remove("ui-info-open")}if(uiRailHeight!==0){uiRailHeight=0;document.documentElement.style.setProperty("--solar-ui-h","0px")}return}
  const index=focus?.i??-1,showInfo=!info.hidden;
- if(uiInfoOpen!==showInfo){uiInfoOpen=showInfo;document.body.classList.toggle("ui-info-open",showInfo);orbitPressed($("orbitData"),showInfo)}
+ if(uiInfoOpen!==showInfo){uiInfoOpen=showInfo;document.body.classList.toggle("ui-info-open",showInfo)}
  const topView=(orbitTarget??KT)>.9;if(uiTopView!==topView){uiTopView=topView;orbitPressed($("orbitTop"),topView)}
  if(uiInner!==orbitInner){uiInner=orbitInner;syncOrbit()}
  if(uiFocusIndex!==index){uiFocusIndex=index;for(const b of uiRow.children)b.setAttribute("aria-pressed",String(+b.dataset.body===index))}

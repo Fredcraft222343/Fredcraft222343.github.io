@@ -2282,10 +2282,9 @@ if(Q.preload){const pre=()=>{let i=0;const step=dl=>{while(i<TXN.length&&(!dl||d
 let solarArrival=null;
 // Kamerafahrt am Himmel und Zeitgeber der Fokus-Einblendung (08-kamerafahrten.js)
 let camFlight=null,focusTimer=0;
-let sysZ=1,sysZt=1,sysOff=[0,0],sysOffT=[0,0],sysSel=null,focus=null,sysHits=[],arrowHit=null,centralInfoHit=null;
-const sunTurn={yaw:0,pitch:0};
+let sysZ=1,sysZt=1,sysOff=[0,0],sysOffT=[0,0],sysSel=null,focus=null,sysHits=[],arrowHit=null,centralInfoHit=null,sysZoomMax=8;
 const sysBack=document.getElementById("sysBack");
-let KT=.55,ROT=-.12,ORBY=.38,orbitInspection=null,orbitDrag=true,orbitInner=false,orbitTarget=null,rollTarget=null,orbitCompact=true,compactMix=1;const AU_RE=4.26e-5,AU_RS=.00465;
+let KT=.55,ROT=-.12,ORBY=.38,orbitInspection=null,orbitInner=false,orbitTarget=null,rollTarget=null,orbitCompact=true,compactMix=1;const AU_RE=4.26e-5,AU_RS=.00465;
 function kep(M,e){M%=2*Math.PI;let E=e>.8?Math.PI:M;for(let i=0;i<12;i++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));return E}
 function orbXY(a,e,w,E){const b=a*Math.sqrt(1-e*e),x=a*(Math.cos(E)-e),y=b*Math.sin(E),c=Math.cos(w),s=Math.sin(w);return[x*c-y*s,x*s+y*c,0]}
 function compactR(r){return r<=0?0:30*Math.asinh(r/.15)/Math.asinh(30/.15)}
@@ -2488,7 +2487,7 @@ else cx.drawImage(GLP.c,0,S-h,w,h,vx,vy,vw,vh);return true}
 // L3: Richtung zur Sonne im Bild (rechts, unten, zum Betrachter), B: Kamera-Basis aus sysBasis
 function drawBody(b,i,x,y,r,t,L3,B,tl=.32,yaw=0){const nm=b[0],rr=b[4],k=b[6],c=b[7];
 if(k=="h"){closeup({t:"bh"},[x,y],Math.max(6,r)/.42,t);return}
-if((k==="d"||k==="w")&&r>=Math.max(8,Q.glMin)&&drawUploadedSkyDesign(cx,k==="w"?"Weißer Zwerg":nm,x,y,r,t,yaw,tl,[L3[0],-L3[1],L3[2]]))return;
+if((k==="d"||k==="w")&&r>=Math.max(8,Q.glMin)&&drawUploadedSkyDesign(cx,k==="w"?"Weißer Zwerg":nm,x,y,r,t,-yaw,tl,[L3[0],-L3[1],L3[2]]))return;
 if(k=="s"||k=="w"){starBall(cx,c,x,y,Math.max(k=="w"?2.5:3.5,r));return}
 if(L0[nm]!=null&&r>=Q.glMin&&glDraw(nm,x,y,r,L3,tl,yaw,B))return;
 if(r<7){const g=cx.createRadialGradient(x+L3[0]*r*.45,y+L3[1]*r*.45,r*.1,x,y,r);g.addColorStop(0,"#fff");g.addColorStop(.35,c);g.addColorStop(1,rgba(c,.55));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
@@ -2518,7 +2517,7 @@ function bgPrep(){const n=BG.length,mwn=MW.length,X=new Float32Array(n+mwn),Y=ne
 const put=(i,v)=>{X[i]=v[0];Y[i]=v[1]*ce+v[2]*se;Z[i]=-v[1]*se+v[2]*ce};BG.forEach((b,i)=>put(i,b));MW.forEach((m,i)=>put(n+i,m));return bgSys={n,X,Y,Z}}
 function drawSysBg(cl){
 // Dieselbe Kamerabasis wie Bahnen, Planeten und Licht (sysBasis): stimmt in jeder Lage, auch über die Pole hinweg.
-const [sx,sy,sz]=focus&&!focus.sun?sysBasis(focus.yaw||0,(focus.pitch??.32)-.32):sysBasis(),dx=-sz[0],dy=-sz[1],dz=-sz[2];
+const [sx,sy,sz]=sysBasis(),dx=-sz[0],dy=-sz[1],dz=-sz[2];
 const f=Math.max(W,H)*.62,ox=W/2,oy=H/2,ga=cx.globalAlpha;
 // Sobald die Systemansicht deckt, zeichnet die WebGL-Schicht den Weltraum mit leuchtender Milchstraße (09-himmel-gl.js);
 // diese Fläche bleibt dann durchsichtig und trägt nur die Sterne. Sonst wie bisher: dunkle Fläche und Milchstraßen-Punkte.
@@ -2594,6 +2593,7 @@ function drawEclipticLabel(label){
 function drawSys(o,p,cl,t){const S=SYS[o.name],avW=IFR.side?IFR.x1-20:W;
 const outer=o===SUN?(orbitInner?31:(()=>{const far=Math.max(31,...S.b.filter(b=>!b[8]).map(b=>b[1]*(1+b[3])));return far+(Math.max(31,compactR(far))-far)*compactMix})()):Math.max(...S.b.map(b=>b[1]*(1+b[3])),...(S.r||[]).map(r=>r[1]),cR(o)*3);
 const base=Math.min(avW*.46,H*.36)/outer;
+sysZoomMax=sysZoomLimit(o,S,avW);if(!focus&&!solarArrival&&sysZt>sysZoomMax)sysZt=sysZoomMax;
 const viewScale=base*(.25+.75*cl*cl);
 const sunClose=o===SUN&&focus?.sun;
 const earthClose=o===SUN&&!sunClose&&focus&&S.b[focus.i][0]==="Erde";
@@ -2639,6 +2639,8 @@ if(sunClose){
  const k=ek(.12);sysZ*=(sysZt/sysZ)**k;sysOff=[sysOff[0]+(sysOffT[0]-sysOff[0])*k,sysOff[1]+(sysOffT[1]-sysOff[1])*k];
 }
 const ppa=viewScale*sysZ,B0=sysBasis();GLP.dragBudget=2;
+// Für Zeichnungen ohne Kamerabasis (Vorlagen-Kugeln, Ersatz ohne WebGL): Drehung und Kippen der Kamera seit der Startlage
+const camYaw=ORBY-SOLAR_CAM0.ORBY,camTl=.32+Math.asin(Math.max(-1,Math.min(1,KT)))-Math.asin(SOLAR_CAM0.KT);
 const x=p[0]+sysOff[0],y=p[1]+sysOff[1],big=4*Math.max(W,H);
 drawSysBg(cl);cx.globalAlpha=cl;
 const inspect=o===SUN&&orbitInspection!==null&&!focus;
@@ -2663,11 +2665,12 @@ const op=orbPts(S,i),pp=b[8]?body3(S,parI(S,b)):[0,0,0];for(let k=0;k<=128;k++){
 cx.globalAlpha=cl*systemFade;
 if(systemFade>.002&&Math.hypot(x-W/2,y-H/2)-bhRadius*2.6<Math.hypot(W,H)/2){if(o.t=="qso")closeup(o,[x,y],Math.max(14,rc),t);else if(o.t=="bh")closeup(o,[x,y],bhRadius/.42,t,.13+Math.abs(KT)*.37,ROT-.16);else{closeup(o,[x,y],rc,t);if(o===SUN){
 // Die Sonne wird wie die Planeten mit WebGL in voller Bildschirmauflösung gezeichnet und steht fest im Raum (Achse nach IAU,
-// Drehung in 25,4 Tagen). Ziehen über der Sonne (sunTurn) oder in ihrer Nahansicht dreht nur sie, um die Bildachsen.
-const ty=sunTurn.yaw+(sunClose?focus.yaw:0),tp=sunTurn.pitch+(sunClose?focus.pitch-.32:0),y0=ORBY-.38+ty,p0=(KT-.55)*1.12+tp;
-const face=sunClose&&focus.sunTaps>=10&&modelReferenceSun(x,y,rc,focus.yaw+solarSpin()-focus.faceSpin,focus.pitch-.32);
+// Drehung in 25,4 Tagen). Sie dreht sich nur mit der Kamera, also genau mit Bahnen, Planeten und Sternhintergrund.
+const y0=ORBY-.38,p0=(KT-.55)*1.12;
+// Gesichtssonne: dreht von der Lage beim Freischalten aus mit der Kamera und der Eigenrotation
+const face=sunClose&&focus.sunTaps>=10&&modelReferenceSun(x,y,rc,ORBY-focus.faceOrby+solarSpin()-focus.faceSpin,Math.asin(Math.max(-1,Math.min(1,KT)))-focus.faceElev);
 // Ersatzzeichnungen nur, wenn WebGL fehlt: Lädt nur die Sonnenkarte noch, genügt die schon gezeichnete Scheibe (closeup).
-if(!face&&rc>=Math.max(6,Q.glMin)&&!glDraw("Sonne",x,y,rc,[0,0,1],.32+p0,y0,B0,[ty,tp])&&GLP.st!==1&&!drawUploadedSkyDesign(cx,"Sonne",x,y,rc,t,-y0-solarSpin(),-p0))texSphere("Sonne",x,y,rc,[0,0,1],.32+p0,y0);}}}
+if(!face&&rc>=Math.max(6,Q.glMin)&&!glDraw("Sonne",x,y,rc,[0,0,1],.32+p0,y0,B0)&&GLP.st!==1&&!drawUploadedSkyDesign(cx,"Sonne",x,y,rc,t,-y0-solarSpin(),p0))texSphere("Sonne",x,y,rc,[0,0,1],.32+p0,y0);}}}
 const sorted=POS.map((p,i)=>i).sort((a,b)=>POS[b].depth-POS[a].depth),labelRects=o===SUN||!focus&&o.t==="bh"?[[x-bhRadius-3,y-bhRadius-3,x+bhRadius+3,y+bhRadius+3]]:[];
 if(eclipticLabel)labelRects.push(eclipticLabel.rect);
 sorted.forEach(i=>{const b=S.b[i],alpha=earthClose&&i!==focus.i&&b[8]!=="Erde"?systemFade:1;if(alpha<.002||(o===SUN?hideBody(b):gap(b)<4))return;cx.globalAlpha=cl*alpha;const pos=POS[i],{bx,by,br,depth}=pos;
@@ -2684,9 +2687,9 @@ if(o===SUN&&solarMix<.01&&!focus&&b[0]==="Merkur"){
 const occ=o===SUN&&systemFade>.99?solarOcclusion({...pos,br:bodyExtent},x,y,rc):0;
 if(occ===2||bx+bodyExtent<-40||bx-bodyExtent>W+40||by+bodyExtent<-40||by-bodyExtent>H+40)return;
 if(occ===1){cx.save();cx.beginPath();cx.rect(0,0,W,H);cx.moveTo(x+rc,y);cx.arc(x,y,rc,0,Math.PI*2);cx.clip("evenodd")}
-// Licht: Richtung vom Körper zum Zentralgestirn im Raum (nicht im Bild), in der Nahansicht mit der umkreisten Kamera
-const fv=focus&&focus.i===i?focus:null,B=fv?sysBasis(fv.yaw,fv.pitch-.32):B0,wp=body3(S,i),wl=Math.hypot(wp[0],wp[1],wp[2])||1;
-drawBody(b,i,bx,by,br,t,viewOf(B,[-wp[0]/wl,-wp[1]/wl,-wp[2]/wl]),B,fv?fv.pitch:.32,fv?fv.yaw:0);
+// Licht: Richtung vom Körper zum Zentralgestirn im Raum (nicht im Bild), gesehen von der einen Systemkamera
+const fv=focus&&focus.i===i?focus:null,wp=body3(S,i),wl=Math.hypot(wp[0],wp[1],wp[2])||1;
+drawBody(b,i,bx,by,br,t,viewOf(B0,[-wp[0]/wl,-wp[1]/wl,-wp[2]/wl]),B0,camTl,camYaw);
 if(fv&&!diveSt?.earth&&br>14&&performance.now()-fv.t0>900){const hm=S.b.some(z=>z[8]==b[0]);cx.font="500 13px Inter,sans-serif";cx.textAlign="center";cx.fillStyle="rgba(200,212,240,.8)";
 // Der Hinweis bleibt im freien Bereich: Ist er zu breit (Handy), steht jeder Teil in einer eigenen Zeile.
 // Passt er nicht mehr zwischen Planet und Karte, entfällt er, statt über dem Planeten zu stehen.
@@ -2733,7 +2736,7 @@ const fau=a=>(a<.1?nf(a,4):a<10?nf(a,2):nf(a))+" AE",fdi=b=>b[6]=="m"?fkm(b[1]*A
 const fP=d=>d<2?nf(d*24,1)+" Std.":d<1000?nf(d,1)+" Tage":nf(d/365.25,d>36500?0:1)+" Jahre";
 function sysHtml(o){const S=SYS[o.name];if(!S)return o.t=="star"?`<p class="hint">In dieser Karte sind keine Planeten oder Begleitsterne erfasst.</p>`:"";
 const rings=(S.r||[]).map(r=>`${r[2]}: ${nf(r[0],1)}–${nf(r[1])} AE`).join(" · ");
-return `<h3 class="sh">${S.b.length?(o===SUN?"Planeten, Zwergplaneten und Monde":hasConfirmedPlanet(o)?"Planeten und Begleiter":S.b.some(b=>b[6]==="c")?"Planetenkandidaten und Begleiter":"Begleiter"):"Umgebung"}</h3>${S.note?`<p class="hint">${esc(S.note)}</p>`:""}<div class="list sys">${(()=>{const o=[];S.b.forEach((b,i)=>{if(!b[8]){o.push(i);S.b.forEach((m,j)=>{if(m[8]===b[0])o.push(j)})}});return o})().map(i=>{const b=S.b[i];return`<button data-i="${i}"${b[8]?' class="moon"':""}><span><span class="dot" style="background:${b[7]}"></span>${esc(b[0])}</span><small>${fdi(b)} · ${fP(b[2])}</small></button>`}).join("")}</div>${rings?`<p class="hint">${esc(rings)}</p>`:""}<p class="hint">Planet antippen öffnet die Nahansicht. Ziehen dreht und kippt ${o===SUN?"das Sonnensystem":"das System"} rundum, auch unter die Bahnebene (am Computer auch Pfeiltasten); zwei Finger verschieben, zwei Finger auseinander oder das Mausrad zoomen genau dorthin, wo du zeigst. ${o===SUN?"Unter Ansicht schaltest du zwischen kompakter Übersicht und echten Abständen um; „Bahnneigungen“ zeigt die Bahnen von der Kante der Erdbahnebene.":"Abstände im echten Maßstab; ganz herauszoomen führt zurück zum Himmel."} Positionen und Drehung folgen der eingestellten Zeit – mit dem Zeitraffer (▶ in der Zeitleiste) siehst du sie kreisen.</p>`}
+return `<h3 class="sh">${S.b.length?(o===SUN?"Planeten, Zwergplaneten und Monde":hasConfirmedPlanet(o)?"Planeten und Begleiter":S.b.some(b=>b[6]==="c")?"Planetenkandidaten und Begleiter":"Begleiter"):"Umgebung"}</h3>${S.note?`<p class="hint">${esc(S.note)}</p>`:""}<div class="list sys">${(()=>{const o=[];S.b.forEach((b,i)=>{if(!b[8]){o.push(i);S.b.forEach((m,j)=>{if(m[8]===b[0])o.push(j)})}});return o})().map(i=>{const b=S.b[i];return`<button data-i="${i}"${b[8]?' class="moon"':""}><span><span class="dot" style="background:${b[7]}"></span>${esc(b[0])}</span><small>${fdi(b)} · ${fP(b[2])}</small></button>`}).join("")}</div>${rings?`<p class="hint">${esc(rings)}</p>`:""}<p class="hint">Planet antippen öffnet die Nahansicht. Ein Finger dreht ${o===SUN?"das Sonnensystem":"das System"} um ${o===SUN?"die Sonne":"seine Mitte"} und kippt es bis zur Drauf- oder Untersicht (am Computer auch Pfeiltasten); zwei Finger oder das Mausrad zoomen. ${o===SUN?"Unter Ansicht schaltest du zwischen kompakter Übersicht und echten Abständen um; „Bahnneigungen“ zeigt die Bahnen von der Kante der Erdbahnebene.":"Abstände im echten Maßstab; ganz herauszoomen führt zurück zum Himmel."} Positionen und Drehung folgen der eingestellten Zeit – mit dem Zeitraffer (▶ in der Zeitleiste) siehst du sie kreisen.</p>`}
 function bodyHtml(S,b){const lm=b[1]*8.317,pl=PLD[b[0]],profile=PLANET_PROFILES[b[0]],rows=[["Art",profile?.type||KL[b[6]]],["Masse",b[5]]];
 if(S===SYS.Sonne&&(EL[b[0]]||b[0]==="Mond"))rows.push(["Bahnneigung",nf(elems(b[0]).I/D,2)+"° zur Ekliptik"]);else if(S===SYS.Sonne&&b[6]==="d"&&DWARF_ORBITS[b[0]])rows.push(["Bahnneigung",nf(DWARF_ORBITS[b[0]].I,1)+"° zur Ekliptik"]);if(profile)rows.push(...planetInfoRows(b[0]));else if(pl)rows.push(["Durchmesser",pl[0]]);else if(b[4]&&(b[6]=="s"||b[6]=="w"))rows.push(["Durchmesser","≈ "+fkm(b[4]*2*696000)]);else if(b[4]&&(S===SYS["TRAPPIST-1"]||/Janssen/.test(b[0])))rows.push(["Durchmesser",fkm(b[4]*12742)]);
 if(!profile)rows.push([b[8]?"Abstand zur "+b[8]:b[6]==="d"?"Mittlerer Bahnradius":"Abstand",fdi(b)]);rows.push(["Lichtlaufzeit",lm<1?nf(lm*60,1)+" s":lm<60?nf(lm,1)+" Min.":lm<1440?nf(lm/60,1)+" Std.":nf(lm/1440,1)+" Tage"],["Umlaufzeit",fP(b[2])]);
@@ -2746,7 +2749,7 @@ function showStats(){compactInfo(false);const sd=document.getElementById("sd");i
 function selBody(i){if(!st.sel||!SYS[st.sel.name]?.b[i]||diveSt)return;
 const same=focus&&focus.i===i;
 if(same&&st.sel===SUN&&SYS.Sonne.b[i][0]==="Erde"){dive();return}
-if(info.hidden)showInfo(st.sel);if(same){showStats();return}solarArrival=null;sysSel=i;focus={i,t0:performance.now(),flight:{age:0,z:sysZ,anchor:null,earth:st.sel===SUN&&SYS.Sonne.b[i][0]==="Erde",mix:compactMix},mul:1,yaw:0,pitch:.32};
+if(info.hidden)showInfo(st.sel);if(same){showStats();return}solarArrival=null;sysSel=i;focus={i,t0:performance.now(),flight:{age:0,z:sysZ,anchor:null,earth:st.sel===SUN&&SYS.Sonne.b[i][0]==="Erde",mix:compactMix},mul:1};
 const S=SYS[st.sel.name],b=S.b[i],sd=document.getElementById("sd");
 if(!REDUCED.matches)focusShow(b[0],KL[b[6]]+" · "+(b[8]||(st.sel===SUN?"Sonnensystem":st.sel.name)),[fdi(b),"Umlauf "+fP(b[2]),b[5]],3400);
 {const sb=info.querySelector(".head .sub"),h2=info.querySelector(".head h2"),kd=info.querySelector(".head .kind");if(h2){info.dataset.h2=info.dataset.h2||h2.textContent;info.dataset.kd=info.dataset.kd||kd.textContent;h2.textContent=b[0];kd.textContent=KL[b[6]]+" · "+(b[8]||st.sel.name)}if(sb)sb.textContent=`${fdi(b)} · Umlauf ${fP(b[2])} · ${b[5]}`}
@@ -2757,18 +2760,17 @@ function tapSun(radius){
   solarArrival=null;
   sysSel=null;
   showInfo(SUN);
-  focus={sun:true,sunTaps:1,mul:1,yaw:0,pitch:.32,flight:{age:0,r:Math.max(1,radius),off:[...sysOff]}};
+  focus={sun:true,sunTaps:1,mul:1,flight:{age:0,r:Math.max(1,radius),off:[...sysOff]}};
   sysBack.hidden=false;
  }else{
   if(info.hidden)showInfo(SUN);
   if(focus.sunTaps<10&&++focus.sunTaps>=6)modelAssets();
   if(focus.sunTaps===10&&focus.faceSpin==null){
-   focus.faceSpin=solarSpin();
-   focus.yaw=0;
-   focus.pitch=.32;
+   focus.faceSpin=solarSpin();focus.faceOrby=ORBY;focus.faceElev=Math.asin(Math.max(-1,Math.min(1,KT)));
   }
+  // Wie bei den Planeten: Der erste Tipp fliegt hin und lässt die Karte kompakt (Platz zum Drehen), jeder weitere zeigt die Daten.
+  compactInfo(false);
  }
- compactInfo(false);
 }
 function unfocus(anim){focusHide();focus=null;sysSel=null;sysBack.hidden=true;info.querySelectorAll("#ih>.b3btn").forEach(x=>x.hidden=false);info.querySelectorAll(".sys button").forEach(x=>x.classList.remove("on"));const sd=document.getElementById("sd");if(sd)sd.innerHTML="";const primary=document.getElementById("infoPrimary");if(primary)primary.hidden=false;
 const sb=info.querySelector(".head .sub");if(sb&&info.dataset.sub)sb.textContent=info.dataset.sub;const h2=info.querySelector(".head h2"),kd=info.querySelector(".head .kind");if(h2&&info.dataset.h2){h2.textContent=info.dataset.h2;kd.textContent=info.dataset.kd;infoSwap(!info.hidden)}delete info.dataset.h2;delete info.dataset.kd;
@@ -2820,10 +2822,6 @@ function readPair(){
   const dx=b[0]-a[0],dy=b[1]-a[1];
   return {x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,d:Math.hypot(dx,dy),a:Math.atan2(dy,dx)};
 }
-function solarDiscAt(x,y){
-  const c=centralInfoHit;
-  return st.sel===SUN&&c?.[3]===SUN&&c[4]>0&&Math.hypot(x-c[0],y-c[1])<=c[4];
-}
 function solarForegroundAt(x,y){
   for(let i=sysHits.length-1;i>=0;i--){
     const h=sysHits[i];
@@ -2832,18 +2830,26 @@ function solarForegroundAt(x,y){
   return null;
 }
 function mainCameraActive(){return !BH3.full&&[$("lab"),$("modelView"),mapEl,galEl,szEl,cvEl,tourEl].every(el=>el.hidden)}
+/* ---------- Kamera im System: ein Drehpunkt, klare Grenzen ----------
+   Im Sonnensystem (und in jedem anderen Planetensystem) gibt es genau eine Kamera. Sie umkreist immer das, was gerade
+   angewählt ist: in der Übersicht die Sonne bzw. den Stern, in der Nahansicht den Planeten oder die Sonne. Das Objekt bleibt
+   dabei in der Bildmitte, freies Verschieben gibt es nicht. So dreht ein Wisch nie um etwas, das man gerade nicht ansieht.
+   · Ein Finger (Maus, Pfeiltasten): waagrecht um die Achse senkrecht zur Bahnebene drehen, senkrecht kippen, schräg beides.
+     Das Kippen endet bei Draufsicht und Untersicht; das Bild steht nie auf dem Kopf, deshalb kehrt sich keine Richtung um.
+   · Die Szene folgt dem Finger wie ein Globus, den man anfasst (wie in den übrigen 3D-Ansichten).
+   · Zwei Finger, Mausrad, +/−: nur zoomen, immer zum Drehpunkt. Der Zoom hat Grenzen, die aus dem Inhalt folgen:
+     Übersicht von „ganzes System“ bis „innerste Bahn füllt das Bild“, Nahansicht von „Körper füllt gut 4/5 der kurzen
+     Bildseite“ bis „Mondsystem passt ins Bild“. Wer darüber hinaus herauszoomt, kehrt zur Übersicht zurück. */
+const sysCam=()=>sysMode()&&st.fov<12;
 cv.addEventListener("pointerdown",e=>{
   if(!mainCameraActive()||e.button!==0||ptr.size>=2)return;
   closePanels();st.goto=null;camStop();lastMv=performance.now();
   cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);
   if(ptr.size===1){
     resetZoomEdge();
-    // Nur die Sonne drehen, wenn man sichtbar auf sie zielt: mit dem Finger erst ab einer großen Scheibe,
-    // sonst dreht ein Wisch in der Bildmitte unbemerkt die kleine Sonne statt des Systems.
-    const sun=!focus&&!e.shiftKey&&solarDiscAt(e.clientX,e.clientY)&&solarForegroundAt(e.clientX,e.clientY)===null&&(e.pointerType!=="touch"||centralInfoHit[4]>=SUN_TOUCH_R);
-    down={x:e.clientX,y:e.clientY,limit:CAM_THRESHOLD[e.pointerType]??6,drag:false,multi:false,sun,touch:e.pointerType==="touch",lock:null};
+    down={x:e.clientX,y:e.clientY,limit:CAM_THRESHOLD[e.pointerType]??6,drag:false,multi:false};
   }
-  else{down.multi=true;down.drag=true;pair0=readPair()}
+  else if(down){down.multi=true;down.drag=true;pair0=readPair()}
 });
 cv.addEventListener("pointermove",e=>{
   const old=ptr.get(e.pointerId);if(!old)return;
@@ -2852,12 +2858,12 @@ cv.addEventListener("pointermove",e=>{
   if(ptr.size===2){
     const p=readPair(),q=pair0;pair0=p;
     if(!q||q.d<10||p.d<10)return;
-    // Im Sonnensystem verschieben zwei Finger nur und zoomen. Früher kippten und rollten sie die Ansicht mit,
-    // sodass schon ein leicht gedrehter Zoom das ganze System verdrehte. In der Nahansicht zoomen sie nur.
+    const zoom=Math.abs(p.d-q.d)>.12?clampCam(p.d/q.d,.78,1.28):1;
+    // Im System zoomen zwei Finger nur, und zwar zum Drehpunkt: kein Verschieben, kein Kippen, kein Rollen nebenbei.
+    if(sysCam()){if(zoom!==1)zoomBy(zoom,null,null,"pinch");return}
     const mx=p.x-q.x,my=p.y-q.y;
-    if(sysMode()&&st.fov<12){if(!focus&&(mx||my))sysShift(mx,my)}
-    else if(mx||my){pan(mx,my)}
-    if(Math.abs(p.d-q.d)>.12)zoomBy(clampCam(p.d/q.d,.78,1.28),p.x,p.y,"pinch");
+    if(mx||my)pan(mx,my);
+    if(zoom!==1)zoomBy(zoom,p.x,p.y,"pinch");
     return;
   }
   if(!down)return;
@@ -2865,19 +2871,8 @@ cv.addEventListener("pointermove",e=>{
     dx=e.clientX-down.x;dy=e.clientY-down.y;
     const d=Math.hypot(dx,dy);if(d<=down.limit)return;
     const keep=(d-down.limit)/d;dx*=keep;dy*=keep;down.drag=true;
-    // Mit dem Finger rastet ein klar waagrechter Wisch aufs Drehen und ein klar senkrechter aufs Kippen ein;
-    // schräge Wische bleiben frei. So verstellt ein leicht schiefer Daumen nicht beides zugleich.
-    if(down.touch&&rotDrag()){const ax=Math.abs(e.clientX-down.x),ay=Math.abs(e.clientY-down.y);down.lock=ax>=ay*1.8?"x":ay>=ax*1.8?"y":null}
   }
-  if(down.lock==="x")dy=0;else if(down.lock==="y")dx=0;
-  if(e.shiftKey&&sysMode()&&st.fov<12&&!focus){
-    camStop();orbitBy(dx,dy);return;
-  }
-  if(down.sun&&!down.multi&&st.sel===SUN&&!focus&&!diveSt&&!ascSt){
-    sunTurn.yaw=turnDelta(sunTurn.yaw+dx*.009);
-    sunTurn.pitch=turnDelta(sunTurn.pitch+dy*.009);
-    return;
-  }
+  // Keine Achsensperre: Jeder Wisch dreht und kippt zugleich, in jede Richtung und während derselben Geste beliebig wechselnd.
   pan(dx,dy);
   const now=performance.now(),dt=clampCam(now-lastMv,8,90);lastMv=now;
   if(e.pointerType==="touch"&&!down.multi&&!REDUCED.matches)
@@ -2904,39 +2899,50 @@ cv.addEventListener("wheel",e=>{
   const unit=e.deltaMode===1?16:e.deltaMode===2?Math.max(1,H):1;
   zoomBy(Math.exp(clampCam(-e.deltaY*unit,-115,115)*.00165),e.clientX,e.clientY,"wheel");
 },{passive:false});
-/* Kamera im Sonnensystem: Drehen um die Sonne (waagrecht) und Kippen (senkrecht), beides rundum.
-   Die Kamera kann überall auf der Kugel um das System stehen, auch unter der Bahnebene. Das Kippen läuft
-   gleichmäßig im Winkel und geht über Draufsicht und Untersicht hinweg weiter; dahinter steht das Bild auf dem Kopf.
-   Gespeichert wird die Höhe als KT = sin(Höhe) im Bereich −90° … 90°. Eine Ansicht jenseits der Pole ist dieselbe wie
-   (180° − Höhe, Drehung + 180°, Rollen + 180°); so bleiben Projektion, Licht und Sternhintergrund ohne Sonderfall. */
-const SUN_TOUCH_R=44,ORBIT_RATE=.006;
-function rotDrag(){return sysMode()&&st.fov<12&&(!!focus||orbitDrag)}
-// −1, solange das Bild auf dem Kopf steht: Dann laufen Wischen und Bild sonst gegeneinander.
-const orbitFlip=()=>Math.cos(ROT)<0?-1:1;
+/* Drehen und Kippen. Die Höhe über der Bahnebene wird als KT = sin(Höhe) gespeichert und bleibt zwischen −90° (Untersicht)
+   und +90° (Draufsicht). Waagrecht dreht ORBY um die Achse senkrecht zur Bahnebene; das Rollen im Bild (ROT) ändert
+   ein Wisch nie. Vorzeichen: Wisch nach rechts schiebt die vordere Seite nach rechts, Wisch nach unten schiebt sie nach unten. */
+const ORBIT_RATE=.006,ORBIT_TILT=.85;
 function orbitBy(dx,dy){
  if(Math.abs(dy)>.15)leaveOrbitInspection(false);if(!orbitInspection)orbitTarget=null;
- const flip=orbitFlip();rollTarget=null;
- ORBY+=dx*ORBIT_RATE*flip;
- if(dy){let e=Math.asin(Math.max(-1,Math.min(1,KT)))+dy*ORBIT_RATE*.85*flip;
-  if(e>Math.PI/2||e<-Math.PI/2){e=(e>0?Math.PI:-Math.PI)-e;ORBY+=Math.PI;ROT+=Math.PI}
-  KT=Math.sin(e)}
- ORBY=turnDelta(ORBY);ROT=turnDelta(ROT);
+ rollTarget=null;
+ ORBY=turnDelta(ORBY+dx*ORBIT_RATE);
+ if(dy){const e=Math.asin(clampCam(KT,-1,1))+dy*ORBIT_RATE*ORBIT_TILT;KT=Math.sin(clampCam(e,-Math.PI/2,Math.PI/2))}
 }
-// Nahansicht eines Körpers: Die Höhe läuft frei weiter (auch über die Pole), das Bild dreht sich stetig mit.
-function focusTurn(dx,dy){
- const e=Math.asin(Math.max(-1,Math.min(1,KT)))+focus.pitch-.32,flip=orbitFlip();
- focus.yaw=turnDelta(focus.yaw+dx*.009*flip*(Math.cos(e)<0?-1:1));
- focus.pitch=turnDelta(focus.pitch+dy*.009*flip);
+// Größter Zoom der Übersicht: Die innerste Planetenbahn füllt dann etwa die kürzere Bildseite. Gerechnet für den
+// Zielzustand von „Kompakte Abstände“ und „Innere Planeten“, damit eine laufende Überblendung die Grenze nicht verschiebt.
+function sysZoomLimit(o,S,avW){
+ const mix=o===SUN&&orbitCompact&&!orbitInner?1:0,cr=r=>r+mix*(compactR(r)-r),planets=S.b.filter(b=>!b[8]);
+ const outer=o===SUN?(orbitInner?31:(()=>{const far=Math.max(31,...planets.map(b=>b[1]*(1+b[3])));return far+(Math.max(31,compactR(far))-far)*mix})()):Math.max(...S.b.map(b=>b[1]*(1+b[3])),...(S.r||[]).map(r=>r[1]),cR(o)*3);
+ const inner=planets.filter(b=>!(o===SUN&&orbitInner&&b[1]>2)).map(b=>o===SUN?cr(b[1]):b[1]).filter(r=>r>0);
+ if(!inner.length)return 8;
+ return Math.max(2,.45*Math.min(avW,H)*outer/(Math.min(...inner)*Math.min(avW*.46,H*.36)));
 }
-function sysShift(dx,dy){sysOff=[sysOff[0]+dx,sysOff[1]+dy];sysOffT=[sysOffT[0]+dx,sysOffT[1]+dy]}
-function pan(dx,dy){if(diveSt||ascSt)return;if(solarArrival){solarArrival=null;sysZt=sysZ;}if(sysMode()&&st.fov<12){if(focus){focusTurn(dx,dy);return}if(orbitDrag){orbitBy(dx,dy);return}sysShift(dx,dy);return}
+// Zoombereich der Nahansicht als Vielfaches der Startgröße (dort hat der Körper 15 % der kurzen Bildseite als Radius):
+// höchstens FOCUS_MAX (gut 4/5 der kurzen Seite als Durchmesser); unterhalb von [0] geht es zurück zur Übersicht.
+// Mit Monden liegt diese Schwelle dort, wo die äußerste Mondbahn etwa zwei Drittel der kurzen Bildseite einnimmt.
+const FOCUS_MAX=2.8;
+// Nach dem Wechsel von der Nahansicht zur Übersicht schluckt die Kamera den Rest derselben Zoomgeste (Finger, Mausrad),
+// sonst schrumpft die Übersicht im selben Zug gleich weiter. Jedes geschluckte Ereignis verlängert die Pause.
+let zoomHold=0;
+function focusZoomRange(){
+ if(!focus||focus.sun)return[.05,FOCUS_MAX];
+ const S=SYS[st.sel.name],b=S.b[focus.i],moons=S.b.filter(z=>z[8]===b[0]);
+ if(!moons.length)return[.1,FOCUS_MAX];
+ const far=Math.max(...moons.map(z=>z[1]*(1+z[3])));
+ return[Math.min(.3,2.13*bRAU(b)/far),FOCUS_MAX];
+}
+function pan(dx,dy){if(diveSt||ascSt)return;if(solarArrival){solarArrival=null;sysZt=sysZ;}if(sysCam()){orbitBy(dx,dy);return}
 if(st.sel)st.track=false;st.goto=null;evFollow=null;const k=st.fov/H;st.az=(st.az-dx*k+360)%360;st.alt=Math.max(-85,Math.min(89.5,st.alt+dy*k))}
 function zoomBy(f,px,py,source="step"){if(!mapEl.hidden||diveSt||ascSt)return;
 if(solarArrival){solarArrival=null;sysZt=sysZ;}
 if(sysMode()){if(st.tfov>3){st.tfov=2.2;st.track=true}
-if(focus){focus.mul=Math.max(.002,Math.min(3.5,focus.mul*f));if(focus.sun){if(focus.mul<.05)unfocus(true);return}const fb=SYS[st.sel.name].b[focus.i];if(focus.mul<(SYS[st.sel.name].b.some(z=>z[8]==fb[0])?.006:.05))unfocus(false);return}
-const z0=sysZt,raw=Math.min(5e4,z0*f),nz=st.sel===SUN?Math.max(SOLAR_MIN_ZOOM,raw):raw,fe=nz/z0;if(px!=null&&fe!==1){const x0=CX,y0=CY;sysOffT=[(px-x0)-(px-x0-sysOffT[0])*fe,(py-y0)-(py-y0-sysOffT[1])*fe]}
-sysZt=nz;if(st.sel!==SUN&&sysZt<.45)leaveSys();return}
+const now=performance.now();if(now<zoomHold){zoomHold=now+260;return}
+// Nahansicht: Grenzen statt beliebig nah; zu weit herausgezoomt geht es zurück zur Übersicht (Drehpunkt wieder in der Mitte)
+if(focus){const [lo,hi]=focusZoomRange(),m=focus.mul*f;if(f<1&&m<lo){unfocus(true);zoomHold=now+260;return}focus.mul=Math.min(hi,Math.max(Math.min(lo,focus.mul),m));return}
+// Übersicht: immer zur Mitte, also zum Drehpunkt; der Versatz bleibt null
+const raw=sysZt*f;if(st.sel!==SUN&&raw<.45){leaveSys();return}
+sysZt=Math.min(sysZoomMax,Math.max(st.sel===SUN?SOLAR_MIN_ZOOM:.45,raw));sysOffT=[0,0];return}
 if(!st.sel&&st.tfov>=SKY_MAX_FOV-.01&&st.fov>=SKY_MAX_FOV-.5&&f<1){edgeZoom(f,source);return}resetZoomEdge();
 const easing=f<1&&st.tfov>st.fov+.5,of=easing?st.tfov:st.fov,nv=Math.max(.8,Math.min(SKY_MAX_FOV,of/f));if(easing)st.tfov=nv;else st.fov=st.tfov=nv;
 if(f>1&&st.sel&&SYS[st.sel.name]&&nv<14&&st.sel.p&&Math.hypot(st.sel.p[0]-CX,st.sel.p[1]-CY)<Math.min(W,H)*.3){st.tfov=2.2;st.track=true;sysZ=sysZt=.6;return}
@@ -3315,7 +3321,7 @@ $("openSize").onclick=openSize;$("closeSize").onclick=closeSize;
 /* Anleitung */
 const TOUR=[["Willkommen","Du startest im Sonnensystem – mit den echten Planetenpositionen von heute. Diese kurze Tour zeigt dir in einer Minute die Bedienung.",null],
 ["Zur Erde fliegen","Tippe einmal auf die Erde für die Nahansicht und erneut für den Sternenhimmel über deinem Ort. Am Sternenhimmel ganz herauszoomen bringt dich zurück ins Sonnensystem. Die Astrokarte mit Quasaren und Schwarzen Löchern findest du unter Entdecken.",null],
-["Umsehen und zoomen","Mit einem Finger wischen dreht am Sternenhimmel den Blick und im Sonnensystem das ganze System – rundum, auch von unten; mit Schwung gleitet es weiter. Zwei Finger auseinander oder das Mausrad zoomen genau an die Stelle, auf die du zeigst. Im Sonnensystem verschieben zwei Finger außerdem die Ansicht.",null],
+["Umsehen und zoomen","Mit einem Finger wischen dreht am Sternenhimmel den Blick. Im Sonnensystem dreht es das ganze System um die Sonne oder um den angetippten Planeten, kippen geht bis zur Drauf- oder Untersicht; mit Schwung gleitet es weiter. Zwei Finger auseinander oder das Mausrad zoomen: am Himmel genau an die Stelle, auf die du zeigst, im Sonnensystem zur Mitte.",null],
 ["Objekte antippen","Tippe einen Stern, ein Schwarzes Loch (Ring) oder einen Quasar (Kreuz) an: Die Ansicht fliegt hin und unten erscheint die Infokarte. Nach oben wischen zeigt alle Details.",null],
 ["Sternbilder","Tippe auf die Linien oder in das Feld eines Sternbilds: Es öffnet sich räumlich, und du kannst es drehen und sehen, wie weit seine Sterne wirklich entfernt sind.",null],
 ["Planetensysteme","Sterne mit gestricheltem Ring haben Planeten oder Begleiter. Zoome weiter hinein, um die Bahnen zu sehen – ein Tipp auf einen Planeten zeigt ihn groß mit allen Daten.",null],
@@ -4014,7 +4020,7 @@ let lastInput=0,sceneSigPrev="",sceneMoving=true,pacedPrev=false;
 for(const type of ["pointerdown","pointermove","wheel","keydown"])addEventListener(type,()=>{lastInput=performance.now()},{capture:true,passive:true});
 function sceneSig(){
  const r=v=>Math.round(v*1e3);
- return [st.az,st.alt,st.fov,KT,ORBY,ROT,sysZ,sysOff[0],sysOff[1],CX,CY,compactMix,focus?.mul??0,focus?.yaw??0,focus?.pitch??0,sunTurn.yaw,sunTurn.pitch,zoomEdge.visual,W,H,
+ return [st.az,st.alt,st.fov,KT,ORBY,ROT,sysZ,sysOff[0],sysOff[1],CX,CY,compactMix,focus?.mul??0,zoomEdge.visual,W,H,
   gv.x,gv.y,gv.z,szCur,CV.yaw,CV.pitch,CV.zoom,mv.yaw,mv.pitch,mv.zoom].map(r).join(",")+(st.sel?.name||"")+(focus?.i??"")+(cvEl.hidden?0:1)+(galEl.hidden?0:1)+(szEl.hidden?0:1)+(mapEl.hidden?0:1);
 }
 function sceneBusy(now){
@@ -4047,10 +4053,10 @@ function orbitPressed(el,on){if(!el)return;el.classList.toggle("on",on);el.setAt
 // Die Schalter stehen in Ansicht → Sonnensystem, „Innere Planeten“ in der Kamera-Leiste; alle zeigen ihren Zustand.
 function syncOrbit(){
  const inner=$("orbitInner");
- orbitPressed($("orbitRotate"),orbitDrag);orbitPressed($("orbitTilt"),!!orbitInspection);orbitPressed($("orbitScale"),orbitCompact&&!orbitInner);orbitPressed(inner,orbitInner);
+ orbitPressed($("orbitTilt"),!!orbitInspection);orbitPressed($("orbitScale"),orbitCompact&&!orbitInner);orbitPressed(inner,orbitInner);
  inner.querySelector("span").textContent=orbitInner?"Alle Planeten":"Innere Planeten";
  inner.title=orbitInner?"Wieder alle Planeten zeigen":"Merkur bis Mars maßstäblich heranholen";
- $("orbitHint").textContent=(orbitDrag?"Ziehen: rundum drehen und kippen":"Ziehen: verschieben (Umschalt + Ziehen dreht)")+" · Zwei Finger: zoomen und verschieben · "+(orbitInspection?"Seitenansicht: Ekliptik und reale Neigungen":"Reale Bahnneigungen")+" · Körper vergrößert";
+ $("orbitHint").textContent="Ein Finger: um die Sonne drehen und kippen · Zwei Finger: zoomen · "+(orbitInspection?"Seitenansicht: Ekliptik und reale Neigungen":"Reale Bahnneigungen")+" · Körper vergrößert";
 }
 /* Qualitätsstufe zur Laufzeit wechseln (Einstellungen & Hilfe). Wirkt sofort; die Zwischenspeicher der Planeten werden neu gefüllt. */
 function setQuality(id){
@@ -4067,7 +4073,7 @@ function syncQuality(){
 }
 $("qualitySeg").onclick=e=>{const b=e.target.closest("[data-q]");if(b)setQuality(b.dataset.q)};
 syncQuality();
-$("orbitRotate").onclick=()=>{orbitDrag=!orbitDrag;syncOrbit()};$("orbitTilt").onclick=()=>{
+$("orbitTilt").onclick=()=>{
  if(orbitInspection){leaveOrbitInspection(true);return}
  camClear(false);
  orbitInspection={pitch:orbitTarget??KT,roll:ROT};
@@ -4080,8 +4086,8 @@ function leaveOrbitInspection(restore){
  if(restore){ROT=before.roll;orbitTarget=before.pitch}
  syncOrbit();
 }
-// Draufsicht (und zurück) stellt ein auf dem Kopf stehendes Bild wieder aufrecht.
-$("orbitTop").onclick=()=>{leaveOrbitInspection(false);orbitTarget=KT>.9?.32:1;if(Math.cos(ROT)<0)rollTarget=turnDelta(ROT+Math.PI)};$("orbitInner").onclick=()=>{solarArrival=null;orbitInner=!orbitInner;sysZt=orbitInner?18:1;sysOffT=[0,0];syncOrbit()};$("orbitScale").onclick=()=>{if(orbitInner){orbitInner=false;sysZt=1;orbitCompact=true}else orbitCompact=!orbitCompact;solarArrival=null;syncOrbit()};$("orbitData").onclick=()=>{if(info.hidden){showInfo(SUN);info.classList.remove("min")}else info.hidden=true};openSolar(true);
+// Draufsicht und zurück in die Schrägansicht
+$("orbitTop").onclick=()=>{leaveOrbitInspection(false);orbitTarget=KT>.9?.32:1};$("orbitInner").onclick=()=>{solarArrival=null;orbitInner=!orbitInner;sysZt=orbitInner?18:1;sysOffT=[0,0];syncOrbit()};$("orbitScale").onclick=()=>{if(orbitInner){orbitInner=false;sysZt=1;orbitCompact=true}else orbitCompact=!orbitCompact;solarArrival=null;syncOrbit()};openSolar(true);
 
 const uiRail=$("sysbar"),uiRow=$("sysRow"),uiZoom=$("zoomCtl");
 const uiDayFormat=new Intl.DateTimeFormat("de-DE",{day:"numeric",month:"short",year:"numeric"}),uiClockFormat=new Intl.DateTimeFormat("de-DE",{hour:"2-digit",minute:"2-digit"});
@@ -4112,9 +4118,9 @@ function syncSolarUI(solar){
   $("skyBack").setAttribute("aria-pressed",String(!solar));
   if(solar)requestAnimationFrame(uiRailArrows);
  }
- if(!solar){if(uiInfoOpen){uiInfoOpen=false;document.body.classList.remove("ui-info-open");orbitPressed($("orbitData"),false)}if(uiRailHeight!==0){uiRailHeight=0;document.documentElement.style.setProperty("--solar-ui-h","0px")}return}
+ if(!solar){if(uiInfoOpen){uiInfoOpen=false;document.body.classList.remove("ui-info-open")}if(uiRailHeight!==0){uiRailHeight=0;document.documentElement.style.setProperty("--solar-ui-h","0px")}return}
  const index=focus?.i??-1,showInfo=!info.hidden;
- if(uiInfoOpen!==showInfo){uiInfoOpen=showInfo;document.body.classList.toggle("ui-info-open",showInfo);orbitPressed($("orbitData"),showInfo)}
+ if(uiInfoOpen!==showInfo){uiInfoOpen=showInfo;document.body.classList.toggle("ui-info-open",showInfo)}
  const topView=(orbitTarget??KT)>.9;if(uiTopView!==topView){uiTopView=topView;orbitPressed($("orbitTop"),topView)}
  if(uiInner!==orbitInner){uiInner=orbitInner;syncOrbit()}
  if(uiFocusIndex!==index){uiFocusIndex=index;for(const b of uiRow.children)b.setAttribute("aria-pressed",String(+b.dataset.body===index))}
