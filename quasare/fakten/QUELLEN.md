@@ -13,7 +13,7 @@ Alle Einzelwerte in objekte.js bleiben als gerundeter Katalogstand erhalten, sof
 ### Quasar-Modell (Objektansicht)
 Das drehbare Modell folgt dem vereinheitlichten Modell aktiver Galaxienkerne ([Antonucci 1993, ARA&A 31, 473](https://doi.org/10.1146/annurev.aa.31.090193.002353); [Urry & Padovani 1995, PASP 107, 803](https://doi.org/10.1086/133630)): Akkretionsscheibe, Breitlinienwolken, Staubtorus, Ionisationskegel, Wirtsgalaxie und bei radiolauten Quellen Jets mit relativistischem Beaming (δ = 1/(Γ(1−β cos θ)), Helligkeit ~ δ^2,7). Größen sind logarithmisch gestaucht, Blickwinkel gewählt, Farben illustrativ; Jets sind eingefärbt, obwohl sie meist nur im Radiobereich sichtbar sind.
 - Einordnung: Blazare 3C 279, OJ 287, Markarian 421, S5 0014+81; Jet auch im Sichtbaren: 3C 273 ([Hubble/NASA](https://science.nasa.gov/missions/hubble/nasas-hubble-takes-the-closest-ever-look-at-a-quasar/)); radiolaut: 3C 48, PG 1302-102, Twin Quasar, TON 618. Bei J0313-1806 und EUCL J1729+6410 ist der Radio-Status nicht geprüft; ein fehlender Jet heißt dort nur „nicht bekannt“.
-- OJ 287: zweites Schwarzes Loch nach dem Bahnmodell von Dey et al. 2018, ApJ 866, 11.
+- OJ 287: Die beiden Komponenten und die Umlaufzeit von rund zwölf Jahren sind Ergebnisse des [Bahnmodells von Dey et al. 2018](https://doi.org/10.3847/1538-4357/aadd95), keine direkt aufgelöste Bahn und kein exakter Ausbruchskalender.
 - Linsenbild (Einsteinkreuz, Twin Quasar): berechnet mit der Linsengleichung für eine singuläre isotherme Kugel mit äußerer Scherung; Einstein-Radius des Einsteinkreuzes etwa 0,9″ ([Linsenmodelle, arXiv:astro-ph/9408084](https://arxiv.org/abs/astro-ph/9408084)), Bildabstand beim Twin Quasar etwa 6″. Die genaue Lage der Bilder ist nicht nachgerechnet. Vergleich: [Hubble-Aufnahme des Einsteinkreuzes](https://science.nasa.gov/asset/hubble/the-gravitational-lens-g2237-0305/).
 - schema.png in der Astrokarte ist ein beschriftetes Bild dieses Modells.
 
@@ -25,6 +25,11 @@ Quasarmassen sind meist indirekt bestimmt und oft nur auf einen Faktor 2–3 gen
 - PG 1302-102: etwa 10⁹, Schätzungen bis 10^9,4 ([Graham et al. 2015](https://arxiv.org/abs/1501.01375)).
 - Twin Quasar: (1,5 ± 0,5)·10⁹ aus Gravitationsrotverschiebung ([Fian et al. 2022, A&A 667, A67](https://doi.org/10.1051/0004-6361/202140977)).
 - Einsteinkreuz: umstritten, Schätzungen von 10⁷ bis über 10⁹; daher kein Wert eingetragen.
-- Übrige Massen aus dem bisherigen Katalogstand (TON 618, S5 0014+81, OJ 287, APM 08279+5255, SDSS J0100+2802, ULAS J1342+0928, J0313-1806).
+- TON 618: [Ge et al. 2019, Tabelle 2, Zeile 63 und Abschnitt 2.1](https://arxiv.org/pdf/1903.08830#page=13), z = 2,219 und log₁₀(M/M☉) = 10,610, entsprechend rund 4,07 · 10¹⁰ Sonnenmassen. Die Masse beruht auf einer Hβ-basierten Einzelepochen-Schätzung; der tabellierte C-IV-Geschwindigkeitsversatz ist nicht deren Eingabewert.
+- S5 0014+81 (S5 0014+813): [Ghisellini et al. 2009](https://arxiv.org/abs/0906.0575), z = 3,366 und rund 4 · 10¹⁰ Sonnenmassen aus einem Modell der dünnen Scheibe; eine andere Geometrie kann zu einer geringeren Masse führen.
+- OJ 287: [Dey et al. 2018, Tabelle 2](https://doi.org/10.3847/1538-4357/aadd95), rund 1,835 · 10¹⁰ Sonnenmassen für die größere Komponente im Modell.
+- ULAS J1342+0928: [Bañados et al. 2018](https://arxiv.org/pdf/1712.01860#page=2), z = 7,54 und rund 7,8 · 10⁸ Sonnenmassen aus Mg-II-Linienbreite und Kontinuum. Die in der Arbeit angegebenen Helligkeiten sind bandabhängig (Extended Data Table 1); eine allgemeine Magnitude ohne Filter wird nicht mehr gezeigt.
+- J0313−1806: [Wang et al. 2021](https://doi.org/10.3847/2041-8213/abd8c6) für z = 7,642 und etwa 1,6 · 10⁹ Sonnenmassen; der Kartenwert für z ist gerundet.
+- APM 08279+5255: Die angezeigte Masse stammt aus dem bisherigen Katalogstand; der passende Einzelbeleg ist noch offen.
 - J1504+6252 („Dún Aonghasa“): z = 8,13, Masse rund 3,6·10⁸ aus JWST-Spektren; ESA-Meldung vom 24. November 2026 (Euclid, Bestätigung mit Keck, LBT, Hubble und JWST). [Wolf et al., Tabelle 2](https://arxiv.org/html/2611.31385v1) belegt Rektaszension 15ʰ 04ᵐ 52,291ˢ und Deklination +62° 52′ 24,39″ (J2000).
 - SDSS J0100+2802: [Wu et al. 2015](https://www.nature.com/articles/nature14241), Rotverschiebung 6,30 und geschätzte Masse rund 1,2 · 10¹⁰ Sonnenmassen.

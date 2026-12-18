@@ -87,7 +87,7 @@
 (()=>{
  const gate=document.getElementById("startGate");if(!gate)return;
  const KEY="sky-quality",LEVELS=["spar","mittel","hoch"],$=id=>document.getElementById(id);
- const FILES=[["./sternkarte/fakten/sternkatalog.js?v=dd27b4ac","Sternkatalog"],["./sternkarte/fakten/sternbild-katalog.js?v=87ea5766","Sternbilder"],["./sternkarte/design/bildpfade.js?v=293aad7a","Bildpfade"],["./gemeinsam/programm/app.js?v=263257ea","Programm"],["./gemeinsam/programm/vollbild.js?v=ce13e471","Bedienung"]];
+ const FILES=[["./sternkarte/fakten/sternkatalog.js?v=dd27b4ac","Sternkatalog"],["./sternkarte/fakten/sternbild-katalog.js?v=87ea5766","Sternbilder"],["./sternkarte/design/bildpfade.js?v=293aad7a","Bildpfade"],["./gemeinsam/programm/app.js?v=36aa41fe","Programm"],["./gemeinsam/programm/vollbild.js?v=ce13e471","Bedienung"]];
  let last=null;try{last=localStorage.getItem(KEY)}catch(e){}
  if(!LEVELS.includes(last))last=null;
  const rec=(()=>{
