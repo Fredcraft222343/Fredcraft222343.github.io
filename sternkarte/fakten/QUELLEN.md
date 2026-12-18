@@ -58,3 +58,15 @@ Bei fehlendem Zugriff dient der mitgelieferte tatsächliche CelesTrak-Stand vom 
 
 - **Sirius A:** [Kervella et al. (2003)](https://arxiv.org/abs/astro-ph/0306604) bestimmen einen Durchmesser von 1,711 ± 0,013 Sonnendurchmessern; im gleichen Verhältnis steht der Radius zum Sonnenradius.
 - **Prokyon A:** [Kervella et al. (2004)](https://arxiv.org/abs/astro-ph/0309148) bestimmen 2,047 ± 0,020 Sonnenradien; die Karte rundet auf 2,05.
+
+### Weitere direkt geprüfte Sternradien
+- **Arktur:** [Ramírez & Allende Prieto (2011) · Radius](https://arxiv.org/abs/1109.4425). 25,4 ± 0,2 Sonnenradien.
+- **Alpha Centauri:** [Kervella et al. (2017) · Radien von A und B](https://arxiv.org/abs/1610.06185). Die Radiusangabe gilt für den Hauptstern Alpha Centauri A: 1,2234 ± 0,0053 Sonnenradien. B misst 0,8632 ± 0,0037 Sonnenradien.
+- **Wega:** [Monnier et al. (2012), Tabelle 2](https://chara.gsu.edu/files/papers/2012_Monnier_ApJL_761_L3.pdf#page=3). Das bevorzugte Modell ergibt am Äquator 2,726 ± 0,006 und am Pol 2,418 ± 0,012 Sonnenradien. Die Vergleichsgrafik nutzt den berechneten Radius einer Kugel mit dem Volumen des angenäherten Rotationsellipsoids.
+- **Atair:** [Monnier et al. (2007), Tabelle 1](https://arxiv.org/pdf/0706.0867#page=11). Im Modell mit frei angepasster Dunkelung durch Rotation: Äquator 2,029 ± 0,007, Pol 1,634 ± 0,011 Sonnenradien. Die Vergleichsgrafik nutzt den berechneten Radius einer Kugel mit dem Volumen des angenäherten Rotationsellipsoids.
+- **Regulus:** [McAlister et al. (2005), Tabelle 5](https://iopscience.iop.org/article/10.1086/430730/pdf#page=12). Modellwerte für den Hauptstern: Äquator 4,16 ± 0,08 und Pol 3,14 ± 0,06 Sonnenradien. Die Vergleichsgrafik nutzt den berechneten Radius einer Kugel mit dem Volumen des angenäherten Rotationsellipsoids.
+- **Beteigeuze:** [Joyce et al. (2020) · Modell für Radius und Entfernung](https://arxiv.org/abs/2006.09837). Modellschätzung: 764 Sonnenradien (+116/−62), Entfernung etwa 550 Lichtjahre (+88/−49). Eine andere Methode kommt auf etwa 724 Lichtjahre. [Harper et al. (2017) · alternative Radioastrometrie](https://arxiv.org/abs/1706.06020).
+- **Polarstern:** [Evans et al. (2024), Abschnitt 3.1](https://arxiv.org/pdf/2407.09641#page=7). Mittlerer Radius der Cepheide Polaris Aa: 46,27 ± 0,42 Sonnenradien. Die Entfernung folgt der von der Studie verwendeten Gaia-Distanz von 136,90 ± 0,34 pc für den weiten Begleiter Polaris B.
+- **Fomalhaut:** [Mamajek (2012) · Radius](https://iopscience.iop.org/article/10.1088/2041-8205/754/2/L20). 1,842 ± 0,019 Sonnenradien aus der Analyse von Winkeldurchmesser und Entfernung.
+- **Kapella:** [Torres et al. (2015) · revidierte Systemparameter](https://repozitorij.pmf.unizg.hr/articles/pmf%3A7730/download/0#page=7). Die Tabellenwerte gelten für die einzelnen Sterne: A 11,98 ± 0,57, B 8,83 ± 0,33 Sonnenradien. Die Karte verwendet A.
+- **Aldebaran:** [Richichi & Roccatagliata (2005) · Radius](https://arxiv.org/abs/astro-ph/0502181). Aus dem randverdunkelten Winkeldurchmesser von 20,58 ± 0,03 Millibogensekunden folgt mit der Entfernung ein Radius von 44,2 ± 0,9 Sonnenradien.
