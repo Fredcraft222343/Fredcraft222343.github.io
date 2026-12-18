@@ -318,7 +318,9 @@ function modelDraw(){
  const g=MG;g.setTransform(dp,0,0,dp,0,0);g.fillStyle="#030611";g.fillRect(0,0,w,h);
  for(const [x,y,a] of modelStars){g.fillStyle="rgba(220,237,255,"+a+")";g.fillRect(x*w,y*h,1,1)}
  const x=w/2,y=h*.49,B=Math.min(w,h);
- if(MS.mode==="designs"){const n=$("uploadedDesignTarget").value, isSun=n==="Sonne";drawUploadedSkyDesign(g,n,x,y,B*.30*MS.zoom,0,isSun?-MS.yaw:MS.yaw,isSun?-MS.pitch:MS.pitch);return}
+ // Vorlagen-Kugeln (drawUploadedSkyDesign) drehen ihre Vorderseite bei wachsendem yaw nach links, die übrigen Modelle hier nach rechts:
+ // deshalb −yaw, damit die Vorderseite wie überall dem Finger folgt. Früher galt das nur für die Sonne, und bei ihr auch fürs Kippen.
+ if(MS.mode==="designs"){drawUploadedSkyDesign(g,$("uploadedDesignTarget").value,x,y,B*.30*MS.zoom,0,-MS.yaw,MS.pitch);return}
  if(MS.mode==="sat"){modelSat(g,x,y,B*.127*MS.zoom,MS.yaw+.48,MS.pitch+.16);return}
  if(MS.mode==="live"){liveDraw(g,w,h,x,y,B);return}
  satDraw(g,w,h,x,y,B);

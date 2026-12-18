@@ -53,7 +53,10 @@ if(mv.ptrs.size>=2){const[a,b]=[...mv.ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]
  else if(g.mode){if(g.mode==="turn")mv.yaw-=da;if(ds)mapZoom(Math.exp(ds))}
  return}
 if(!mv.drag)return;mv.drag.m+=Math.abs(dx)+Math.abs(dy);if(mv.drag.m<=5)return;const n=performance.now(),t=Math.max(1,n-mv.drag.t);mv.drag.t=n;
-if(e.shiftKey||e.buttons==2){mv.pitch=Math.max(-1.5,Math.min(1.5,mv.pitch+dy*.008));return}mv.yaw-=dx*.008;mv.vy=mv.vy*.6+(-dx*.008/t)*.4;mv.vp=0});
+if(e.shiftKey||e.buttons==2){mv.pitch=Math.max(-1.5,Math.min(1.5,mv.pitch+dy*.008));return}
+// Ein Finger dreht (waagrecht) und neigt (senkrecht) zugleich. Die vordere (untere) Seite der geneigten Scheibe folgt dem Finger,
+// wie in den übrigen 3D-Ansichten; früher lief sie waagrecht dagegen, und senkrecht tat ein Finger nichts.
+mv.yaw+=dx*.008;mv.pitch=Math.max(-1.5,Math.min(1.5,mv.pitch+dy*.008));mv.vy=mv.vy*.6+(dx*.008/t)*.4;mv.vp=mv.vp*.6+(dy*.008/t)*.4});
 const mup=e=>{if(!mv.ptrs.has(e.pointerId))return;const d=mv.drag;mv.ptrs.delete(e.pointerId);if(mv.ptrs.size<2){mv.pin=0;mv.mid=null;mv.an=null;mv.g=null}
 if(d&&mv.ptrs.size==0){if(performance.now()-d.t>90)mv.vy=mv.vp=0;if(d.m<=5){mv.vy=mv.vp=0;const r=mc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null,bd=20;for(const[hx,hy,o]of mhits){const q=Math.hypot(hx-x,hy-y);if(q<bd){bd=q;b=o}}if(b){closeMap();select(b)}}mv.drag=null}};
 mc.addEventListener("pointerup",mup);mc.addEventListener("contextmenu",e=>e.preventDefault());mc.addEventListener("pointercancel",e=>{mv.ptrs.delete(e.pointerId);if(mv.ptrs.size<2){mv.pin=0;mv.mid=null;mv.an=null;mv.g=null}mv.drag=null});

@@ -13,8 +13,8 @@
 <meta property="og:title" content="Sternhimmel live – Planetarium">
 <meta property="og:description" content="Sternenhimmel für deinen Ort, Sonnensystem in 3D, Finsternisse und Himmelsereignisse von 1800 bis 2050 – direkt im Browser.">
 <!-- Lokale Systemschriften: die Sternkarte funktioniert auch ohne Netzwerk. -->
-<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=b55f4d60">
-<link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=300b51e0">
+<link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=fd0ce3f7">
+<link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=34313882">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -81,33 +81,18 @@
   </div>
 </div>
 <script>
-/* Startbildschirm. Empfehlung aus Gerätemerkmalen und einem kurzen Rechentest (rund 30 ms); die zuletzt gewählte Stufe
-   ist vorausgewählt. Nach „Starten“ werden die Skripte parallel geladen und in fester Reihenfolge ausgeführt.
+/* Startbildschirm. Vorausgewählt ist „Ausgewogen“, nach dem ersten Start die zuletzt gewählte Stufe; ohne Gerätetest und ohne Hinweise.
+   Nach „Starten“ werden die Skripte parallel geladen und in fester Reihenfolge ausgeführt.
    Die Karte meldet sich mit window.skyReady(), sobald das erste Bild gezeichnet ist; dann blendet der Bildschirm aus. */
 (()=>{
  const gate=document.getElementById("startGate");if(!gate)return;
  const KEY="sky-quality",LEVELS=["spar","mittel","hoch"],$=id=>document.getElementById(id);
- const FILES=[["./sternkarte/fakten/sternkatalog.js?v=dd27b4ac","Sternkatalog"],["./sternkarte/fakten/sternbild-katalog.js?v=87ea5766","Sternbilder"],["./sternkarte/design/bildpfade.js?v=293aad7a","Bildpfade"],["./gemeinsam/programm/app.js?v=db8e0c47","Programm"],["./gemeinsam/programm/vollbild.js?v=ce13e471","Bedienung"]];
+ const FILES=[["./sternkarte/fakten/sternkatalog.js?v=dd27b4ac","Sternkatalog"],["./sternkarte/fakten/sternbild-katalog.js?v=87ea5766","Sternbilder"],["./sternkarte/design/bildpfade.js?v=293aad7a","Bildpfade"],["./gemeinsam/programm/app.js?v=22547e70","Programm"],["./gemeinsam/programm/vollbild.js?v=ce13e471","Bedienung"]];
  let last=null;try{last=localStorage.getItem(KEY)}catch(e){}
  if(!LEVELS.includes(last))last=null;
- const rec=(()=>{
-  const c=navigator.connection,mem=navigator.deviceMemory||8,coarse=matchMedia("(pointer: coarse)").matches;
-  let n=0,x=1;const t0=performance.now();
-  do{for(let i=1;i<3000;i++)x=(x*1.0000001+Math.sqrt(i))%1e6;n++}while(performance.now()-t0<30);
-  window.SKY_BENCH=n+(x<0?1:0);
-  if(c&&c.saveData)return"spar";
-  if(mem<=2||n<130)return"spar";
-  if(coarse&&mem<=4)return n<260?"spar":"mittel";
-  return n<300?"mittel":"hoch";
- })();
  const radios=[...gate.querySelectorAll("input[name=gateQuality]")];
- for(const r of radios){
-  const head=r.parentElement.querySelector(".gateHead");
-  if(r.value===rec){const b=document.createElement("i");b.className="gateBadge";b.textContent="Empfohlen für dieses Gerät";head.append(b)}
-  if(r.value===last&&last!==rec){const b=document.createElement("i");b.className="gateBadge last";b.textContent="Zuletzt gewählt";head.append(b)}
- }
  const sync=()=>{for(const r of radios)r.parentElement.classList.toggle("on",r.checked)};
- const pick=radios.find(r=>r.value===(last||rec))||radios[1];pick.checked=true;sync();
+ const pick=radios.find(r=>r.value===(last||"mittel"))||radios[1];pick.checked=true;sync();
  gate.addEventListener("change",sync);
  const status=t=>{$("gateStatus").textContent=t},bar=f=>{$("gateBar").style.width=Math.round(f*100)+"%"};
  let started=false;
@@ -185,7 +170,7 @@
   </section>
   <button type="button" id="jSkip" class="jSkip" hidden aria-label="Einstieg überspringen (Esc)">Überspringen</button>
 </div>
-<div id="orbitControls" hidden role="toolbar" aria-label="Kamera im Sonnensystem"><button type="button" class="chip" id="orbitData" aria-pressed="false" title="Steckbrief der Sonne mit allen Planeten, Zwergplaneten und Monden"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>Objekte</span></button><button type="button" class="chip" id="orbitTop" aria-pressed="false" title="Senkrecht auf die Bahnebene schauen"><svg class="ic" aria-hidden="true"><use href="#i-top"/></svg><span>Draufsicht</span></button><button type="button" class="chip" id="orbitInner" aria-pressed="false" title="Merkur bis Mars maßstäblich heranholen"><svg class="ic" aria-hidden="true"><use href="#i-inner"/></svg><span>Innere Planeten</span></button><button type="button" class="chip orbitResetChip" id="orbitReset" aria-label="Kamera zurücksetzen" title="Kamera zurücksetzen (Taste Pos1)"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg><span>Zurücksetzen</span></button></div>
+<div id="orbitControls" hidden role="toolbar" aria-label="Kamera im Sonnensystem"><button type="button" class="chip" id="orbitTop" aria-pressed="false" title="Senkrecht auf die Bahnebene schauen"><svg class="ic" aria-hidden="true"><use href="#i-top"/></svg><span>Draufsicht</span></button><button type="button" class="chip" id="orbitInner" aria-pressed="false" title="Merkur bis Mars maßstäblich heranholen"><svg class="ic" aria-hidden="true"><use href="#i-inner"/></svg><span>Innere Planeten</span></button><button type="button" class="chip orbitResetChip" id="orbitReset" aria-label="Kamera zurücksetzen" title="Kamera zurücksetzen (Taste Pos1)"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg><span>Zurücksetzen</span></button></div>
 <div id="sysbar" hidden role="region" aria-label="Himmelskörper im Sonnensystem anfliegen">
   <div class="pwrap"><button type="button" class="parr l" id="pL" aria-label="Weiter links" tabindex="-1" hidden><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><div class="prow" id="sysRow" role="toolbar" aria-label="Himmelskörper anfliegen"></div><button type="button" class="parr r" id="pR" aria-label="Weiter rechts" tabindex="-1" hidden><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button></div>
 </div>
@@ -322,10 +307,9 @@
     <div class="viewToggles">
       <button type="button" class="viewToggle on" id="orbitScale" aria-pressed="true"><span>Kompakte Abstände<small>Aus: echte Abstände</small></span><i class="viewSwitch" aria-hidden="true"></i></button>
       <button type="button" class="viewToggle" id="orbitTilt" aria-pressed="false"><span>Bahnneigungen<small>Seitenansicht der Ekliptik</small></span><i class="viewSwitch" aria-hidden="true"></i></button>
-      <button type="button" class="viewToggle on" id="orbitRotate" aria-pressed="true"><span>Drehen statt verschieben<small>Wirkt beim Ziehen</small></span><i class="viewSwitch" aria-hidden="true"></i></button>
     </div>
-    <p class="nt viewFootnote" id="orbitHint">Ziehen: rundum drehen und kippen · Zwei Finger: zoomen und verschieben · Körper vergrößert</p>
-    <p class="nt viewFootnote">Die Schalter gelten für die Sonnensystem-Übersicht. Objekte, Draufsicht, „Innere Planeten“ und Zurücksetzen stehen direkt auf der Karte.</p>
+    <p class="nt viewFootnote" id="orbitHint">Ein Finger: um die Sonne drehen und kippen · Zwei Finger: zoomen · Körper vergrößert</p>
+    <p class="nt viewFootnote">Die Schalter gelten für die Sonnensystem-Übersicht. Draufsicht, „Innere Planeten“ und Zurücksetzen stehen direkt auf der Karte.</p>
   </section>
   <section class="viewCard" data-view-scope="solar" aria-labelledby="viewOrbitTitle">
     <h3 id="viewOrbitTitle">Gürtel im Sonnensystem</h3>
@@ -592,7 +576,7 @@
     <dt><kbd>H</kbd></dt><dd>Zum Sternenhimmel</dd>
     <dt><kbd>Pos1</kbd></dt><dd>Kamera zurücksetzen</dd>
     <dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Hinein- und herauszoomen</dd>
-    <dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></dt><dd>Blick bewegen, mit Umschalt feiner; im Sonnensystem rundum drehen und kippen</dd>
+    <dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></dt><dd>Blick bewegen, mit Umschalt feiner; im Sonnensystem drehen und kippen (bis zur Drauf- oder Untersicht)</dd>
     <dt><kbd>Leertaste</kbd></dt><dd>Zeitraffer starten oder anhalten</dd>
     <dt><kbd>Z</kbd></dt><dd>Zeit einstellen</dd>
     <dt><kbd>J</kbd></dt><dd>Zurück zur aktuellen Zeit (jetzt)</dd>
@@ -626,7 +610,7 @@
     <p class="nt" id="modelLiveSelected"></p>
   </div>
   <div id="modelStage"><canvas id="modelCanvas" tabindex="0" aria-label="Drehbare 3D-Ansicht"></canvas><div id="modelNote"></div></div>
-  <div class="modelnav" role="group" aria-label="Kamera"><button class="chip" type="button" data-model-key="left" aria-label="Links drehen">←</button><button class="chip" type="button" data-model-key="right" aria-label="Rechts drehen">→</button><button class="chip" type="button" data-model-key="up" aria-label="Nach oben drehen">↑</button><button class="chip" type="button" data-model-key="down" aria-label="Nach unten drehen">↓</button><button class="chip" type="button" data-model-key="more" aria-label="Hineinzoomen">+</button><button class="chip" type="button" data-model-key="less" aria-label="Herauszoomen">−</button><button class="chip" type="button" data-model-key="reset">Zurücksetzen</button><button class="chip" type="button" id="modelPause">Pause</button></div>
+  <div class="modelnav" role="group" aria-label="Kamera"><button class="chip" type="button" data-model-key="more" aria-label="Hineinzoomen">+</button><button class="chip" type="button" data-model-key="less" aria-label="Herauszoomen">−</button><button class="chip" type="button" data-model-key="reset">Zurücksetzen</button><button class="chip" type="button" id="modelPause">Pause</button></div>
   <details id="modelLiveDetails" hidden>
     <summary>Datenquelle und Genauigkeit</summary>
     <p>Die Positionen werden jede Sekunde für die aktuelle UTC-Zeit aus öffentlich verfügbaren Bahnelementen der Gruppe <a href="https://celestrak.org/NORAD/elements/index.php?FORMAT=csv" target="_blank" rel="noopener noreferrer">CelesTrak Active</a> mit SGP4 vorausberechnet, nicht gemessen. Nicht öffentliche, inaktive oder nicht katalogisierte Objekte und Weltraumschrott sind nicht vollständig erfasst. Nach Manövern können Positionen abweichen.</p>
@@ -782,7 +766,7 @@
   <div class="mhead">
     <div>
       <h2>Die Erde im Netz der Quasare</h2>
-      <p>Erde im Zentrum, jedes Objekt in seiner echten Himmelsrichtung, räumlich. Abstand = heutige Entfernung, logarithmisch. Ein Finger dreht die Karte, zwei Finger auseinander zoomen, zwei Finger gemeinsam hoch oder runter neigen sie, zwei Finger deutlich drehen dreht sie ebenfalls. Am Computer: Mausrad zoomt, Umschalt- oder Rechtsklick-Ziehen neigt. Antippen springt zum Objekt, ganz hineinzoomen führt zurück ins Sonnensystem. Gefüllte Symbole stehen jetzt über deinem Horizont: Raute = Quasar, Kreis = Schwarzes Loch.</p>
+      <p>Erde im Zentrum, jedes Objekt in seiner echten Himmelsrichtung, räumlich. Abstand = heutige Entfernung, logarithmisch. Ein Finger dreht und neigt die Karte, zwei Finger auseinander zoomen, zwei Finger gemeinsam hoch oder runter neigen sie, zwei Finger deutlich drehen dreht sie ebenfalls. Am Computer: Mausrad zoomt, Umschalt- oder Rechtsklick-Ziehen neigt. Antippen springt zum Objekt, ganz hineinzoomen führt zurück ins Sonnensystem. Gefüllte Symbole stehen jetzt über deinem Horizont: Raute = Quasar, Kreis = Schwarzes Loch.</p>
     </div>
     <button class="btn" id="closeMap">Zurück</button>
   </div>
