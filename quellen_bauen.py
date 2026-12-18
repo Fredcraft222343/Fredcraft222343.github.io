@@ -1,6 +1,7 @@
 """Erzeugt die zentrale, statische Quellenseite. Keine Laufzeit-Abfragen."""
 import csv
 import html
+import json
 from html.parser import HTMLParser
 import re
 from pathlib import Path
@@ -92,11 +93,44 @@ def object_rows(section):
                   + (link(direct,"Publikation oder Missionsquelle") if direct else "Direkter Beleg noch offen")
                   + " · " + link(query,"SIMBAD-Prüfpfad") for name,direct,query in rows)
 
+def exoplanet_rows():
+    raw = read("sternkarte/fakten/exoplaneten-quellen.js")
+    data = json.JSONDecoder().raw_decode(raw.split("const EXOPLANET_QUELLEN = ",1)[1])[0]
+    labels = {"a":("Große Halbachse","AE"),"p":("Umlaufzeit","Tage"),
+              "e":("Exzentrizität",""),"r":("Radius","Erdradien"),"m":("Masse","Erdmassen")}
+    mass_kind = {"Mass":"Masse","Msini":"Mindestmasse (M × sin i)",
+                 "Msin(i)/sin(i)":"Neigungskorrigierte Masse","M-R relationship":"Modellmasse aus Radius"}
+    entries, seen = [], set()
+    for name,q in sorted(data.items(),key=lambda i:i[0].casefold()):
+        key="exo-"+re.sub(r"[^a-z0-9]+","-",name.lower()).strip("-")
+        if key in seen: raise ValueError(f"Doppelter Exoplanetenanker: {key}")
+        seen.add(key)
+        fields=[]
+        for k,(label,unit) in labels.items():
+            value=q["fields"].get(k)
+            if value:
+                n,url,ref=value
+                shown=("%s"%n).replace(".",",")+((" "+unit) if unit else "")
+                src=link(url,ref)
+                if "/pscp_calc.html" in url:src+=" (aus Archivparametern berechnet)"
+            else:
+                shown="Nicht angegeben"
+                src="Kein Zahlenwert im verwendeten Archivstand"
+            if k=="m": label=mass_kind.get(q["mp"],label)
+            fields.append(f"<tr><th scope='row'>{esc(label)}</th><td>{esc(shown)}</td><td>{src}</td></tr>")
+        entries.append(f'<details id="{key}"><summary>{esc(name)}</summary>'
+                       +f'<p>{link(q["url"],"NASA-Archiv: "+q["n"])}</p>'
+                       +"<table><thead><tr><th>Messgröße</th><th>Archivwert</th><th>Quelle</th></tr></thead><tbody>"
+                       +"".join(fields)+"</tbody></table></details>")
+    return "\n".join(entries)
+
 def generate():
     data = [
         ("sonnensystem","Sternkarte und Sonnensystem",markdown(read("sternkarte/fakten/QUELLEN.md"))
          + "<h3>Direkte Links aus den Planeten-Steckbriefen</h3>"
          + listed(link(u,n) for n,u in js_links("sternkarte/fakten/planeten-steckbriefe.js"))),
+        ("exoplaneten","Einzelbelege für Exoplaneten",
+         '<p>127 bestätigte Planeten aus dem <a href="https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html">NASA Exoplanet Archive (Planetary Systems Composite Parameters)</a>, Stand 18.12.2026. Zu jeder verfügbaren Messgröße ist die vom Archiv ausgewiesene Einzelreferenz verlinkt; Werte können aus unterschiedlichen Publikationen stammen. „Nicht angegeben“ heißt nur: kein Wert in diesem Archivabzug. Die 3D-Ansicht kann bei fehlenden Feldern modellierte Größen verwenden. Kandidaten werden separat behandelt.</p>' + exoplanet_rows()),
         ("ereignisse","Historische Himmelsereignisse",
          "<p>Einzelne Einträge haben bisher nur eine Sekundärquelle. Solche Einträge sind als „Einzelprüfung offen“ markiert.</p>"
          + listed(link(u,n)+(" · Einzelprüfung offen (Wikipedia)" if "wikipedia.org" in u else "")
@@ -129,13 +163,17 @@ h1{{font-size:clamp(2rem,7vw,3.8rem);margin:.55em 0 .25em}} h2{{margin:0 0 .8em}
 a{{color:var(--link);text-underline-offset:.2em;overflow-wrap:anywhere}} a:focus-visible{{outline:2px solid #ffc861;outline-offset:3px}}
 section,nav{{background:var(--card);border:1px solid #30415f;border-radius:1rem;margin:1.3rem 0;padding:clamp(1rem,4vw,1.65rem)}}
 nav ul{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.3rem 1rem}}
+details{{padding:.5rem;border-top:1px solid #30415f;scroll-margin-top:1em}}
+summary{{cursor:pointer;color:var(--link)}} table{{width:100%;border-collapse:collapse;table-layout:fixed}} td,th{{text-align:left;overflow-wrap:anywhere;padding:.35rem;border-bottom:1px solid #30415f;vertical-align:top}}
 li+li{{margin-top:.25em}} nav li+li{{margin-top:0}} .lead,.top{{color:var(--muted)}} code{{overflow-wrap:anywhere}}
 </style></head>
 <body><main id="oben"><header><a href="./index.html">‹ Zur Sternkarte</a>
 <h1>Quellen &amp; Lizenzen</h1>
 <p class="lead">Hier stehen die Quellen für Daten, Rechenmodelle und Medien der Sternkarte. Kataloge belegen ihren Datenbestand, nicht automatisch jede Zusatzangabe. Offene Einzelbelege stehen ausdrücklich dabei.</p></header>
 <nav id="inhalt" aria-label="Inhaltsverzeichnis"><h2>Inhalt</h2>{nav}</nav>
-{sections}</main></body></html>
+{sections}</main>
+<script>function openSource(){{try{{const item=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(item?.tagName==="DETAILS")item.open=true}}catch{{}}}}openSource();addEventListener("hashchange",openSource);</script>
+</body></html>
 """
     (BASE / "quellen.html").write_text(page, encoding="utf-8")
 if __name__ == "__main__":
