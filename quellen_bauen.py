@@ -93,6 +93,18 @@ def object_rows(section):
                   + (link(direct,"Publikation oder Missionsquelle") if direct else "Direkter Beleg noch offen")
                   + " · " + link(query,"SIMBAD-Prüfpfad") for name,direct,query in rows)
 
+def black_hole_measurements():
+    raw = read("schwarze-loecher/fakten/objekte.js")
+    data = json.JSONDecoder().raw_decode(raw.split("const BH_MEASUREMENTS = ",1)[1])[0]
+    rows = []
+    for name, fields in data.items():
+        mass, dist = fields["mass"], fields["distance"]
+        rows.append(f"<tr><th scope='row'>{esc(name)}</th><td>{link(mass['url'],mass['text'])}</td><td>{link(dist['url'],dist['text'])}</td></tr>")
+    return ("<h3>Einzelbelege für Masse und Entfernung</h3>"
+            "<p>Die Karte rundet umgerechnete Entfernungen. Bei der Masse verwenden die Arbeiten teilweise andere Referenzentfernungen; bei M104 steht das ausdrücklich dabei.</p>"
+            "<table><thead><tr><th>Objekt</th><th>Masse</th><th>Entfernung</th></tr></thead><tbody>"
+            +"".join(rows)+"</tbody></table>")
+
 def exoplanet_rows():
     raw = read("sternkarte/fakten/exoplaneten-quellen.js")
     data = json.JSONDecoder().raw_decode(raw.split("const EXOPLANET_QUELLEN = ",1)[1])[0]
@@ -138,7 +150,7 @@ def generate():
         ("quasare","Quasare und Astrokarte",markdown(read("quasare/fakten/QUELLEN.md"))
          + "<h3>Einzelobjekte und Prüfpfade</h3>" + object_rows("quasare")),
         ("schwarze-loecher","Schwarze Löcher",markdown(read("schwarze-loecher/fakten/QUELLEN.md"))
-         + "<h3>Einzelobjekte und Prüfpfade</h3>" + object_rows("schwarze-loecher")),
+         + black_hole_measurements() + "<h3>Einzelobjekte und Prüfpfade</h3>" + object_rows("schwarze-loecher")),
         ("modelle","Lernmodule, Modelle und Simulationen",markdown(read("gemeinsam/fakten/modelle-quellen.md"))
          + "<h3>Erdgeschichte: Quellen der Zeitleiste</h3>"
          + listed(link(u,n) for n,u in js_links("sternkarte/programm/erdgeschichte.js"))

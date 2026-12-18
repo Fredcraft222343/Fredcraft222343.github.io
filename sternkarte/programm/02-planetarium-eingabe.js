@@ -1,5 +1,9 @@
 function sourceHint(label,href){return `<p class="hint"><a href="${esc(href)}">${esc(label)}</a></p>`}
 function objectSourceHint(o){
+ if(o.t==="bh"&&BH_MEASUREMENTS[o.name]){
+  const m=BH_MEASUREMENTS[o.name];
+  return sourceHint("Masse: "+m.mass.text,m.mass.url)+sourceHint("Entfernung: "+m.distance.text,m.distance.url)+sourceHint("Weitere Quellen und Modellgrenzen","./quellen.html#schwarze-loecher");
+ }
  const section=o.t==="bh"?"schwarze-loecher":o.t==="qso"?"quasare":"sonnensystem";
  const label=o.t==="star" && o.rad!=null&&!o.facts?.verifiedRadius?"Quellen und offene Einzelwerte":"Daten- und Modellquellen";
  return sourceHint(label,"./quellen.html#"+section);
@@ -23,7 +27,7 @@ const radiusLabel=o.facts?.verifiedRadius?"Radius":"Radius (Einzelbeleg offen)";
 dl=[["Entfernung",(o.facts?.distApprox?"ca. ":"")+fly(o.dist)],["Licht unterwegs",nf(o.dist,o.dist<10?1:0)+" Jahre"],...(oblate?[
  ["Äquatorradius",nf(o.facts.radEq,3)+" × Sonnenradius"],["Polradius",nf(o.facts.radPol,3)+" × Sonnenradius"],
  [o.facts?.equivalentRadius?"Gleichvolumiger Vergleichsradius":"Mittlerer Radius",nf(o.rad,3)+" × Sonnenradius"]
-]:[[radiusLabel,nf(o.rad,o.rad<10?2:0)+" × Sonne"],["Aus Radius berechneter Durchmesser",fkm(km*2)]]),["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"]];
+]:[[radiusLabel,nf(o.rad,o.facts?.radiusDecimals??(o.rad<10?2:0))+" × Sonne"],["Aus Radius berechneter Durchmesser",fkm(km*2)]]),["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"]];
 const orb=[["Merkurbahn",83],["Venusbahn",155],["Erdbahn",215],["Marsbahn",328],["Jupiterbahn",1118]].filter(x=>o.rad>=x[1]).pop();
 txt=oblate?"Der Stern rotiert schnell. Dadurch ist er am Äquator breiter und an den Polen abgeflacht.":orb?`An die Stelle der Sonne gesetzt, würde ${o.name} über die ${orb[0]} hinausreichen.`:o.rad>=1?`In ${o.name} hätten rund ${nf(o.rad**3)} Sonnen Platz.`:`${o.name} ist kleiner als die Sonne: ihr Durchmesser beträgt ${nf(o.rad*100)} % des Sonnendurchmessers.`;
 if(o.facts?.radiusNote)txt+=" "+o.facts.radiusNote;

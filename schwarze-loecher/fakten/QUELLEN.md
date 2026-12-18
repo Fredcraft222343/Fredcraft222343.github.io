@@ -13,3 +13,5 @@
 - **Gaia BH1:** [El-Badry et al.](https://arxiv.org/abs/2209.06833) geben etwa 480 pc an, rund 1.560 Lichtjahre. Aus Astrometrie und Radialgeschwindigkeit folgen 9,62 ± 0,18 Sonnenmassen, statt des älteren Kartenwerts 9,3.
 - **Gaia BH2:** [El-Badry et al.](https://arxiv.org/abs/2302.07880) bestimmen 1,16 kpc (rund 3.780 Lichtjahre), 8,9 ± 0,3 Sonnenmassen sowie eine Umlaufzeit von 1277 Tagen.
 - **Gaia BH3:** [Gaia Collaboration (2024)](https://arxiv.org/abs/2404.10486) bestimmt 590 pc (rund 1.920 Lichtjahre), 32,70 ± 0,82 Sonnenmassen und 11,6 Jahre Umlaufzeit. Der historische Rang bezieht sich aufs Entdeckungsjahr, nicht auf den heutigen Stand.
+
+- **Zusatzinformationen:** Die rund 5.000 Lichtjahre bei M87 bezeichnen [den sichtbaren Teil des Jets im Hubble-Bild](https://science.nasa.gov/asset/hubble/galaxy-m87-jet-annotated/), nicht seine gesamte räumliche Länge. Der Helligkeitsrekord von V404 Cygni beschreibt bestimmte Zeitpunkte des Ausbruchs 2015 im [20–40-keV-Band von ESA INTEGRAL](https://www.esa.int/ESA_Multimedia/Images/2015/06/Integral_light_curve).

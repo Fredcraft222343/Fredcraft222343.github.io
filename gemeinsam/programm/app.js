@@ -212,14 +212,14 @@ function astSeason(year,i){
 /* Quelle: sternkarte/fakten/01-helle-sterne.js */
 // [Name, RA h, Dec °, mag, Entfernung Lj, Radius R☉, Spektraltyp, Sternbild, optionale Zusatzdaten]
 const STARS=[
-["Sirius",6.752,-16.716,-1.46,8.6,1.71,"A1V","Großer Hund",{verifiedRadius:true,source:"https://arxiv.org/abs/astro-ph/0306604",sourceName:"Kervella et al. (2003) · Radius von Sirius A"}],["Canopus",6.399,-52.696,-.74,310,73,"A9II","Kiel des Schiffs"],
+["Sirius",6.752,-16.716,-1.46,8.6,1.71,"A1V","Großer Hund",{verifiedRadius:true,source:"https://arxiv.org/abs/astro-ph/0306604",sourceName:"Kervella et al. (2003) · Radius von Sirius A"}],["Canopus",6.399,-52.696,-.74,310,73.2,"A9II","Kiel des Schiffs",{"verifiedRadius":true,"radiusDecimals":1,"source":"https://arxiv.org/pdf/2109.07153#page=5","sourceName":"Domiciano de Souza et al. (2021) · interferometrischer Radius","radiusNote":"73,2 ± 3,9 Sonnenradien aus Interferometrie und Hipparcos-Entfernung."}],
 ["Arktur",14.261,19.182,-.05,36.7,25.4,"K1.5III","Bärenhüter",{"verifiedRadius":true,"source":"https://arxiv.org/abs/1109.4425","sourceName":"Ramírez & Allende Prieto (2011) · Radius","radiusNote":"25,4 ± 0,2 Sonnenradien."}],["Alpha Centauri",14.66,-60.834,-.27,4.37,1.2234,"G2V","Zentaur",{"verifiedRadius":true,"source":"https://arxiv.org/abs/1610.06185","sourceName":"Kervella et al. (2017) · Radien von A und B","radiusNote":"Die Radiusangabe gilt für den Hauptstern Alpha Centauri A: 1,2234 ± 0,0053 Sonnenradien. B misst 0,8632 ± 0,0037 Sonnenradien."}],
 ["Proxima Centauri",14.495,-62.679,11.1,4.25,.154,"M5.5Ve","Zentaur"],["Wega",18.616,38.784,.03,25,2.619,"A0V","Leier",{"verifiedRadius":true,"source":"https://chara.gsu.edu/files/papers/2012_Monnier_ApJL_761_L3.pdf#page=3","sourceName":"Monnier et al. (2012), Tabelle 2","radEq":2.726,"radPol":2.418,"radiusNote":"Das bevorzugte Modell ergibt am Äquator 2,726 ± 0,006 und am Pol 2,418 ± 0,012 Sonnenradien.","equivalentRadius":true}],
 ["Kapella",5.278,45.998,.08,42.9,11.98,"G3III","Fuhrmann",{"verifiedRadius":true,"source":"https://repozitorij.pmf.unizg.hr/articles/pmf%3A7730/download/0#page=7","sourceName":"Torres et al. (2015) · revidierte Systemparameter","radiusNote":"Die Tabellenwerte gelten für die einzelnen Sterne: A 11,98 ± 0,57, B 8,83 ± 0,33 Sonnenradien. Die Karte verwendet A."}],["Rigel",5.242,-8.202,.13,860,74,"B8Ia","Orion"],
 ["Prokyon",7.655,5.225,.34,11.5,2.05,"F5IV","Kleiner Hund",{verifiedRadius:true,source:"https://arxiv.org/abs/astro-ph/0309148",sourceName:"Kervella et al. (2004) · Radius von Prokyon A"}],["Achernar",1.629,-57.237,.46,139,7.3,"B6V","Eridanus"],
 ["Beteigeuze",5.919,7.407,.5,548,764,"M1Ia","Orion",{"verifiedRadius":true,"source":"https://arxiv.org/abs/2006.09837","sourceName":"Joyce et al. (2020) · Modell für Radius und Entfernung","distApprox":true,"radiusNote":"Modellschätzung: 764 Sonnenradien (+116/−62), Entfernung etwa 550 Lichtjahre (+88/−49). Eine andere Methode kommt auf etwa 724 Lichtjahre.","extraSource":"https://arxiv.org/abs/1706.06020","extraSourceName":"Harper et al. (2017) · alternative Radioastrometrie"}],["Hadar",14.064,-60.373,.61,390,8.6,"B1III","Zentaur"],
 ["Atair",19.846,8.868,.76,16.7,1.888,"A7V","Adler",{"verifiedRadius":true,"source":"https://arxiv.org/pdf/0706.0867#page=11","sourceName":"Monnier et al. (2007), Tabelle 1","radEq":2.029,"radPol":1.634,"radiusNote":"Im Modell mit frei angepasster Dunkelung durch Rotation: Äquator 2,029 ± 0,007, Pol 1,634 ± 0,011 Sonnenradien.","equivalentRadius":true}],["Acrux",12.443,-63.099,.76,320,7.8,"B0.5IV","Kreuz des Südens"],
-["Aldebaran",4.599,16.509,.86,65.3,44.2,"K5III","Stier",{"verifiedRadius":true,"source":"https://arxiv.org/abs/astro-ph/0502181","sourceName":"Richichi & Roccatagliata (2005) · Radius","radiusNote":"Aus dem randverdunkelten Winkeldurchmesser von 20,58 ± 0,03 Millibogensekunden folgt mit der Entfernung ein Radius von 44,2 ± 0,9 Sonnenradien."}],["Antares",16.49,-26.432,.96,550,680,"M1.5Iab","Skorpion"],
+["Aldebaran",4.599,16.509,.86,65.3,44.2,"K5III","Stier",{"verifiedRadius":true,"source":"https://arxiv.org/abs/astro-ph/0502181","sourceName":"Richichi & Roccatagliata (2005) · Radius","radiusNote":"Aus dem randverdunkelten Winkeldurchmesser von 20,58 ± 0,03 Millibogensekunden folgt mit der Entfernung ein Radius von 44,2 ± 0,9 Sonnenradien."}],["Antares",16.49,-26.432,.96,550,680,"M1.5Iab","Skorpion",{"verifiedRadius":true,"radiusDecimals":0,"source":"https://arxiv.org/pdf/1304.4800#page=5","sourceName":"Ohnaka et al. (2013) · photosphärischer Radius","radiusNote":"Rund 680 Sonnenradien, aus dem randverdunkelten Winkeldurchmesser und der Parallaxe abgeleitet."}],
 ["Spica",13.42,-11.161,.97,250,7.5,"B1III","Jungfrau"],["Pollux",7.755,28.026,1.14,33.8,9.1,"K0III","Zwillinge"],
 ["Fomalhaut",22.961,-29.622,1.16,25.1,1.842,"A3V","Südlicher Fisch",{"verifiedRadius":true,"source":"https://iopscience.iop.org/article/10.1088/2041-8205/754/2/L20","sourceName":"Mamajek (2012) · Radius","radiusNote":"1,842 ± 0,019 Sonnenradien aus der Analyse von Winkeldurchmesser und Entfernung."}],["Deneb",20.69,45.28,1.25,2600,203,"A2Ia","Schwan"],
 ["Mimosa",12.795,-59.689,1.25,280,8.4,"B0.5III","Kreuz des Südens"],["Regulus",10.14,11.967,1.35,79.3,3.788,"B8IV","Löwe",{"verifiedRadius":true,"source":"https://iopscience.iop.org/article/10.1086/430730/pdf#page=12","sourceName":"McAlister et al. (2005), Tabelle 5","radEq":4.16,"radPol":3.14,"radiusNote":"Modellwerte für den Hauptstern: Äquator 4,16 ± 0,08 und Pol 3,14 ± 0,06 Sonnenradien.","equivalentRadius":true}],
@@ -254,22 +254,126 @@ const STARS=[
 ["Alkione",3.791,24.105,2.87,440,9.3,"B7III","Stier (Plejaden)"],["Albireo",19.512,27.96,3.05,365,59,"K3II","Schwan"],
 ["Megrez",12.257,57.033,3.31,80.5,2.147,"A3V","Großer Bär",{verifiedRadius:true,radEq:2.512,radPol:1.921,source:"https://openresearch-repository.anu.edu.au/bitstreams/9ecb9108-2ff7-4379-9362-a6121b482709/download#page=6",sourceName:"Jones et al. (2015), Tabelle 4"}],
 ["Segin",1.907,63.67,3.35,470,6,"B3V","Kassiopeia",{distApprox:true,source:"https://simbad.u-strasbg.fr/simbad/sim-basic?Ident=epsilon+Cas",sourceName:"SIMBAD · Gaia-Parallaxe (7,0037 mas)"}],
-["TRAPPIST-1",23.1081,-5.0414,18.8,40.7,.119,"M8V","Wassermann"],["51 Pegasi",22.9578,20.769,5.49,50.6,1.15,"G2IV","Pegasus"],["Epsilon Eridani",3.5488,-9.458,3.73,10.5,.742,"K2V","Eridanus"],["HR 8799",23.1246,21.134,5.96,133,1.5,"A5V","Pegasus"],["55 Cancri",8.8766,28.331,5.95,41,.98,"K0IV","Krebs"],["Beta Pictoris",5.788,-51.067,3.86,63.4,1.53,"A6V","Maler"],
-["Eta Carinae",10.751,-59.685,4.3,7500,240,"LBV","Kiel des Schiffs"],["VY Canis Majoris",7.383,-25.768,7.9,3820,1420,"M3–M4.5I","Großer Hund"]];
+["TRAPPIST-1",23.1081,-5.0414,18.8,40.7,0.1192,"M8V","Wassermann",{"verifiedRadius":true,"radiusDecimals":4,"source":"https://arxiv.org/pdf/2010.01074#page=21","sourceName":"Agol et al. (2021), Tabelle 7 · Sternradius","radiusNote":"Der Wirtsstern misst 0,1192 ± 0,0013 Sonnenradien. Das ist kein Planetenradius."}],["51 Pegasi",22.9578,20.769,5.49,50.6,1.15,"G2IV","Pegasus"],["Epsilon Eridani",3.5488,-9.458,3.73,10.5,.742,"K2V","Eridanus"],["HR 8799",23.1246,21.134,5.96,133,1.5,"A5V","Pegasus"],["55 Cancri",8.8766,28.331,5.95,41,0.943,"K0IV","Krebs",{"verifiedRadius":true,"radiusDecimals":3,"source":"https://chara.gsu.edu/files/papers/2011_vonBraun_ApJ_740_49.pdf#page=2","sourceName":"von Braun et al. (2011), Tabelle 1 · Sternradius","radiusNote":"Aus dem interferometrischen Winkeldurchmesser und der Parallaxe folgen 0,943 ± 0,010 Sonnenradien für 55 Cancri A. Der Planetenradius von 55 Cancri e ist davon getrennt."}],["Beta Pictoris",5.788,-51.067,3.86,63.4,1.53,"A6V","Maler"],
+["Eta Carinae",10.751,-59.685,4.3,7500,240,"LBV","Kiel des Schiffs"],["VY Canis Majoris",7.383,-25.768,7.9,3820,1420,"M3–M4.5I","Großer Hund",{"verifiedRadius":true,"radiusDecimals":0,"source":"https://arxiv.org/pdf/1203.5194#page=4","sourceName":"Wittkowski et al. (2012), Tabelle 2","radiusNote":"Photosphärischer Rosseland-Radius: 1.420 ± 120 Sonnenradien. Die verwendeten 1,17 ± 0,08 kpc entsprechen rund 3.820 Lichtjahren."}]];
 
 /* Quelle: schwarze-loecher/fakten/objekte.js */
 // [Name, RA h, Dec °, Entfernung Lj, Masse M☉, Ort, Notiz]
 const BHS=[
-["Sagittarius A*",17.761,-29.008,27000,4.3e6,"Zentrum der Milchstraße","Das supermassereiche Schwarze Loch im Herzen unserer Galaxis. 2022 vom Event Horizon Telescope abgebildet."],
-["M87*",12.5137,12.391,53.5e6,6.5e9,"Galaxie Messier 87 (Jungfrau)","Das erste je fotografierte Schwarze Loch (EHT, 2019). Schleudert einen 5000 Lichtjahre langen Jet ins All."],
+["Sagittarius A*",17.761,-29.008,27000,4.297e+06,"Zentrum der Milchstraße","Das supermassereiche Schwarze Loch im Herzen unserer Galaxis. 2022 vom Event Horizon Telescope abgebildet."],
+["M87*",12.5137,12.391,5.48e+07,6.5e+09,"Galaxie Messier 87 (Jungfrau)","Das erste je fotografierte Schwarze Loch (EHT, 2019). Der sichtbare Teil seines Jets erstreckt sich über rund 5.000 Lichtjahre."],
 ["Cygnus X-1",19.9727,35.2016,7240,21.2,"Schwan, Doppelsystem mit Überriesen","Die erste allgemein anerkannte Schwarzes-Loch-Entdeckung (1971), eine helle Röntgenquelle. Die Radioastrometrie von Miller-Jones et al. ergibt 2,22 kpc und 21,2 ± 2,2 Sonnenmassen."],
-["V404 Cygni",20.401,33.867,7800,9,"Schwan, Röntgendoppelstern","Brach 2015 spektakulär aus und war kurzzeitig die hellste Röntgenquelle am Himmel."],
+["V404 Cygni",20.401,33.867,7800,9,"Schwan, Röntgendoppelstern","Beim Ausbruch 2015 war V404 Cygni zeitweise in INTEGRAL-Beobachtungen im Bereich 20–40 keV die hellste Quelle am Röntgenhimmel."],
 ["A0620-00",6.379,-.346,3460,6.61,"Einhorn (V616 Mon)","Eines der erdnächsten bekannten Schwarzen Löcher in einem Röntgendoppelsystem."],
 ["Gaia BH1",17.478,-.581,1560,9.62,"Schlangenträger","2022 durch die Bahn eines sonnenähnlichen Sterns nachgewiesen. Die gemeinsame Auswertung von Radialgeschwindigkeiten und Astrometrie ergibt 9,62 ± 0,18 Sonnenmassen."],
 ["Gaia BH2",13.838,-59.239,3780,8.9,"Zentaur","Ruhendes Schwarzes Loch mit einem Roten Riesen als Begleiter. El-Badry et al. bestimmen 8,9 ± 0,3 Sonnenmassen und eine Umlaufzeit von 1277 Tagen."],
 ["Gaia BH3",19.655,14.932,1920,32.7,"Adler","Bei seiner Veröffentlichung 2024 das massereichste bekannte stellare Schwarze Loch der Milchstraße. Die Gaia-Analyse ergibt 32,70 ± 0,82 Sonnenmassen."],
-["M31*",.7123,41.269,2.5e6,1.4e8,"Andromedagalaxie","Das zentrale Schwarze Loch unserer großen Nachbargalaxie."],
-["M104*",12.666,-11.623,31.1e6,1e9,"Sombrerogalaxie (Jungfrau)","Supermassereiches Schwarzes Loch im Kern der markanten Sombrerogalaxie."]];
+["M31*",.7123,41.269,2.52e+06,1.4e+08,"Andromedagalaxie","Das zentrale Schwarze Loch unserer großen Nachbargalaxie."],
+["M104*",12.666,-11.623,3.11e+07,6.6e+08,"Sombrerogalaxie (Jungfrau)","Supermassereiches Schwarzes Loch im Kern der markanten Sombrerogalaxie."]];
+
+// Feldbelege für Objektkarten und zentrales Verzeichnis.
+const BH_MEASUREMENTS = {
+  "Sagittarius A*": {
+    "mass": {
+      "url": "https://doi.org/10.1051/0004-6361/202142465",
+      "text": "(4,297 ± 0,012) Millionen Sonnenmassen; zusätzlich ca. 40.000 systematisch"
+    },
+    "distance": {
+      "url": "https://doi.org/10.1051/0004-6361/202142465",
+      "text": "8277 ± 9 pc; zusätzlich ca. 30 pc systematisch"
+    }
+  },
+  "M87*": {
+    "mass": {
+      "url": "https://arxiv.org/abs/1906.11243",
+      "text": "6,5 Milliarden Sonnenmassen; ±0,2 statistisch und ±0,7 systematisch"
+    },
+    "distance": {
+      "url": "https://arxiv.org/abs/1906.11243",
+      "text": "In der Analyse verwendet: 16,8 Mpc (+0,8/−0,7)"
+    }
+  },
+  "Cygnus X-1": {
+    "mass": {
+      "url": "https://arxiv.org/abs/2102.09091",
+      "text": "21,2 ± 2,2 Sonnenmassen"
+    },
+    "distance": {
+      "url": "https://arxiv.org/abs/2102.09091",
+      "text": "2,22 kpc (+0,18/−0,17), Radioastrometrie"
+    }
+  },
+  "V404 Cygni": {
+    "mass": {
+      "url": "https://arxiv.org/abs/1004.5358",
+      "text": "9,0 Sonnenmassen (+0,2/−0,6), Modell der Bahnneigung"
+    },
+    "distance": {
+      "url": "https://arxiv.org/abs/0910.5253",
+      "text": "2,39 ± 0,14 kpc aus VLBI-Parallaxe"
+    }
+  },
+  "A0620-00": {
+    "mass": {
+      "url": "https://iopscience.iop.org/article/10.1088/0004-637X/710/2/1127",
+      "text": "6,61 ± 0,25 Sonnenmassen"
+    },
+    "distance": {
+      "url": "https://arxiv.org/abs/1001.0261",
+      "text": "1,06 ± 0,12 kpc"
+    }
+  },
+  "Gaia BH1": {
+    "mass": {
+      "url": "https://arxiv.org/abs/2209.06833",
+      "text": "9,62 ± 0,18 Sonnenmassen"
+    },
+    "distance": {
+      "url": "https://arxiv.org/abs/2209.06833",
+      "text": "Etwa 480 pc"
+    }
+  },
+  "Gaia BH2": {
+    "mass": {
+      "url": "https://arxiv.org/abs/2302.07880",
+      "text": "8,9 ± 0,3 Sonnenmassen"
+    },
+    "distance": {
+      "url": "https://arxiv.org/abs/2302.07880",
+      "text": "1,16 kpc"
+    }
+  },
+  "Gaia BH3": {
+    "mass": {
+      "url": "https://arxiv.org/abs/2404.10486",
+      "text": "32,70 ± 0,82 Sonnenmassen"
+    },
+    "distance": {
+      "url": "https://arxiv.org/abs/2404.10486",
+      "text": "590 pc"
+    }
+  },
+  "M31*": {
+    "mass": {
+      "url": "https://arxiv.org/abs/astro-ph/0509839",
+      "text": "140 Millionen Sonnenmassen, aus der Bewegung der Sterne nahe dem Zentrum"
+    },
+    "distance": {
+      "url": "https://arxiv.org/abs/astro-ph/0511045",
+      "text": "772 ± 44 kpc für die Andromedagalaxie aus einem Bedeckungsdoppelstern"
+    }
+  },
+  "M104*": {
+    "mass": {
+      "url": "https://arxiv.org/abs/1107.1238",
+      "text": "660 ± 40 Millionen Sonnenmassen; Modell nutzt 9,8 Mpc"
+    },
+    "distance": {
+      "url": "https://arxiv.org/abs/1610.03857",
+      "text": "9,55 Mpc; ±0,13 statistisch und ±0,31 systematisch, Spitze des Roten Riesenasts"
+    }
+  }
+};
 
 /* Quelle: quasare/fakten/objekte.js */
 // [Name, RA h, Dec °, Rotverschiebung z, mag, BH-Masse M☉, Notiz, Herkunft der Masse]
@@ -6265,6 +6369,10 @@ b3El.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;
 /* Quelle: sternkarte/programm/02-planetarium-eingabe.js */
 function sourceHint(label,href){return `<p class="hint"><a href="${esc(href)}">${esc(label)}</a></p>`}
 function objectSourceHint(o){
+ if(o.t==="bh"&&BH_MEASUREMENTS[o.name]){
+  const m=BH_MEASUREMENTS[o.name];
+  return sourceHint("Masse: "+m.mass.text,m.mass.url)+sourceHint("Entfernung: "+m.distance.text,m.distance.url)+sourceHint("Weitere Quellen und Modellgrenzen","./quellen.html#schwarze-loecher");
+ }
  const section=o.t==="bh"?"schwarze-loecher":o.t==="qso"?"quasare":"sonnensystem";
  const label=o.t==="star" && o.rad!=null&&!o.facts?.verifiedRadius?"Quellen und offene Einzelwerte":"Daten- und Modellquellen";
  return sourceHint(label,"./quellen.html#"+section);
@@ -6288,7 +6396,7 @@ const radiusLabel=o.facts?.verifiedRadius?"Radius":"Radius (Einzelbeleg offen)";
 dl=[["Entfernung",(o.facts?.distApprox?"ca. ":"")+fly(o.dist)],["Licht unterwegs",nf(o.dist,o.dist<10?1:0)+" Jahre"],...(oblate?[
  ["Äquatorradius",nf(o.facts.radEq,3)+" × Sonnenradius"],["Polradius",nf(o.facts.radPol,3)+" × Sonnenradius"],
  [o.facts?.equivalentRadius?"Gleichvolumiger Vergleichsradius":"Mittlerer Radius",nf(o.rad,3)+" × Sonnenradius"]
-]:[[radiusLabel,nf(o.rad,o.rad<10?2:0)+" × Sonne"],["Aus Radius berechneter Durchmesser",fkm(km*2)]]),["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"]];
+]:[[radiusLabel,nf(o.rad,o.facts?.radiusDecimals??(o.rad<10?2:0))+" × Sonne"],["Aus Radius berechneter Durchmesser",fkm(km*2)]]),["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"]];
 const orb=[["Merkurbahn",83],["Venusbahn",155],["Erdbahn",215],["Marsbahn",328],["Jupiterbahn",1118]].filter(x=>o.rad>=x[1]).pop();
 txt=oblate?"Der Stern rotiert schnell. Dadurch ist er am Äquator breiter und an den Polen abgeflacht.":orb?`An die Stelle der Sonne gesetzt, würde ${o.name} über die ${orb[0]} hinausreichen.`:o.rad>=1?`In ${o.name} hätten rund ${nf(o.rad**3)} Sonnen Platz.`:`${o.name} ist kleiner als die Sonne: ihr Durchmesser beträgt ${nf(o.rad*100)} % des Sonnendurchmessers.`;
 if(o.facts?.radiusNote)txt+=" "+o.facts.radiusNote;

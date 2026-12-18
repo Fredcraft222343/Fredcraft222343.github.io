@@ -22,7 +22,7 @@ Quasarmassen sind meist indirekt bestimmt und oft nur auf einen Faktor 2–3 gen
 - 3C 273: 2,6·10⁸ (GRAVITY Collaboration 2018, [Nature 563, 657](https://arxiv.org/abs/1811.11195)); Reverberation: 4,1·10⁸ ([10-Jahres-Reverberationskampagne, 2019](https://arxiv.org/abs/1811.03812)).
 - 3C 279: 10^(8,9±0,5) aus der Wirtsgalaxie ([Nilsson et al. 2009](https://arxiv.org/abs/0908.1618)).
 - Markarian 421: rund 1,9 · 10⁸ Sonnenmassen, indirekt aus der stellaren Geschwindigkeitsstreuung der Wirtsgalaxie ([Barth et al., Tabelle 2](https://arxiv.org/pdf/astro-ph/0209562#page=9), log₁₀(M/M☉) = 8,28 ± 0,11). Das ist keine direkte dynamische Messung des Schwarzen Lochs.
-- PG 1302-102: etwa 10⁹, Schätzungen bis 10^9,4 ([Graham et al. 2015](https://arxiv.org/abs/1501.01375)).
+- PG 1302-102: Die Karte verwendet aus [Graham et al. (2015), Abschnitt 5](https://arxiv.org/pdf/1501.01375#page=16) die Pa-α-Schätzung von rund 2,51 × 10⁸ Sonnenmassen. Andere Linien und ältere Auswertungen ergeben andere Werte; die Methoden sind unten unterschieden.
 - Twin Quasar: (1,5 ± 0,5)·10⁹ aus Gravitationsrotverschiebung ([Fian et al. 2022, A&A 667, A67](https://doi.org/10.1051/0004-6361/202140977)).
 - Einsteinkreuz: umstritten, Schätzungen von 10⁷ bis über 10⁹; daher kein Wert eingetragen.
 - TON 618: [Ge et al. 2019, Tabelle 2, Zeile 63 und Abschnitt 2.1](https://arxiv.org/pdf/1903.08830#page=13), z = 2,219 und log₁₀(M/M☉) = 10,610, entsprechend rund 4,07 · 10¹⁰ Sonnenmassen. Die Masse beruht auf einer Hβ-basierten Einzelepochen-Schätzung; der tabellierte C-IV-Geschwindigkeitsversatz ist nicht deren Eingabewert.
