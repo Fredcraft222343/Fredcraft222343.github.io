@@ -279,7 +279,7 @@ const QSOS=[
 ["3C 48",1.628,33.16,.367,16.2,null,"Der erste entdeckte Quasar (Radioquelle, 1960); seine Natur wurde erst nach 3C 273 verstanden."],
 ["3C 279",12.9364,-5.789,.536,17.8,8e8,"Ein Blazar: Sein Jet zeigt fast genau auf die Erde. Eine der ersten Quellen, bei denen scheinbar überlichtschnelle Bewegung nachgewiesen wurde.","Aus der Helligkeit der Wirtsgalaxie, unsicher um etwa Faktor 3 (Nilsson et al. 2009)"],
 ["OJ 287",8.9136,20.109,.306,15.4,1.835e10,"Blazar mit einem mutmaßlichen Paar Schwarzer Löcher, das sich alle 12 Jahre umkreist und dabei aufblitzt.","Aus dem Bahnmodell des Doppel-Schwarzen-Lochs (Dey et al. 2018)"],
-["Markarian 421",11.0742,38.209,.030,13.3,1e9,"Einer der nächsten Blazare, berühmte Quelle hochenergetischer Gammastrahlung.","Nur Größenordnung, aus der Breite der Emissionslinien (Gorham et al. 2000)"],
+["Markarian 421",11.0742,38.209,.030,13.3,1.9e8,"Einer der nächsten Blazare, berühmte Quelle hochenergetischer Gammastrahlung.","Indirekt aus der stellaren Geschwindigkeitsstreuung der Wirtsgalaxie (Barth et al. 2002, Tab. 2)"],
 ["PG 1302-102",13.0925,-10.555,.278,15.2,1e9,"Periodisch schwankender Quasar, Kandidat für ein enges Doppel-Schwarzes-Loch.","Größenordnung; Schätzungen bis etwa 2,5·10⁹"],
 ["Twin Quasar",10.0225,55.897,1.41,17,1.5e9,"Q0957+561: Ein Quasar, durch eine Vordergrundgalaxie in zwei Bilder geteilt – die erste entdeckte Gravitationslinse (1979).","Aus der Gravitationsrotverschiebung einer Emissionslinie, ±0,5·10⁹ (Fian et al. 2022)"],
 ["Einsteinkreuz",22.6751,3.359,1.695,16.8,null,"Q2237+030: Eine nahe Galaxie spaltet das Licht des Quasars in vier Bilder in Kreuzform. Die Masse des Schwarzen Lochs ist umstritten (Schätzungen von 10⁷ bis über 10⁹ Sonnenmassen)."],
@@ -290,7 +290,7 @@ const QSOS=[
 ["ULAS J1342+0928",13.7023,9.477,7.54,20.5,7.8e8,"Lange Rekordhalter: Wir sehen ihn, wie er knapp 700 Millionen Jahre nach dem Urknall war.","Aus der Mg-II-Linie (Bañados et al. 2018)"],
 ["J0313-1806",3.2289,-18.11,7.64,20.9,1.6e9,"2021 als damaliger Rotverschiebungsrekord veröffentlicht; sein Licht stammt aus den ersten rund 700 Millionen Jahren nach dem Urknall.","Aus der Mg-II-Linie (Wang et al. 2021)"],
 ["EUCL J1729+6410",17.4841,64.1717,7.77,null,null,"Im Juli 2026 als damaliger Fernrekord veröffentlicht (Euclid, z ≈ 7,77). Im November 2026 meldete ESA einen Quasar mit höherer Rotverschiebung (J1504+6252, z = 8,13)."],
-["J1504+6252",15.075,62.875,8.13,null,3.6e8,"Spitzname Dún Aonghasa: im November 2026 als erster bestätigter Quasar jenseits der Rotverschiebung 8 gemeldet (Euclid, Rotverschiebung mit JWST bestätigt). Wir sehen ihn, wie er rund 630 Millionen Jahre nach dem Urknall war. Seine Position ist hier aus der Katalogbezeichnung abgeleitet und auf etwa eine Bogenminute genau.","Aus JWST-Spektren, rund 3,6·10⁸ (ESA, November 2026)"]];
+["J1504+6252",15.081191944,62.873441667,8.13,null,3.6e8,"Spitzname Dún Aonghasa: im November 2026 als erster bestätigter Quasar jenseits der Rotverschiebung 8 gemeldet (Euclid, Rotverschiebung mit JWST bestätigt). Wir sehen ihn, wie er rund 630 Millionen Jahre nach dem Urknall war. Die Karte verwendet die veröffentlichten J2000-Koordinaten aus Wolf et al., Tabelle 2.","Aus JWST-Spektren, rund 3,6·10⁸ (ESA, November 2026)"]];
 
 /* Quelle: sternkarte/fakten/02-systeme-planeten.js */
 // Planetensysteme & Begleiter: [Name, große Halbachse AE, Umlauf Tage, Exzentrizität, Radius (R⊕ bei p/c, R☉ bei s/w) oder null, Masse/Text, Art, Farbe]

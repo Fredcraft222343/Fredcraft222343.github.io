@@ -1,7 +1,7 @@
 # Quellen und Grenzen
 
 - [NASA Science: Quasar, Glossar](https://science.nasa.gov/universe/glossary/#quasar) für die Definition. Die beobachtete Strahlung kommt aus der Umgebung des Schwarzen Lochs.
-- [ESA, Euclid-Entdeckung J1504+6252](https://www.esa.int/articles/about-us/directorates/science/euclid/euclid-breaks-own-quasar-record-by-40-million-years) und [Wolf et al., A&A, z = 8,13](https://doi.org/10.1051/0004-6361/202662243). Der ältere Katalogpunkt EUCL J1729+6410 ist der historische Rekord aus der Publikation [Euclid Collaboration, z ≈ 7,77](https://doi.org/10.1051/0004-6361/202658883), nicht der aktuelle im Quellenstand dieses Pakets. Der neue Kartenpunkt verwendet ausdrücklich nur die aus dem Namen angenäherte Position.
+- [ESA, Euclid-Entdeckung J1504+6252](https://www.esa.int/articles/about-us/directorates/science/euclid/euclid-breaks-own-quasar-record-by-40-million-years) und [Wolf et al., A&A, z = 8,13](https://doi.org/10.1051/0004-6361/202662243). Der ältere Katalogpunkt EUCL J1729+6410 ist der historische Rekord aus der Publikation [Euclid Collaboration, z ≈ 7,77](https://doi.org/10.1051/0004-6361/202658883), nicht der aktuelle im Quellenstand dieses Pakets. Der neue Kartenpunkt verwendet die veröffentlichten J2000-Koordinaten.
 - [NASA/IPAC NED](https://ned.ipac.caltech.edu/) und [SIMBAD/CDS](https://simbad.cds.unistra.fr/simbad/) verzeichnen Positionen und Referenzen. objektspezifische Suchlinks stehen in objekt-quellen.csv.
 - [Wang et al., J0313−1806](https://doi.org/10.3847/2041-8213/abd8c6) als Beleg zum damaligen Rekord. [Planck 2018: kosmologische Parameter](https://doi.org/10.1051/0004-6361/201833910) als Referenz für die Größenordnung. Die Website verwendet ein festes vereinfachtes flaches ΛCDM-Modell (H₀ 67,7; Ωm 0,31) und ist keine Planck-Nachrechnung.
 
@@ -21,10 +21,10 @@ Das drehbare Modell folgt dem vereinheitlichten Modell aktiver Galaxienkerne ([A
 Quasarmassen sind meist indirekt bestimmt und oft nur auf einen Faktor 2–3 genau. Die Objektkarte nennt die Methode.
 - 3C 273: 2,6·10⁸ (GRAVITY Collaboration 2018, [Nature 563, 657](https://arxiv.org/abs/1811.11195)); Reverberation: 4,1·10⁸ ([10-Jahres-Reverberationskampagne, 2019](https://arxiv.org/abs/1811.03812)).
 - 3C 279: 10^(8,9±0,5) aus der Wirtsgalaxie ([Nilsson et al. 2009](https://arxiv.org/abs/0908.1618)).
-- Markarian 421: Größenordnung 10⁹ ([Gorham et al. 2000](https://arxiv.org/abs/astro-ph/9908077)).
+- Markarian 421: rund 1,9 · 10⁸ Sonnenmassen, indirekt aus der stellaren Geschwindigkeitsstreuung der Wirtsgalaxie ([Barth et al., Tabelle 2](https://arxiv.org/pdf/astro-ph/0209562#page=9), log₁₀(M/M☉) = 8,28 ± 0,11). Das ist keine direkte dynamische Messung des Schwarzen Lochs.
 - PG 1302-102: etwa 10⁹, Schätzungen bis 10^9,4 ([Graham et al. 2015](https://arxiv.org/abs/1501.01375)).
 - Twin Quasar: (1,5 ± 0,5)·10⁹ aus Gravitationsrotverschiebung ([Fian et al. 2022, A&A 667, A67](https://doi.org/10.1051/0004-6361/202140977)).
 - Einsteinkreuz: umstritten, Schätzungen von 10⁷ bis über 10⁹; daher kein Wert eingetragen.
 - Übrige Massen aus dem bisherigen Katalogstand (TON 618, S5 0014+81, OJ 287, APM 08279+5255, SDSS J0100+2802, ULAS J1342+0928, J0313-1806).
-- J1504+6252 („Dún Aonghasa“): z = 8,13, Masse rund 3,6·10⁸ aus JWST-Spektren; ESA-Meldung vom 24. November 2026 (Euclid, Bestätigung mit Keck, LBT, Hubble und JWST). Die Position ist aus der Katalogbezeichnung abgeleitet (etwa 1′ genau), bis eine genaue Katalogposition eingetragen ist.
+- J1504+6252 („Dún Aonghasa“): z = 8,13, Masse rund 3,6·10⁸ aus JWST-Spektren; ESA-Meldung vom 24. November 2026 (Euclid, Bestätigung mit Keck, LBT, Hubble und JWST). [Wolf et al., Tabelle 2](https://arxiv.org/html/2611.31385v1) belegt Rektaszension 15ʰ 04ᵐ 52,291ˢ und Deklination +62° 52′ 24,39″ (J2000).
 - SDSS J0100+2802: [Wu et al. 2015](https://www.nature.com/articles/nature14241), Rotverschiebung 6,30 und geschätzte Masse rund 1,2 · 10¹⁰ Sonnenmassen.

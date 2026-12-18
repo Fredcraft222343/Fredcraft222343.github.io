@@ -3,7 +3,7 @@ Objekt,Direkte Quelle (wenn zugeordnet),Katalog-Abfrage (Prüfpfad)
 3C 48,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=3C%2048
 3C 279,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=3C%20279
 OJ 287,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=OJ%20287
-Markarian 421,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Markarian%20421
+Markarian 421,https://arxiv.org/pdf/astro-ph/0209562#page=9,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Markarian%20421
 PG 1302-102,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=PG%201302-102
 Twin Quasar,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Q0957%2B561
 Einsteinkreuz,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Q2237%2B030
@@ -14,4 +14,4 @@ SDSS J0100+2802,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=SDSS%20J0100%
 ULAS J1342+0928,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=ULAS%20J1342%2B0928
 J0313-1806,https://doi.org/10.3847/2041-8213/abd8c6,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=J0313-1806
 EUCL J1729+6410,https://doi.org/10.1051/0004-6361/202658883,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=EUCL%20J172902.75%2B641018.1
-J1504+6252,https://www.esa.int/Science_Exploration/Space_Science/Euclid,https://simbad.cds.unistra.fr/simbad/sim-basic?Ident=J1504%2B6252
+J1504+6252,https://arxiv.org/html/2611.31385v1,https://simbad.cds.unistra.fr/simbad/sim-basic?Ident=J1504%2B6252
