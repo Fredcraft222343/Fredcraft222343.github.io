@@ -725,7 +725,7 @@ function mainCameraActive(){return !BH3.full&&[$("lab"),$("modelView"),mapEl,gal
    · Die Szene folgt dem Finger wie ein Globus, den man anfasst (wie in den übrigen 3D-Ansichten).
    · Zwei Finger, Mausrad, +/−: nur zoomen, immer zum Drehpunkt. Der Zoom hat Grenzen, die aus dem Inhalt folgen:
      Übersicht von „ganzes System“ bis „innerste Bahn füllt das Bild“, Nahansicht von „Körper füllt gut 4/5 der kurzen
-     Bildseite“ bis „Mondsystem passt ins Bild“. Wer darüber hinaus herauszoomt, kehrt zur Übersicht zurück. */
+     Bildseite“ bis „Mondsystem passt ins Bild“; dort bleibt die Nahansicht stehen. Nur aus der Sonne geht es in die Übersicht. */
 const sysCam=()=>sysMode()&&st.fov<12;
 cv.addEventListener("pointerdown",e=>{
   if(!mainCameraActive()||e.button!==0||ptr.size>=2)return;
@@ -805,8 +805,10 @@ function sysZoomLimit(o,S,avW){
  return Math.max(2,.45*Math.min(avW,H)*outer/(Math.min(...inner)*Math.min(avW*.46,H*.36)));
 }
 // Zoombereich der Nahansicht als Vielfaches der Startgröße (dort hat der Körper 15 % der kurzen Bildseite als Radius):
-// höchstens FOCUS_MAX (gut 4/5 der kurzen Seite als Durchmesser); unterhalb von [0] geht es zurück zur Übersicht.
-// Mit Monden liegt diese Schwelle dort, wo die äußerste Mondbahn etwa zwei Drittel der kurzen Bildseite einnimmt.
+// höchstens FOCUS_MAX (gut 4/5 der kurzen Seite als Durchmesser), mindestens so weit, dass alle Monde des Planeten ins Bild
+// passen (äußerste Mondbahn etwa 70 % der kurzen Bildseite); bei einem Mond so weit, dass sein Planet zu sehen ist.
+// An der unteren Grenze ist Schluss: Herauszoomen springt nicht zur Übersicht, man soll in Ruhe einen Mond antippen können.
+// Zurück geht es mit „‹ System“ oder „Sonne“ in der Leiste. Nur die Sonne geht weiter in die Übersicht über (gleicher Drehpunkt).
 const FOCUS_MAX=2.8;
 // Nach dem Wechsel von der Nahansicht zur Übersicht schluckt die Kamera den Rest derselben Zoomgeste (Finger, Mausrad),
 // sonst schrumpft die Übersicht im selben Zug gleich weiter. Jedes geschluckte Ereignis verlängert die Pause.
@@ -814,9 +816,8 @@ let zoomHold=0;
 function focusZoomRange(){
  if(!focus||focus.sun)return[.05,FOCUS_MAX];
  const S=SYS[st.sel.name],b=S.b[focus.i],moons=S.b.filter(z=>z[8]===b[0]);
- if(!moons.length)return[.1,FOCUS_MAX];
- const far=Math.max(...moons.map(z=>z[1]*(1+z[3])));
- return[Math.min(.3,2.13*bRAU(b)/far),FOCUS_MAX];
+ const far=moons.length?Math.max(...moons.map(z=>z[1]*(1+z[3]))):b[8]?b[1]*(1+b[3]):0;
+ return[far?Math.min(.1,2.4*bRAU(b)/far):.1,FOCUS_MAX];
 }
 function pan(dx,dy){if(diveSt||ascSt)return;if(solarArrival){solarArrival=null;sysZt=sysZ;}if(sysCam()){orbitBy(dx,dy);return}
 if(st.sel)st.track=false;st.goto=null;evFollow=null;const k=st.fov/H;st.az=(st.az-dx*k+360)%360;st.alt=Math.max(-85,Math.min(89.5,st.alt+dy*k))}
@@ -824,8 +825,8 @@ function zoomBy(f,px,py,source="step"){if(!mapEl.hidden||diveSt||ascSt)return;
 if(solarArrival){solarArrival=null;sysZt=sysZ;}
 if(sysMode()){if(st.tfov>3){st.tfov=2.2;st.track=true}
 const now=performance.now();if(now<zoomHold){zoomHold=now+260;return}
-// Nahansicht: Grenzen statt beliebig nah; zu weit herausgezoomt geht es zurück zur Übersicht (Drehpunkt wieder in der Mitte)
-if(focus){const [lo,hi]=focusZoomRange(),m=focus.mul*f;if(f<1&&m<lo){unfocus(true);zoomHold=now+260;return}focus.mul=Math.min(hi,Math.max(Math.min(lo,focus.mul),m));return}
+// Nahansicht: Grenzen statt beliebig nah oder fern. Nur aus der Sonne führt Herauszoomen in die Übersicht.
+if(focus){const [lo,hi]=focusZoomRange(),m=focus.mul*f;if(focus.sun&&f<1&&m<lo){unfocus(true);zoomHold=now+260;return}focus.mul=Math.min(hi,Math.max(Math.min(lo,focus.mul),m));return}
 // Übersicht: immer zur Mitte, also zum Drehpunkt; der Versatz bleibt null
 const raw=sysZt*f;if(st.sel!==SUN&&raw<.45){leaveSys();return}
 sysZt=Math.min(sysZoomMax,Math.max(st.sel===SUN?SOLAR_MIN_ZOOM:.45,raw));sysOffT=[0,0];return}
@@ -837,13 +838,20 @@ function pick(x,y){
 if(diveSt||ascSt)return;if(arrowHit&&Math.hypot(arrowHit[0]-x,arrowHit[1]-y)<36){st.track=true;return}
 if(sysMode()&&st.fov<12){
  const c=centralInfoHit?.[3]===st.sel?centralInfoHit:null,cd=c?Math.hypot(x-c[0],y-c[1]):Infinity,onSun=!!(c?.[4]&&cd<=c[4]);
+ // Monde sind nur wählbar, wenn ihr Planet (oder ein Nachbarmond) gerade in der Nahansicht ist. Sonst zählt der Tipp für den
+ // Planeten: Aus der Ferne stehen Mond und Planet fast aufeinander, und wer die Erde meint, soll nicht beim Mond landen.
+ const S=SYS[st.sel.name],fb=focus&&!focus.sun?S.b[focus.i]:null,home=fb?fb[8]||fb[0]:null;
+ const target=i=>{const z=S.b[i];return z[8]&&z[8]!==home?parI(S,z):i};
  if(onSun){
-  const front=solarForegroundAt(x,y);if(front!==null){selBody(front);return}
+  const front=solarForegroundAt(x,y);if(front!==null){selBody(target(front));return}
   tapSun(c[4]);return;
  }
- let b=null,bd=22;for(const h of sysHits){const d=Math.hypot(h[0]-x,h[1]-y)-h[3];if(d<bd){bd=d;b=h[2]}}
+ // Liegt der Tipp auf einem Körper, gewinnt der vorderste (ein Mond vor seinem Planeten); sonst der nächste Rand im Umkreis von 22 px.
+ let b=null,bd=22,front=null,fd=Infinity;for(const h of sysHits){const d=Math.hypot(h[0]-x,h[1]-y)-h[3];if(d<=0&&h[4]<fd){fd=h[4];front=h[2]}if(d<bd){bd=d;b=h[2]}}
+ if(front!==null){b=front;bd=Math.min(bd,0)}
  if(c&&cd<=c[2]&&(c[4]?b===null||bd>Math.max(0,cd-c[4]):info.hidden)){if(c[4])tapSun(c[4]);else showInfo(st.sel);return}
- if(b!==null){selBody(b);return}if(focus)unfocus(true);return
+ // Ein Tipp ins Leere lässt die Nahansicht stehen (ein knapp verfehlter Mond soll nicht zur Übersicht springen).
+ if(b!==null)selBody(target(b));return
 }
 let best=null,bd=22;for(const o of hits){if(st.real&&altaz(o.v)[0]<0)continue;const d=Math.hypot(o.p[0]-x,o.p[1]-y)-(o.t!="star"?4:0)+(o.t=="star"&&o.mag>4?6:0)+(o.dim?10:st.hl?-6:0);if(d<bd){bd=d;best=o}}if(best)select(best);else if(st.sel)deselect();else if(st.lay.lines||st.lay.cnames){const id=conAt(x,y);if(id)openCon(id)}}
 
