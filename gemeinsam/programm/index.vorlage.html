@@ -81,8 +81,8 @@
   </div>
 </div>
 <script>
-/* Startbildschirm. Vorauswahl aus Gerätemerkmalen und einem kurzen Rechentest (rund 30 ms), ohne sichtbaren Empfehlungshinweis;
-   die zuletzt gewählte Stufe hat Vorrang. Nach „Starten“ werden die Skripte parallel geladen und in fester Reihenfolge ausgeführt.
+/* Startbildschirm. Vorausgewählt ist „Ausgewogen“, nach dem ersten Start die zuletzt gewählte Stufe; ohne Gerätetest und ohne Hinweise.
+   Nach „Starten“ werden die Skripte parallel geladen und in fester Reihenfolge ausgeführt.
    Die Karte meldet sich mit window.skyReady(), sobald das erste Bild gezeichnet ist; dann blendet der Bildschirm aus. */
 (()=>{
  const gate=document.getElementById("startGate");if(!gate)return;
@@ -90,23 +90,9 @@
  const FILES=[["./sternkarte/fakten/sternkatalog.js?v=1","Sternkatalog"],["./sternkarte/fakten/sternbild-katalog.js?v=1","Sternbilder"],["./sternkarte/design/bildpfade.js?v=1","Bildpfade"],["./gemeinsam/programm/app.js?v=1","Programm"],["./gemeinsam/programm/vollbild.js?v=1","Bedienung"]];
  let last=null;try{last=localStorage.getItem(KEY)}catch(e){}
  if(!LEVELS.includes(last))last=null;
- const rec=(()=>{
-  const c=navigator.connection,mem=navigator.deviceMemory||8,coarse=matchMedia("(pointer: coarse)").matches;
-  let n=0,x=1;const t0=performance.now();
-  do{for(let i=1;i<3000;i++)x=(x*1.0000001+Math.sqrt(i))%1e6;n++}while(performance.now()-t0<30);
-  window.SKY_BENCH=n+(x<0?1:0);
-  if(c&&c.saveData)return"spar";
-  if(mem<=2||n<130)return"spar";
-  if(coarse&&mem<=4)return n<260?"spar":"mittel";
-  return n<300?"mittel":"hoch";
- })();
  const radios=[...gate.querySelectorAll("input[name=gateQuality]")];
- for(const r of radios){
-  const head=r.parentElement.querySelector(".gateHead");
-  if(r.value===last&&last!==rec){const b=document.createElement("i");b.className="gateBadge last";b.textContent="Zuletzt gewählt";head.append(b)}
- }
  const sync=()=>{for(const r of radios)r.parentElement.classList.toggle("on",r.checked)};
- const pick=radios.find(r=>r.value===(last||rec))||radios[1];pick.checked=true;sync();
+ const pick=radios.find(r=>r.value===(last||"mittel"))||radios[1];pick.checked=true;sync();
  gate.addEventListener("change",sync);
  const status=t=>{$("gateStatus").textContent=t},bar=f=>{$("gateBar").style.width=Math.round(f*100)+"%"};
  let started=false;

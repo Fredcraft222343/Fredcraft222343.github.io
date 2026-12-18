@@ -501,8 +501,6 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
 .gateChoice b{font:600 17px/1.25 var(--font-head)}
 .gateChoice .gateText{color:#aeb9d2;font-size:13.5px;line-height:1.42}
 .gateHead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
-.gateBadge{padding:2px 8px;border-radius:999px;background:var(--accbg);border:1px solid var(--accln);color:#bdf4ff;font:600 11.5px/1.5 var(--font);font-style:normal}
-.gateBadge.last{background:#ffd98a1a;border-color:#ffd98a70;color:#ffe3a8}
 .gateGo{width:100%;margin-top:14px;min-height:50px;font-size:16px}
 .gateNote{margin:10px 0 0;color:var(--mut);font-size:12.5px;line-height:1.45}
 .gateLoad{margin-top:14px}
