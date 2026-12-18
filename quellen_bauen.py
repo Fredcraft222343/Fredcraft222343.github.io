@@ -147,6 +147,7 @@ def generate():
          + listed(link(u,n) for n,u in re.findall(r'\[\d+,"([^"]+)","[^"]+","[^"]+","(https://[^"]+)"', read("sternkarte/programm/3d-modelle.js")))),
         ("medien","Bilder, Musik und Software",markdown(read("gemeinsam/fakten/medien-quellen.md"))
          + "<h3>Musik: Aufnahmen und Lizenzen</h3>" + markdown(read("gemeinsam/design/audio/HERKUNFT.md"))),
+        ("weitergabe","Hinweise für eine andere Website",markdown(read("gemeinsam/fakten/weitergabe.md"))),
         ("offen","Noch nicht vollständig belegt",markdown(read("gemeinsam/fakten/offene-belege.md"))),
     ]
     nav = listed(f'<a href="#{key}">{esc(name)}</a>' for key,name,_ in data)
