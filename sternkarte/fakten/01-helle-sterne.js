@@ -561,25 +561,32 @@ const STAR_RADIUS_AUDIT = {
     "extraLabel": "Hipparcos-Parallaxe (I/311)"
   },
   "Nunki": {
-    "shown": "4,5 Sonnenradien · Einzelbeleg offen",
-    "note": "Der bisherige Wert bleibt sichtbar, ist aber für dieses Objekt nicht eindeutig bestätigt. Der Suchpfad belegt nur die Identität, nicht den Radius. Interferometrie trennt zwei ähnlich massereiche Komponenten; der alte Ein-Stern-Radius ist nicht eindeutig einer davon zugeordnet.",
+    "radius": 4.1,
+    "shown": "4,1 Sonnenradien · Modellschätzung",
     "url": "https://iopscience.iop.org/article/10.3847/2515-5172/adc739",
-    "label": "Waisberg et al. · Doppelsternnachweis, kein Radiusbeleg",
-    "extra": "https://simbad.u-strasbg.fr/simbad/sim-basic?Ident=HIP+92855",
-    "extraLabel": "Identifikation prüfen"
+    "label": "Waisberg, Klein & Katz (2025) · Komponentenmodell",
+    "note": "Nunki ist ein enger Doppelstern. Modellradien: Aa 4,1 ± 0,5 und Ab 3,9 ± 0,5 Sonnenradien. Die Daten trennen die beiden Sterne interferometrisch; ihre einzelnen Durchmesser wurden nicht direkt aufgelöst. Die Karte verwendet Aa.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 1,
+      "radiusModel": true,
+      "source": "https://iopscience.iop.org/article/10.3847/2515-5172/adc739",
+      "sourceName": "Waisberg, Klein & Katz (2025) · Komponentenmodell",
+      "radiusNote": "Nunki ist ein enger Doppelstern. Modellradien: Aa 4,1 ± 0,5 und Ab 3,9 ± 0,5 Sonnenradien. Die Daten trennen die beiden Sterne interferometrisch; ihre einzelnen Durchmesser wurden nicht direkt aufgelöst. Die Karte verwendet Aa."
+    }
   },
   "Mirach": {
     "radius": 89.0,
     "shown": "89,0 Sonnenradien · abgeleitet",
     "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD6860&BibCode=2003AJ....126.2502M",
     "label": "Winkeldurchmesser · 2003AJ....126.2502M",
-    "note": "Radius aus 13,749 ± 0,137 mas (800 nm) und Parallaxe 16,52 ± 0,56 mas. Formale Unsicherheit rund 3,16 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
+    "note": "Radius aus 13,749 ± 0,137 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 16,52 ± 0,56 mas. Formale Unsicherheit rund 3,16 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
     "facts": {
       "verifiedRadius": true,
       "radiusDecimals": 0,
       "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD6860&BibCode=2003AJ....126.2502M",
       "sourceName": "Winkeldurchmesser · 2003AJ....126.2502M",
-      "radiusNote": "Radius aus 13,749 ± 0,137 mas (800 nm) und Parallaxe 16,52 ± 0,56 mas. Formale Unsicherheit rund 3,16 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
+      "radiusNote": "Radius aus 13,749 ± 0,137 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 16,52 ± 0,56 mas. Formale Unsicherheit rund 3,16 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
       "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=5447",
       "extraSourceName": "Hipparcos-Parallaxe (I/311)"
     },
@@ -606,13 +613,13 @@ const STAR_RADIUS_AUDIT = {
     "shown": "44,0 Sonnenradien · abgeleitet",
     "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD131873&BibCode=2003AJ....126.2502M",
     "label": "Winkeldurchmesser · 2003AJ....126.2502M",
-    "note": "Radius aus 10,301 ± 0,103 mas (800 nm) und Parallaxe 24,91 ± 0,12 mas. Formale Unsicherheit rund 0,49 Sonnenradien, ohne zusätzliche Modellfehler.",
+    "note": "Radius aus 10,301 ± 0,103 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 24,91 ± 0,12 mas. Formale Unsicherheit rund 0,49 Sonnenradien, ohne zusätzliche Modellfehler.",
     "facts": {
       "verifiedRadius": true,
       "radiusDecimals": 0,
       "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD131873&BibCode=2003AJ....126.2502M",
       "sourceName": "Winkeldurchmesser · 2003AJ....126.2502M",
-      "radiusNote": "Radius aus 10,301 ± 0,103 mas (800 nm) und Parallaxe 24,91 ± 0,12 mas. Formale Unsicherheit rund 0,49 Sonnenradien, ohne zusätzliche Modellfehler.",
+      "radiusNote": "Radius aus 10,301 ± 0,103 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 24,91 ± 0,12 mas. Formale Unsicherheit rund 0,49 Sonnenradien, ohne zusätzliche Modellfehler.",
       "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=72607",
       "extraSourceName": "Hipparcos-Parallaxe (I/311)"
     },
@@ -670,13 +677,13 @@ const STAR_RADIUS_AUDIT = {
     "shown": "101,0 Sonnenradien · abgeleitet",
     "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD12533&BibCode=2003AJ....126.2502M",
     "label": "Winkeldurchmesser · 2003AJ....126.2502M",
-    "note": "Radius aus 7,814 ± 0,078 mas (800 nm) und Parallaxe 8,3 ± 1,04 mas. Formale Unsicherheit rund 12,72 Sonnenradien, ohne zusätzliche Modellfehler. Der Winkeldurchmesser bezeichnet die helle Hauptkomponente von γ And.",
+    "note": "Radius aus 7,814 ± 0,078 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 8,3 ± 1,04 mas. Formale Unsicherheit rund 12,72 Sonnenradien, ohne zusätzliche Modellfehler. Der Winkeldurchmesser bezeichnet die helle Hauptkomponente von γ And.",
     "facts": {
       "verifiedRadius": true,
       "radiusDecimals": 0,
       "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD12533&BibCode=2003AJ....126.2502M",
       "sourceName": "Winkeldurchmesser · 2003AJ....126.2502M",
-      "radiusNote": "Radius aus 7,814 ± 0,078 mas (800 nm) und Parallaxe 8,3 ± 1,04 mas. Formale Unsicherheit rund 12,72 Sonnenradien, ohne zusätzliche Modellfehler. Der Winkeldurchmesser bezeichnet die helle Hauptkomponente von γ And.",
+      "radiusNote": "Radius aus 7,814 ± 0,078 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 8,3 ± 1,04 mas. Formale Unsicherheit rund 12,72 Sonnenradien, ohne zusätzliche Modellfehler. Der Winkeldurchmesser bezeichnet die helle Hauptkomponente von γ And.",
       "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=9640",
       "extraSourceName": "Hipparcos-Parallaxe (I/311)"
     },
@@ -754,13 +761,13 @@ const STAR_RADIUS_AUDIT = {
     "shown": "50,0 Sonnenradien · abgeleitet",
     "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD164058&BibCode=2003AJ....126.2502M",
     "label": "Winkeldurchmesser · 2003AJ....126.2502M",
-    "note": "Radius aus 9,86 ± 0,128 mas (800 nm) und Parallaxe 21,14 ± 0,1 mas. Formale Unsicherheit rund 0,69 Sonnenradien, ohne zusätzliche Modellfehler.",
+    "note": "Radius aus 9,86 ± 0,128 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 21,14 ± 0,1 mas. Formale Unsicherheit rund 0,69 Sonnenradien, ohne zusätzliche Modellfehler.",
     "facts": {
       "verifiedRadius": true,
       "radiusDecimals": 0,
       "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD164058&BibCode=2003AJ....126.2502M",
       "sourceName": "Winkeldurchmesser · 2003AJ....126.2502M",
-      "radiusNote": "Radius aus 9,86 ± 0,128 mas (800 nm) und Parallaxe 21,14 ± 0,1 mas. Formale Unsicherheit rund 0,69 Sonnenradien, ohne zusätzliche Modellfehler.",
+      "radiusNote": "Radius aus 9,86 ± 0,128 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 21,14 ± 0,1 mas. Formale Unsicherheit rund 0,69 Sonnenradien, ohne zusätzliche Modellfehler.",
       "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=87833",
       "extraSourceName": "Hipparcos-Parallaxe (I/311)"
     },
@@ -786,13 +793,13 @@ const STAR_RADIUS_AUDIT = {
     "shown": "42,0 Sonnenradien · abgeleitet",
     "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD3712&BibCode=2003AJ....126.2502M",
     "label": "Winkeldurchmesser · 2003AJ....126.2502M",
-    "note": "Radius aus 5,608 ± 0,056 mas (800 nm) und Parallaxe 14,29 ± 0,15 mas. Formale Unsicherheit rund 0,61 Sonnenradien, ohne zusätzliche Modellfehler.",
+    "note": "Radius aus 5,608 ± 0,056 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 14,29 ± 0,15 mas. Formale Unsicherheit rund 0,61 Sonnenradien, ohne zusätzliche Modellfehler.",
     "facts": {
       "verifiedRadius": true,
       "radiusDecimals": 0,
       "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD3712&BibCode=2003AJ....126.2502M",
       "sourceName": "Winkeldurchmesser · 2003AJ....126.2502M",
-      "radiusNote": "Radius aus 5,608 ± 0,056 mas (800 nm) und Parallaxe 14,29 ± 0,15 mas. Formale Unsicherheit rund 0,61 Sonnenradien, ohne zusätzliche Modellfehler.",
+      "radiusNote": "Radius aus 5,608 ± 0,056 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 14,29 ± 0,15 mas. Formale Unsicherheit rund 0,61 Sonnenradien, ohne zusätzliche Modellfehler.",
       "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=3179",
       "extraSourceName": "Hipparcos-Parallaxe (I/311)"
     },
@@ -833,15 +840,15 @@ const STAR_RADIUS_AUDIT = {
   "Izar": {
     "radius": 38.0,
     "shown": "38,0 Sonnenradien · Fachquelle",
-    "url": "https://academic.oup.com/mnras/article/547/4/stag413/8502134",
-    "label": "TESS-Asteroseismologie, ε Boo A",
-    "note": "37,61 ± 1,38 Sonnenradien für den Riesen ε Boo A (HD 129989). Der blaue Begleiter ist nicht gemeint.",
+    "url": "https://iopscience.iop.org/article/10.3847/1538-3881/ac2431",
+    "label": "Baines et al. (2021), Tabelle 4 · HD 129989",
+    "note": "37,61 Sonnenradien (+1,29/−1,38) für ε Boo A, aus interferometrischem Winkeldurchmesser und Parallaxe. Der blaue Begleiter ist nicht gemeint.",
     "facts": {
       "verifiedRadius": true,
       "radiusDecimals": 0,
-      "source": "https://academic.oup.com/mnras/article/547/4/stag413/8502134",
-      "sourceName": "TESS-Asteroseismologie, ε Boo A",
-      "radiusNote": "37,61 ± 1,38 Sonnenradien für den Riesen ε Boo A (HD 129989). Der blaue Begleiter ist nicht gemeint."
+      "source": "https://iopscience.iop.org/article/10.3847/1538-3881/ac2431",
+      "sourceName": "Baines et al. (2021), Tabelle 4 · HD 129989",
+      "radiusNote": "37,61 Sonnenradien (+1,29/−1,38) für ε Boo A, aus interferometrischem Winkeldurchmesser und Parallaxe. Der blaue Begleiter ist nicht gemeint."
     }
   },
   "Merak": {
@@ -867,13 +874,13 @@ const STAR_RADIUS_AUDIT = {
     "shown": "170,0 Sonnenradien · abgeleitet",
     "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD206778&BibCode=2003AJ....126.2502M",
     "label": "Winkeldurchmesser · 2003AJ....126.2502M",
-    "note": "Radius aus 7,459 ± 0,251 mas (800 nm) und Parallaxe 4,73 ± 0,17 mas. Formale Unsicherheit rund 8,35 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
+    "note": "Radius aus 7,459 ± 0,251 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 4,73 ± 0,17 mas. Formale Unsicherheit rund 8,35 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
     "facts": {
       "verifiedRadius": true,
       "radiusDecimals": 0,
       "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD206778&BibCode=2003AJ....126.2502M",
       "sourceName": "Winkeldurchmesser · 2003AJ....126.2502M",
-      "radiusNote": "Radius aus 7,459 ± 0,251 mas (800 nm) und Parallaxe 4,73 ± 0,17 mas. Formale Unsicherheit rund 8,35 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
+      "radiusNote": "Radius aus 7,459 ± 0,251 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 4,73 ± 0,17 mas. Formale Unsicherheit rund 8,35 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
       "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=107315",
       "extraSourceName": "Hipparcos-Parallaxe (I/311)"
     },
@@ -885,13 +892,13 @@ const STAR_RADIUS_AUDIT = {
     "shown": "116,0 Sonnenradien · abgeleitet",
     "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD217906&BibCode=2003AJ....126.2502M",
     "label": "Winkeldurchmesser · 2003AJ....126.2502M",
-    "note": "Radius aus 17,982 ± 0,18 mas (800 nm) und Parallaxe 16,64 ± 0,15 mas. Formale Unsicherheit rund 1,57 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
+    "note": "Radius aus 17,982 ± 0,18 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 16,64 ± 0,15 mas. Formale Unsicherheit rund 1,57 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
     "facts": {
       "verifiedRadius": true,
       "radiusDecimals": 0,
       "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD217906&BibCode=2003AJ....126.2502M",
       "sourceName": "Winkeldurchmesser · 2003AJ....126.2502M",
-      "radiusNote": "Radius aus 17,982 ± 0,18 mas (800 nm) und Parallaxe 16,64 ± 0,15 mas. Formale Unsicherheit rund 1,57 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
+      "radiusNote": "Radius aus 17,982 ± 0,18 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 16,64 ± 0,15 mas. Formale Unsicherheit rund 1,57 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
       "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=113881",
       "extraSourceName": "Hipparcos-Parallaxe (I/311)"
     },
@@ -988,13 +995,13 @@ const STAR_RADIUS_AUDIT = {
     "shown": "109,0 Sonnenradien · abgeleitet",
     "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD18884&BibCode=2003AJ....126.2502M",
     "label": "Winkeldurchmesser · 2003AJ....126.2502M",
-    "note": "Radius aus 13,238 ± 0,256 mas (800 nm) und Parallaxe 13,09 ± 0,44 mas. Formale Unsicherheit rund 4,22 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
+    "note": "Radius aus 13,238 ± 0,256 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 13,09 ± 0,44 mas. Formale Unsicherheit rund 4,22 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
     "facts": {
       "verifiedRadius": true,
       "radiusDecimals": 0,
       "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD18884&BibCode=2003AJ....126.2502M",
       "sourceName": "Winkeldurchmesser · 2003AJ....126.2502M",
-      "radiusNote": "Radius aus 13,238 ± 0,256 mas (800 nm) und Parallaxe 13,09 ± 0,44 mas. Formale Unsicherheit rund 4,22 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
+      "radiusNote": "Radius aus 13,238 ± 0,256 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 13,09 ± 0,44 mas. Formale Unsicherheit rund 4,22 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
       "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=14135",
       "extraSourceName": "Hipparcos-Parallaxe (I/311)"
     },
