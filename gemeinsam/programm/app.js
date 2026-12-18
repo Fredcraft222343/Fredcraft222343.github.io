@@ -3510,7 +3510,10 @@ if(mv.ptrs.size>=2){const[a,b]=[...mv.ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]
  else if(g.mode){if(g.mode==="turn")mv.yaw-=da;if(ds)mapZoom(Math.exp(ds))}
  return}
 if(!mv.drag)return;mv.drag.m+=Math.abs(dx)+Math.abs(dy);if(mv.drag.m<=5)return;const n=performance.now(),t=Math.max(1,n-mv.drag.t);mv.drag.t=n;
-if(e.shiftKey||e.buttons==2){mv.pitch=Math.max(-1.5,Math.min(1.5,mv.pitch+dy*.008));return}mv.yaw-=dx*.008;mv.vy=mv.vy*.6+(-dx*.008/t)*.4;mv.vp=0});
+if(e.shiftKey||e.buttons==2){mv.pitch=Math.max(-1.5,Math.min(1.5,mv.pitch+dy*.008));return}
+// Ein Finger dreht (waagrecht) und neigt (senkrecht) zugleich. Die vordere (untere) Seite der geneigten Scheibe folgt dem Finger,
+// wie in den übrigen 3D-Ansichten; früher lief sie waagrecht dagegen, und senkrecht tat ein Finger nichts.
+mv.yaw+=dx*.008;mv.pitch=Math.max(-1.5,Math.min(1.5,mv.pitch+dy*.008));mv.vy=mv.vy*.6+(dx*.008/t)*.4;mv.vp=mv.vp*.6+(dy*.008/t)*.4});
 const mup=e=>{if(!mv.ptrs.has(e.pointerId))return;const d=mv.drag;mv.ptrs.delete(e.pointerId);if(mv.ptrs.size<2){mv.pin=0;mv.mid=null;mv.an=null;mv.g=null}
 if(d&&mv.ptrs.size==0){if(performance.now()-d.t>90)mv.vy=mv.vp=0;if(d.m<=5){mv.vy=mv.vp=0;const r=mc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null,bd=20;for(const[hx,hy,o]of mhits){const q=Math.hypot(hx-x,hy-y);if(q<bd){bd=q;b=o}}if(b){closeMap();select(b)}}mv.drag=null}};
 mc.addEventListener("pointerup",mup);mc.addEventListener("contextmenu",e=>e.preventDefault());mc.addEventListener("pointercancel",e=>{mv.ptrs.delete(e.pointerId);if(mv.ptrs.size<2){mv.pin=0;mv.mid=null;mv.an=null;mv.g=null}mv.drag=null});
@@ -3867,8 +3870,10 @@ if(CV.ty!=null&&dt){const k=Math.min(1,dt*.006);CV.yaw+=(CV.ty[0]-CV.yaw)*k;CV.p
 if(CV.auto&&!CV.drag&&dt&&CV.ty==null)CV.yaw+=dt*.00035;
 
 cvBallSync();
-let dir=rotAx(CV.u0,CV.up,CV.yaw);const rt=v3.norm(v3.cross(CV.up,dir));dir=rotAx(dir,rt,CV.pitch);
-const ang=Math.acos(Math.max(-1,Math.min(1,v3.dot(dir,CV.u0)))),bl=Math.min(1,ang/.3),bs=bl*bl*(3-2*bl);CV.dist=CV.d0+(CV.R0-CV.d0)*bs;const cam=v3.add(CV.C,v3.mul(dir,CV.dist)),f=v3.norm(v3.sub(CV.C,cam)),rr=v3.norm(v3.cross(f,rotAx(CV.up,rt,CV.pitch))),uu=v3.cross(rr,f);
+// Kippen: positives CV.pitch hebt die Kamera nach Norden (CV.up), wie es die Steuerkugel zeigt; Wisch nach unten hebt sie,
+// die vordere Seite des Sternbilds folgt also dem Finger. „Draufsicht“ (pitch 1,4) schaut damit wirklich von oben.
+let dir=rotAx(CV.u0,CV.up,CV.yaw);const rt=v3.norm(v3.cross(CV.up,dir));dir=rotAx(dir,rt,-CV.pitch);
+const ang=Math.acos(Math.max(-1,Math.min(1,v3.dot(dir,CV.u0)))),bl=Math.min(1,ang/.3),bs=bl*bl*(3-2*bl);CV.dist=CV.d0+(CV.R0-CV.d0)*bs;const cam=v3.add(CV.C,v3.mul(dir,CV.dist)),f=v3.norm(v3.sub(CV.C,cam)),rr=v3.norm(v3.cross(f,rotAx(CV.up,rt,-CV.pitch))),uu=v3.cross(rr,f);
 const P0=p=>{const q=v3.sub(p,cam),z=v3.dot(q,f);if(z<=1e-3*CV.d0)return null;return[v3.dot(q,rr)/z,v3.dot(q,uu)/z,z]};let ext=1e-9;for(const n of CV.nodes){const q=P0(n.p);if(q)ext=Math.max(ext,Math.abs(q[0])/(w/2),Math.abs(q[1])/(h/2))}
 let earthF=Math.min(w,h)/(2*Math.tan(45*D));
 const forward=v3.mul(CV.u0,-1),right=v3.norm(v3.cross(forward,CV.up)),up=v3.cross(right,forward);
@@ -5286,7 +5291,9 @@ function modelDraw(){
  const g=MG;g.setTransform(dp,0,0,dp,0,0);g.fillStyle="#030611";g.fillRect(0,0,w,h);
  for(const [x,y,a] of modelStars){g.fillStyle="rgba(220,237,255,"+a+")";g.fillRect(x*w,y*h,1,1)}
  const x=w/2,y=h*.49,B=Math.min(w,h);
- if(MS.mode==="designs"){const n=$("uploadedDesignTarget").value, isSun=n==="Sonne";drawUploadedSkyDesign(g,n,x,y,B*.30*MS.zoom,0,isSun?-MS.yaw:MS.yaw,isSun?-MS.pitch:MS.pitch);return}
+ // Vorlagen-Kugeln (drawUploadedSkyDesign) drehen ihre Vorderseite bei wachsendem yaw nach links, die übrigen Modelle hier nach rechts:
+ // deshalb −yaw, damit die Vorderseite wie überall dem Finger folgt. Früher galt das nur für die Sonne, und bei ihr auch fürs Kippen.
+ if(MS.mode==="designs"){drawUploadedSkyDesign(g,$("uploadedDesignTarget").value,x,y,B*.30*MS.zoom,0,-MS.yaw,MS.pitch);return}
  if(MS.mode==="sat"){modelSat(g,x,y,B*.127*MS.zoom,MS.yaw+.48,MS.pitch+.16);return}
  if(MS.mode==="live"){liveDraw(g,w,h,x,y,B);return}
  satDraw(g,w,h,x,y,B);

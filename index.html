@@ -87,7 +87,7 @@
 (()=>{
  const gate=document.getElementById("startGate");if(!gate)return;
  const KEY="sky-quality",LEVELS=["spar","mittel","hoch"],$=id=>document.getElementById(id);
- const FILES=[["./sternkarte/fakten/sternkatalog.js?v=dd27b4ac","Sternkatalog"],["./sternkarte/fakten/sternbild-katalog.js?v=87ea5766","Sternbilder"],["./sternkarte/design/bildpfade.js?v=293aad7a","Bildpfade"],["./gemeinsam/programm/app.js?v=ace661ea","Programm"],["./gemeinsam/programm/vollbild.js?v=ce13e471","Bedienung"]];
+ const FILES=[["./sternkarte/fakten/sternkatalog.js?v=dd27b4ac","Sternkatalog"],["./sternkarte/fakten/sternbild-katalog.js?v=87ea5766","Sternbilder"],["./sternkarte/design/bildpfade.js?v=293aad7a","Bildpfade"],["./gemeinsam/programm/app.js?v=dc79dc0d","Programm"],["./gemeinsam/programm/vollbild.js?v=ce13e471","Bedienung"]];
  let last=null;try{last=localStorage.getItem(KEY)}catch(e){}
  if(!LEVELS.includes(last))last=null;
  const rec=(()=>{
@@ -626,7 +626,7 @@
     <p class="nt" id="modelLiveSelected"></p>
   </div>
   <div id="modelStage"><canvas id="modelCanvas" tabindex="0" aria-label="Drehbare 3D-Ansicht"></canvas><div id="modelNote"></div></div>
-  <div class="modelnav" role="group" aria-label="Kamera"><button class="chip" type="button" data-model-key="left" aria-label="Links drehen">←</button><button class="chip" type="button" data-model-key="right" aria-label="Rechts drehen">→</button><button class="chip" type="button" data-model-key="up" aria-label="Nach oben drehen">↑</button><button class="chip" type="button" data-model-key="down" aria-label="Nach unten drehen">↓</button><button class="chip" type="button" data-model-key="more" aria-label="Hineinzoomen">+</button><button class="chip" type="button" data-model-key="less" aria-label="Herauszoomen">−</button><button class="chip" type="button" data-model-key="reset">Zurücksetzen</button><button class="chip" type="button" id="modelPause">Pause</button></div>
+  <div class="modelnav" role="group" aria-label="Kamera"><button class="chip" type="button" data-model-key="more" aria-label="Hineinzoomen">+</button><button class="chip" type="button" data-model-key="less" aria-label="Herauszoomen">−</button><button class="chip" type="button" data-model-key="reset">Zurücksetzen</button><button class="chip" type="button" id="modelPause">Pause</button></div>
   <details id="modelLiveDetails" hidden>
     <summary>Datenquelle und Genauigkeit</summary>
     <p>Die Positionen werden jede Sekunde für die aktuelle UTC-Zeit aus öffentlich verfügbaren Bahnelementen der Gruppe <a href="https://celestrak.org/NORAD/elements/index.php?FORMAT=csv" target="_blank" rel="noopener noreferrer">CelesTrak Active</a> mit SGP4 vorausberechnet, nicht gemessen. Nicht öffentliche, inaktive oder nicht katalogisierte Objekte und Weltraumschrott sind nicht vollständig erfasst. Nach Manövern können Positionen abweichen.</p>
@@ -782,7 +782,7 @@
   <div class="mhead">
     <div>
       <h2>Die Erde im Netz der Quasare</h2>
-      <p>Erde im Zentrum, jedes Objekt in seiner echten Himmelsrichtung, räumlich. Abstand = heutige Entfernung, logarithmisch. Ein Finger dreht die Karte, zwei Finger auseinander zoomen, zwei Finger gemeinsam hoch oder runter neigen sie, zwei Finger deutlich drehen dreht sie ebenfalls. Am Computer: Mausrad zoomt, Umschalt- oder Rechtsklick-Ziehen neigt. Antippen springt zum Objekt, ganz hineinzoomen führt zurück ins Sonnensystem. Gefüllte Symbole stehen jetzt über deinem Horizont: Raute = Quasar, Kreis = Schwarzes Loch.</p>
+      <p>Erde im Zentrum, jedes Objekt in seiner echten Himmelsrichtung, räumlich. Abstand = heutige Entfernung, logarithmisch. Ein Finger dreht und neigt die Karte, zwei Finger auseinander zoomen, zwei Finger gemeinsam hoch oder runter neigen sie, zwei Finger deutlich drehen dreht sie ebenfalls. Am Computer: Mausrad zoomt, Umschalt- oder Rechtsklick-Ziehen neigt. Antippen springt zum Objekt, ganz hineinzoomen führt zurück ins Sonnensystem. Gefüllte Symbole stehen jetzt über deinem Horizont: Raute = Quasar, Kreis = Schwarzes Loch.</p>
     </div>
     <button class="btn" id="closeMap">Zurück</button>
   </div>

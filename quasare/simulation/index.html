@@ -840,7 +840,8 @@ function render(lazy){
 const ptr=new Map();let pinch=0;
 cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const p0=ptr.get(e.pointerId);
- if(ptr.size===1){az+=(e.clientX-p0[0])*0.006;th=cl(th+(e.clientY-p0[1])*0.005,0.03,1.55)}
+ // Wisch nach unten hebt die Kamera (kleinerer Polwinkel): Die vordere Seite folgt dem Finger, wie im WebGPU-Weg und in den übrigen 3D-Ansichten.
+ if(ptr.size===1){az+=(e.clientX-p0[0])*0.006;th=cl(th-(e.clientY-p0[1])*0.005,0.03,1.55)}
  ptr.set(e.pointerId,[e.clientX,e.clientY]);
  if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)dist=cl(dist*pinch/d,15,140);pinch=d}});
 const up=e=>{ptr.delete(e.pointerId);pinch=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
