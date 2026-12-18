@@ -48,10 +48,13 @@ Bei fehlendem Zugriff dient der mitgelieferte tatsächliche CelesTrak-Stand vom 
 
 ### Einzelne helle Sterne
 - Megrez (δ UMa): [Jones et al., Tabelle 4](https://openresearch-repository.anu.edu.au/bitstreams/9ecb9108-2ff7-4379-9362-a6121b482709/download#page=6) für Äquator- und Polradius.
-- Segin (ε Cas): [CDS/SIMBAD](https://simbad.cds.unistra.fr/simbad/sim-basic?Ident=epsilon+Cas) als Prüfpfad zur Gaia-Parallaxe; die angezeigte Entfernung von rund 470 Lichtjahren ist ein gerundeter abgeleiteter Wert, keine direkte Distanzmessung. Für sehr helle Sterne können unterschiedliche Astrometrie-Kataloge voneinander abweichen.
+- Segin (ε Cas): [CDS/SIMBAD](https://simbad.cds.unistra.fr/simbad/sim-basic?Ident=epsilon+Cas) nennt 7,0037 ± 0,2487 mas aus Gaia EDR3. Der Kehrwert der Parallaxe ergibt etwa 466 Lichtjahre; die angezeigten rund 470 Lichtjahre sind ein gerundeter abgeleiteter Wert, keine direkte Distanzmessung. Für sehr helle Sterne können unterschiedliche Astrometrie-Kataloge voneinander abweichen.
 
 ### Planetenkandidaten und zusätzliche Grundlagen
 - **α Centauri A:** [Beichman et al. 2025: JWST-Kandidat und mögliche Bahnen](https://doi.org/10.3847/2041-8213/adf53f). Die eingezeichnete Bahn ist ein Szenario, keine bestätigte Bahn.
 - **τ Ceti:** [Feng et al. 2017: vier Kandidatensignale](https://arxiv.org/abs/1708.02051) bei rund 20, 49, 160 und 642 Tagen. Das sind Signalperioden; die Darstellung übernimmt daraus keine sicheren Planeteneigenschaften.
 - **Pollux / HD 62509 b:** [Hatzes et al. 2006: Radialgeschwindigkeitsnachweis](https://arxiv.org/abs/astro-ph/0606517); mögliche alternative Erklärung durch Sternaktivität siehe Abschnitt Sternmodelle.
 - **Sonne:** [NASA: Fakten zur Sonne](https://science.nasa.gov/sun/facts/). **Monde:** [JPL: mittlere Bahnelemente](https://ssd.jpl.nasa.gov/sats/elem/) und [physikalische Parameter](https://ssd.jpl.nasa.gov/sats/phys_par/). Die Zeitreihen sind vereinfachte Modelle.
+
+- **Sirius A:** [Kervella et al. (2003)](https://arxiv.org/abs/astro-ph/0306604) bestimmen einen Durchmesser von 1,711 ± 0,013 Sonnendurchmessern; im gleichen Verhältnis steht der Radius zum Sonnenradius.
+- **Prokyon A:** [Kervella et al. (2004)](https://arxiv.org/abs/astro-ph/0309148) bestimmen 2,047 ± 0,020 Sonnenradien; die Karte rundet auf 2,05.

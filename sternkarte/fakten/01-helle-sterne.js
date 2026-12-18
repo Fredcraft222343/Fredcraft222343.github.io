@@ -1,10 +1,10 @@
 // [Name, RA h, Dec °, mag, Entfernung Lj, Radius R☉, Spektraltyp, Sternbild, optionale Zusatzdaten]
 const STARS=[
-["Sirius",6.752,-16.716,-1.46,8.6,1.71,"A1V","Großer Hund"],["Canopus",6.399,-52.696,-.74,310,73,"A9II","Kiel des Schiffs"],
+["Sirius",6.752,-16.716,-1.46,8.6,1.71,"A1V","Großer Hund",{verifiedRadius:true,source:"https://arxiv.org/abs/astro-ph/0306604",sourceName:"Kervella et al. (2003) · Radius von Sirius A"}],["Canopus",6.399,-52.696,-.74,310,73,"A9II","Kiel des Schiffs"],
 ["Arktur",14.261,19.182,-.05,36.7,25.4,"K1.5III","Bärenhüter"],["Alpha Centauri",14.66,-60.834,-.27,4.37,1.22,"G2V","Zentaur"],
 ["Proxima Centauri",14.495,-62.679,11.1,4.25,.154,"M5.5Ve","Zentaur"],["Wega",18.616,38.784,.03,25,2.73,"A0V","Leier"],
 ["Kapella",5.278,45.998,.08,42.9,12,"G3III","Fuhrmann"],["Rigel",5.242,-8.202,.13,860,74,"B8Ia","Orion"],
-["Prokyon",7.655,5.225,.34,11.5,2.05,"F5IV","Kleiner Hund"],["Achernar",1.629,-57.237,.46,139,7.3,"B6V","Eridanus"],
+["Prokyon",7.655,5.225,.34,11.5,2.05,"F5IV","Kleiner Hund",{verifiedRadius:true,source:"https://arxiv.org/abs/astro-ph/0309148",sourceName:"Kervella et al. (2004) · Radius von Prokyon A"}],["Achernar",1.629,-57.237,.46,139,7.3,"B6V","Eridanus"],
 ["Beteigeuze",5.919,7.407,.5,550,760,"M1Ia","Orion"],["Hadar",14.064,-60.373,.61,390,8.6,"B1III","Zentaur"],
 ["Atair",19.846,8.868,.76,16.7,1.79,"A7V","Adler"],["Acrux",12.443,-63.099,.76,320,7.8,"B0.5IV","Kreuz des Südens"],
 ["Aldebaran",4.599,16.509,.86,65.3,45,"K5III","Stier"],["Antares",16.49,-26.432,.96,550,680,"M1.5Iab","Skorpion"],
@@ -40,7 +40,7 @@ const STARS=[
 ["Unukalhai",15.738,6.426,2.63,74,12,"K2III","Schlange"],["Ruchbah",1.43,60.235,2.68,99,3.8,"A5IV","Kassiopeia"],
 ["Delta Cygni",19.75,45.131,2.87,165,4.8,"B9.5III","Schwan"],["Algenib",.221,15.184,2.83,390,4.6,"B2IV","Pegasus"],
 ["Alkione",3.791,24.105,2.87,440,9.3,"B7III","Stier (Plejaden)"],["Albireo",19.512,27.96,3.05,365,59,"K3II","Schwan"],
-["Megrez",12.257,57.033,3.31,80.5,2.147,"A3V","Großer Bär",{radEq:2.512,radPol:1.921,source:"https://openresearch-repository.anu.edu.au/bitstreams/9ecb9108-2ff7-4379-9362-a6121b482709/download#page=6",sourceName:"Jones et al. (2015), Tabelle 4"}],
+["Megrez",12.257,57.033,3.31,80.5,2.147,"A3V","Großer Bär",{verifiedRadius:true,radEq:2.512,radPol:1.921,source:"https://openresearch-repository.anu.edu.au/bitstreams/9ecb9108-2ff7-4379-9362-a6121b482709/download#page=6",sourceName:"Jones et al. (2015), Tabelle 4"}],
 ["Segin",1.907,63.67,3.35,470,6,"B3V","Kassiopeia",{distApprox:true,source:"https://simbad.u-strasbg.fr/simbad/sim-basic?Ident=epsilon+Cas",sourceName:"SIMBAD · Gaia-Parallaxe (7,0037 mas)"}],
 ["TRAPPIST-1",23.1081,-5.0414,18.8,40.7,.119,"M8V","Wassermann"],["51 Pegasi",22.9578,20.769,5.49,50.6,1.15,"G2IV","Pegasus"],["Epsilon Eridani",3.5488,-9.458,3.73,10.5,.742,"K2V","Eridanus"],["HR 8799",23.1246,21.134,5.96,133,1.5,"A5V","Pegasus"],["55 Cancri",8.8766,28.331,5.95,41,.98,"K0IV","Krebs"],["Beta Pictoris",5.788,-51.067,3.86,63.4,1.53,"A6V","Maler"],
 ["Eta Carinae",10.751,-59.685,4.3,7500,240,"LBV","Kiel des Schiffs"],["VY Canis Majoris",7.383,-25.768,7.9,3820,1420,"M3–M4.5I","Großer Hund"]];

@@ -35,3 +35,11 @@ Quasarmassen sind meist indirekt bestimmt und oft nur auf einen Faktor 2–3 gen
 - SDSS J0100+2802: [Wu et al. 2015](https://www.nature.com/articles/nature14241), Rotverschiebung 6,30 und geschätzte Masse rund 1,2 · 10¹⁰ Sonnenmassen.
 
 - J0313−1806: [Wang et al. (2021), Tab. 1](https://arxiv.org/pdf/2101.03179#page=5): J2000 03h 13m 43,84s, −18° 06′ 36,4″; [C II]-Rotverschiebung 7,6423 ± 0,0013, Mg-II-basierte Masse (1,6 ± 0,4) Milliarden Sonnenmassen. 20,92 mag ist ein Infrarotwert im J-Band, keine visuelle Helligkeit.
+
+### Nachweise zu sechs weiteren Objekten
+- **3C 273:** [Schmidt (1963)](https://www.nature.com/articles/1971040a0) identifizierte die Rotverschiebung. [GRAVITY Collaboration (2018), S. 5](https://arxiv.org/pdf/1811.11195#page=5): modellabhängige Masse (2,6 ± 1,1) × 10⁸ Sonnenmassen aus der räumlich aufgelösten Bewegung des Gases.
+- **3C 48:** [Greenstein und Matthews (1963)](https://www.nature.com/articles/1971041a0), Originalarbeit zur Rotverschiebung.
+- **3C 279:** [Nilsson et al. (2009)](https://arxiv.org/abs/0908.1618): log₁₀(M/M☉) = 8,9 ± 0,5 aus der Helligkeit des Zentralbereichs der Wirtsgalaxie; der Mittelwert entspricht rund 8 × 10⁸ Sonnenmassen.
+- **PG 1302−102:** [Graham et al. (2015), Abschnitt 5](https://arxiv.org/pdf/1501.01375#page=16): Pa-α ergibt log₁₀(M/M☉) = 8,4 ± 0,1, also rund 2,51 × 10⁸ Sonnenmassen als Gesamtschätzung. Hβ und Pa-β liefern andere Werte. Die beobachtete Periodizität allein bestätigt kein Doppel-Schwarzes-Loch.
+- **Twin Quasar Q0957+561:** [Fian et al.](https://arxiv.org/abs/2107.11791) schätzen (1,5 ± 0,5) × 10⁹ Sonnenmassen aus der Gravitationsrotverschiebung von Fe III.
+- **Einsteinkreuz Q2237+030:** [Huchra et al. (1985)](https://ntrs.nasa.gov/citations/19850050100), Entdeckung des Linsensystems und Rotverschiebung z = 1,695 des Hintergrundquasars. Kein Massenwert aus dieser Arbeit übernommen.

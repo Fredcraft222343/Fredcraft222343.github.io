@@ -1,7 +1,7 @@
 function sourceHint(label,href){return `<p class="hint"><a href="${esc(href)}">${esc(label)}</a></p>`}
 function objectSourceHint(o){
  const section=o.t==="bh"?"schwarze-loecher":o.t==="qso"?"quasare":"sonnensystem";
- const label=o.t==="star" && o.rad!=null&&!o.facts?.source?"Quellen und offene Einzelwerte":"Daten- und Modellquellen";
+ const label=o.t==="star" && o.rad!=null&&!o.facts?.verifiedRadius?"Quellen und offene Einzelwerte":"Daten- und Modellquellen";
  return sourceHint(label,"./quellen.html#"+section);
 }
 function bodySourceHint(S,b){
@@ -19,10 +19,11 @@ if(o.t==="skybody"){const moon=o.name==="Mond";kind=moon?"Mond · am Himmel":"Pl
 else if(o.t=="star"&&o.rad==null){kind="Fixstern";sub=o.con?"Sternbild "+o.con:"";dl=[...(o.dist?[["Entfernung",fly(o.dist)],["Licht unterwegs",nf(o.dist,o.dist<10?1:0)+" Jahre"]]:[["Entfernung","nicht genau bekannt"]]),["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"],...(o.alias&&o.alias.length?[["Bezeichnung",o.alias.join(", ")]]:[])];txt="Ein Stern aus dem HYG-Sternkatalog. Seine Größe ist hier nicht hinterlegt."}
 else if(o.t=="star"){kind="Fixstern";sub="Sternbild "+o.con;const km=o.rad*696000;
 const oblate=o.facts?.radEq&&o.facts?.radPol;
+const radiusLabel=o.facts?.verifiedRadius?"Radius":"Radius (Einzelbeleg offen)";
 dl=[["Entfernung",(o.facts?.distApprox?"ca. ":"")+fly(o.dist)],["Licht unterwegs",nf(o.dist,o.dist<10?1:0)+" Jahre"],...(oblate?[
  ["Äquatorradius",nf(o.facts.radEq,3)+" × Sonnenradius"],["Polradius",nf(o.facts.radPol,3)+" × Sonnenradius"],
  ["Mittlerer Radius",nf(o.rad,3)+" × Sonnenradius"]
-]:[["Radius",nf(o.rad,o.rad<10?2:0)+" × Sonne"],["Durchmesser",fkm(km*2)]]),["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"]];
+]:[[radiusLabel,nf(o.rad,o.rad<10?2:0)+" × Sonne"],["Aus Radius berechneter Durchmesser",fkm(km*2)]]),["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"]];
 const orb=[["Merkurbahn",83],["Venusbahn",155],["Erdbahn",215],["Marsbahn",328],["Jupiterbahn",1118]].filter(x=>o.rad>=x[1]).pop();
 txt=oblate?"Der Stern rotiert schnell. Dadurch ist er am Äquator breiter und an den Polen abgeflacht.":orb?`An die Stelle der Sonne gesetzt, würde ${o.name} über die ${orb[0]} hinausreichen.`:o.rad>=1?`In ${o.name} hätten rund ${nf(o.rad**3)} Sonnen Platz.`:`${o.name} ist kleiner als die Sonne: ihr Durchmesser beträgt ${nf(o.rad*100)} % des Sonnendurchmessers.`;
 cmp=bars([["Sonne",1],[o.name,o.rad,c]])}
@@ -32,7 +33,7 @@ const ref=[["Berlin",40],["die Erde",12742],["die Sonne",1.39e6],["die Erdbahn",
 txt=o.note+" "+(ref?`Sein Ereignishorizont ist größer als ${ref[0]}.`:"Sein Ereignishorizont würde in eine Kleinstadt passen.");
 cmp=bars([["Erde",12742],["Sonne",1.39e6],[o.name,d,c]])}
 else if(o.t=="qso"){kind=["Markarian 421","3C 279","OJ 287"].includes(o.name)?"Blazar (aktiver Galaxienkern)":"Quasar";sub="Rotverschiebung z = "+nf(o.z,3);const d=2*RS_KM*o.mass;
-dl=[["Lichtlaufdistanz",fly(o.lt)],["Heutige Entfernung",fly(o.dist)],["Licht ausgesandt vor",nf(o.lt/1e9,2)+" Mrd. Jahren"],...(o.mass?[["Zentrales Schwarzes Loch",fmass(o.mass)],...(o.msrc?[["Wie die Masse bestimmt wurde",o.msrc]]:[]),["Ereignishorizont-Ø des Schwarzen Lochs",fkm(d)]]:[["Zentrales Schwarzes Loch","Masse hier nicht hinterlegt"]]),...(o.mag!=null?[["Helligkeit",nf(o.mag,1)+" mag"]]:[])];
+dl=[["Lichtlaufdistanz",fly(o.lt)],["Heutige Entfernung",fly(o.dist)],["Licht ausgesandt vor",nf(o.lt/1e9,2)+" Mrd. Jahren"],...(o.mass?[["Zentrales Schwarzes Loch",fmass(o.mass)],...(o.msrc?[["Wie die Masse bestimmt wurde",o.msrc]]:[]),["Ereignishorizont-Ø des Schwarzen Lochs",fkm(d)]]:[["Zentrales Schwarzes Loch","Masse hier nicht hinterlegt"]]),...(o.mag!=null?[["Helligkeit (Katalogwert, Messband offen)",nf(o.mag,1)+" mag"]]:[])];
 txt=o.note+` Das Licht, das heute ankommt, startete, als das Universum ${nf((13.8e9-o.lt)/1e9,2)} Mrd. Jahre alt war.`;
 cmp=o.mass?bars([["Sonnensystem",60*AU_KM],[o.name,d,c]]):""}
 else{kind="Stern";sub="Unser Heimatstern";dl=[["Entfernung","8,3 Lichtminuten"],["In km","149,6 Mio. km"],["Radius","696.000 km"],["Spektraltyp","G2V"],["Helligkeit","−26,7 mag"]];txt="Unser nächster Stern. Andere Sterne sind tagsüber in der Regel nicht mit bloßem Auge sichtbar; die Atlasansicht zeigt sie dennoch."}

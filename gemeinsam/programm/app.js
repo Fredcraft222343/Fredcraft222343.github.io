@@ -212,11 +212,11 @@ function astSeason(year,i){
 /* Quelle: sternkarte/fakten/01-helle-sterne.js */
 // [Name, RA h, Dec °, mag, Entfernung Lj, Radius R☉, Spektraltyp, Sternbild, optionale Zusatzdaten]
 const STARS=[
-["Sirius",6.752,-16.716,-1.46,8.6,1.71,"A1V","Großer Hund"],["Canopus",6.399,-52.696,-.74,310,73,"A9II","Kiel des Schiffs"],
+["Sirius",6.752,-16.716,-1.46,8.6,1.71,"A1V","Großer Hund",{verifiedRadius:true,source:"https://arxiv.org/abs/astro-ph/0306604",sourceName:"Kervella et al. (2003) · Radius von Sirius A"}],["Canopus",6.399,-52.696,-.74,310,73,"A9II","Kiel des Schiffs"],
 ["Arktur",14.261,19.182,-.05,36.7,25.4,"K1.5III","Bärenhüter"],["Alpha Centauri",14.66,-60.834,-.27,4.37,1.22,"G2V","Zentaur"],
 ["Proxima Centauri",14.495,-62.679,11.1,4.25,.154,"M5.5Ve","Zentaur"],["Wega",18.616,38.784,.03,25,2.73,"A0V","Leier"],
 ["Kapella",5.278,45.998,.08,42.9,12,"G3III","Fuhrmann"],["Rigel",5.242,-8.202,.13,860,74,"B8Ia","Orion"],
-["Prokyon",7.655,5.225,.34,11.5,2.05,"F5IV","Kleiner Hund"],["Achernar",1.629,-57.237,.46,139,7.3,"B6V","Eridanus"],
+["Prokyon",7.655,5.225,.34,11.5,2.05,"F5IV","Kleiner Hund",{verifiedRadius:true,source:"https://arxiv.org/abs/astro-ph/0309148",sourceName:"Kervella et al. (2004) · Radius von Prokyon A"}],["Achernar",1.629,-57.237,.46,139,7.3,"B6V","Eridanus"],
 ["Beteigeuze",5.919,7.407,.5,550,760,"M1Ia","Orion"],["Hadar",14.064,-60.373,.61,390,8.6,"B1III","Zentaur"],
 ["Atair",19.846,8.868,.76,16.7,1.79,"A7V","Adler"],["Acrux",12.443,-63.099,.76,320,7.8,"B0.5IV","Kreuz des Südens"],
 ["Aldebaran",4.599,16.509,.86,65.3,45,"K5III","Stier"],["Antares",16.49,-26.432,.96,550,680,"M1.5Iab","Skorpion"],
@@ -252,7 +252,7 @@ const STARS=[
 ["Unukalhai",15.738,6.426,2.63,74,12,"K2III","Schlange"],["Ruchbah",1.43,60.235,2.68,99,3.8,"A5IV","Kassiopeia"],
 ["Delta Cygni",19.75,45.131,2.87,165,4.8,"B9.5III","Schwan"],["Algenib",.221,15.184,2.83,390,4.6,"B2IV","Pegasus"],
 ["Alkione",3.791,24.105,2.87,440,9.3,"B7III","Stier (Plejaden)"],["Albireo",19.512,27.96,3.05,365,59,"K3II","Schwan"],
-["Megrez",12.257,57.033,3.31,80.5,2.147,"A3V","Großer Bär",{radEq:2.512,radPol:1.921,source:"https://openresearch-repository.anu.edu.au/bitstreams/9ecb9108-2ff7-4379-9362-a6121b482709/download#page=6",sourceName:"Jones et al. (2015), Tabelle 4"}],
+["Megrez",12.257,57.033,3.31,80.5,2.147,"A3V","Großer Bär",{verifiedRadius:true,radEq:2.512,radPol:1.921,source:"https://openresearch-repository.anu.edu.au/bitstreams/9ecb9108-2ff7-4379-9362-a6121b482709/download#page=6",sourceName:"Jones et al. (2015), Tabelle 4"}],
 ["Segin",1.907,63.67,3.35,470,6,"B3V","Kassiopeia",{distApprox:true,source:"https://simbad.u-strasbg.fr/simbad/sim-basic?Ident=epsilon+Cas",sourceName:"SIMBAD · Gaia-Parallaxe (7,0037 mas)"}],
 ["TRAPPIST-1",23.1081,-5.0414,18.8,40.7,.119,"M8V","Wassermann"],["51 Pegasi",22.9578,20.769,5.49,50.6,1.15,"G2IV","Pegasus"],["Epsilon Eridani",3.5488,-9.458,3.73,10.5,.742,"K2V","Eridanus"],["HR 8799",23.1246,21.134,5.96,133,1.5,"A5V","Pegasus"],["55 Cancri",8.8766,28.331,5.95,41,.98,"K0IV","Krebs"],["Beta Pictoris",5.788,-51.067,3.86,63.4,1.53,"A6V","Maler"],
 ["Eta Carinae",10.751,-59.685,4.3,7500,240,"LBV","Kiel des Schiffs"],["VY Canis Majoris",7.383,-25.768,7.9,3820,1420,"M3–M4.5I","Großer Hund"]];
@@ -275,14 +275,14 @@ const BHS=[
 // [Name, RA h, Dec °, Rotverschiebung z, mag, BH-Masse M☉, Notiz, Herkunft der Masse]
 // Massen von Quasaren sind meist indirekt bestimmt und oft nur auf einen Faktor 2–3 genau.
 const QSOS=[
-["3C 273",12.485,2.052,.158,12.9,2.6e8,"Der hellste Quasar am Himmel und der erste, der 1963 als solcher erkannt wurde. Schon mit einem 20-cm-Teleskop sichtbar.","Gemessen mit GRAVITY (2018): Bahnbewegung der Gaswolken direkt aufgelöst; ältere Schätzungen 4–9·10⁸"],
-["3C 48",1.628,33.16,.367,16.2,null,"Der erste entdeckte Quasar (Radioquelle, 1960); seine Natur wurde erst nach 3C 273 verstanden."],
-["3C 279",12.9364,-5.789,.536,17.8,8e8,"Ein Blazar: Sein Jet zeigt fast genau auf die Erde. Eine der ersten Quellen, bei denen scheinbar überlichtschnelle Bewegung nachgewiesen wurde.","Aus der Helligkeit der Wirtsgalaxie, unsicher um etwa Faktor 3 (Nilsson et al. 2009)"],
+["3C 273",12.485,2.052,.158,12.9,2.6e8,"Maarten Schmidt identifizierte 1963 die stark rotverschobenen Emissionslinien von 3C 273.","GRAVITY-Modell der räumlich aufgelösten Bewegung des Gases (2018): (2,6 ± 1,1) × 10⁸ Sonnenmassen"],
+["3C 48",1.628,33.16,.367,16.2,null,"Früh bekannte Radioquelle; Greenstein und Matthews veröffentlichten 1963 die große Rotverschiebung."],
+["3C 279",12.9364,-5.789,.536,17.8,8e8,"Ein Blazar: Sein Jet zeigt fast genau auf die Erde. Eine der ersten Quellen, bei denen scheinbar überlichtschnelle Bewegung nachgewiesen wurde.","Aus der Helligkeit des Zentralbereichs der Wirtsgalaxie; log₁₀(M/M☉) = 8,9 ± 0,5 (Nilsson et al. 2009)"],
 ["OJ 287",8.9136,20.109,.306,15.4,1.835e10,"Blazar mit wiederkehrenden Ausbrüchen. Ein Modell erklärt sie durch ein Paar Schwarzer Löcher mit rund zwölf Jahren Umlaufzeit.","Masse der größeren Komponente im aus Ausbruchszeiten abgeleiteten Bahnmodell (Dey et al. 2018)"],
 ["Markarian 421",11.0742,38.209,.030,13.3,1.9e8,"Einer der nächsten Blazare, berühmte Quelle hochenergetischer Gammastrahlung.","Indirekt aus der stellaren Geschwindigkeitsstreuung der Wirtsgalaxie (Barth et al. 2002, Tab. 2)"],
-["PG 1302-102",13.0925,-10.555,.278,15.2,1e9,"Periodisch schwankender Quasar, Kandidat für ein enges Doppel-Schwarzes-Loch.","Größenordnung; Schätzungen bis etwa 2,5·10⁹"],
+["PG 1302-102",13.0925,-10.555,.278,null,2.51e8,"Graham et al. fanden eine optische Periode von 1.884 ± 88 Tagen. Ein Doppel-Schwarzes-Loch ist eine mögliche Erklärung, kein Nachweis.","Viriale Gesamtschätzung aus der Pa-α-Linie: log₁₀(M/M☉) = 8,4 ± 0,1. Andere Linien ergeben andere Schätzungen (Graham et al., Abschnitt 5)."],
 ["Twin Quasar",10.0225,55.897,1.41,17,1.5e9,"Q0957+561: Ein Quasar, durch eine Vordergrundgalaxie in zwei Bilder geteilt – die erste entdeckte Gravitationslinse (1979).","Aus der Gravitationsrotverschiebung einer Emissionslinie, ±0,5·10⁹ (Fian et al. 2022)"],
-["Einsteinkreuz",22.6751,3.359,1.695,16.8,null,"Q2237+030: Eine nahe Galaxie spaltet das Licht des Quasars in vier Bilder in Kreuzform. Die Masse des Schwarzen Lochs ist umstritten (Schätzungen von 10⁷ bis über 10⁹ Sonnenmassen)."],
+["Einsteinkreuz",22.6751,3.359,1.695,16.8,null,"Q2237+030: Eine nahe Galaxie spaltet das Licht des Quasars in vier Bilder in Kreuzform. Hier ist kein ausreichend belegter Massenwert hinterlegt."],
 ["TON 618",12.4736,31.477,2.219,15.9,4.07e10,"Beherbergt eines der massereichsten bekannten Schwarzen Löcher – rund 40 Milliarden Sonnenmassen.","Einzelepoche: Hβ-basierte viriale Massenschätzung (Ge et al. 2019, Tabelle 2)"],
 ["S5 0014+81",.2857,81.586,3.366,16.5,4e10,"Einer der leuchtkräftigsten Quasare überhaupt, nahe dem Himmelsnordpol.","Schätzung aus einem Modell der dünnen Akkretionsscheibe; eine andere Scheibengeometrie kann zu einer geringeren Masse führen (Ghisellini et al. 2009)"],
 ["APM 08279+5255",8.5283,52.755,3.911,null,1e10,"2011 meldeten Astronomen Wasserdampf in einer geschätzten Menge von rund 140 Billionen Erdozeanen; damals ein Rekord.","Rund 10 Milliarden Sonnenmassen aus Emissionslinien-Echos (Saturni et al. 2016); weitere Schätzungen hängen vom Modell der Gravitationslinse ab"],
@@ -6266,7 +6266,7 @@ b3El.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;
 function sourceHint(label,href){return `<p class="hint"><a href="${esc(href)}">${esc(label)}</a></p>`}
 function objectSourceHint(o){
  const section=o.t==="bh"?"schwarze-loecher":o.t==="qso"?"quasare":"sonnensystem";
- const label=o.t==="star" && o.rad!=null&&!o.facts?.source?"Quellen und offene Einzelwerte":"Daten- und Modellquellen";
+ const label=o.t==="star" && o.rad!=null&&!o.facts?.verifiedRadius?"Quellen und offene Einzelwerte":"Daten- und Modellquellen";
  return sourceHint(label,"./quellen.html#"+section);
 }
 function bodySourceHint(S,b){
@@ -6284,10 +6284,11 @@ if(o.t==="skybody"){const moon=o.name==="Mond";kind=moon?"Mond · am Himmel":"Pl
 else if(o.t=="star"&&o.rad==null){kind="Fixstern";sub=o.con?"Sternbild "+o.con:"";dl=[...(o.dist?[["Entfernung",fly(o.dist)],["Licht unterwegs",nf(o.dist,o.dist<10?1:0)+" Jahre"]]:[["Entfernung","nicht genau bekannt"]]),["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"],...(o.alias&&o.alias.length?[["Bezeichnung",o.alias.join(", ")]]:[])];txt="Ein Stern aus dem HYG-Sternkatalog. Seine Größe ist hier nicht hinterlegt."}
 else if(o.t=="star"){kind="Fixstern";sub="Sternbild "+o.con;const km=o.rad*696000;
 const oblate=o.facts?.radEq&&o.facts?.radPol;
+const radiusLabel=o.facts?.verifiedRadius?"Radius":"Radius (Einzelbeleg offen)";
 dl=[["Entfernung",(o.facts?.distApprox?"ca. ":"")+fly(o.dist)],["Licht unterwegs",nf(o.dist,o.dist<10?1:0)+" Jahre"],...(oblate?[
  ["Äquatorradius",nf(o.facts.radEq,3)+" × Sonnenradius"],["Polradius",nf(o.facts.radPol,3)+" × Sonnenradius"],
  ["Mittlerer Radius",nf(o.rad,3)+" × Sonnenradius"]
-]:[["Radius",nf(o.rad,o.rad<10?2:0)+" × Sonne"],["Durchmesser",fkm(km*2)]]),["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"]];
+]:[[radiusLabel,nf(o.rad,o.rad<10?2:0)+" × Sonne"],["Aus Radius berechneter Durchmesser",fkm(km*2)]]),["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"]];
 const orb=[["Merkurbahn",83],["Venusbahn",155],["Erdbahn",215],["Marsbahn",328],["Jupiterbahn",1118]].filter(x=>o.rad>=x[1]).pop();
 txt=oblate?"Der Stern rotiert schnell. Dadurch ist er am Äquator breiter und an den Polen abgeflacht.":orb?`An die Stelle der Sonne gesetzt, würde ${o.name} über die ${orb[0]} hinausreichen.`:o.rad>=1?`In ${o.name} hätten rund ${nf(o.rad**3)} Sonnen Platz.`:`${o.name} ist kleiner als die Sonne: ihr Durchmesser beträgt ${nf(o.rad*100)} % des Sonnendurchmessers.`;
 cmp=bars([["Sonne",1],[o.name,o.rad,c]])}
@@ -6297,7 +6298,7 @@ const ref=[["Berlin",40],["die Erde",12742],["die Sonne",1.39e6],["die Erdbahn",
 txt=o.note+" "+(ref?`Sein Ereignishorizont ist größer als ${ref[0]}.`:"Sein Ereignishorizont würde in eine Kleinstadt passen.");
 cmp=bars([["Erde",12742],["Sonne",1.39e6],[o.name,d,c]])}
 else if(o.t=="qso"){kind=["Markarian 421","3C 279","OJ 287"].includes(o.name)?"Blazar (aktiver Galaxienkern)":"Quasar";sub="Rotverschiebung z = "+nf(o.z,3);const d=2*RS_KM*o.mass;
-dl=[["Lichtlaufdistanz",fly(o.lt)],["Heutige Entfernung",fly(o.dist)],["Licht ausgesandt vor",nf(o.lt/1e9,2)+" Mrd. Jahren"],...(o.mass?[["Zentrales Schwarzes Loch",fmass(o.mass)],...(o.msrc?[["Wie die Masse bestimmt wurde",o.msrc]]:[]),["Ereignishorizont-Ø des Schwarzen Lochs",fkm(d)]]:[["Zentrales Schwarzes Loch","Masse hier nicht hinterlegt"]]),...(o.mag!=null?[["Helligkeit",nf(o.mag,1)+" mag"]]:[])];
+dl=[["Lichtlaufdistanz",fly(o.lt)],["Heutige Entfernung",fly(o.dist)],["Licht ausgesandt vor",nf(o.lt/1e9,2)+" Mrd. Jahren"],...(o.mass?[["Zentrales Schwarzes Loch",fmass(o.mass)],...(o.msrc?[["Wie die Masse bestimmt wurde",o.msrc]]:[]),["Ereignishorizont-Ø des Schwarzen Lochs",fkm(d)]]:[["Zentrales Schwarzes Loch","Masse hier nicht hinterlegt"]]),...(o.mag!=null?[["Helligkeit (Katalogwert, Messband offen)",nf(o.mag,1)+" mag"]]:[])];
 txt=o.note+` Das Licht, das heute ankommt, startete, als das Universum ${nf((13.8e9-o.lt)/1e9,2)} Mrd. Jahre alt war.`;
 cmp=o.mass?bars([["Sonnensystem",60*AU_KM],[o.name,d,c]]):""}
 else{kind="Stern";sub="Unser Heimatstern";dl=[["Entfernung","8,3 Lichtminuten"],["In km","149,6 Mio. km"],["Radius","696.000 km"],["Spektraltyp","G2V"],["Helligkeit","−26,7 mag"]];txt="Unser nächster Stern. Andere Sterne sind tagsüber in der Regel nicht mit bloßem Auge sichtbar; die Atlasansicht zeigt sie dennoch."}

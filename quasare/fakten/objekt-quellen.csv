@@ -1,12 +1,12 @@
 Objekt,Direkte Quelle (wenn zugeordnet),Katalog-Abfrage (Prüfpfad)
-3C 273,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=3C%20273
-3C 48,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=3C%2048
-3C 279,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=3C%20279
+3C 273,https://arxiv.org/pdf/1811.11195#page=5,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=3C%20273
+3C 48,https://www.nature.com/articles/1971041a0,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=3C%2048
+3C 279,https://arxiv.org/abs/0908.1618,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=3C%20279
 OJ 287,https://doi.org/10.3847/1538-4357/aadd95,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=OJ%20287
 Markarian 421,https://arxiv.org/pdf/astro-ph/0209562#page=9,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Markarian%20421
-PG 1302-102,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=PG%201302-102
-Twin Quasar,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Q0957%2B561
-Einsteinkreuz,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Q2237%2B030
+PG 1302-102,https://arxiv.org/pdf/1501.01375#page=16,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=PG%201302-102
+Twin Quasar,https://arxiv.org/abs/2107.11791,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Q0957%2B561
+Einsteinkreuz,https://ntrs.nasa.gov/citations/19850050100,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Q2237%2B030
 TON 618,https://arxiv.org/pdf/1903.08830#page=13,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=TON%20618
 S5 0014+81,https://arxiv.org/abs/0906.0575,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=S5%200014%2B81
 APM 08279+5255,https://arxiv.org/abs/1512.03195,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=APM%2008279%2B5255
