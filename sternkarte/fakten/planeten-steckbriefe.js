@@ -41,10 +41,10 @@ const PLANET_PROFILES={
  surface:"Die äußere Atmosphäre enthält Wasserstoff, Helium und Methan. Methan absorbiert einen Teil des roten Lichts. Im Inneren werden heiße, dichte Bestandteile wie Wasser, Ammoniak und Methan erwartet. „Eisriese“ bedeutet nicht, dass er eine feste Eisoberfläche hat.",
  weather:"Etwa −195 °C bei 1 bar nach der NASA-Vergleichstabelle. In anderen Höhen können niedrigere Temperaturen auftreten. Der kälteste Planet ist deshalb ohne Messbezug keine eindeutige Aussage.",
  facts:["Die Achse ist um rund 98° geneigt. Eine Polregion kann rund 42 Jahre im Sonnenlicht verbringen und anschließend etwa 42 Jahre im Dunkeln.","Uranus hat Ringe. Viele seiner Monde tragen Namen aus Werken von Shakespeare und Alexander Pope.","Diamantenbildung im tiefen Inneren ist eine durch Laborexperimente gestützte Hypothese, keine direkte Beobachtung."],
- links:[["NASA: Uranus","https://science.nasa.gov/uranus/facts/"],["Kraus et al.: Diamantbildung im Experiment","https://doi.org/10.1038/s41550-017-0219"]]},
+ links:[["NASA: Uranus","https://science.nasa.gov/uranus/facts/"],["Kraus et al.: Diamantbildung im Experiment","https://doi.org/10.1038/s41550-017-0219-9"]]},
  Neptun:{type:"Eisriese",diam:49528,distance:"4,515 Mrd. km",moons:16,temp:-200,
  surface:"Die Atmosphäre enthält hauptsächlich Wasserstoff und Helium sowie Methan. Darunter werden heiße, dichte Schichten mit Wasser, Ammoniak und anderen Stoffen angenommen. Es gibt keine feste Oberfläche wie auf der Erde.",
  weather:"Etwa −200 °C bei 1 bar. In dieser NASA-Tabelle ist Neptun damit etwas kälter als Uranus; andere Atmosphären-Niveaus sind separat zu vergleichen. Windspitzen können über 2.000 km/h erreichen.",
  facts:["Ein Neptunjahr dauert ungefähr 165 Erdenjahre. Der Planet wurde 1846 nach einer mathematischen Vorhersage beobachtet.","Triton umläuft Neptun rückläufig. Wahrscheinlich wurde er aus der Population jenseits der Neptunbahn eingefangen.","Wie bei Uranus ist Diamantenbildung eine Hypothese für tiefe Schichten, kein beobachteter Regen in den sichtbaren Wolken."],
- links:[["NASA: Neptun","https://science.nasa.gov/neptune/facts/"],["Kraus et al.: Diamantbildung im Experiment","https://doi.org/10.1038/s41550-017-0219"]]}
+ links:[["NASA: Neptun","https://science.nasa.gov/neptune/facts/"],["Kraus et al.: Diamantbildung im Experiment","https://doi.org/10.1038/s41550-017-0219-9"]]}
 };
