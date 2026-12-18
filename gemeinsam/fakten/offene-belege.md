@@ -1,0 +1,7 @@
+# Offene Einzelbelege
+- **Helle Sterne und Sternbildtexte:** HYG ist der Beleg für die daraus übernommenen Katalogfelder. Zusätzliche Angaben zu Radius, Masse, Temperatur, Veränderlichkeit und historischen oder mythologischen Notizen brauchen je nach Eintrag einen eigenen Beleg.
+- **Exoplaneten:** Archiv und Katalog sind genannt. Ohne Zuordnung pro Objekt und Messgröße ist damit nicht jeder Zahlenwert oder Status nachgewiesen. Eine Bezeichnung als Kandidat ist keine bestätigte Entdeckung.
+- **Quasare und Schwarze Löcher:** Wo eine Publikation fehlt, ist ein SIMBAD- oder NED-Eintrag lediglich ein Suchpfad. Historische Quasarwerte und einzelne Massen, Helligkeiten oder Rotverschiebungen sind noch nicht vollständig einzelnen Messungen zugeordnet.
+- **Rechenmodelle:** Eine Fachquelle für die Theorie ist kein Testbeleg für die genaue Übereinstimmung der Implementierung. Insbesondere gelten vereinfachte Lichtwege, Übertreibungen der Größen, Ereignis-Stichproben und Modellparameter nicht als Genauigkeitsgarantie.
+- **Medien:** Die Nachweise für einzelne Erdkarten, bereitgestellte Bilder und zusätzlich importierte Designs sind nicht vollständig. Tabellenwerte, Simulationen und schematische Grafiken sind getrennt zu kennzeichnen.
+- **Erreichbarkeit:** Einige Katalog- oder Verlagsserver konnten beim automatischen Abruf nicht geprüft werden. Der [offizielle SIMBAD-Spiegel](https://simbad.cfa.harvard.edu/simbad/) ist ein alternativer Zugang; auch ein funktionierender Kataloglink ersetzt keinen Beleg für den konkreten Zahlenwert.

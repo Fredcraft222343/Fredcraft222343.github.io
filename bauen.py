@@ -23,3 +23,7 @@ def versionen(text):
   return f'"{m[1]}?v={hashlib.sha1(pfad.read_bytes()).hexdigest()[:8]}"'
  return re.sub(r'"(\./[^"?]+)\?v=[^"]*"',ersetze,text)
 write("index.html",versionen(html))
+
+# Quellen und Mediencredits zentral aus den thematischen Quelldateien bündeln.
+from quellen_bauen import generate as generate_quellen
+generate_quellen()
