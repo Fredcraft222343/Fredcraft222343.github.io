@@ -85,3 +85,7 @@ Der Hauptasteroidengürtel ist sichtbar; alle Gürtel lassen sich unter **Ansich
 Die Sonne öffnet wie die Planeten per Klick oder Tipp eine Nahansicht mit Informationen.
 
 **Mehr Asteroiden:** Der Hauptgürtel enthält mehr sichtbare Modellpunkte und zwei angedeutete Kirkwood-Lücken. Unter **Ansicht → Sonnensystem → Gürtel → Jupiters Trojaner** lassen sich die beiden Schwärme zuschalten. Sie folgen der groben Richtung Jupiters, ohne echte Asteroidenpositionen vorzutäuschen.
+
+## Zentrales Quellenverzeichnis
+
+In der Website unter **Einstellungen & Hilfe → Über diese Seite → Quellen & Lizenzen** oder direkt über `quellen.html`. Die Fachquellen und Mediencredits werden mit `python bauen.py` aus den thematischen Dateien zusammengeführt. Neue Daten oder Medien bitte mit Quelle, betroffenem Feld, gegebenenfalls Lizenz und Bearbeitung dokumentieren; fehlende Einzelbelege ausdrücklich kennzeichnen.

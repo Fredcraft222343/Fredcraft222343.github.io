@@ -1,17 +1,17 @@
 Objekt,Direkte Quelle (wenn zugeordnet),Katalog-Abfrage (Prüfpfad)
-3C 273,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=3C%20273
-3C 48,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=3C%2048
-3C 279,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=3C%20279
-OJ 287,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=OJ%20287
-Markarian 421,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Markarian%20421
-PG 1302-102,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=PG%201302-102
-Twin Quasar,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Q0957%2B561
-Einsteinkreuz,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Q2237%2B030
-TON 618,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=TON%20618
-S5 0014+81,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=S5%200014%2B81
-APM 08279+5255,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=APM%2008279%2B5255
-SDSS J0100+2802,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=SDSS%20J0100%2B2802
-ULAS J1342+0928,,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=ULAS%20J1342%2B0928
-J0313-1806,https://doi.org/10.3847/2041-8213/abd8c6,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=J0313-1806
+3C 273,https://arxiv.org/pdf/1811.11195#page=5,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=3C%20273
+3C 48,https://www.nature.com/articles/1971041a0,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=3C%2048
+3C 279,https://arxiv.org/abs/0908.1618,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=3C%20279
+OJ 287,https://doi.org/10.3847/1538-4357/aadd95,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=OJ%20287
+Markarian 421,https://arxiv.org/pdf/astro-ph/0209562#page=9,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Markarian%20421
+PG 1302-102,https://arxiv.org/pdf/1501.01375#page=16,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=PG%201302-102
+Twin Quasar,https://arxiv.org/abs/2107.11791,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Q0957%2B561
+Einsteinkreuz,https://ntrs.nasa.gov/citations/19850050100,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Q2237%2B030
+TON 618,https://arxiv.org/pdf/1903.08830#page=13,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=TON%20618
+S5 0014+81,https://arxiv.org/abs/0906.0575,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=S5%200014%2B81
+APM 08279+5255,https://arxiv.org/abs/1512.03195,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=APM%2008279%2B5255
+SDSS J0100+2802,https://www.nature.com/articles/nature14241,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=SDSS%20J0100%2B2802
+ULAS J1342+0928,https://arxiv.org/pdf/1712.01860#page=2,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=ULAS%20J1342%2B0928
+J0313-1806,https://arxiv.org/pdf/2101.03179#page=5,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=J0313-1806
 EUCL J1729+6410,https://doi.org/10.1051/0004-6361/202658883,https://simbad.cds.unistra.fr/simbad/sim-id?Ident=EUCL%20J172902.75%2B641018.1
-J1504+6252,https://www.esa.int/Science_Exploration/Space_Science/Euclid,https://simbad.cds.unistra.fr/simbad/sim-basic?Ident=J1504%2B6252
+J1504+6252,https://arxiv.org/html/2611.31385v1,https://simbad.cds.unistra.fr/simbad/sim-basic?Ident=J1504%2B6252

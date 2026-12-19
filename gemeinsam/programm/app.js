@@ -212,17 +212,17 @@ function astSeason(year,i){
 /* Quelle: sternkarte/fakten/01-helle-sterne.js */
 // [Name, RA h, Dec °, mag, Entfernung Lj, Radius R☉, Spektraltyp, Sternbild, optionale Zusatzdaten]
 const STARS=[
-["Sirius",6.752,-16.716,-1.46,8.6,1.71,"A1V","Großer Hund"],["Canopus",6.399,-52.696,-.74,310,73,"A9II","Kiel des Schiffs"],
-["Arktur",14.261,19.182,-.05,36.7,25.4,"K1.5III","Bärenhüter"],["Alpha Centauri",14.66,-60.834,-.27,4.37,1.22,"G2V","Zentaur"],
-["Proxima Centauri",14.495,-62.679,11.1,4.25,.154,"M5.5Ve","Zentaur"],["Wega",18.616,38.784,.03,25,2.73,"A0V","Leier"],
-["Kapella",5.278,45.998,.08,42.9,12,"G3III","Fuhrmann"],["Rigel",5.242,-8.202,.13,860,74,"B8Ia","Orion"],
-["Prokyon",7.655,5.225,.34,11.5,2.05,"F5IV","Kleiner Hund"],["Achernar",1.629,-57.237,.46,139,7.3,"B6V","Eridanus"],
-["Beteigeuze",5.919,7.407,.5,550,760,"M1Ia","Orion"],["Hadar",14.064,-60.373,.61,390,8.6,"B1III","Zentaur"],
-["Atair",19.846,8.868,.76,16.7,1.79,"A7V","Adler"],["Acrux",12.443,-63.099,.76,320,7.8,"B0.5IV","Kreuz des Südens"],
-["Aldebaran",4.599,16.509,.86,65.3,45,"K5III","Stier"],["Antares",16.49,-26.432,.96,550,680,"M1.5Iab","Skorpion"],
+["Sirius",6.752,-16.716,-1.46,8.6,1.71,"A1V","Großer Hund",{verifiedRadius:true,source:"https://arxiv.org/abs/astro-ph/0306604",sourceName:"Kervella et al. (2003) · Radius von Sirius A"}],["Canopus",6.399,-52.696,-.74,310,73.2,"A9II","Kiel des Schiffs",{"verifiedRadius":true,"radiusDecimals":1,"source":"https://arxiv.org/pdf/2109.07153#page=5","sourceName":"Domiciano de Souza et al. (2021) · interferometrischer Radius","radiusNote":"73,2 ± 3,9 Sonnenradien aus Interferometrie und Hipparcos-Entfernung."}],
+["Arktur",14.261,19.182,-.05,36.7,25.4,"K1.5III","Bärenhüter",{"verifiedRadius":true,"source":"https://arxiv.org/abs/1109.4425","sourceName":"Ramírez & Allende Prieto (2011) · Radius","radiusNote":"25,4 ± 0,2 Sonnenradien."}],["Alpha Centauri",14.66,-60.834,-.27,4.37,1.2234,"G2V","Zentaur",{"verifiedRadius":true,"source":"https://arxiv.org/abs/1610.06185","sourceName":"Kervella et al. (2017) · Radien von A und B","radiusNote":"Die Radiusangabe gilt für den Hauptstern Alpha Centauri A: 1,2234 ± 0,0053 Sonnenradien. B misst 0,8632 ± 0,0037 Sonnenradien."}],
+["Proxima Centauri",14.495,-62.679,11.1,4.25,.154,"M5.5Ve","Zentaur"],["Wega",18.616,38.784,.03,25,2.619,"A0V","Leier",{"verifiedRadius":true,"source":"https://chara.gsu.edu/files/papers/2012_Monnier_ApJL_761_L3.pdf#page=3","sourceName":"Monnier et al. (2012), Tabelle 2","radEq":2.726,"radPol":2.418,"radiusNote":"Das bevorzugte Modell ergibt am Äquator 2,726 ± 0,006 und am Pol 2,418 ± 0,012 Sonnenradien.","equivalentRadius":true}],
+["Kapella",5.278,45.998,.08,42.9,11.98,"G3III","Fuhrmann",{"verifiedRadius":true,"source":"https://repozitorij.pmf.unizg.hr/articles/pmf%3A7730/download/0#page=7","sourceName":"Torres et al. (2015) · revidierte Systemparameter","radiusNote":"Die Tabellenwerte gelten für die einzelnen Sterne: A 11,98 ± 0,57, B 8,83 ± 0,33 Sonnenradien. Die Karte verwendet A."}],["Rigel",5.242,-8.202,.13,860,74,"B8Ia","Orion"],
+["Prokyon",7.655,5.225,.34,11.5,2.05,"F5IV","Kleiner Hund",{verifiedRadius:true,source:"https://arxiv.org/abs/astro-ph/0309148",sourceName:"Kervella et al. (2004) · Radius von Prokyon A"}],["Achernar",1.629,-57.237,.46,139,7.3,"B6V","Eridanus"],
+["Beteigeuze",5.919,7.407,.5,548,764,"M1Ia","Orion",{"verifiedRadius":true,"source":"https://arxiv.org/abs/2006.09837","sourceName":"Joyce et al. (2020) · Modell für Radius und Entfernung","distApprox":true,"radiusNote":"Modellschätzung: 764 Sonnenradien (+116/−62), Entfernung etwa 550 Lichtjahre (+88/−49). Eine andere Methode kommt auf etwa 724 Lichtjahre.","extraSource":"https://arxiv.org/abs/1706.06020","extraSourceName":"Harper et al. (2017) · alternative Radioastrometrie"}],["Hadar",14.064,-60.373,.61,390,8.6,"B1III","Zentaur"],
+["Atair",19.846,8.868,.76,16.7,1.888,"A7V","Adler",{"verifiedRadius":true,"source":"https://arxiv.org/pdf/0706.0867#page=11","sourceName":"Monnier et al. (2007), Tabelle 1","radEq":2.029,"radPol":1.634,"radiusNote":"Im Modell mit frei angepasster Dunkelung durch Rotation: Äquator 2,029 ± 0,007, Pol 1,634 ± 0,011 Sonnenradien.","equivalentRadius":true}],["Acrux",12.443,-63.099,.76,320,7.8,"B0.5IV","Kreuz des Südens"],
+["Aldebaran",4.599,16.509,.86,65.3,44.2,"K5III","Stier",{"verifiedRadius":true,"source":"https://arxiv.org/abs/astro-ph/0502181","sourceName":"Richichi & Roccatagliata (2005) · Radius","radiusNote":"Aus dem randverdunkelten Winkeldurchmesser von 20,58 ± 0,03 Millibogensekunden folgt mit der Entfernung ein Radius von 44,2 ± 0,9 Sonnenradien."}],["Antares",16.49,-26.432,.96,550,680,"M1.5Iab","Skorpion",{"verifiedRadius":true,"radiusDecimals":0,"source":"https://arxiv.org/pdf/1304.4800#page=5","sourceName":"Ohnaka et al. (2013) · photosphärischer Radius","radiusNote":"Rund 680 Sonnenradien, aus dem randverdunkelten Winkeldurchmesser und der Parallaxe abgeleitet."}],
 ["Spica",13.42,-11.161,.97,250,7.5,"B1III","Jungfrau"],["Pollux",7.755,28.026,1.14,33.8,9.1,"K0III","Zwillinge"],
-["Fomalhaut",22.961,-29.622,1.16,25.1,1.84,"A3V","Südlicher Fisch"],["Deneb",20.69,45.28,1.25,2600,203,"A2Ia","Schwan"],
-["Mimosa",12.795,-59.689,1.25,280,8.4,"B0.5III","Kreuz des Südens"],["Regulus",10.14,11.967,1.35,79.3,4.21,"B8IV","Löwe"],
+["Fomalhaut",22.961,-29.622,1.16,25.1,1.842,"A3V","Südlicher Fisch",{"verifiedRadius":true,"source":"https://iopscience.iop.org/article/10.1088/2041-8205/754/2/L20","sourceName":"Mamajek (2012) · Radius","radiusNote":"1,842 ± 0,019 Sonnenradien aus der Analyse von Winkeldurchmesser und Entfernung."}],["Deneb",20.69,45.28,1.25,2600,203,"A2Ia","Schwan"],
+["Mimosa",12.795,-59.689,1.25,280,8.4,"B0.5III","Kreuz des Südens"],["Regulus",10.14,11.967,1.35,79.3,3.788,"B8IV","Löwe",{"verifiedRadius":true,"source":"https://iopscience.iop.org/article/10.1086/430730/pdf#page=12","sourceName":"McAlister et al. (2005), Tabelle 5","radEq":4.16,"radPol":3.14,"radiusNote":"Modellwerte für den Hauptstern: Äquator 4,16 ± 0,08 und Pol 3,14 ± 0,06 Sonnenradien.","equivalentRadius":true}],
 ["Adhara",6.977,-28.972,1.5,430,13.9,"B2II","Großer Hund"],["Castor",7.577,31.888,1.58,49,2.4,"A1V","Zwillinge"],
 ["Gacrux",12.519,-57.113,1.63,88.6,73,"M3.5III","Kreuz des Südens"],["Schaula",17.56,-37.104,1.62,570,8.8,"B2IV","Skorpion"],
 ["Bellatrix",5.419,6.35,1.64,250,5.75,"B2III","Orion"],["Elnath",5.438,28.608,1.65,134,4.2,"B7III","Stier"],
@@ -233,7 +233,7 @@ const STARS=[
 ["Kaus Australis",18.403,-34.385,1.85,143,6.8,"B9.5III","Schütze"],["Avior",8.375,-59.509,1.86,600,40,"K3III","Kiel des Schiffs"],
 ["Alkaid",13.792,49.313,1.86,104,3.4,"B3V","Großer Bär"],["Menkalinan",5.992,44.947,1.9,81,2.8,"A1IV","Fuhrmann"],
 ["Atria",16.811,-69.028,1.91,391,139,"K2Ib","Südliches Dreieck"],["Pfau",20.427,-56.735,1.94,179,4.8,"B2IV","Pfau"],
-["Alphard",9.46,-8.659,1.97,177,58,"K3II","Wasserschlange"],["Polarstern",2.53,89.264,1.98,433,46,"F7Ib","Kleiner Bär"],
+["Alphard",9.46,-8.659,1.97,177,58,"K3II","Wasserschlange"],["Polarstern",2.53,89.264,1.98,447,46.27,"F7Ib","Kleiner Bär",{"verifiedRadius":true,"source":"https://arxiv.org/pdf/2407.09641#page=7","sourceName":"Evans et al. (2024), Abschnitt 3.1","distApprox":true,"radiusNote":"Mittlerer Radius der Cepheide Polaris Aa: 46,27 ± 0,42 Sonnenradien. Die Entfernung folgt der von der Studie verwendeten Gaia-Distanz von 136,90 ± 0,34 pc für den weiten Begleiter Polaris B."}],
 ["Mirzam",6.378,-17.956,1.98,490,9.7,"B1II","Großer Hund"],["Hamal",2.12,23.462,2,66,14.9,"K2III","Widder"],
 ["Diphda",.727,-17.987,2.04,96,17,"K0III","Walfisch"],["Nunki",18.921,-26.297,2.05,228,4.5,"B2.5V","Schütze"],
 ["Mirach",1.162,35.62,2.05,197,86,"M0III","Andromeda"],["Alpheratz",.14,29.091,2.06,97,2.7,"B8IV","Andromeda"],
@@ -252,45 +252,5581 @@ const STARS=[
 ["Unukalhai",15.738,6.426,2.63,74,12,"K2III","Schlange"],["Ruchbah",1.43,60.235,2.68,99,3.8,"A5IV","Kassiopeia"],
 ["Delta Cygni",19.75,45.131,2.87,165,4.8,"B9.5III","Schwan"],["Algenib",.221,15.184,2.83,390,4.6,"B2IV","Pegasus"],
 ["Alkione",3.791,24.105,2.87,440,9.3,"B7III","Stier (Plejaden)"],["Albireo",19.512,27.96,3.05,365,59,"K3II","Schwan"],
-["Megrez",12.257,57.033,3.31,80.5,2.147,"A3V","Großer Bär",{radEq:2.512,radPol:1.921,source:"https://openresearch-repository.anu.edu.au/bitstreams/9ecb9108-2ff7-4379-9362-a6121b482709/download#page=6",sourceName:"Jones et al. (2015), Tabelle 4"}],
+["Megrez",12.257,57.033,3.31,80.5,2.147,"A3V","Großer Bär",{verifiedRadius:true,radEq:2.512,radPol:1.921,source:"https://openresearch-repository.anu.edu.au/bitstreams/9ecb9108-2ff7-4379-9362-a6121b482709/download#page=6",sourceName:"Jones et al. (2015), Tabelle 4"}],
 ["Segin",1.907,63.67,3.35,470,6,"B3V","Kassiopeia",{distApprox:true,source:"https://simbad.u-strasbg.fr/simbad/sim-basic?Ident=epsilon+Cas",sourceName:"SIMBAD · Gaia-Parallaxe (7,0037 mas)"}],
-["TRAPPIST-1",23.1081,-5.0414,18.8,40.7,.119,"M8V","Wassermann"],["51 Pegasi",22.9578,20.769,5.49,50.6,1.15,"G2IV","Pegasus"],["Epsilon Eridani",3.5488,-9.458,3.73,10.5,.742,"K2V","Eridanus"],["HR 8799",23.1246,21.134,5.96,133,1.5,"A5V","Pegasus"],["55 Cancri",8.8766,28.331,5.95,41,.98,"K0IV","Krebs"],["Beta Pictoris",5.788,-51.067,3.86,63.4,1.53,"A6V","Maler"],
-["Eta Carinae",10.751,-59.685,4.3,7500,240,"LBV","Kiel des Schiffs"],["VY Canis Majoris",7.383,-25.768,7.9,3820,1420,"M3–M4.5I","Großer Hund"]];
+["TRAPPIST-1",23.1081,-5.0414,18.8,40.7,0.1192,"M8V","Wassermann",{"verifiedRadius":true,"radiusDecimals":4,"source":"https://arxiv.org/pdf/2010.01074#page=21","sourceName":"Agol et al. (2021), Tabelle 7 · Sternradius","radiusNote":"Der Wirtsstern misst 0,1192 ± 0,0013 Sonnenradien. Das ist kein Planetenradius."}],["51 Pegasi",22.9578,20.769,5.49,50.6,1.15,"G2IV","Pegasus"],["Epsilon Eridani",3.5488,-9.458,3.73,10.5,.742,"K2V","Eridanus"],["HR 8799",23.1246,21.134,5.96,133,1.5,"A5V","Pegasus"],["55 Cancri",8.8766,28.331,5.95,41,0.943,"K0IV","Krebs",{"verifiedRadius":true,"radiusDecimals":3,"source":"https://chara.gsu.edu/files/papers/2011_vonBraun_ApJ_740_49.pdf#page=2","sourceName":"von Braun et al. (2011), Tabelle 1 · Sternradius","radiusNote":"Aus dem interferometrischen Winkeldurchmesser und der Parallaxe folgen 0,943 ± 0,010 Sonnenradien für 55 Cancri A. Der Planetenradius von 55 Cancri e ist davon getrennt."}],["Beta Pictoris",5.788,-51.067,3.86,63.4,1.53,"A6V","Maler"],
+["Eta Carinae",10.751,-59.685,4.3,7500,240,"LBV","Kiel des Schiffs"],["VY Canis Majoris",7.383,-25.768,7.9,3820,1420,"M3–M4.5I","Großer Hund",{"verifiedRadius":true,"radiusDecimals":0,"source":"https://arxiv.org/pdf/1203.5194#page=4","sourceName":"Wittkowski et al. (2012), Tabelle 2","radiusNote":"Photosphärischer Rosseland-Radius: 1.420 ± 120 Sonnenradien. Die verwendeten 1,17 ± 0,08 kpc entsprechen rund 3.820 Lichtjahren."}]];
+// Prüfstatus der zuvor offenen Radien.
+const STAR_RADIUS_AUDIT = {
+  "Proxima Centauri": {
+    "radius": 0.1542,
+    "shown": "0,1542 Sonnenradien · Modellschätzung",
+    "url": "https://arxiv.org/pdf/1611.03495#page=3",
+    "label": "Kervella et al. (2017), Tabelle 1",
+    "note": "0,1542 ± 0,0045 Sonnenradien aus einer empirischen K-Band-Kalibrierung. Die Publikation diskutiert einen davon abweichenden interferometrischen Wert von 0,141 ± 0,007.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 4,
+      "source": "https://arxiv.org/pdf/1611.03495#page=3",
+      "sourceName": "Kervella et al. (2017), Tabelle 1",
+      "radiusNote": "0,1542 ± 0,0045 Sonnenradien aus einer empirischen K-Band-Kalibrierung. Die Publikation diskutiert einen davon abweichenden interferometrischen Wert von 0,141 ± 0,007.",
+      "radiusModel": true
+    }
+  },
+  "Rigel": {
+    "radius": 78.9,
+    "shown": "78,9 Sonnenradien · Fachquelle",
+    "url": "https://iopscience.iop.org/article/10.1088/0004-637X/747/2/108",
+    "label": "Moravveji et al. (2012), Tabelle 1",
+    "note": "78,9 ± 7,4 Sonnenradien aus gemessenem Winkeldurchmesser und Hipparcos-Entfernung.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 1,
+      "source": "https://iopscience.iop.org/article/10.1088/0004-637X/747/2/108",
+      "sourceName": "Moravveji et al. (2012), Tabelle 1",
+      "radiusNote": "78,9 ± 7,4 Sonnenradien aus gemessenem Winkeldurchmesser und Hipparcos-Entfernung.",
+      "distApprox": true
+    },
+    "dist": 861
+  },
+  "Achernar": {
+    "radius": 8.286,
+    "shown": "8,286 Sonnenradien · Fachquelle",
+    "url": "https://www.aanda.org/articles/aa/pdf/2014/09/aa24144-14.pdf#page=9",
+    "label": "Domiciano de Souza et al. (2014), Tabelle 6",
+    "note": "Achernar A: Äquator 9,16 ± 0,23, Pol etwa 6,78 Sonnenradien. Die Vergleichskugel hat das Volumen des angenäherten Rotationsellipsoids.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 3,
+      "source": "https://www.aanda.org/articles/aa/pdf/2014/09/aa24144-14.pdf#page=9",
+      "sourceName": "Domiciano de Souza et al. (2014), Tabelle 6",
+      "radiusNote": "Achernar A: Äquator 9,16 ± 0,23, Pol etwa 6,78 Sonnenradien. Die Vergleichskugel hat das Volumen des angenäherten Rotationsellipsoids.",
+      "radEq": 9.16,
+      "radPol": 6.78,
+      "equivalentRadius": true
+    }
+  },
+  "Hadar": {
+    "radius": 8.5,
+    "shown": "8,5 Sonnenradien · Modellschätzung",
+    "url": "https://academic.oup.com/mnras/article/356/4/1362/1012554",
+    "label": "Davis et al. (2005)",
+    "note": "Etwa 8,47 Sonnenradien für Aa aus 0,77 mas und 102,3 pc; der Komponentendurchmesser ist aus dem Helligkeitsverhältnis geschätzt.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 1,
+      "source": "https://academic.oup.com/mnras/article/356/4/1362/1012554",
+      "sourceName": "Davis et al. (2005)",
+      "radiusNote": "Etwa 8,47 Sonnenradien für Aa aus 0,77 mas und 102,3 pc; der Komponentendurchmesser ist aus dem Helligkeitsverhältnis geschätzt.",
+      "radiusModel": true,
+      "distApprox": true
+    },
+    "dist": 334
+  },
+  "Acrux": {
+    "radius": 6.8,
+    "shown": "6,8 Sonnenradien · Modellschätzung",
+    "url": "https://arxiv.org/html/2603.11194v1#S3.T2",
+    "label": "Waisberg & Katz (2026), Tabelle 2",
+    "note": "6,8 Sonnenradien für Acrux Aa aus einem Entwicklungsmodell, ohne zitierte Radiusunsicherheit. Die weiteren Komponenten haben eigene Radien.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 1,
+      "source": "https://arxiv.org/html/2603.11194v1#S3.T2",
+      "sourceName": "Waisberg & Katz (2026), Tabelle 2",
+      "radiusNote": "6,8 Sonnenradien für Acrux Aa aus einem Entwicklungsmodell, ohne zitierte Radiusunsicherheit. Die weiteren Komponenten haben eigene Radien.",
+      "radiusModel": true
+    }
+  },
+  "Spica": {
+    "radius": 7.47,
+    "shown": "7,47 Sonnenradien · Fachquelle",
+    "url": "https://doi.org/10.1093/mnras/stw255",
+    "label": "Tkachenko et al. (2016)",
+    "note": "Hauptstern 7,47 ± 0,54 Sonnenradien; zweiter Stern 3,74 ± 0,53.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://doi.org/10.1093/mnras/stw255",
+      "sourceName": "Tkachenko et al. (2016)",
+      "radiusNote": "Hauptstern 7,47 ± 0,54 Sonnenradien; zweiter Stern 3,74 ± 0,53."
+    }
+  },
+  "Pollux": {
+    "radius": 8.97,
+    "shown": "8,97 Sonnenradien · Fachquelle",
+    "url": "https://arxiv.org/html/2506.02912v1#S4.T7",
+    "label": "Baines et al. (2025), Tabelle 7",
+    "note": "8,97 ± 0,03 Sonnenradien aus NPOI-Interferometrie und Entfernung. Eine ältere Auswertung verwendet 8,85 ± 0,10 Sonnenradien.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://arxiv.org/html/2506.02912v1#S4.T7",
+      "sourceName": "Baines et al. (2025), Tabelle 7",
+      "radiusNote": "8,97 ± 0,03 Sonnenradien aus NPOI-Interferometrie und Entfernung. Eine ältere Auswertung verwendet 8,85 ± 0,10 Sonnenradien."
+    }
+  },
+  "Deneb": {
+    "radius": 203.0,
+    "shown": "203,0 Sonnenradien · Fachquelle",
+    "url": "https://www.aanda.org/articles/aa/pdf/2008/09/aa8590-07.pdf#page=3",
+    "label": "Schiller & Przybilla (2008), Tabelle 1",
+    "note": "203 ± 17 Sonnenradien; atmosphärische Modellanalyse mit eigener Entfernungsschätzung.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 0,
+      "source": "https://www.aanda.org/articles/aa/pdf/2008/09/aa8590-07.pdf#page=3",
+      "sourceName": "Schiller & Przybilla (2008), Tabelle 1",
+      "radiusNote": "203 ± 17 Sonnenradien; atmosphärische Modellanalyse mit eigener Entfernungsschätzung."
+    }
+  },
+  "Mimosa": {
+    "radius": 8.4,
+    "shown": "8,4 Sonnenradien · Fachquelle",
+    "url": "https://academic.oup.com/mnras/article/386/4/1855/1456919",
+    "label": "Cohen et al. (2008), Tabelle 1",
+    "note": "8,4 ± 0,6 Sonnenradien aus Winkeldurchmesser und Entfernung.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 1,
+      "source": "https://academic.oup.com/mnras/article/386/4/1855/1456919",
+      "sourceName": "Cohen et al. (2008), Tabelle 1",
+      "radiusNote": "8,4 ± 0,6 Sonnenradien aus Winkeldurchmesser und Entfernung."
+    }
+  },
+  "Adhara": {
+    "radius": 10.7,
+    "shown": "10,7 Sonnenradien · Fachquelle",
+    "url": "https://arxiv.org/abs/2412.06919",
+    "label": "Shull, Curran & Topping · kombiniert mit Winkeldurchmesser",
+    "note": "10,7 ± 0,7 Sonnenradien bei 124 ± 2 pc, rund 404 Lichtjahre.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 1,
+      "source": "https://arxiv.org/abs/2412.06919",
+      "sourceName": "Shull, Curran & Topping · kombiniert mit Winkeldurchmesser",
+      "radiusNote": "10,7 ± 0,7 Sonnenradien bei 124 ± 2 pc, rund 404 Lichtjahre.",
+      "distApprox": true
+    },
+    "dist": 404
+  },
+  "Castor": {
+    "radius": 2.089,
+    "shown": "2,089 Sonnenradien · Fachquelle",
+    "url": "https://arxiv.org/pdf/2210.16322#page=10",
+    "label": "Torres et al. (2022), Tabelle 5",
+    "note": "Hauptstern Castor Aa: 2,089 ± 0,005 Sonnenradien; Castor Ba: 1,648 ± 0,011.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 3,
+      "source": "https://arxiv.org/pdf/2210.16322#page=10",
+      "sourceName": "Torres et al. (2022), Tabelle 5",
+      "radiusNote": "Hauptstern Castor Aa: 2,089 ± 0,005 Sonnenradien; Castor Ba: 1,648 ± 0,011."
+    }
+  },
+  "Gacrux": {
+    "radius": 73.0,
+    "shown": "73,0 Sonnenradien · Fachquelle",
+    "url": "https://etheses.bham.ac.uk/id/eprint/736/1/Tarrant10PhD.pdf#page=159",
+    "label": "Tarrant (2010), Tabelle 6.5",
+    "note": "73 ± 6 Sonnenradien aus gemessenem Winkeldurchmesser und Hipparcos-Parallaxe.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 0,
+      "source": "https://etheses.bham.ac.uk/id/eprint/736/1/Tarrant10PhD.pdf#page=159",
+      "sourceName": "Tarrant (2010), Tabelle 6.5",
+      "radiusNote": "73 ± 6 Sonnenradien aus gemessenem Winkeldurchmesser und Hipparcos-Parallaxe."
+    }
+  },
+  "Schaula": {
+    "radius": 8.8,
+    "shown": "8,8 Sonnenradien · Fachquelle",
+    "url": "https://www.aanda.org/articles/aa/pdf/2013/09/aa21886-13.pdf#page=5",
+    "label": "Handler & Schwarzenberg-Czerny (2013)",
+    "note": "8,8 ± 1,2 Sonnenradien für die Hauptkomponente; weitere Komponenten haben eigene Radien.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 1,
+      "source": "https://www.aanda.org/articles/aa/pdf/2013/09/aa21886-13.pdf#page=5",
+      "sourceName": "Handler & Schwarzenberg-Czerny (2013)",
+      "radiusNote": "8,8 ± 1,2 Sonnenradien für die Hauptkomponente; weitere Komponenten haben eigene Radien."
+    }
+  },
+  "Bellatrix": {
+    "radius": 5.99,
+    "shown": "5,99 Sonnenradien · abgeleitet",
+    "url": "https://articles.adsabs.harvard.edu/pdf/1974MNRAS.167..121H#page=13",
+    "label": "Winkeldurchmesser · 1974MNRAS.167..121H",
+    "note": "Radius aus 0,72 ± 0,04 mas (optisch) und Parallaxe 12,92 ± 0,52 mas. Formale Unsicherheit rund 0,41 Sonnenradien, ohne zusätzliche Modellfehler.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://articles.adsabs.harvard.edu/pdf/1974MNRAS.167..121H#page=13",
+      "sourceName": "Winkeldurchmesser · 1974MNRAS.167..121H",
+      "radiusNote": "Radius aus 0,72 ± 0,04 mas (optisch) und Parallaxe 12,92 ± 0,52 mas. Formale Unsicherheit rund 0,41 Sonnenradien, ohne zusätzliche Modellfehler.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=25336",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=25336",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Elnath": {
+    "radius": 4.79,
+    "shown": "4,79 Sonnenradien · Fachquelle",
+    "url": "https://arxiv.org/html/2506.02912v1#S4.T7",
+    "label": "Baines et al. (2025), Tabelle 7",
+    "note": "HD 35497: 4,79 ± 0,13 Sonnenradien aus Interferometrie und Entfernung.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://arxiv.org/html/2506.02912v1#S4.T7",
+      "sourceName": "Baines et al. (2025), Tabelle 7",
+      "radiusNote": "HD 35497: 4,79 ± 0,13 Sonnenradien aus Interferometrie und Entfernung."
+    }
+  },
+  "Miaplacidus": {
+    "radius": 5.93,
+    "shown": "5,93 Sonnenradien · abgeleitet",
+    "url": "https://articles.adsabs.harvard.edu/pdf/1974MNRAS.167..121H#page=13",
+    "label": "Winkeldurchmesser · 1974MNRAS.167..121H",
+    "note": "Radius aus 1,59 ± 0,07 mas (optisch) und Parallaxe 28,82 ± 0,11 mas. Formale Unsicherheit rund 0,26 Sonnenradien, ohne zusätzliche Modellfehler.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://articles.adsabs.harvard.edu/pdf/1974MNRAS.167..121H#page=13",
+      "sourceName": "Winkeldurchmesser · 1974MNRAS.167..121H",
+      "radiusNote": "Radius aus 1,59 ± 0,07 mas (optisch) und Parallaxe 28,82 ± 0,11 mas. Formale Unsicherheit rund 0,26 Sonnenradien, ohne zusätzliche Modellfehler.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=45238",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=45238",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Alnilam": {
+    "radius": 42.0,
+    "shown": "42,0 Sonnenradien · Modellschätzung",
+    "url": "https://doi.org/10.1093/mnras/stv2783",
+    "label": "Puebla et al. (2016), Tabelle 4",
+    "note": "Atmosphärenmodelle: 42,0 Sonnenradien bei angenommener Entfernung 606 pc bzw. ca. 1977 Lj; 28,6 bei 412 pc bzw. ca. 1344 Lj.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 0,
+      "source": "https://doi.org/10.1093/mnras/stv2783",
+      "sourceName": "Puebla et al. (2016), Tabelle 4",
+      "radiusNote": "Atmosphärenmodelle: 42,0 Sonnenradien bei angenommener Entfernung 606 pc bzw. ca. 1977 Lj; 28,6 bei 412 pc bzw. ca. 1344 Lj.",
+      "radiusModel": true,
+      "distApprox": true
+    },
+    "dist": 1977
+  },
+  "Alnair": {
+    "radius": 3.4,
+    "shown": "3,4 Sonnenradien · abgeleitet",
+    "url": "https://articles.adsabs.harvard.edu/pdf/1974MNRAS.167..121H#page=13",
+    "label": "Winkeldurchmesser · 1974MNRAS.167..121H",
+    "note": "Radius aus 1,02 ± 0,07 mas (optisch) und Parallaxe 32,29 ± 0,21 mas. Formale Unsicherheit rund 0,23 Sonnenradien, ohne zusätzliche Modellfehler.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://articles.adsabs.harvard.edu/pdf/1974MNRAS.167..121H#page=13",
+      "sourceName": "Winkeldurchmesser · 1974MNRAS.167..121H",
+      "radiusNote": "Radius aus 1,02 ± 0,07 mas (optisch) und Parallaxe 32,29 ± 0,21 mas. Formale Unsicherheit rund 0,23 Sonnenradien, ohne zusätzliche Modellfehler.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=109268",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=109268",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Alnitak": {
+    "radius": 20.0,
+    "shown": "20,0 Sonnenradien · Fachquelle",
+    "url": "https://lirias.kuleuven.be/retrieve/1a7298fb-aba9-4334-abe5-f1225e4ca8cd#page=3",
+    "label": "Komponentenmodell, Tabelle 1",
+    "note": "Alnitak Aa: 20 ± 3,2 Sonnenradien; Alnitak Ab: 7,3 ± 1,0 Sonnenradien.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 1,
+      "source": "https://lirias.kuleuven.be/retrieve/1a7298fb-aba9-4334-abe5-f1225e4ca8cd#page=3",
+      "sourceName": "Komponentenmodell, Tabelle 1",
+      "radiusNote": "Alnitak Aa: 20 ± 3,2 Sonnenradien; Alnitak Ab: 7,3 ± 1,0 Sonnenradien."
+    }
+  },
+  "Alioth": {
+    "radius": 4.29,
+    "shown": "4,29 Sonnenradien · Fachquelle",
+    "url": "https://iopscience.iop.org/article/10.3847/1538-3881/ad08be/pdf#page=8",
+    "label": "Baines et al., HD 112185",
+    "note": "4,29 Sonnenradien (+0,19/−0,21) aus interferometrischem Durchmesser und Entfernung.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://iopscience.iop.org/article/10.3847/1538-3881/ad08be/pdf#page=8",
+      "sourceName": "Baines et al., HD 112185",
+      "radiusNote": "4,29 Sonnenradien (+0,19/−0,21) aus interferometrischem Durchmesser und Entfernung."
+    }
+  },
+  "Mirfak": {
+    "radius": 53.4,
+    "shown": "53,4 Sonnenradien · Fachquelle",
+    "url": "https://arxiv.org/html/2506.02912v1#S4.T7",
+    "label": "Baines et al. (2025), Tabelle 7",
+    "note": "HD 20902: 53,40 Sonnenradien (+1,38/−1,45).",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://arxiv.org/html/2506.02912v1#S4.T7",
+      "sourceName": "Baines et al. (2025), Tabelle 7",
+      "radiusNote": "HD 20902: 53,40 Sonnenradien (+1,38/−1,45)."
+    }
+  },
+  "Dubhe": {
+    "radius": 27.33,
+    "shown": "27,33 Sonnenradien · Fachquelle",
+    "url": "https://arxiv.org/html/2506.02912v1#S4.T7",
+    "label": "Baines et al. (2025), Tabelle 7",
+    "note": "Heller Riesenstern HD 95689: 27,33 Sonnenradien (+0,49/−0,50), nicht der Radius beider Sterne zusammen.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://arxiv.org/html/2506.02912v1#S4.T7",
+      "sourceName": "Baines et al. (2025), Tabelle 7",
+      "radiusNote": "Heller Riesenstern HD 95689: 27,33 Sonnenradien (+0,49/−0,50), nicht der Radius beider Sterne zusammen."
+    }
+  },
+  "Wezen": {
+    "radius": 191.0,
+    "shown": "191,0 Sonnenradien · abgeleitet",
+    "url": "https://articles.adsabs.harvard.edu/pdf/1974MNRAS.167..121H#page=13",
+    "label": "Winkeldurchmesser · 1974MNRAS.167..121H",
+    "note": "Radius aus 3,6 ± 0,5 mas (optisch) und Parallaxe 2,03 ± 0,38 mas. Formale Unsicherheit rund 44,44 Sonnenradien, ohne zusätzliche Modellfehler.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 0,
+      "source": "https://articles.adsabs.harvard.edu/pdf/1974MNRAS.167..121H#page=13",
+      "sourceName": "Winkeldurchmesser · 1974MNRAS.167..121H",
+      "radiusNote": "Radius aus 3,6 ± 0,5 mas (optisch) und Parallaxe 2,03 ± 0,38 mas. Formale Unsicherheit rund 44,44 Sonnenradien, ohne zusätzliche Modellfehler.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=34444",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=34444",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Kaus Australis": {
+    "radius": 7.75,
+    "shown": "7,75 Sonnenradien · Fachquelle",
+    "url": "https://arxiv.org/pdf/2407.11352#page=8",
+    "label": "Interferometrisches Rotationsmodell, Tabelle 5",
+    "note": "Modell für 80° Neigung: Äquator 8,80 (8,47–8,89) und Pol 6,01 (5,90–6,08) Sonnenradien. Die Vergleichskugel hat das Volumen des angenäherten Rotationsellipsoids.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 3,
+      "source": "https://arxiv.org/pdf/2407.11352#page=8",
+      "sourceName": "Interferometrisches Rotationsmodell, Tabelle 5",
+      "radiusNote": "Modell für 80° Neigung: Äquator 8,80 (8,47–8,89) und Pol 6,01 (5,90–6,08) Sonnenradien. Die Vergleichskugel hat das Volumen des angenäherten Rotationsellipsoids.",
+      "radEq": 8.8,
+      "radPol": 6.01,
+      "equivalentRadius": true
+    }
+  },
+  "Avior": {
+    "radius": 151.0,
+    "shown": "151,0 Sonnenradien · Modellschätzung",
+    "url": "https://arxiv.org/pdf/1910.12732#page=16",
+    "label": "Charbonnel et al. (2020), Tabelle 3",
+    "note": "Für Avior A aus 4460 ± 90 K und log₁₀(L/L☉) = 3,91 ± 0,07 abgeleitet: rund 151 ± 14 Sonnenradien. Kein direkt gemessener Durchmesser.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 0,
+      "source": "https://arxiv.org/pdf/1910.12732#page=16",
+      "sourceName": "Charbonnel et al. (2020), Tabelle 3",
+      "radiusNote": "Für Avior A aus 4460 ± 90 K und log₁₀(L/L☉) = 3,91 ± 0,07 abgeleitet: rund 151 ± 14 Sonnenradien. Kein direkt gemessener Durchmesser.",
+      "radiusModel": true
+    }
+  },
+  "Alkaid": {
+    "radius": 4.01,
+    "shown": "4,01 Sonnenradien · Fachquelle",
+    "url": "https://arxiv.org/html/2506.02912v1#S4.T7",
+    "label": "Baines et al. (2025), Tabelle 7",
+    "note": "HD 120315: 4,01 ± 0,04 Sonnenradien aus Interferometrie und Entfernung.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://arxiv.org/html/2506.02912v1#S4.T7",
+      "sourceName": "Baines et al. (2025), Tabelle 7",
+      "radiusNote": "HD 120315: 4,01 ± 0,04 Sonnenradien aus Interferometrie und Entfernung."
+    }
+  },
+  "Menkalinan": {
+    "radius": 2.762,
+    "shown": "2,762 Sonnenradien · Fachquelle",
+    "url": "https://arxiv.org/abs/astro-ph/0703634",
+    "label": "Southworth, Bedeckungsdoppelstern",
+    "note": "2,762 ± 0,017 Sonnenradien für A; 2,568 ± 0,017 für B.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 3,
+      "source": "https://arxiv.org/abs/astro-ph/0703634",
+      "sourceName": "Southworth, Bedeckungsdoppelstern",
+      "radiusNote": "2,762 ± 0,017 Sonnenradien für A; 2,568 ± 0,017 für B."
+    }
+  },
+  "Atria": {
+    "radius": 139.0,
+    "shown": "139,0 Sonnenradien · Modellschätzung",
+    "url": "https://doi.org/10.3847/1538-4365/acb535",
+    "label": "Ayres (2023), Tabelle 3",
+    "note": "Berechneter Radius für HD 150798 aus log₁₀(R/R☉) = 2,142: rund 139 Sonnenradien.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 0,
+      "source": "https://doi.org/10.3847/1538-4365/acb535",
+      "sourceName": "Ayres (2023), Tabelle 3",
+      "radiusNote": "Berechneter Radius für HD 150798 aus log₁₀(R/R☉) = 2,142: rund 139 Sonnenradien.",
+      "radiusModel": true
+    }
+  },
+  "Pfau": {
+    "radius": 4.72,
+    "shown": "4,72 Sonnenradien · abgeleitet",
+    "url": "https://articles.adsabs.harvard.edu/pdf/1974MNRAS.167..121H#page=13",
+    "label": "Winkeldurchmesser · 1974MNRAS.167..121H",
+    "note": "Radius aus 0,8 ± 0,05 mas (optisch) und Parallaxe 18,24 ± 0,52 mas. Formale Unsicherheit rund 0,32 Sonnenradien, ohne zusätzliche Modellfehler.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://articles.adsabs.harvard.edu/pdf/1974MNRAS.167..121H#page=13",
+      "sourceName": "Winkeldurchmesser · 1974MNRAS.167..121H",
+      "radiusNote": "Radius aus 0,8 ± 0,05 mas (optisch) und Parallaxe 18,24 ± 0,52 mas. Formale Unsicherheit rund 0,32 Sonnenradien, ohne zusätzliche Modellfehler.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=100751",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=100751",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Alphard": {
+    "radius": 57.59,
+    "shown": "57,59 Sonnenradien · Fachquelle",
+    "url": "https://arxiv.org/html/2506.02912v1#S4.T7",
+    "label": "Baines et al. (2025), Tabelle 7",
+    "note": "HD 81797: 57,59 Sonnenradien (+0,63/−0,64).",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://arxiv.org/html/2506.02912v1#S4.T7",
+      "sourceName": "Baines et al. (2025), Tabelle 7",
+      "radiusNote": "HD 81797: 57,59 Sonnenradien (+0,63/−0,64)."
+    }
+  },
+  "Mirzam": {
+    "radius": 8.4,
+    "shown": "8,4 Sonnenradien · abgeleitet",
+    "url": "https://articles.adsabs.harvard.edu/pdf/1974MNRAS.167..121H#page=13",
+    "label": "Winkeldurchmesser · 1974MNRAS.167..121H",
+    "note": "Radius aus 0,52 ± 0,03 mas (optisch) und Parallaxe 6,62 ± 0,22 mas. Formale Unsicherheit rund 0,56 Sonnenradien, ohne zusätzliche Modellfehler.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 1,
+      "source": "https://articles.adsabs.harvard.edu/pdf/1974MNRAS.167..121H#page=13",
+      "sourceName": "Winkeldurchmesser · 1974MNRAS.167..121H",
+      "radiusNote": "Radius aus 0,52 ± 0,03 mas (optisch) und Parallaxe 6,62 ± 0,22 mas. Formale Unsicherheit rund 0,56 Sonnenradien, ohne zusätzliche Modellfehler.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=30324",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=30324",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Hamal": {
+    "radius": 14.7,
+    "shown": "14,7 Sonnenradien · abgeleitet",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD12929&BibCode=2016ApJS..227....4H",
+    "label": "Winkeldurchmesser · 2016ApJS..227....4H",
+    "note": "Radius aus 6,792 ± 0,043 mas (700 nm) und Parallaxe 49,56 ± 0,25 mas. Formale Unsicherheit rund 0,12 Sonnenradien, ohne zusätzliche Modellfehler.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 1,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD12929&BibCode=2016ApJS..227....4H",
+      "sourceName": "Winkeldurchmesser · 2016ApJS..227....4H",
+      "radiusNote": "Radius aus 6,792 ± 0,043 mas (700 nm) und Parallaxe 49,56 ± 0,25 mas. Formale Unsicherheit rund 0,12 Sonnenradien, ohne zusätzliche Modellfehler.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=9884",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=9884",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Diphda": {
+    "radius": 16.8,
+    "shown": "16,8 Sonnenradien · abgeleitet",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD4128&BibCode=2011A%26A...535A..59B",
+    "label": "Winkeldurchmesser · 2011A&A...535A..59B",
+    "note": "Radius aus 5,288 ± 0,075 mas (R) und Parallaxe 33,86 ± 0,16 mas. Formale Unsicherheit rund 0,25 Sonnenradien, ohne zusätzliche Modellfehler.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 1,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD4128&BibCode=2011A%26A...535A..59B",
+      "sourceName": "Winkeldurchmesser · 2011A&A...535A..59B",
+      "radiusNote": "Radius aus 5,288 ± 0,075 mas (R) und Parallaxe 33,86 ± 0,16 mas. Formale Unsicherheit rund 0,25 Sonnenradien, ohne zusätzliche Modellfehler.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=3419",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=3419",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Nunki": {
+    "radius": 4.1,
+    "shown": "4,1 Sonnenradien · Modellschätzung",
+    "url": "https://iopscience.iop.org/article/10.3847/2515-5172/adc739",
+    "label": "Waisberg, Klein & Katz (2025) · Komponentenmodell",
+    "note": "Nunki ist ein enger Doppelstern. Modellradien: Aa 4,1 ± 0,5 und Ab 3,9 ± 0,5 Sonnenradien. Die Daten trennen die beiden Sterne interferometrisch; ihre einzelnen Durchmesser wurden nicht direkt aufgelöst. Die Karte verwendet Aa.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 1,
+      "radiusModel": true,
+      "source": "https://iopscience.iop.org/article/10.3847/2515-5172/adc739",
+      "sourceName": "Waisberg, Klein & Katz (2025) · Komponentenmodell",
+      "radiusNote": "Nunki ist ein enger Doppelstern. Modellradien: Aa 4,1 ± 0,5 und Ab 3,9 ± 0,5 Sonnenradien. Die Daten trennen die beiden Sterne interferometrisch; ihre einzelnen Durchmesser wurden nicht direkt aufgelöst. Die Karte verwendet Aa."
+    }
+  },
+  "Mirach": {
+    "radius": 89.0,
+    "shown": "89,0 Sonnenradien · abgeleitet",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD6860&BibCode=2003AJ....126.2502M",
+    "label": "Winkeldurchmesser · 2003AJ....126.2502M",
+    "note": "Radius aus 13,749 ± 0,137 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 16,52 ± 0,56 mas. Formale Unsicherheit rund 3,16 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 0,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD6860&BibCode=2003AJ....126.2502M",
+      "sourceName": "Winkeldurchmesser · 2003AJ....126.2502M",
+      "radiusNote": "Radius aus 13,749 ± 0,137 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 16,52 ± 0,56 mas. Formale Unsicherheit rund 3,16 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=5447",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=5447",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Alpheratz": {
+    "radius": 3.8,
+    "shown": "3,8 Sonnenradien · Modellschätzung",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=J%2FMNRAS%2F492%2F2709%2Ftable11&HD=358",
+    "label": "Piccotti et al. (2020), Tabelle 11, HD 358",
+    "note": "Rund 3,8 Sonnenradien für die Hauptkomponente aus der Leuchtkraft und Temperatur desselben Entwicklungsmodells (log₁₀ L/L☉ = 2,20 und log₁₀ T/K = 4,02). Die Temperatur ist dort um ±0,10 dex unsicher; keine direkte Messung.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=J%2FMNRAS%2F492%2F2709%2Ftable11&HD=358",
+      "sourceName": "Piccotti et al. (2020), Tabelle 11, HD 358",
+      "radiusNote": "Rund 3,8 Sonnenradien für die Hauptkomponente aus der Leuchtkraft und Temperatur desselben Entwicklungsmodells (log₁₀ L/L☉ = 2,20 und log₁₀ T/K = 4,02). Die Temperatur ist dort um ±0,10 dex unsicher; keine direkte Messung.",
+      "radiusModel": true
+    }
+  },
+  "Kochab": {
+    "radius": 44.0,
+    "shown": "44,0 Sonnenradien · abgeleitet",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD131873&BibCode=2003AJ....126.2502M",
+    "label": "Winkeldurchmesser · 2003AJ....126.2502M",
+    "note": "Radius aus 10,301 ± 0,103 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 24,91 ± 0,12 mas. Formale Unsicherheit rund 0,49 Sonnenradien, ohne zusätzliche Modellfehler.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 0,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD131873&BibCode=2003AJ....126.2502M",
+      "sourceName": "Winkeldurchmesser · 2003AJ....126.2502M",
+      "radiusNote": "Radius aus 10,301 ± 0,103 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 24,91 ± 0,12 mas. Formale Unsicherheit rund 0,49 Sonnenradien, ohne zusätzliche Modellfehler.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=72607",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=72607",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Rasalhague": {
+    "radius": 2.692,
+    "shown": "2,692 Sonnenradien · Fachquelle",
+    "url": "https://iopscience.iop.org/article/10.1088/0004-637X/725/1/1192",
+    "label": "Interferometrische Studie, Rotationsmodell",
+    "note": "Hauptstern: Äquator 2,858 ± 0,015, Pol 2,388 ± 0,013 Sonnenradien. Die Vergleichskugel hat das Volumen des angenäherten Rotationsellipsoids.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 3,
+      "source": "https://iopscience.iop.org/article/10.1088/0004-637X/725/1/1192",
+      "sourceName": "Interferometrische Studie, Rotationsmodell",
+      "radiusNote": "Hauptstern: Äquator 2,858 ± 0,015, Pol 2,388 ± 0,013 Sonnenradien. Die Vergleichskugel hat das Volumen des angenäherten Rotationsellipsoids.",
+      "radEq": 2.858,
+      "radPol": 2.388,
+      "equivalentRadius": true
+    }
+  },
+  "Algieba": {
+    "radius": 31.88,
+    "shown": "31,88 Sonnenradien · Fachquelle",
+    "url": "https://www.aanda.org/articles/aa/pdf/2010/01/aa12536-09.pdf#page=3",
+    "label": "Han et al. (2010)",
+    "note": "31,88 ± 1,61 Sonnenradien für γ¹ Leonis, nicht das gesamte Doppelsternsystem.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://www.aanda.org/articles/aa/pdf/2010/01/aa12536-09.pdf#page=3",
+      "sourceName": "Han et al. (2010)",
+      "radiusNote": "31,88 ± 1,61 Sonnenradien für γ¹ Leonis, nicht das gesamte Doppelsternsystem."
+    }
+  },
+  "Saiph": {
+    "radius": 22.2,
+    "shown": "22,2 Sonnenradien · Modellschätzung",
+    "url": "https://www.aanda.org/articles/aa/pdf/2006/04/aa3685-05.pdf#page=5",
+    "label": "Przybilla et al. (2006) · Atmosphärenmodell",
+    "note": "22,2 Sonnenradien für κ Orionis (HD 38771) im verwendeten Atmosphärenmodell.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 1,
+      "source": "https://www.aanda.org/articles/aa/pdf/2006/04/aa3685-05.pdf#page=5",
+      "sourceName": "Przybilla et al. (2006) · Atmosphärenmodell",
+      "radiusNote": "22,2 Sonnenradien für κ Orionis (HD 38771) im verwendeten Atmosphärenmodell.",
+      "radiusModel": true
+    }
+  },
+  "Almach": {
+    "radius": 101.0,
+    "shown": "101,0 Sonnenradien · abgeleitet",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD12533&BibCode=2003AJ....126.2502M",
+    "label": "Winkeldurchmesser · 2003AJ....126.2502M",
+    "note": "Radius aus 7,814 ± 0,078 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 8,3 ± 1,04 mas. Formale Unsicherheit rund 12,72 Sonnenradien, ohne zusätzliche Modellfehler. Der Winkeldurchmesser bezeichnet die helle Hauptkomponente von γ And.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 0,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD12533&BibCode=2003AJ....126.2502M",
+      "sourceName": "Winkeldurchmesser · 2003AJ....126.2502M",
+      "radiusNote": "Radius aus 7,814 ± 0,078 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 8,3 ± 1,04 mas. Formale Unsicherheit rund 12,72 Sonnenradien, ohne zusätzliche Modellfehler. Der Winkeldurchmesser bezeichnet die helle Hauptkomponente von γ And.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=9640",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=9640",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Algol": {
+    "radius": 2.73,
+    "shown": "2,73 Sonnenradien · Fachquelle",
+    "url": "https://arxiv.org/pdf/1205.0754#page=18",
+    "label": "Baron et al. (2012), Tabelle 6",
+    "note": "2,73 ± 0,20 Sonnenradien für Algol A aus der interferometrischen Auswertung. Eine dort verglichene Modellschätzung ergibt 2,90 ± 0,04.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://arxiv.org/pdf/1205.0754#page=18",
+      "sourceName": "Baron et al. (2012), Tabelle 6",
+      "radiusNote": "2,73 ± 0,20 Sonnenradien für Algol A aus der interferometrischen Auswertung. Eine dort verglichene Modellschätzung ergibt 2,90 ± 0,04."
+    }
+  },
+  "Denebola": {
+    "radius": 1.71,
+    "shown": "1,71 Sonnenradien · abgeleitet",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD102647&BibCode=2004A%26A...426..601D",
+    "label": "Winkeldurchmesser · 2004A&A...426..601D",
+    "note": "Radius aus 1,449 ± 0,027 mas (K) und Parallaxe 90,91 ± 0,52 mas. Formale Unsicherheit rund 0,03 Sonnenradien, ohne zusätzliche Modellfehler. Vergleich pro beobachteter Scheibe, kein Pol- oder Äquatorradius.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD102647&BibCode=2004A%26A...426..601D",
+      "sourceName": "Winkeldurchmesser · 2004A&A...426..601D",
+      "radiusNote": "Radius aus 1,449 ± 0,027 mas (K) und Parallaxe 90,91 ± 0,52 mas. Formale Unsicherheit rund 0,03 Sonnenradien, ohne zusätzliche Modellfehler. Vergleich pro beobachteter Scheibe, kein Pol- oder Äquatorradius.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=57632",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=57632",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Sadr": {
+    "radius": 169.8,
+    "shown": "169,8 Sonnenradien · Modellschätzung",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F346%2Fjsdc_v2&-c=305.550000+%2B40.257000&-c.rs=55&-out=Name%2CLDD%2Ce_LDD%2CLDDCHI%2CCalFlag%2CRAJ2000%2CDEJ2000&-out.max=8",
+    "label": "JSDC v2 · * gam Cyg",
+    "note": "Modellschätzung aus photometrischem Winkeldurchmesser 2,811 mas und Hipparcos-Parallaxe 1,78 mas. Formale Unsicherheit rund 31,21 Sonnenradien; keine direkte Radiusmessung der einzelnen Komponente.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 1,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F346%2Fjsdc_v2&-c=305.550000+%2B40.257000&-c.rs=55&-out=Name%2CLDD%2Ce_LDD%2CLDDCHI%2CCalFlag%2CRAJ2000%2CDEJ2000&-out.max=8",
+      "sourceName": "JSDC v2 · * gam Cyg",
+      "radiusNote": "Modellschätzung aus photometrischem Winkeldurchmesser 2,811 mas und Hipparcos-Parallaxe 1,78 mas. Formale Unsicherheit rund 31,21 Sonnenradien; keine direkte Radiusmessung der einzelnen Komponente.",
+      "radiusModel": true,
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=100453&-out=HIP%2CPlx%2Ce_Plx",
+      "extraSourceName": "Hipparcos-Parallaxe"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=100453&-out=HIP%2CPlx%2Ce_Plx",
+    "extraLabel": "Hipparcos-Parallaxe"
+  },
+  "Alphekka": {
+    "radius": 3.04,
+    "shown": "3,04 Sonnenradien · Modellschätzung",
+    "url": "https://www.aanda.org/articles/aa/pdf/2003/19/aa3173.pdf#page=6",
+    "label": "Güdel et al. (2003), Parameter zum Bedeckungsmodell",
+    "note": "Für den Hauptstern α CrB A nennt die Tabelle 3,04 ± 0,30 Sonnenradien; das Vergleichsmodell verwendet 2,89. Die Werte beziehen sich nicht auf beide Sterne zusammen.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://www.aanda.org/articles/aa/pdf/2003/19/aa3173.pdf#page=6",
+      "sourceName": "Güdel et al. (2003), Parameter zum Bedeckungsmodell",
+      "radiusNote": "Für den Hauptstern α CrB A nennt die Tabelle 3,04 ± 0,30 Sonnenradien; das Vergleichsmodell verwendet 2,89. Die Werte beziehen sich nicht auf beide Sterne zusammen.",
+      "radiusModel": true
+    }
+  },
+  "Eltanin": {
+    "radius": 50.0,
+    "shown": "50,0 Sonnenradien · abgeleitet",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD164058&BibCode=2003AJ....126.2502M",
+    "label": "Winkeldurchmesser · 2003AJ....126.2502M",
+    "note": "Radius aus 9,86 ± 0,128 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 21,14 ± 0,1 mas. Formale Unsicherheit rund 0,69 Sonnenradien, ohne zusätzliche Modellfehler.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 0,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD164058&BibCode=2003AJ....126.2502M",
+      "sourceName": "Winkeldurchmesser · 2003AJ....126.2502M",
+      "radiusNote": "Radius aus 9,86 ± 0,128 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 21,14 ± 0,1 mas. Formale Unsicherheit rund 0,69 Sonnenradien, ohne zusätzliche Modellfehler.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=87833",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=87833",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Mintaka": {
+    "radius": 16.5,
+    "shown": "16,5 Sonnenradien · Fachquelle",
+    "url": "https://iopscience.iop.org/article/10.1088/0004-637X/809/2/132/pdf#page=6",
+    "label": "Pablo et al. (2015), Vergleich der Modelle",
+    "note": "16,5 ± 1,0 Sonnenradien für Aa1 aus dem spektroskopischen Modell; eine Lichtkurvenanalyse ergibt rund 15,1.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 1,
+      "source": "https://iopscience.iop.org/article/10.1088/0004-637X/809/2/132/pdf#page=6",
+      "sourceName": "Pablo et al. (2015), Vergleich der Modelle",
+      "radiusNote": "16,5 ± 1,0 Sonnenradien für Aa1 aus dem spektroskopischen Modell; eine Lichtkurvenanalyse ergibt rund 15,1."
+    }
+  },
+  "Schedar": {
+    "radius": 42.0,
+    "shown": "42,0 Sonnenradien · abgeleitet",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD3712&BibCode=2003AJ....126.2502M",
+    "label": "Winkeldurchmesser · 2003AJ....126.2502M",
+    "note": "Radius aus 5,608 ± 0,056 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 14,29 ± 0,15 mas. Formale Unsicherheit rund 0,61 Sonnenradien, ohne zusätzliche Modellfehler.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 0,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD3712&BibCode=2003AJ....126.2502M",
+      "sourceName": "Winkeldurchmesser · 2003AJ....126.2502M",
+      "radiusNote": "Radius aus 5,608 ± 0,056 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 14,29 ± 0,15 mas. Formale Unsicherheit rund 0,61 Sonnenradien, ohne zusätzliche Modellfehler.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=3179",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=3179",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Mizar": {
+    "radius": 2.4,
+    "shown": "2,4 Sonnenradien · Fachquelle",
+    "url": "https://iopscience.iop.org/article/10.1086/300602/pdf",
+    "label": "Hummel et al. (1998) · Mizar A",
+    "note": "Etwa 2,4 Sonnenradien je Stern des engen Systems Mizar Aa und Ab, nicht für das gesamte Mehrfachsystem.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://iopscience.iop.org/article/10.1086/300602/pdf",
+      "sourceName": "Hummel et al. (1998) · Mizar A",
+      "radiusNote": "Etwa 2,4 Sonnenradien je Stern des engen Systems Mizar Aa und Ab, nicht für das gesamte Mehrfachsystem."
+    }
+  },
+  "Caph": {
+    "radius": 3.529,
+    "shown": "3,529 Sonnenradien · Fachquelle",
+    "url": "https://arxiv.org/pdf/1105.0740#page=11",
+    "label": "Rotationsmodell, Tabelle 3",
+    "note": "Das beste Rotationsmodell ergibt einen Äquatorradius von 3,79 und einen Polradius von 3,06 Sonnenradien. Die Vergleichskugel hat das Volumen des angenäherten Rotationsellipsoids.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 3,
+      "source": "https://arxiv.org/pdf/1105.0740#page=11",
+      "sourceName": "Rotationsmodell, Tabelle 3",
+      "radiusNote": "Das beste Rotationsmodell ergibt einen Äquatorradius von 3,79 und einen Polradius von 3,06 Sonnenradien. Die Vergleichskugel hat das Volumen des angenäherten Rotationsellipsoids.",
+      "radEq": 3.79,
+      "radPol": 3.06,
+      "equivalentRadius": true
+    }
+  },
+  "Izar": {
+    "radius": 38.0,
+    "shown": "38,0 Sonnenradien · Fachquelle",
+    "url": "https://iopscience.iop.org/article/10.3847/1538-3881/ac2431",
+    "label": "Baines et al. (2021), Tabelle 4 · HD 129989",
+    "note": "37,61 Sonnenradien (+1,29/−1,38) für ε Boo A, aus interferometrischem Winkeldurchmesser und Parallaxe. Der blaue Begleiter ist nicht gemeint.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 0,
+      "source": "https://iopscience.iop.org/article/10.3847/1538-3881/ac2431",
+      "sourceName": "Baines et al. (2021), Tabelle 4 · HD 129989",
+      "radiusNote": "37,61 Sonnenradien (+1,29/−1,38) für ε Boo A, aus interferometrischem Winkeldurchmesser und Parallaxe. Der blaue Begleiter ist nicht gemeint."
+    }
+  },
+  "Merak": {
+    "radius": 3.02,
+    "shown": "3,02 Sonnenradien · abgeleitet",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD95418&BibCode=2012ApJ...746..101B",
+    "label": "Winkeldurchmesser · 2012ApJ...746..101B",
+    "note": "Radius aus 1,149 ± 0,014 mas (K) und Parallaxe 40,9 ± 0,16 mas. Formale Unsicherheit rund 0,04 Sonnenradien, ohne zusätzliche Modellfehler. Vergleich pro beobachteter Scheibe, kein Pol- oder Äquatorradius.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD95418&BibCode=2012ApJ...746..101B",
+      "sourceName": "Winkeldurchmesser · 2012ApJ...746..101B",
+      "radiusNote": "Radius aus 1,149 ± 0,014 mas (K) und Parallaxe 40,9 ± 0,16 mas. Formale Unsicherheit rund 0,04 Sonnenradien, ohne zusätzliche Modellfehler. Vergleich pro beobachteter Scheibe, kein Pol- oder Äquatorradius.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=53910",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=53910",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Enif": {
+    "radius": 170.0,
+    "shown": "170,0 Sonnenradien · abgeleitet",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD206778&BibCode=2003AJ....126.2502M",
+    "label": "Winkeldurchmesser · 2003AJ....126.2502M",
+    "note": "Radius aus 7,459 ± 0,251 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 4,73 ± 0,17 mas. Formale Unsicherheit rund 8,35 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 0,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD206778&BibCode=2003AJ....126.2502M",
+      "sourceName": "Winkeldurchmesser · 2003AJ....126.2502M",
+      "radiusNote": "Radius aus 7,459 ± 0,251 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 4,73 ± 0,17 mas. Formale Unsicherheit rund 8,35 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=107315",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=107315",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Scheat": {
+    "radius": 116.0,
+    "shown": "116,0 Sonnenradien · abgeleitet",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD217906&BibCode=2003AJ....126.2502M",
+    "label": "Winkeldurchmesser · 2003AJ....126.2502M",
+    "note": "Radius aus 17,982 ± 0,18 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 16,64 ± 0,15 mas. Formale Unsicherheit rund 1,57 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 0,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD217906&BibCode=2003AJ....126.2502M",
+      "sourceName": "Winkeldurchmesser · 2003AJ....126.2502M",
+      "radiusNote": "Radius aus 17,982 ± 0,18 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 16,64 ± 0,15 mas. Formale Unsicherheit rund 1,57 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=113881",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=113881",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Phekda": {
+    "radius": 2.976,
+    "shown": "2,976 Sonnenradien · Fachquelle",
+    "url": "https://iopscience.iop.org/article/10.1088/0004-637X/813/1/58/pdf#page=12",
+    "label": "Jones et al. (2015), Tabelle 4",
+    "note": "Äquatorradius 3,435 und Polradius 2,233 Sonnenradien. Die Studie nennt separat ihren eigenen gemittelten Radius von 2,557 Sonnenradien. Die Vergleichskugel hat das Volumen des angenäherten Rotationsellipsoids.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 3,
+      "source": "https://iopscience.iop.org/article/10.1088/0004-637X/813/1/58/pdf#page=12",
+      "sourceName": "Jones et al. (2015), Tabelle 4",
+      "radiusNote": "Äquatorradius 3,435 und Polradius 2,233 Sonnenradien. Die Studie nennt separat ihren eigenen gemittelten Radius von 2,557 Sonnenradien. Die Vergleichskugel hat das Volumen des angenäherten Rotationsellipsoids.",
+      "radEq": 3.435,
+      "radPol": 2.233,
+      "equivalentRadius": true
+    }
+  },
+  "Alderamin": {
+    "radius": 2.588,
+    "shown": "2,588 Sonnenradien · Fachquelle",
+    "url": "https://arxiv.org/pdf/astro-ph/0509827#page=35",
+    "label": "van Belle et al., Interferometrie",
+    "note": "Äquatorradius 2,823 ± 0,097 und Polradius 2,175 ± 0,046 Sonnenradien. Die Vergleichskugel hat das Volumen des angenäherten Rotationsellipsoids.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 3,
+      "source": "https://arxiv.org/pdf/astro-ph/0509827#page=35",
+      "sourceName": "van Belle et al., Interferometrie",
+      "radiusNote": "Äquatorradius 2,823 ± 0,097 und Polradius 2,175 ± 0,046 Sonnenradien. Die Vergleichskugel hat das Volumen des angenäherten Rotationsellipsoids.",
+      "radEq": 2.823,
+      "radPol": 2.175,
+      "equivalentRadius": true
+    }
+  },
+  "Gamma Cassiopeiae": {
+    "radius": 7.6,
+    "shown": "7,6 Sonnenradien · Modellschätzung",
+    "url": "https://arxiv.org/abs/0706.4036",
+    "label": "Jones et al. · Modell der zirkumstellaren Scheibe",
+    "note": "Das Modell benötigt 6,8–8,4 Sonnenradien; 7,6 ist die Mitte dieser Modellspanne, keine direkte Radiusmessung. Der ältere 10-R☉-Wert ist ein anderer Modellansatz.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 1,
+      "source": "https://arxiv.org/abs/0706.4036",
+      "sourceName": "Jones et al. · Modell der zirkumstellaren Scheibe",
+      "radiusNote": "Das Modell benötigt 6,8–8,4 Sonnenradien; 7,6 ist die Mitte dieser Modellspanne, keine direkte Radiusmessung. Der ältere 10-R☉-Wert ist ein anderer Modellansatz.",
+      "radiusModel": true
+    }
+  },
+  "Markab": {
+    "radius": 4.62,
+    "shown": "4,62 Sonnenradien · abgeleitet",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD218045&BibCode=2019ApJ...873...91G",
+    "label": "Winkeldurchmesser · 2019ApJ...873...91G",
+    "note": "Radius aus 1,052 ± 0,066 mas (R) und Parallaxe 24,46 ± 0,19 mas. Formale Unsicherheit rund 0,29 Sonnenradien, ohne zusätzliche Modellfehler. Vergleich pro beobachteter Scheibe, kein Pol- oder Äquatorradius.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD218045&BibCode=2019ApJ...873...91G",
+      "sourceName": "Winkeldurchmesser · 2019ApJ...873...91G",
+      "radiusNote": "Radius aus 1,052 ± 0,066 mas (R) und Parallaxe 24,46 ± 0,19 mas. Formale Unsicherheit rund 0,29 Sonnenradien, ohne zusätzliche Modellfehler. Vergleich pro beobachteter Scheibe, kein Pol- oder Äquatorradius.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=113963",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=113963",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Gienah": {
+    "radius": 11.0,
+    "shown": "11,0 Sonnenradien · abgeleitet",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD197989&BibCode=2017A%26A...600L...2C",
+    "label": "Winkeldurchmesser · 2017A&A...600L...2C",
+    "note": "Radius aus 4,61 ± 0,02 mas (K) und Parallaxe 44,86 ± 0,12 mas. Formale Unsicherheit rund 0,06 Sonnenradien, ohne zusätzliche Modellfehler. Identifikation: ε Cygni (Aljanah), nicht γ Corvi.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 1,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD197989&BibCode=2017A%26A...600L...2C",
+      "sourceName": "Winkeldurchmesser · 2017A&A...600L...2C",
+      "radiusNote": "Radius aus 4,61 ± 0,02 mas (K) und Parallaxe 44,86 ± 0,12 mas. Formale Unsicherheit rund 0,06 Sonnenradien, ohne zusätzliche Modellfehler. Identifikation: ε Cygni (Aljanah), nicht γ Corvi.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=102488",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=102488",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Menkar": {
+    "radius": 109.0,
+    "shown": "109,0 Sonnenradien · abgeleitet",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD18884&BibCode=2003AJ....126.2502M",
+    "label": "Winkeldurchmesser · 2003AJ....126.2502M",
+    "note": "Radius aus 13,238 ± 0,256 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 13,09 ± 0,44 mas. Formale Unsicherheit rund 4,22 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 0,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD18884&BibCode=2003AJ....126.2502M",
+      "sourceName": "Winkeldurchmesser · 2003AJ....126.2502M",
+      "radiusNote": "Radius aus 13,238 ± 0,256 mas (optisch, randverdunkelungskorrigiert) und Parallaxe 13,09 ± 0,44 mas. Formale Unsicherheit rund 4,22 Sonnenradien, ohne zusätzliche Modellfehler. Der abgeleitete Radius hängt bei diesen kühlen Sternen vom Band und gegebenenfalls von der Phase ab.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=14135",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=14135",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Unukalhai": {
+    "radius": 11.6,
+    "shown": "11,6 Sonnenradien · abgeleitet",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD140573&BibCode=2018AJ....155...30B",
+    "label": "Winkeldurchmesser · 2018AJ....155...30B",
+    "note": "Radius aus 4,77 ± 0,013 mas (550–850 nm) und Parallaxe 44,1 ± 0,19 mas. Formale Unsicherheit rund 0,06 Sonnenradien, ohne zusätzliche Modellfehler.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 1,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD140573&BibCode=2018AJ....155...30B",
+      "sourceName": "Winkeldurchmesser · 2018AJ....155...30B",
+      "radiusNote": "Radius aus 4,77 ± 0,013 mas (550–850 nm) und Parallaxe 44,1 ± 0,19 mas. Formale Unsicherheit rund 0,06 Sonnenradien, ohne zusätzliche Modellfehler.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=77070",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=77070",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Ruchbah": {
+    "radius": 3.9,
+    "shown": "3,9 Sonnenradien · Modellschätzung",
+    "url": "https://arxiv.org/pdf/astro-ph/0609555#page=49",
+    "label": "Rhee et al., Tabelle 2, HIP 6686",
+    "note": "Rund 3,90 Sonnenradien als photosphärischer Modellradius für das dominante Sternlicht. Die 88 AE in derselben Tabelle betreffen die Staubscheibe, nicht den Sternradius.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://arxiv.org/pdf/astro-ph/0609555#page=49",
+      "sourceName": "Rhee et al., Tabelle 2, HIP 6686",
+      "radiusNote": "Rund 3,90 Sonnenradien als photosphärischer Modellradius für das dominante Sternlicht. Die 88 AE in derselben Tabelle betreffen die Staubscheibe, nicht den Sternradius.",
+      "radiusModel": true
+    }
+  },
+  "Delta Cygni": {
+    "radius": 4.3,
+    "shown": "4,3 Sonnenradien · abgeleitet",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD186882&BibCode=2014A%26A...570A.104C",
+    "label": "Winkeldurchmesser · 2014A&A...570A.104C",
+    "note": "Radius aus 0,79 ± 0,004 mas (735 nm) und Parallaxe 19,77 ± 0,48 mas. Formale Unsicherheit rund 0,11 Sonnenradien, ohne zusätzliche Modellfehler. Vergleich pro beobachteter Scheibe, kein Pol- oder Äquatorradius.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD186882&BibCode=2014A%26A...570A.104C",
+      "sourceName": "Winkeldurchmesser · 2014A&A...570A.104C",
+      "radiusNote": "Radius aus 0,79 ± 0,004 mas (735 nm) und Parallaxe 19,77 ± 0,48 mas. Formale Unsicherheit rund 0,11 Sonnenradien, ohne zusätzliche Modellfehler. Vergleich pro beobachteter Scheibe, kein Pol- oder Äquatorradius.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=97165",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=97165",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Algenib": {
+    "radius": 5.61,
+    "shown": "5,61 Sonnenradien · abgeleitet",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD886&BibCode=2021A%26A...652A..26S",
+    "label": "Winkeldurchmesser · 2021A&A...652A..26S",
+    "note": "Radius aus 0,435 ± 0,004 mas (R) und Parallaxe 8,33 ± 0,53 mas. Formale Unsicherheit rund 0,36 Sonnenradien, ohne zusätzliche Modellfehler.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD886&BibCode=2021A%26A...652A..26S",
+      "sourceName": "Winkeldurchmesser · 2021A&A...652A..26S",
+      "radiusNote": "Radius aus 0,435 ± 0,004 mas (R) und Parallaxe 8,33 ± 0,53 mas. Formale Unsicherheit rund 0,36 Sonnenradien, ohne zusätzliche Modellfehler.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=1067",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=1067",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Alkione": {
+    "radius": 9.3,
+    "shown": "9,3 Sonnenradien · Modellschätzung",
+    "url": "https://academic.oup.com/view-large/95024974",
+    "label": "Stellare Modellparameter, HD 23630",
+    "note": "Modellradius der Primärkomponente 9,3 ± 0,7 Sonnenradien.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 1,
+      "source": "https://academic.oup.com/view-large/95024974",
+      "sourceName": "Stellare Modellparameter, HD 23630",
+      "radiusNote": "Modellradius der Primärkomponente 9,3 ± 0,7 Sonnenradien.",
+      "radiusModel": true
+    }
+  },
+  "Albireo": {
+    "radius": 55.0,
+    "shown": "55,0 Sonnenradien · Modellschätzung",
+    "url": "https://hsweb.hs.uni-hamburg.de/projects/TIGRE/EN/publication/2022/Jack_AA_661_2022.pdf#page=2",
+    "label": "Jack et al. (2022), Abschnitt zum Roten Riesen",
+    "note": "Rund 55 Sonnenradien für Albireo Aa aus Oberflächengravitation bei angenommener Masse von 5,2 Sonnenmassen. Der nahe Stern Ac und der sichtbare Begleiter Albireo B sind nicht gemeint.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 0,
+      "source": "https://hsweb.hs.uni-hamburg.de/projects/TIGRE/EN/publication/2022/Jack_AA_661_2022.pdf#page=2",
+      "sourceName": "Jack et al. (2022), Abschnitt zum Roten Riesen",
+      "radiusNote": "Rund 55 Sonnenradien für Albireo Aa aus Oberflächengravitation bei angenommener Masse von 5,2 Sonnenmassen. Der nahe Stern Ac und der sichtbare Begleiter Albireo B sind nicht gemeint.",
+      "radiusModel": true
+    }
+  },
+  "Segin": {
+    "radius": 7.23,
+    "shown": "7,23 Sonnenradien · abgeleitet",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD11415&BibCode=2021A%26A...652A..26S",
+    "label": "Winkeldurchmesser · 2021A&A...652A..26S",
+    "note": "Radius aus 0,471 ± 0,007 mas (R) und Parallaxe 7,0037 ± 0,2487 mas. Formale Unsicherheit rund 0,28 Sonnenradien, ohne zusätzliche Modellfehler.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD11415&BibCode=2021A%26A...652A..26S",
+      "sourceName": "Winkeldurchmesser · 2021A&A...652A..26S",
+      "radiusNote": "Radius aus 0,471 ± 0,007 mas (R) und Parallaxe 7,0037 ± 0,2487 mas. Formale Unsicherheit rund 0,28 Sonnenradien, ohne zusätzliche Modellfehler.",
+      "extraSource": "https://simbad.u-strasbg.fr/simbad/sim-basic?Ident=epsilon+Cas",
+      "extraSourceName": "Gaia-Parallaxe via SIMBAD"
+    },
+    "extra": "https://simbad.u-strasbg.fr/simbad/sim-basic?Ident=epsilon+Cas",
+    "extraLabel": "Gaia-Parallaxe via SIMBAD"
+  },
+  "51 Pegasi": {
+    "radius": 1.15,
+    "shown": "1,15 Sonnenradien · abgeleitet",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD217014&BibCode=2013ApJ...771...40B",
+    "label": "Winkeldurchmesser · 2013ApJ...771...40B",
+    "note": "Radius aus 0,685 ± 0,011 mas (H) und Parallaxe 64,07 ± 0,38 mas. Formale Unsicherheit rund 0,02 Sonnenradien, ohne zusätzliche Modellfehler.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD217014&BibCode=2013ApJ...771...40B",
+      "sourceName": "Winkeldurchmesser · 2013ApJ...771...40B",
+      "radiusNote": "Radius aus 0,685 ± 0,011 mas (H) und Parallaxe 64,07 ± 0,38 mas. Formale Unsicherheit rund 0,02 Sonnenradien, ohne zusätzliche Modellfehler.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=113357",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=113357",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "Epsilon Eridani": {
+    "radius": 0.743,
+    "shown": "0,743 Sonnenradien · abgeleitet",
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD22049&BibCode=2004A%26A...426..601D",
+    "label": "Winkeldurchmesser · 2004A&A...426..601D",
+    "note": "Radius aus 2,148 ± 0,029 mas (K) und Parallaxe 310,94 ± 0,16 mas. Formale Unsicherheit rund 0,01 Sonnenradien, ohne zusätzliche Modellfehler.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 3,
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=II%2F345%2Fjmdc&ID1=HD22049&BibCode=2004A%26A...426..601D",
+      "sourceName": "Winkeldurchmesser · 2004A&A...426..601D",
+      "radiusNote": "Radius aus 2,148 ± 0,029 mas (K) und Parallaxe 310,94 ± 0,16 mas. Formale Unsicherheit rund 0,01 Sonnenradien, ohne zusätzliche Modellfehler.",
+      "extraSource": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=16537",
+      "extraSourceName": "Hipparcos-Parallaxe (I/311)"
+    },
+    "extra": "https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=I%2F311%2Fhip2&HIP=16537",
+    "extraLabel": "Hipparcos-Parallaxe (I/311)"
+  },
+  "HR 8799": {
+    "radius": 1.44,
+    "shown": "1,44 Sonnenradien · Fachquelle",
+    "url": "https://iopscience.iop.org/article/10.1088/0004-637X/761/1/57",
+    "label": "Baines et al. (2012)",
+    "note": "1,44 ± 0,06 Sonnenradien aus CHARA-Winkeldurchmesser und Parallaxe.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://iopscience.iop.org/article/10.1088/0004-637X/761/1/57",
+      "sourceName": "Baines et al. (2012)",
+      "radiusNote": "1,44 ± 0,06 Sonnenradien aus CHARA-Winkeldurchmesser und Parallaxe."
+    }
+  },
+  "Beta Pictoris": {
+    "radius": 1.53,
+    "shown": "1,53 Sonnenradien · Fachquelle",
+    "url": "https://escholarship.org/uc/item/156460nx",
+    "label": "Wang et al. (2016), S. 12",
+    "note": "1,53 Sonnenradien für den Wirtsstern, aus 0,736 mas Winkeldurchmesser abgeleitet. Nicht der Radius des Planeten β Pictoris b.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 2,
+      "source": "https://escholarship.org/uc/item/156460nx",
+      "sourceName": "Wang et al. (2016), S. 12",
+      "radiusNote": "1,53 Sonnenradien für den Wirtsstern, aus 0,736 mas Winkeldurchmesser abgeleitet. Nicht der Radius des Planeten β Pictoris b."
+    }
+  },
+  "Eta Carinae": {
+    "radius": 240.0,
+    "shown": "240,0 Sonnenradien · Modellschätzung",
+    "url": "https://www.aspbooks.org/publications/388/119.pdf#page=3",
+    "label": "Hillier · Atmosphärenmodelle im dichten Wind",
+    "note": "Etwa 240 Sonnenradien sind eine mögliche Modellgröße, kein eindeutig gemessener Radius. Die verwendete Radiusdefinition und die Lage im dichten Wind ändern den Wert wesentlich.",
+    "facts": {
+      "verifiedRadius": true,
+      "radiusDecimals": 0,
+      "source": "https://www.aspbooks.org/publications/388/119.pdf#page=3",
+      "sourceName": "Hillier · Atmosphärenmodelle im dichten Wind",
+      "radiusNote": "Etwa 240 Sonnenradien sind eine mögliche Modellgröße, kein eindeutig gemessener Radius. Die verwendete Radiusdefinition und die Lage im dichten Wind ändern den Wert wesentlich.",
+      "radiusModel": true
+    }
+  }
+};
+for (const star of STARS) {
+ const result=STAR_RADIUS_AUDIT[star[0]];
+ if(!result?.facts)continue;
+ star[5]=result.radius;
+ if(result.dist)star[4]=result.dist;
+ star[8]={...star[8],...result.facts};
+}
 
 /* Quelle: schwarze-loecher/fakten/objekte.js */
 // [Name, RA h, Dec °, Entfernung Lj, Masse M☉, Ort, Notiz]
 const BHS=[
-["Sagittarius A*",17.761,-29.008,27000,4.3e6,"Zentrum der Milchstraße","Das supermassereiche Schwarze Loch im Herzen unserer Galaxis. 2022 vom Event Horizon Telescope abgebildet."],
-["M87*",12.5137,12.391,53.5e6,6.5e9,"Galaxie Messier 87 (Jungfrau)","Das erste je fotografierte Schwarze Loch (EHT, 2019). Schleudert einen 5000 Lichtjahre langen Jet ins All."],
-["Cygnus X-1",19.9727,35.2016,7240,21.2,"Schwan, Doppelsystem mit Überriesen","Die erste allgemein anerkannte Schwarzes-Loch-Entdeckung (1971), eine helle Röntgenquelle."],
-["V404 Cygni",20.401,33.867,7800,9,"Schwan, Röntgendoppelstern","Brach 2015 spektakulär aus und war kurzzeitig die hellste Röntgenquelle am Himmel."],
+["Sagittarius A*",17.761,-29.008,27000,4.297e+06,"Zentrum der Milchstraße","Das supermassereiche Schwarze Loch im Herzen unserer Galaxis. 2022 vom Event Horizon Telescope abgebildet."],
+["M87*",12.5137,12.391,5.48e+07,6.5e+09,"Galaxie Messier 87 (Jungfrau)","Das erste je fotografierte Schwarze Loch (EHT, 2019). Der sichtbare Teil seines Jets erstreckt sich über rund 5.000 Lichtjahre."],
+["Cygnus X-1",19.9727,35.2016,7240,21.2,"Schwan, Doppelsystem mit Überriesen","Die erste allgemein anerkannte Schwarzes-Loch-Entdeckung (1971), eine helle Röntgenquelle. Die Radioastrometrie von Miller-Jones et al. ergibt 2,22 kpc und 21,2 ± 2,2 Sonnenmassen."],
+["V404 Cygni",20.401,33.867,7800,9,"Schwan, Röntgendoppelstern","Beim Ausbruch 2015 war V404 Cygni zeitweise in INTEGRAL-Beobachtungen im Bereich 20–40 keV die hellste Quelle am Röntgenhimmel."],
 ["A0620-00",6.379,-.346,3460,6.61,"Einhorn (V616 Mon)","Eines der erdnächsten bekannten Schwarzen Löcher in einem Röntgendoppelsystem."],
-["Gaia BH1",17.478,-.581,1560,9.3,"Schlangenträger","Das erdnächste bekannte Schwarze Loch (2022). Es ist »ruhend« und verrät sich nur durch die Bahn seines Begleitsterns."],
-["Gaia BH2",13.838,-59.239,3800,8.9,"Zentaur","Ruhendes Schwarzes Loch mit einem Roten Riesen als Begleiter, Umlaufzeit 1277 Tage."],
-["Gaia BH3",19.655,14.932,1926,33,"Adler","Das massereichste stellare Schwarze Loch der Milchstraße (2024), entdeckt in Gaia-Daten."],
-["M31*",.7123,41.269,2.5e6,1.4e8,"Andromedagalaxie","Das zentrale Schwarze Loch unserer großen Nachbargalaxie."],
-["M104*",12.666,-11.623,31.1e6,1e9,"Sombrerogalaxie (Jungfrau)","Supermassereiches Schwarzes Loch im Kern der markanten Sombrerogalaxie."]];
+["Gaia BH1",17.478,-.581,1560,9.62,"Schlangenträger","2022 durch die Bahn eines sonnenähnlichen Sterns nachgewiesen. Die gemeinsame Auswertung von Radialgeschwindigkeiten und Astrometrie ergibt 9,62 ± 0,18 Sonnenmassen."],
+["Gaia BH2",13.838,-59.239,3780,8.9,"Zentaur","Ruhendes Schwarzes Loch mit einem Roten Riesen als Begleiter. El-Badry et al. bestimmen 8,9 ± 0,3 Sonnenmassen und eine Umlaufzeit von 1277 Tagen."],
+["Gaia BH3",19.655,14.932,1920,32.7,"Adler","Bei seiner Veröffentlichung 2024 das massereichste bekannte stellare Schwarze Loch der Milchstraße. Die Gaia-Analyse ergibt 32,70 ± 0,82 Sonnenmassen."],
+["M31*",.7123,41.269,2.52e+06,1.4e+08,"Andromedagalaxie","Das zentrale Schwarze Loch unserer großen Nachbargalaxie."],
+["M104*",12.666,-11.623,3.11e+07,6.6e+08,"Sombrerogalaxie (Jungfrau)","Supermassereiches Schwarzes Loch im Kern der markanten Sombrerogalaxie."]];
+
+// Feldbelege für Objektkarten und zentrales Verzeichnis.
+const BH_MEASUREMENTS = {
+  "Sagittarius A*": {
+    "mass": {
+      "url": "https://doi.org/10.1051/0004-6361/202142465",
+      "text": "(4,297 ± 0,012) Millionen Sonnenmassen; zusätzlich ca. 40.000 systematisch"
+    },
+    "distance": {
+      "url": "https://doi.org/10.1051/0004-6361/202142465",
+      "text": "8277 ± 9 pc; zusätzlich ca. 30 pc systematisch"
+    }
+  },
+  "M87*": {
+    "mass": {
+      "url": "https://arxiv.org/abs/1906.11243",
+      "text": "6,5 Milliarden Sonnenmassen; ±0,2 statistisch und ±0,7 systematisch"
+    },
+    "distance": {
+      "url": "https://arxiv.org/abs/1906.11243",
+      "text": "In der Analyse verwendet: 16,8 Mpc (+0,8/−0,7)"
+    }
+  },
+  "Cygnus X-1": {
+    "mass": {
+      "url": "https://arxiv.org/abs/2102.09091",
+      "text": "21,2 ± 2,2 Sonnenmassen"
+    },
+    "distance": {
+      "url": "https://arxiv.org/abs/2102.09091",
+      "text": "2,22 kpc (+0,18/−0,17), Radioastrometrie"
+    }
+  },
+  "V404 Cygni": {
+    "mass": {
+      "url": "https://arxiv.org/abs/1004.5358",
+      "text": "9,0 Sonnenmassen (+0,2/−0,6), Modell der Bahnneigung"
+    },
+    "distance": {
+      "url": "https://arxiv.org/abs/0910.5253",
+      "text": "2,39 ± 0,14 kpc aus VLBI-Parallaxe"
+    }
+  },
+  "A0620-00": {
+    "mass": {
+      "url": "https://iopscience.iop.org/article/10.1088/0004-637X/710/2/1127",
+      "text": "6,61 ± 0,25 Sonnenmassen"
+    },
+    "distance": {
+      "url": "https://arxiv.org/abs/1001.0261",
+      "text": "1,06 ± 0,12 kpc"
+    }
+  },
+  "Gaia BH1": {
+    "mass": {
+      "url": "https://arxiv.org/abs/2209.06833",
+      "text": "9,62 ± 0,18 Sonnenmassen"
+    },
+    "distance": {
+      "url": "https://arxiv.org/abs/2209.06833",
+      "text": "Etwa 480 pc"
+    }
+  },
+  "Gaia BH2": {
+    "mass": {
+      "url": "https://arxiv.org/abs/2302.07880",
+      "text": "8,9 ± 0,3 Sonnenmassen"
+    },
+    "distance": {
+      "url": "https://arxiv.org/abs/2302.07880",
+      "text": "1,16 kpc"
+    }
+  },
+  "Gaia BH3": {
+    "mass": {
+      "url": "https://arxiv.org/abs/2404.10486",
+      "text": "32,70 ± 0,82 Sonnenmassen"
+    },
+    "distance": {
+      "url": "https://arxiv.org/abs/2404.10486",
+      "text": "590 pc"
+    }
+  },
+  "M31*": {
+    "mass": {
+      "url": "https://arxiv.org/abs/astro-ph/0509839",
+      "text": "140 Millionen Sonnenmassen, aus der Bewegung der Sterne nahe dem Zentrum"
+    },
+    "distance": {
+      "url": "https://arxiv.org/abs/astro-ph/0511045",
+      "text": "772 ± 44 kpc für die Andromedagalaxie aus einem Bedeckungsdoppelstern"
+    }
+  },
+  "M104*": {
+    "mass": {
+      "url": "https://arxiv.org/abs/1107.1238",
+      "text": "660 ± 40 Millionen Sonnenmassen; Modell nutzt 9,8 Mpc"
+    },
+    "distance": {
+      "url": "https://arxiv.org/abs/1610.03857",
+      "text": "9,55 Mpc; ±0,13 statistisch und ±0,31 systematisch, Spitze des Roten Riesenasts"
+    }
+  }
+};
 
 /* Quelle: quasare/fakten/objekte.js */
 // [Name, RA h, Dec °, Rotverschiebung z, mag, BH-Masse M☉, Notiz, Herkunft der Masse]
 // Massen von Quasaren sind meist indirekt bestimmt und oft nur auf einen Faktor 2–3 genau.
 const QSOS=[
-["3C 273",12.485,2.052,.158,12.9,2.6e8,"Der hellste Quasar am Himmel und der erste, der 1963 als solcher erkannt wurde. Schon mit einem 20-cm-Teleskop sichtbar.","Gemessen mit GRAVITY (2018): Bahnbewegung der Gaswolken direkt aufgelöst; ältere Schätzungen 4–9·10⁸"],
-["3C 48",1.628,33.16,.367,16.2,null,"Der erste entdeckte Quasar (Radioquelle, 1960); seine Natur wurde erst nach 3C 273 verstanden."],
-["3C 279",12.9364,-5.789,.536,17.8,8e8,"Ein Blazar: Sein Jet zeigt fast genau auf die Erde. Eine der ersten Quellen, bei denen scheinbar überlichtschnelle Bewegung nachgewiesen wurde.","Aus der Helligkeit der Wirtsgalaxie, unsicher um etwa Faktor 3 (Nilsson et al. 2009)"],
-["OJ 287",8.9136,20.109,.306,15.4,1.835e10,"Blazar mit einem mutmaßlichen Paar Schwarzer Löcher, das sich alle 12 Jahre umkreist und dabei aufblitzt.","Aus dem Bahnmodell des Doppel-Schwarzen-Lochs (Dey et al. 2018)"],
-["Markarian 421",11.0742,38.209,.030,13.3,1e9,"Einer der nächsten Blazare, berühmte Quelle hochenergetischer Gammastrahlung.","Nur Größenordnung, aus der Breite der Emissionslinien (Gorham et al. 2000)"],
-["PG 1302-102",13.0925,-10.555,.278,15.2,1e9,"Periodisch schwankender Quasar, Kandidat für ein enges Doppel-Schwarzes-Loch.","Größenordnung; Schätzungen bis etwa 2,5·10⁹"],
-["Twin Quasar",10.0225,55.897,1.41,17,1.5e9,"Q0957+561: Ein Quasar, durch eine Vordergrundgalaxie in zwei Bilder geteilt – die erste entdeckte Gravitationslinse (1979).","Aus der Gravitationsrotverschiebung einer Emissionslinie, ±0,5·10⁹ (Fian et al. 2022)"],
-["Einsteinkreuz",22.6751,3.359,1.695,16.8,null,"Q2237+030: Eine nahe Galaxie spaltet das Licht des Quasars in vier Bilder in Kreuzform. Die Masse des Schwarzen Lochs ist umstritten (Schätzungen von 10⁷ bis über 10⁹ Sonnenmassen)."],
-["TON 618",12.4736,31.477,2.219,15.9,4.07e10,"Beherbergt eines der massereichsten bekannten Schwarzen Löcher – rund 40 Milliarden Sonnenmassen.","Aus der Breite der Emissionslinien (Ge et al. 2019)"],
-["S5 0014+81",.2857,81.586,3.366,16.5,4e10,"Einer der leuchtkräftigsten Quasare überhaupt, nahe dem Himmelsnordpol.","Aus der Leuchtkraft der Scheibe; möglicherweise kleiner, falls der Jet die Helligkeit verstärkt (Ghisellini et al. 2009)"],
-["APM 08279+5255",8.5283,52.755,3.911,15.2,2.3e10,"2011 meldeten Astronomen Wasserdampf in einer geschätzten Menge von rund 140 Billionen Erdozeanen; damals ein Rekord.","Aus Emissionslinien; durch Gravitationslinse verstärkt, daher unsicher"],
-["SDSS J0100+2802",1.0036,28.04,6.3,17.6,1.2e10,"Ein extrem heller Quasar aus der Frühzeit des Kosmos mit einem riesigen Schwarzen Loch.","Aus Emissionslinien (Wu et al. 2015)"],
-["ULAS J1342+0928",13.7023,9.477,7.54,20.5,7.8e8,"Lange Rekordhalter: Wir sehen ihn, wie er knapp 700 Millionen Jahre nach dem Urknall war.","Aus der Mg-II-Linie (Bañados et al. 2018)"],
-["J0313-1806",3.2289,-18.11,7.64,20.9,1.6e9,"2021 als damaliger Rotverschiebungsrekord veröffentlicht; sein Licht stammt aus den ersten rund 700 Millionen Jahren nach dem Urknall.","Aus der Mg-II-Linie (Wang et al. 2021)"],
+["3C 273",12.485,2.052,.158,12.844,2.6e8,"Maarten Schmidt identifizierte 1963 die stark rotverschobenen Emissionslinien von 3C 273.","GRAVITY-Modell der räumlich aufgelösten Bewegung des Gases (2018): (2,6 ± 1,1) × 10⁸ Sonnenmassen"],
+["3C 48",1.628,33.16,.367,15.929,null,"Früh bekannte Radioquelle; Greenstein und Matthews veröffentlichten 1963 die große Rotverschiebung."],
+["3C 279",12.9364,-5.789,.536,15.446,8e8,"Ein Blazar: Sein Jet zeigt fast genau auf die Erde. Eine der ersten Quellen, bei denen scheinbar überlichtschnelle Bewegung nachgewiesen wurde.","Aus der Helligkeit des Zentralbereichs der Wirtsgalaxie; log₁₀(M/M☉) = 8,9 ± 0,5 (Nilsson et al. 2009)"],
+["OJ 287",8.9136,20.109,.306,14.546,1.835e10,"Blazar mit wiederkehrenden Ausbrüchen. Ein Modell erklärt sie durch ein Paar Schwarzer Löcher mit rund zwölf Jahren Umlaufzeit.","Masse der größeren Komponente im aus Ausbruchszeiten abgeleiteten Bahnmodell (Dey et al. 2018)"],
+["Markarian 421",11.0742,38.209,.030,13.157,1.9e8,"Einer der nächsten Blazare, berühmte Quelle hochenergetischer Gammastrahlung.","Indirekt aus der stellaren Geschwindigkeitsstreuung der Wirtsgalaxie (Barth et al. 2002, Tab. 2)"],
+["PG 1302-102",13.0925,-10.555,.278,null,2.51e8,"Graham et al. fanden eine optische Periode von 1.884 ± 88 Tagen. Ein Doppel-Schwarzes-Loch ist eine mögliche Erklärung, kein Nachweis.","Viriale Gesamtschätzung aus der Pa-α-Linie: log₁₀(M/M☉) = 8,4 ± 0,1. Andere Linien ergeben andere Schätzungen (Graham et al., Abschnitt 5)."],
+["Twin Quasar",10.0225,55.897,1.41,17.108,1.5e9,"Q0957+561: Ein Quasar, durch eine Vordergrundgalaxie in zwei Bilder geteilt – die erste entdeckte Gravitationslinse (1979).","Aus der Gravitationsrotverschiebung einer Emissionslinie, ±0,5·10⁹ (Fian et al. 2022)"],
+["Einsteinkreuz",22.6751,3.359,1.695,17.028,null,"Q2237+030: Eine nahe Galaxie spaltet das Licht des Quasars in vier Bilder in Kreuzform. Hier ist kein ausreichend belegter Massenwert hinterlegt."],
+["TON 618",12.4736,31.477,2.219,15.723,4.07e10,"Beherbergt eines der massereichsten bekannten Schwarzen Löcher – rund 40 Milliarden Sonnenmassen.","Einzelepoche: Hβ-basierte viriale Massenschätzung (Ge et al. 2019, Tabelle 2)"],
+["S5 0014+81",.2857,81.586,3.366,16.309,4e10,"Einer der leuchtkräftigsten Quasare überhaupt, nahe dem Himmelsnordpol.","Schätzung aus einem Modell der dünnen Akkretionsscheibe; eine andere Scheibengeometrie kann zu einer geringeren Masse führen (Ghisellini et al. 2009)"],
+["APM 08279+5255",8.5283,52.755,3.911,null,1e10,"2011 meldeten Astronomen Wasserdampf in einer geschätzten Menge von rund 140 Billionen Erdozeanen; damals ein Rekord.","Rund 10 Milliarden Sonnenmassen aus Emissionslinien-Echos (Saturni et al. 2016); weitere Schätzungen hängen vom Modell der Gravitationslinse ab"],
+["SDSS J0100+2802",1.0036,28.04,6.3,18.33,1.2e10,"Ein extrem heller Quasar aus der Frühzeit des Kosmos mit einem riesigen Schwarzen Loch.","Aus Emissionslinien (Wu et al. 2015)"],
+["ULAS J1342+0928",13.7023,9.477,7.54,null,7.8e8,"Lange Rekordhalter: Wir sehen ihn, wie er knapp 700 Millionen Jahre nach dem Urknall war.","Viriale Schätzung aus der Breite der Mg-II-Linie und der Kontinuumsleuchtkraft (Bañados et al. 2018)"],
+["J0313-1806",3.228844444,-18.110111111,7.6423,null,1.6e9,"2021 als damaliger Rotverschiebungsrekord veröffentlicht; sein Licht stammt aus den ersten rund 700 Millionen Jahren nach dem Urknall.","Aus der Mg-II-Linie (Wang et al. 2021)"],
 ["EUCL J1729+6410",17.4841,64.1717,7.77,null,null,"Im Juli 2026 als damaliger Fernrekord veröffentlicht (Euclid, z ≈ 7,77). Im November 2026 meldete ESA einen Quasar mit höherer Rotverschiebung (J1504+6252, z = 8,13)."],
-["J1504+6252",15.075,62.875,8.13,null,3.6e8,"Spitzname Dún Aonghasa: im November 2026 als erster bestätigter Quasar jenseits der Rotverschiebung 8 gemeldet (Euclid, Rotverschiebung mit JWST bestätigt). Wir sehen ihn, wie er rund 630 Millionen Jahre nach dem Urknall war. Seine Position ist hier aus der Katalogbezeichnung abgeleitet und auf etwa eine Bogenminute genau.","Aus JWST-Spektren, rund 3,6·10⁸ (ESA, November 2026)"]];
+["J1504+6252",15.081191944,62.873441667,8.13,null,3.6e8,"Spitzname Dún Aonghasa: im November 2026 als erster bestätigter Quasar jenseits der Rotverschiebung 8 gemeldet (Euclid, Rotverschiebung mit JWST bestätigt). Wir sehen ihn, wie er rund 630 Millionen Jahre nach dem Urknall war. Die Karte verwendet die veröffentlichten J2000-Koordinaten aus Wolf et al., Tabelle 2.","Aus JWST-Spektren, rund 3,6·10⁸ (ESA, November 2026)"]];
+
+const QSO_PHOTOMETRY = {
+  "3C 273": [
+    {
+      "value": 12.844,
+      "band": "Gaia G (Vega)",
+      "url": "https://gea.esac.esa.int/tap-server/tap/sync?request=doQuery&lang=ADQL&format=csv&query=SELECT+source_id%2Cphot_g_mean_mag+FROM+gaiadr3.gaia_source+WHERE+source_id%3D3700386905605055360",
+      "label": "Gaia DR3 · 3700386905605055360",
+      "note": "Aus dem mittleren G-Fluss der Gaia-Beobachtungen 2014–2017, keine Einzel- oder heutige Messung."
+    }
+  ],
+  "3C 48": [
+    {
+      "value": 15.929,
+      "band": "Gaia G (Vega)",
+      "url": "https://gea.esac.esa.int/tap-server/tap/sync?request=doQuery&lang=ADQL&format=csv&query=SELECT+source_id%2Cphot_g_mean_mag+FROM+gaiadr3.gaia_source+WHERE+source_id%3D316083930556737152",
+      "label": "Gaia DR3 · 316083930556737152",
+      "note": "Aus dem mittleren G-Fluss der Gaia-Beobachtungen 2014–2017, keine Einzel- oder heutige Messung."
+    }
+  ],
+  "3C 279": [
+    {
+      "value": 15.446,
+      "band": "Gaia G (Vega)",
+      "url": "https://gea.esac.esa.int/tap-server/tap/sync?request=doQuery&lang=ADQL&format=csv&query=SELECT+source_id%2Cphot_g_mean_mag+FROM+gaiadr3.gaia_source+WHERE+source_id%3D3677618218816419456",
+      "label": "Gaia DR3 · 3677618218816419456",
+      "note": "Aus dem mittleren G-Fluss der Gaia-Beobachtungen 2014–2017, keine Einzel- oder heutige Messung."
+    }
+  ],
+  "OJ 287": [
+    {
+      "value": 14.546,
+      "band": "Gaia G (Vega)",
+      "url": "https://gea.esac.esa.int/tap-server/tap/sync?request=doQuery&lang=ADQL&format=csv&query=SELECT+source_id%2Cphot_g_mean_mag+FROM+gaiadr3.gaia_source+WHERE+source_id%3D660820614442429056",
+      "label": "Gaia DR3 · 660820614442429056",
+      "note": "Aus dem mittleren G-Fluss der Gaia-Beobachtungen 2014–2017, keine Einzel- oder heutige Messung."
+    }
+  ],
+  "Markarian 421": [
+    {
+      "value": 13.157,
+      "band": "Gaia G (Vega)",
+      "url": "https://gea.esac.esa.int/tap-server/tap/sync?request=doQuery&lang=ADQL&format=csv&query=SELECT+source_id%2Cphot_g_mean_mag+FROM+gaiadr3.gaia_source+WHERE+source_id%3D763335402123160576",
+      "label": "Gaia DR3 · 763335402123160576",
+      "note": "Aus dem mittleren G-Fluss der Gaia-Beobachtungen 2014–2017, keine Einzel- oder heutige Messung."
+    }
+  ],
+  "TON 618": [
+    {
+      "value": 15.723,
+      "band": "Gaia G (Vega)",
+      "url": "https://gea.esac.esa.int/tap-server/tap/sync?request=doQuery&lang=ADQL&format=csv&query=SELECT+source_id%2Cphot_g_mean_mag+FROM+gaiadr3.gaia_source+WHERE+source_id%3D4015522743604478848",
+      "label": "Gaia DR3 · 4015522743604478848",
+      "note": "Aus dem mittleren G-Fluss der Gaia-Beobachtungen 2014–2017, keine Einzel- oder heutige Messung."
+    }
+  ],
+  "S5 0014+81": [
+    {
+      "value": 16.309,
+      "band": "Gaia G (Vega)",
+      "url": "https://gea.esac.esa.int/tap-server/tap/sync?request=doQuery&lang=ADQL&format=csv&query=SELECT+source_id%2Cphot_g_mean_mag+FROM+gaiadr3.gaia_source+WHERE+source_id%3D566773097086885888",
+      "label": "Gaia DR3 · 566773097086885888",
+      "note": "Aus dem mittleren G-Fluss der Gaia-Beobachtungen 2014–2017, keine Einzel- oder heutige Messung."
+    }
+  ],
+  "SDSS J0100+2802": [
+    {
+      "value": 18.33,
+      "error": 0.03,
+      "band": "SDSS z (AB)",
+      "url": "https://arxiv.org/pdf/1502.07418#page=2",
+      "label": "Wu et al. (2015)",
+      "note": "Rotband-Messung, nicht mit Gaia G gleichzusetzen."
+    },
+    {
+      "value": 20.978,
+      "band": "Gaia G (Vega)",
+      "url": "https://gea.esac.esa.int/tap-server/tap/sync?request=doQuery&lang=ADQL&format=csv&query=SELECT+source_id%2Cphot_g_mean_mag+FROM+gaiadr3.gaia_source+WHERE+source_id%3D307891052807548928",
+      "label": "Gaia DR3 · 307891052807548928",
+      "note": "Aus dem mittleren G-Fluss der Gaia-Beobachtungen 2014–2017, keine Einzel- oder heutige Messung."
+    }
+  ],
+  "Twin Quasar": [
+    {
+      "value": 17.108,
+      "band": "Gaia G (Vega) · Bild A",
+      "url": "https://gea.esac.esa.int/tap-server/tap/sync?request=doQuery&lang=ADQL&format=csv&query=SELECT+source_id%2Cphot_g_mean_mag+FROM+gaiadr3.gaia_source+WHERE+source_id%3D1045166002126206848",
+      "label": "Gaia DR3 · 1045166002126206848",
+      "note": "Aus dem mittleren G-Fluss der Gaia-Beobachtungen 2014–2017, keine Einzel- oder heutige Messung."
+    },
+    {
+      "value": 16.868,
+      "band": "Gaia G (Vega) · Bild B",
+      "url": "https://gea.esac.esa.int/tap-server/tap/sync?request=doQuery&lang=ADQL&format=csv&query=SELECT+source_id%2Cphot_g_mean_mag+FROM+gaiadr3.gaia_source+WHERE+source_id%3D1045166002126206720",
+      "label": "Gaia DR3 · 1045166002126206720",
+      "note": "Aus dem mittleren G-Fluss der Gaia-Beobachtungen 2014–2017, keine Einzel- oder heutige Messung."
+    }
+  ],
+  "Einsteinkreuz": [
+    {
+      "value": 17.028,
+      "error": 0.007,
+      "band": "OGLE V · Bild A",
+      "url": "https://ftp.astrouw.edu.pl/ogle/ogle3/huchra/A.dat",
+      "label": "OGLE-III · Bild A",
+      "note": "Gemeinsame Epoche HJD 2452085,89230; erste Zeile der Originaldatei. Variabel durch Mikrolinseneffekte."
+    },
+    {
+      "value": 18.588,
+      "error": 0.021,
+      "band": "OGLE V · Bild B",
+      "url": "https://ftp.astrouw.edu.pl/ogle/ogle3/huchra/B.dat",
+      "label": "OGLE-III · Bild B",
+      "note": "Gemeinsame Epoche HJD 2452085,89230; erste Zeile der Originaldatei. Variabel durch Mikrolinseneffekte."
+    },
+    {
+      "value": 18.051,
+      "error": 0.014,
+      "band": "OGLE V · Bild C",
+      "url": "https://ftp.astrouw.edu.pl/ogle/ogle3/huchra/C.dat",
+      "label": "OGLE-III · Bild C",
+      "note": "Gemeinsame Epoche HJD 2452085,89230; erste Zeile der Originaldatei. Variabel durch Mikrolinseneffekte."
+    },
+    {
+      "value": 18.747,
+      "error": 0.02,
+      "band": "OGLE V · Bild D",
+      "url": "https://ftp.astrouw.edu.pl/ogle/ogle3/huchra/D.dat",
+      "label": "OGLE-III · Bild D",
+      "note": "Gemeinsame Epoche HJD 2452085,89230; erste Zeile der Originaldatei. Variabel durch Mikrolinseneffekte."
+    }
+  ]
+};
+
+/* Quelle: sternkarte/fakten/exoplaneten-quellen.js */
+// NASA Exoplanet Archive, TAP pscomppars, Stand 18.12.2026. Feldreferenzen über *_reflink.
+const EXOPLANET_QUELLEN = {
+  "Proxima d": {
+    "n": "Proxima Cen d",
+    "host": "Proxima Cen",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Proxima%20Cen",
+    "fields": {
+      "a": [
+        0.02881,
+        "https://ui.adsabs.harvard.edu/abs/2025A&A...700A..11M/abstract",
+        "Suárez Mascareño et al. 2025"
+      ],
+      "p": [
+        5.12338,
+        "https://ui.adsabs.harvard.edu/abs/2025A&A...700A..11M/abstract",
+        "Suárez Mascareño et al. 2025"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2025A&A...700A..11M/abstract",
+        "Suárez Mascareño et al. 2025"
+      ],
+      "r": [
+        0.692,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        0.26,
+        "https://ui.adsabs.harvard.edu/abs/2025A&A...700A..11M/abstract",
+        "Suárez Mascareño et al. 2025"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "Proxima b": {
+    "n": "Proxima Cen b",
+    "host": "Proxima Cen",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Proxima%20Cen",
+    "fields": {
+      "a": [
+        0.04848,
+        "https://ui.adsabs.harvard.edu/abs/2025A&A...700A..11M/abstract",
+        "Suárez Mascareño et al. 2025"
+      ],
+      "p": [
+        11.18465,
+        "https://ui.adsabs.harvard.edu/abs/2025A&A...700A..11M/abstract",
+        "Suárez Mascareño et al. 2025"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2025A&A...700A..11M/abstract",
+        "Suárez Mascareño et al. 2025"
+      ],
+      "r": [
+        1.02,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        1.055,
+        "https://ui.adsabs.harvard.edu/abs/2025A&A...700A..11M/abstract",
+        "Suárez Mascareño et al. 2025"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "Epsilon Eridani b (Ægir)": {
+    "n": "eps Eri b",
+    "host": "eps Eri",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/eps%20Eri",
+    "fields": {
+      "a": [
+        3.53,
+        "https://ui.adsabs.harvard.edu/abs/2025AJ....170..301T/abstract",
+        "Thompson et al. 2025"
+      ],
+      "p": [
+        2680.0,
+        "https://ui.adsabs.harvard.edu/abs/2025AJ....170..301T/abstract",
+        "Thompson et al. 2025"
+      ],
+      "e": [
+        0.06,
+        "https://ui.adsabs.harvard.edu/abs/2025AJ....170..301T/abstract",
+        "Thompson et al. 2025"
+      ],
+      "r": [
+        13.8,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        317.828407,
+        "https://ui.adsabs.harvard.edu/abs/2025AJ....170..301T/abstract",
+        "Thompson et al. 2025"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "51 Pegasi b (Dimidium)": {
+    "n": "51 Peg b",
+    "host": "51 Peg",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/51%20Peg",
+    "fields": {
+      "a": [
+        0.052,
+        "https://ui.adsabs.harvard.edu/abs/2026A&A...710A.345C/abstract",
+        "Cont et al. 2026"
+      ],
+      "p": [
+        4.2307966,
+        "https://ui.adsabs.harvard.edu/abs/2026A&A...710A.345C/abstract",
+        "Cont et al. 2026"
+      ],
+      "e": [
+        0.0063,
+        "https://ui.adsabs.harvard.edu/abs/2026A&A...710A.345C/abstract",
+        "Cont et al. 2026"
+      ],
+      "r": [
+        14.1,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        193.87532827,
+        "https://ui.adsabs.harvard.edu/abs/2026A&A...710A.345C/abstract",
+        "Cont et al. 2026"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "TRAPPIST-1 b": {
+    "n": "TRAPPIST-1 b",
+    "host": "TRAPPIST-1",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1",
+    "fields": {
+      "a": [
+        0.01154,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "p": [
+        1.510826,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "e": [
+        0.00622,
+        "https://ui.adsabs.harvard.edu/abs/2018A&A...613A..68G/abstract",
+        "Grimm et al. 2018"
+      ],
+      "r": [
+        1.116,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "m": [
+        1.374,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "TRAPPIST-1 c": {
+    "n": "TRAPPIST-1 c",
+    "host": "TRAPPIST-1",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1",
+    "fields": {
+      "a": [
+        0.0158,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "p": [
+        2.421937,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "e": [
+        0.00654,
+        "https://ui.adsabs.harvard.edu/abs/2018A&A...613A..68G/abstract",
+        "Grimm et al. 2018"
+      ],
+      "r": [
+        1.097,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "m": [
+        1.308,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "TRAPPIST-1 d": {
+    "n": "TRAPPIST-1 d",
+    "host": "TRAPPIST-1",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1",
+    "fields": {
+      "a": [
+        0.02227,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "p": [
+        4.049219,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "e": [
+        0.00837,
+        "https://ui.adsabs.harvard.edu/abs/2018A&A...613A..68G/abstract",
+        "Grimm et al. 2018"
+      ],
+      "r": [
+        0.788,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "m": [
+        0.388,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "TRAPPIST-1 e": {
+    "n": "TRAPPIST-1 e",
+    "host": "TRAPPIST-1",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1",
+    "fields": {
+      "a": [
+        0.02925,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "p": [
+        6.101013,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "e": [
+        0.0051,
+        "https://ui.adsabs.harvard.edu/abs/2018A&A...613A..68G/abstract",
+        "Grimm et al. 2018"
+      ],
+      "r": [
+        0.92,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "m": [
+        0.692,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "TRAPPIST-1 f": {
+    "n": "TRAPPIST-1 f",
+    "host": "TRAPPIST-1",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1",
+    "fields": {
+      "a": [
+        0.03849,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "p": [
+        9.20754,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "e": [
+        0.01007,
+        "https://ui.adsabs.harvard.edu/abs/2018A&A...613A..68G/abstract",
+        "Grimm et al. 2018"
+      ],
+      "r": [
+        1.045,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "m": [
+        1.039,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "TRAPPIST-1 g": {
+    "n": "TRAPPIST-1 g",
+    "host": "TRAPPIST-1",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1",
+    "fields": {
+      "a": [
+        0.04683,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "p": [
+        12.352446,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "e": [
+        0.00208,
+        "https://ui.adsabs.harvard.edu/abs/2018A&A...613A..68G/abstract",
+        "Grimm et al. 2018"
+      ],
+      "r": [
+        1.129,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "m": [
+        1.321,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "TRAPPIST-1 h": {
+    "n": "TRAPPIST-1 h",
+    "host": "TRAPPIST-1",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1",
+    "fields": {
+      "a": [
+        0.06189,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "p": [
+        18.772866,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "e": [
+        0.00567,
+        "https://ui.adsabs.harvard.edu/abs/2018A&A...613A..68G/abstract",
+        "Grimm et al. 2018"
+      ],
+      "r": [
+        0.755,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ],
+      "m": [
+        0.326,
+        "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+        "Agol et al. 2021"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "HR 8799 e": {
+    "n": "HR 8799 e",
+    "host": "HR 8799",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HR%208799",
+    "fields": {
+      "a": [
+        16.4,
+        "https://ui.adsabs.harvard.edu/abs/2019A&A...623L..11G/abstract",
+        "Gravity Collaboration et al. 2019"
+      ],
+      "p": [
+        20815.6,
+        "https://ui.adsabs.harvard.edu/abs/2016A&A...587A..57Z/abstract",
+        "Zurlo et al. 2016"
+      ],
+      "e": [
+        0.15,
+        "https://ui.adsabs.harvard.edu/abs/2019A&A...623L..11G/abstract",
+        "Gravity Collaboration et al. 2019"
+      ],
+      "r": [
+        13.11453,
+        "https://ui.adsabs.harvard.edu/abs/2019A&A...623L..11G/abstract",
+        "Gravity Collaboration et al. 2019"
+      ],
+      "m": [
+        3178.3,
+        "https://ui.adsabs.harvard.edu/abs/2019A&A...623L..11G/abstract",
+        "Gravity Collaboration et al. 2019"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "HR 8799 d": {
+    "n": "HR 8799 d",
+    "host": "HR 8799",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HR%208799",
+    "fields": {
+      "a": [
+        24.0,
+        "https://ui.adsabs.harvard.edu/abs/2008Sci...322.1348M/abstract",
+        "Marois et al. 2008"
+      ],
+      "p": [
+        37000.0,
+        "https://ui.adsabs.harvard.edu/abs/2008Sci...322.1348M/abstract",
+        "Marois et al. 2008"
+      ],
+      "e": [
+        0.6,
+        "https://ui.adsabs.harvard.edu/abs/2016AJ....152...28K/abstract",
+        "Konopacky et al. 2016"
+      ],
+      "r": [
+        13.0,
+        "https://ui.adsabs.harvard.edu/abs/2008Sci...322.1348M/abstract",
+        "Marois et al. 2008"
+      ],
+      "m": [
+        3000.0,
+        "https://ui.adsabs.harvard.edu/abs/2008Sci...322.1348M/abstract",
+        "Marois et al. 2008"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "HR 8799 c": {
+    "n": "HR 8799 c",
+    "host": "HR 8799",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HR%208799",
+    "fields": {
+      "a": [
+        38.0,
+        "https://ui.adsabs.harvard.edu/abs/2008Sci...322.1348M/abstract",
+        "Marois et al. 2008"
+      ],
+      "p": [
+        69000.0,
+        "https://ui.adsabs.harvard.edu/abs/2008Sci...322.1348M/abstract",
+        "Marois et al. 2008"
+      ],
+      "e": [
+        0.5,
+        "https://ui.adsabs.harvard.edu/abs/2016AJ....152...28K/abstract",
+        "Konopacky et al. 2016"
+      ],
+      "r": [
+        13.0,
+        "https://ui.adsabs.harvard.edu/abs/2008Sci...322.1348M/abstract",
+        "Marois et al. 2008"
+      ],
+      "m": [
+        3000.0,
+        "https://ui.adsabs.harvard.edu/abs/2008Sci...322.1348M/abstract",
+        "Marois et al. 2008"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "HR 8799 b": {
+    "n": "HR 8799 b",
+    "host": "HR 8799",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HR%208799",
+    "fields": {
+      "a": [
+        68.0,
+        "https://ui.adsabs.harvard.edu/abs/2008Sci...322.1348M/abstract",
+        "Marois et al. 2008"
+      ],
+      "p": [
+        170000.0,
+        "https://ui.adsabs.harvard.edu/abs/2008Sci...322.1348M/abstract",
+        "Marois et al. 2008"
+      ],
+      "r": [
+        13.0,
+        "https://ui.adsabs.harvard.edu/abs/2008Sci...322.1348M/abstract",
+        "Marois et al. 2008"
+      ],
+      "m": [
+        2000.0,
+        "https://ui.adsabs.harvard.edu/abs/2008Sci...322.1348M/abstract",
+        "Marois et al. 2008"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "55 Cancri e (Janssen)": {
+    "n": "55 Cnc e",
+    "host": "55 Cnc",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/55%20Cnc",
+    "fields": {
+      "a": [
+        0.01544,
+        "https://ui.adsabs.harvard.edu/abs/2018A&A...619A...1B/abstract",
+        "Bourrier et al. 2018"
+      ],
+      "p": [
+        0.7365474,
+        "https://ui.adsabs.harvard.edu/abs/2018A&A...619A...1B/abstract",
+        "Bourrier et al. 2018"
+      ],
+      "e": [
+        0.05,
+        "https://ui.adsabs.harvard.edu/abs/2018A&A...619A...1B/abstract",
+        "Bourrier et al. 2018"
+      ],
+      "r": [
+        1.875,
+        "https://ui.adsabs.harvard.edu/abs/2018A&A...619A...1B/abstract",
+        "Bourrier et al. 2018"
+      ],
+      "m": [
+        7.99,
+        "https://ui.adsabs.harvard.edu/abs/2018A&A...619A...1B/abstract",
+        "Bourrier et al. 2018"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "55 Cancri b": {
+    "n": "55 Cnc b",
+    "host": "55 Cnc",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/55%20Cnc",
+    "fields": {
+      "a": [
+        0.118,
+        "https://ui.adsabs.harvard.edu/abs/2026A&A...705A.190M/abstract",
+        "Moutou et al. 2026"
+      ],
+      "p": [
+        14.651552,
+        "https://ui.adsabs.harvard.edu/abs/2026A&A...705A.190M/abstract",
+        "Moutou et al. 2026"
+      ],
+      "e": [
+        0.0029,
+        "https://ui.adsabs.harvard.edu/abs/2026A&A...705A.190M/abstract",
+        "Moutou et al. 2026"
+      ],
+      "r": [
+        13.9,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        263.9785,
+        "https://ui.adsabs.harvard.edu/abs/2015MNRAS.446.1493B/abstract",
+        "Baluev 2015"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "55 Cancri c": {
+    "n": "55 Cnc c",
+    "host": "55 Cnc",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/55%20Cnc",
+    "fields": {
+      "a": [
+        0.247,
+        "https://ui.adsabs.harvard.edu/abs/2026A&A...705A.190M/abstract",
+        "Moutou et al. 2026"
+      ],
+      "p": [
+        44.3936,
+        "https://ui.adsabs.harvard.edu/abs/2026A&A...705A.190M/abstract",
+        "Moutou et al. 2026"
+      ],
+      "e": [
+        0.088,
+        "https://ui.adsabs.harvard.edu/abs/2026A&A...705A.190M/abstract",
+        "Moutou et al. 2026"
+      ],
+      "r": [
+        8.51,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        54.4738,
+        "https://ui.adsabs.harvard.edu/abs/2015MNRAS.446.1493B/abstract",
+        "Baluev 2015"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "55 Cancri f": {
+    "n": "55 Cnc f",
+    "host": "55 Cnc",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/55%20Cnc",
+    "fields": {
+      "a": [
+        0.802,
+        "https://ui.adsabs.harvard.edu/abs/2026A&A...705A.190M/abstract",
+        "Moutou et al. 2026"
+      ],
+      "p": [
+        260.58,
+        "https://ui.adsabs.harvard.edu/abs/2026A&A...705A.190M/abstract",
+        "Moutou et al. 2026"
+      ],
+      "e": [
+        0.063,
+        "https://ui.adsabs.harvard.edu/abs/2026A&A...705A.190M/abstract",
+        "Moutou et al. 2026"
+      ],
+      "r": [
+        7.59,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        44.812,
+        "https://ui.adsabs.harvard.edu/abs/2015MNRAS.446.1493B/abstract",
+        "Baluev 2015"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "55 Cancri d": {
+    "n": "55 Cnc d",
+    "host": "55 Cnc",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/55%20Cnc",
+    "fields": {
+      "a": [
+        5.6,
+        "https://ui.adsabs.harvard.edu/abs/2026A&A...705A.190M/abstract",
+        "Moutou et al. 2026"
+      ],
+      "p": [
+        4799.0,
+        "https://ui.adsabs.harvard.edu/abs/2026A&A...705A.190M/abstract",
+        "Moutou et al. 2026"
+      ],
+      "e": [
+        0.0913,
+        "https://ui.adsabs.harvard.edu/abs/2026A&A...705A.190M/abstract",
+        "Moutou et al. 2026"
+      ],
+      "r": [
+        13.0,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        1232.493,
+        "https://ui.adsabs.harvard.edu/abs/2015MNRAS.446.1493B/abstract",
+        "Baluev 2015"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Beta Pictoris c": {
+    "n": "bet Pic c",
+    "host": "bet Pic",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/bet%20Pic",
+    "fields": {
+      "a": [
+        2.7,
+        "https://ui.adsabs.harvard.edu/abs/2026ApJ..1006L..10S/abstract",
+        "Sutlieff et al. 2026"
+      ],
+      "p": [
+        1202.0,
+        "https://ui.adsabs.harvard.edu/abs/2026ApJ..1006L..10S/abstract",
+        "Sutlieff et al. 2026"
+      ],
+      "e": [
+        0.307,
+        "https://ui.adsabs.harvard.edu/abs/2026ApJ..1006L..10S/abstract",
+        "Sutlieff et al. 2026"
+      ],
+      "r": [
+        12.5,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        2765.1071409,
+        "https://ui.adsabs.harvard.edu/abs/2026ApJ..1006L..10S/abstract",
+        "Sutlieff et al. 2026"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Beta Pictoris b": {
+    "n": "bet Pic b",
+    "host": "bet Pic",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/bet%20Pic",
+    "fields": {
+      "a": [
+        10.07,
+        "https://ui.adsabs.harvard.edu/abs/2026ApJ..1006L..10S/abstract",
+        "Sutlieff et al. 2026"
+      ],
+      "p": [
+        8682.0,
+        "https://ui.adsabs.harvard.edu/abs/2026ApJ..1006L..10S/abstract",
+        "Sutlieff et al. 2026"
+      ],
+      "e": [
+        0.105,
+        "https://ui.adsabs.harvard.edu/abs/2026ApJ..1006L..10S/abstract",
+        "Sutlieff et al. 2026"
+      ],
+      "r": [
+        18.49485,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...776...15C/abstract",
+        "Currie et al. 2013"
+      ],
+      "m": [
+        2765.1071409,
+        "https://ui.adsabs.harvard.edu/abs/2026ApJ..1006L..10S/abstract",
+        "Sutlieff et al. 2026"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-186 b": {
+    "n": "Kepler-186 b",
+    "host": "Kepler-186",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-186",
+    "fields": {
+      "a": [
+        0.0343,
+        "https://ui.adsabs.harvard.edu/abs/2014Sci...344..277Q/abstract",
+        "Quintana et al. 2014"
+      ],
+      "p": [
+        3.8867907,
+        "https://ui.adsabs.harvard.edu/abs/2014Sci...344..277Q/abstract",
+        "Quintana et al. 2014"
+      ],
+      "e": [
+        0.0,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_KOI_docs.html",
+        "Q1-Q17 DR25 KOI Table"
+      ],
+      "r": [
+        1.07,
+        "https://ui.adsabs.harvard.edu/abs/2014Sci...344..277Q/abstract",
+        "Quintana et al. 2014"
+      ],
+      "m": [
+        1.24,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ]
+    },
+    "mp": "M-R relationship"
+  },
+  "Kepler-186 c": {
+    "n": "Kepler-186 c",
+    "host": "Kepler-186",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-186",
+    "fields": {
+      "a": [
+        0.0451,
+        "https://ui.adsabs.harvard.edu/abs/2014Sci...344..277Q/abstract",
+        "Quintana et al. 2014"
+      ],
+      "p": [
+        7.267302,
+        "https://ui.adsabs.harvard.edu/abs/2014Sci...344..277Q/abstract",
+        "Quintana et al. 2014"
+      ],
+      "e": [
+        0.0,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_KOI_docs.html",
+        "Q1-Q17 DR25 KOI Table"
+      ],
+      "r": [
+        1.25,
+        "https://ui.adsabs.harvard.edu/abs/2014Sci...344..277Q/abstract",
+        "Quintana et al. 2014"
+      ],
+      "m": [
+        2.1,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ]
+    },
+    "mp": "M-R relationship"
+  },
+  "Kepler-186 d": {
+    "n": "Kepler-186 d",
+    "host": "Kepler-186",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-186",
+    "fields": {
+      "a": [
+        0.0781,
+        "https://ui.adsabs.harvard.edu/abs/2014Sci...344..277Q/abstract",
+        "Quintana et al. 2014"
+      ],
+      "p": [
+        13.342996,
+        "https://ui.adsabs.harvard.edu/abs/2014Sci...344..277Q/abstract",
+        "Quintana et al. 2014"
+      ],
+      "e": [
+        0.0,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_KOI_docs.html",
+        "Q1-Q17 DR25 KOI Table"
+      ],
+      "r": [
+        1.4,
+        "https://ui.adsabs.harvard.edu/abs/2014Sci...344..277Q/abstract",
+        "Quintana et al. 2014"
+      ],
+      "m": [
+        2.54,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ]
+    },
+    "mp": "M-R relationship"
+  },
+  "Kepler-186 e": {
+    "n": "Kepler-186 e",
+    "host": "Kepler-186",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-186",
+    "fields": {
+      "a": [
+        0.11,
+        "https://ui.adsabs.harvard.edu/abs/2014Sci...344..277Q/abstract",
+        "Quintana et al. 2014"
+      ],
+      "p": [
+        22.407704,
+        "https://ui.adsabs.harvard.edu/abs/2014Sci...344..277Q/abstract",
+        "Quintana et al. 2014"
+      ],
+      "e": [
+        0.0,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_KOI_docs.html",
+        "Q1-Q17 DR25 KOI Table"
+      ],
+      "r": [
+        1.27,
+        "https://ui.adsabs.harvard.edu/abs/2014Sci...344..277Q/abstract",
+        "Quintana et al. 2014"
+      ],
+      "m": [
+        2.15,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ]
+    },
+    "mp": "M-R relationship"
+  },
+  "Kepler-186 f": {
+    "n": "Kepler-186 f",
+    "host": "Kepler-186",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-186",
+    "fields": {
+      "a": [
+        0.432,
+        "https://ui.adsabs.harvard.edu/abs/2015ApJ...800...99T/abstract",
+        "Torres et al. 2015"
+      ],
+      "p": [
+        129.9441,
+        "https://ui.adsabs.harvard.edu/abs/2015ApJ...800...99T/abstract",
+        "Torres et al. 2015"
+      ],
+      "e": [
+        0.04,
+        "https://ui.adsabs.harvard.edu/abs/2015ApJ...800...99T/abstract",
+        "Torres et al. 2015"
+      ],
+      "r": [
+        1.17,
+        "https://ui.adsabs.harvard.edu/abs/2015ApJ...800...99T/abstract",
+        "Torres et al. 2015"
+      ],
+      "m": [
+        1.71,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ]
+    },
+    "mp": "M-R relationship"
+  },
+  "Kepler-452 b": {
+    "n": "Kepler-452 b",
+    "host": "Kepler-452",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-452",
+    "fields": {
+      "a": [
+        1.046,
+        "https://ui.adsabs.harvard.edu/abs/2015AJ....150...56J/abstract",
+        "Jenkins et al. 2015"
+      ],
+      "p": [
+        384.843,
+        "https://ui.adsabs.harvard.edu/abs/2015AJ....150...56J/abstract",
+        "Jenkins et al. 2015"
+      ],
+      "e": [
+        0.0,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_KOI_docs.html",
+        "Q1-Q17 DR25 KOI Table"
+      ],
+      "r": [
+        1.63,
+        "https://ui.adsabs.harvard.edu/abs/2015AJ....150...56J/abstract",
+        "Jenkins et al. 2015"
+      ],
+      "m": [
+        3.29,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ]
+    },
+    "mp": "M-R relationship"
+  },
+  "Kepler-22 b": {
+    "n": "Kepler-22 b",
+    "host": "Kepler-22",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-22",
+    "fields": {
+      "a": [
+        0.812,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract",
+        "Bonomo et al. 2023"
+      ],
+      "p": [
+        289.863876,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract",
+        "Bonomo et al. 2023"
+      ],
+      "e": [
+        0.72,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract",
+        "Bonomo et al. 2023"
+      ],
+      "r": [
+        2.1,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract",
+        "Bonomo et al. 2023"
+      ],
+      "m": [
+        9.1,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract",
+        "Bonomo et al. 2023"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-16 (AB) b": {
+    "n": "Kepler-16 b",
+    "host": "Kepler-16",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-16",
+    "fields": {
+      "a": [
+        0.7048,
+        "https://ui.adsabs.harvard.edu/abs/2011Sci...333.1602D/abstract",
+        "Doyle et al. 2011"
+      ],
+      "p": [
+        228.776,
+        "https://ui.adsabs.harvard.edu/abs/2011Sci...333.1602D/abstract",
+        "Doyle et al. 2011"
+      ],
+      "e": [
+        0.0069,
+        "https://ui.adsabs.harvard.edu/abs/2011Sci...333.1602D/abstract",
+        "Doyle et al. 2011"
+      ],
+      "r": [
+        8.4493,
+        "https://ui.adsabs.harvard.edu/abs/2011Sci...333.1602D/abstract",
+        "Doyle et al. 2011"
+      ],
+      "m": [
+        105.833,
+        "https://ui.adsabs.harvard.edu/abs/2011Sci...333.1602D/abstract",
+        "Doyle et al. 2011"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-90 b": {
+    "n": "KOI-351 b",
+    "host": "KOI-351",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/KOI-351",
+    "fields": {
+      "a": [
+        0.074,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...781...18C/abstract",
+        "Cabrera et al. 2014"
+      ],
+      "p": [
+        7.008151,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...781...18C/abstract",
+        "Cabrera et al. 2014"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJS..270....8W/abstract",
+        "Weiss et al. 2024"
+      ],
+      "r": [
+        1.31,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...781...18C/abstract",
+        "Cabrera et al. 2014"
+      ],
+      "m": [
+        2.27,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ]
+    },
+    "mp": "M-R relationship"
+  },
+  "Kepler-90 c": {
+    "n": "KOI-351 c",
+    "host": "KOI-351",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/KOI-351",
+    "fields": {
+      "a": [
+        0.089,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...781...18C/abstract",
+        "Cabrera et al. 2014"
+      ],
+      "p": [
+        8.719375,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...781...18C/abstract",
+        "Cabrera et al. 2014"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJS..270....8W/abstract",
+        "Weiss et al. 2024"
+      ],
+      "r": [
+        1.19,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...781...18C/abstract",
+        "Cabrera et al. 2014"
+      ],
+      "m": [
+        1.81,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ]
+    },
+    "mp": "M-R relationship"
+  },
+  "Kepler-90 i": {
+    "n": "Kepler-90 i",
+    "host": "KOI-351",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/KOI-351",
+    "fields": {
+      "a": [
+        0.1201380843,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJS..270....8W/abstract",
+        "Weiss et al. 2024"
+      ],
+      "p": [
+        14.44912,
+        "https://ui.adsabs.harvard.edu/abs/2018AJ....155...94S/abstract",
+        "Shallue & Vanderburg 2018"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJS..270....8W/abstract",
+        "Weiss et al. 2024"
+      ],
+      "r": [
+        1.32,
+        "https://ui.adsabs.harvard.edu/abs/2018AJ....155...94S/abstract",
+        "Shallue & Vanderburg 2018"
+      ],
+      "m": [
+        2.3,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ]
+    },
+    "mp": "M-R relationship"
+  },
+  "Kepler-90 d": {
+    "n": "KOI-351 d",
+    "host": "KOI-351",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/KOI-351",
+    "fields": {
+      "a": [
+        0.32,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...781...18C/abstract",
+        "Cabrera et al. 2014"
+      ],
+      "p": [
+        59.73667,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...781...18C/abstract",
+        "Cabrera et al. 2014"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJS..270....8W/abstract",
+        "Weiss et al. 2024"
+      ],
+      "r": [
+        2.87,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...781...18C/abstract",
+        "Cabrera et al. 2014"
+      ],
+      "m": [
+        8.6,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ]
+    },
+    "mp": "M-R relationship"
+  },
+  "Kepler-90 e": {
+    "n": "KOI-351 e",
+    "host": "KOI-351",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/KOI-351",
+    "fields": {
+      "a": [
+        0.42,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...781...18C/abstract",
+        "Cabrera et al. 2014"
+      ],
+      "p": [
+        91.93913,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...781...18C/abstract",
+        "Cabrera et al. 2014"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJS..270....8W/abstract",
+        "Weiss et al. 2024"
+      ],
+      "r": [
+        2.66,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...781...18C/abstract",
+        "Cabrera et al. 2014"
+      ],
+      "m": [
+        7.56,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ]
+    },
+    "mp": "M-R relationship"
+  },
+  "Kepler-90 f": {
+    "n": "KOI-351 f",
+    "host": "KOI-351",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/KOI-351",
+    "fields": {
+      "a": [
+        0.48,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...781...18C/abstract",
+        "Cabrera et al. 2014"
+      ],
+      "p": [
+        124.9144,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...781...18C/abstract",
+        "Cabrera et al. 2014"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJS..270....8W/abstract",
+        "Weiss et al. 2024"
+      ],
+      "r": [
+        2.88,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...781...18C/abstract",
+        "Cabrera et al. 2014"
+      ],
+      "m": [
+        8.65,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ]
+    },
+    "mp": "M-R relationship"
+  },
+  "Kepler-90 g": {
+    "n": "KOI-351 g",
+    "host": "KOI-351",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/KOI-351",
+    "fields": {
+      "a": [
+        0.71704,
+        "https://ui.adsabs.harvard.edu/abs/2018AJ....156..264F/abstract",
+        "Fulton & Petigura 2018"
+      ],
+      "p": [
+        210.73514,
+        "https://ui.adsabs.harvard.edu/abs/2025AJ....170..146S/abstract",
+        "Shaw et al. 2025"
+      ],
+      "e": [
+        0.0292,
+        "https://ui.adsabs.harvard.edu/abs/2025AJ....170..146S/abstract",
+        "Shaw et al. 2025"
+      ],
+      "r": [
+        7.718,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJS..270....8W/abstract",
+        "Weiss et al. 2024"
+      ],
+      "m": [
+        15.0,
+        "https://ui.adsabs.harvard.edu/abs/2025AJ....170..146S/abstract",
+        "Shaw et al. 2025"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-90 h": {
+    "n": "KOI-351 h",
+    "host": "KOI-351",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/KOI-351",
+    "fields": {
+      "a": [
+        0.97062,
+        "https://ui.adsabs.harvard.edu/abs/2018AJ....156..264F/abstract",
+        "Fulton & Petigura 2018"
+      ],
+      "p": [
+        331.60296,
+        "https://ui.adsabs.harvard.edu/abs/2025AJ....170..146S/abstract",
+        "Shaw et al. 2025"
+      ],
+      "e": [
+        0.0276,
+        "https://ui.adsabs.harvard.edu/abs/2025AJ....170..146S/abstract",
+        "Shaw et al. 2025"
+      ],
+      "r": [
+        11.252,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJS..270....8W/abstract",
+        "Weiss et al. 2024"
+      ],
+      "m": [
+        203.0,
+        "https://ui.adsabs.harvard.edu/abs/2025AJ....170..146S/abstract",
+        "Shaw et al. 2025"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-11 b": {
+    "n": "Kepler-11 b",
+    "host": "Kepler-11",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-11",
+    "fields": {
+      "a": [
+        0.091,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "p": [
+        10.3039,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "e": [
+        0.045,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "r": [
+        1.8,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "m": [
+        1.9,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-11 c": {
+    "n": "Kepler-11 c",
+    "host": "Kepler-11",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-11",
+    "fields": {
+      "a": [
+        0.107,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "p": [
+        13.0241,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "e": [
+        0.026,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "r": [
+        2.87,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "m": [
+        2.9,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-11 d": {
+    "n": "Kepler-11 d",
+    "host": "Kepler-11",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-11",
+    "fields": {
+      "a": [
+        0.155,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "p": [
+        22.6845,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "e": [
+        0.004,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "r": [
+        3.12,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "m": [
+        7.3,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-11 e": {
+    "n": "Kepler-11 e",
+    "host": "Kepler-11",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-11",
+    "fields": {
+      "a": [
+        0.195,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "p": [
+        31.9996,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "e": [
+        0.012,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "r": [
+        4.19,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "m": [
+        8.0,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-11 f": {
+    "n": "Kepler-11 f",
+    "host": "Kepler-11",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-11",
+    "fields": {
+      "a": [
+        0.25,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "p": [
+        46.6888,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "e": [
+        0.013,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "r": [
+        2.49,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "m": [
+        2.0,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-11 g": {
+    "n": "Kepler-11 g",
+    "host": "Kepler-11",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-11",
+    "fields": {
+      "a": [
+        0.466,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "p": [
+        118.3807,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "e": [
+        0.15,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "r": [
+        3.33,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ],
+      "m": [
+        25.0,
+        "https://ui.adsabs.harvard.edu/abs/2013ApJ...770..131L/abstract",
+        "Lissauer et al. 2013"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-62 b": {
+    "n": "Kepler-62 b",
+    "host": "Kepler-62",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-62",
+    "fields": {
+      "a": [
+        0.0553,
+        "https://ui.adsabs.harvard.edu/abs/2013Sci...340..587B/abstract",
+        "Borucki et al. 2013"
+      ],
+      "p": [
+        5.714932,
+        "https://ui.adsabs.harvard.edu/abs/2013Sci...340..587B/abstract",
+        "Borucki et al. 2013"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJS..270....8W/abstract",
+        "Weiss et al. 2024"
+      ],
+      "r": [
+        1.31,
+        "https://ui.adsabs.harvard.edu/abs/2013Sci...340..587B/abstract",
+        "Borucki et al. 2013"
+      ],
+      "m": [
+        9.0,
+        "https://ui.adsabs.harvard.edu/abs/2013Sci...340..587B/abstract",
+        "Borucki et al. 2013"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-62 c": {
+    "n": "Kepler-62 c",
+    "host": "Kepler-62",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-62",
+    "fields": {
+      "a": [
+        0.0929,
+        "https://ui.adsabs.harvard.edu/abs/2013Sci...340..587B/abstract",
+        "Borucki et al. 2013"
+      ],
+      "p": [
+        12.4417,
+        "https://ui.adsabs.harvard.edu/abs/2013Sci...340..587B/abstract",
+        "Borucki et al. 2013"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJS..270....8W/abstract",
+        "Weiss et al. 2024"
+      ],
+      "r": [
+        0.54,
+        "https://ui.adsabs.harvard.edu/abs/2013Sci...340..587B/abstract",
+        "Borucki et al. 2013"
+      ],
+      "m": [
+        4.0,
+        "https://ui.adsabs.harvard.edu/abs/2013Sci...340..587B/abstract",
+        "Borucki et al. 2013"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-62 d": {
+    "n": "Kepler-62 d",
+    "host": "Kepler-62",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-62",
+    "fields": {
+      "a": [
+        0.12,
+        "https://ui.adsabs.harvard.edu/abs/2013Sci...340..587B/abstract",
+        "Borucki et al. 2013"
+      ],
+      "p": [
+        18.16406,
+        "https://ui.adsabs.harvard.edu/abs/2013Sci...340..587B/abstract",
+        "Borucki et al. 2013"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJS..270....8W/abstract",
+        "Weiss et al. 2024"
+      ],
+      "r": [
+        1.95,
+        "https://ui.adsabs.harvard.edu/abs/2013Sci...340..587B/abstract",
+        "Borucki et al. 2013"
+      ],
+      "m": [
+        14.0,
+        "https://ui.adsabs.harvard.edu/abs/2013Sci...340..587B/abstract",
+        "Borucki et al. 2013"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-62 e": {
+    "n": "Kepler-62 e",
+    "host": "Kepler-62",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-62",
+    "fields": {
+      "a": [
+        0.427,
+        "https://ui.adsabs.harvard.edu/abs/2013Sci...340..587B/abstract",
+        "Borucki et al. 2013"
+      ],
+      "p": [
+        122.3874,
+        "https://ui.adsabs.harvard.edu/abs/2013Sci...340..587B/abstract",
+        "Borucki et al. 2013"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJS..270....8W/abstract",
+        "Weiss et al. 2024"
+      ],
+      "r": [
+        1.61,
+        "https://ui.adsabs.harvard.edu/abs/2013Sci...340..587B/abstract",
+        "Borucki et al. 2013"
+      ],
+      "m": [
+        36.0,
+        "https://ui.adsabs.harvard.edu/abs/2013Sci...340..587B/abstract",
+        "Borucki et al. 2013"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-62 f": {
+    "n": "Kepler-62 f",
+    "host": "Kepler-62",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-62",
+    "fields": {
+      "a": [
+        0.718,
+        "https://ui.adsabs.harvard.edu/abs/2013Sci...340..587B/abstract",
+        "Borucki et al. 2013"
+      ],
+      "p": [
+        267.291,
+        "https://ui.adsabs.harvard.edu/abs/2013Sci...340..587B/abstract",
+        "Borucki et al. 2013"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJS..270....8W/abstract",
+        "Weiss et al. 2024"
+      ],
+      "r": [
+        1.41,
+        "https://ui.adsabs.harvard.edu/abs/2013Sci...340..587B/abstract",
+        "Borucki et al. 2013"
+      ],
+      "m": [
+        35.0,
+        "https://ui.adsabs.harvard.edu/abs/2013Sci...340..587B/abstract",
+        "Borucki et al. 2013"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-442 b": {
+    "n": "Kepler-442 b",
+    "host": "Kepler-442",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-442",
+    "fields": {
+      "a": [
+        0.409,
+        "https://ui.adsabs.harvard.edu/abs/2015ApJ...800...99T/abstract",
+        "Torres et al. 2015"
+      ],
+      "p": [
+        112.3053,
+        "https://ui.adsabs.harvard.edu/abs/2015ApJ...800...99T/abstract",
+        "Torres et al. 2015"
+      ],
+      "e": [
+        0.04,
+        "https://ui.adsabs.harvard.edu/abs/2015ApJ...800...99T/abstract",
+        "Torres et al. 2015"
+      ],
+      "r": [
+        1.34,
+        "https://ui.adsabs.harvard.edu/abs/2015ApJ...800...99T/abstract",
+        "Torres et al. 2015"
+      ],
+      "m": [
+        2.36,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ]
+    },
+    "mp": "M-R relationship"
+  },
+  "Kepler-10 b": {
+    "n": "Kepler-10 b",
+    "host": "Kepler-10",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-10",
+    "fields": {
+      "a": [
+        0.01685,
+        "https://ui.adsabs.harvard.edu/abs/2025A&A...696A.233B/abstract",
+        "Bonomo et al. 2025"
+      ],
+      "p": [
+        0.8374907,
+        "https://ui.adsabs.harvard.edu/abs/2025A&A...696A.233B/abstract",
+        "Bonomo et al. 2025"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2025A&A...696A.233B/abstract",
+        "Bonomo et al. 2025"
+      ],
+      "r": [
+        1.47,
+        "https://ui.adsabs.harvard.edu/abs/2025A&A...696A.233B/abstract",
+        "Bonomo et al. 2025"
+      ],
+      "m": [
+        3.24,
+        "https://ui.adsabs.harvard.edu/abs/2025A&A...696A.233B/abstract",
+        "Bonomo et al. 2025"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-10 c": {
+    "n": "Kepler-10 c",
+    "host": "Kepler-10",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-10",
+    "fields": {
+      "a": [
+        0.241,
+        "https://ui.adsabs.harvard.edu/abs/2025A&A...696A.233B/abstract",
+        "Bonomo et al. 2025"
+      ],
+      "p": [
+        45.294301,
+        "https://ui.adsabs.harvard.edu/abs/2025A&A...696A.233B/abstract",
+        "Bonomo et al. 2025"
+      ],
+      "e": [
+        0.136,
+        "https://ui.adsabs.harvard.edu/abs/2025A&A...696A.233B/abstract",
+        "Bonomo et al. 2025"
+      ],
+      "r": [
+        2.355,
+        "https://ui.adsabs.harvard.edu/abs/2025A&A...696A.233B/abstract",
+        "Bonomo et al. 2025"
+      ],
+      "m": [
+        11.29,
+        "https://ui.adsabs.harvard.edu/abs/2025A&A...696A.233B/abstract",
+        "Bonomo et al. 2025"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-37 b": {
+    "n": "Kepler-37 b",
+    "host": "Kepler-37",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-37",
+    "fields": {
+      "a": [
+        0.1019,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract",
+        "Bonomo et al. 2023"
+      ],
+      "p": [
+        13.36702,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract",
+        "Bonomo et al. 2023"
+      ],
+      "e": [
+        0.098,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract",
+        "Bonomo et al. 2023"
+      ],
+      "r": [
+        0.3098,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract",
+        "Bonomo et al. 2023"
+      ],
+      "m": [
+        0.79,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract",
+        "Bonomo et al. 2023"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-37 c": {
+    "n": "Kepler-37 c",
+    "host": "Kepler-37",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-37",
+    "fields": {
+      "a": [
+        0.139,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract",
+        "Bonomo et al. 2023"
+      ],
+      "p": [
+        21.301848,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract",
+        "Bonomo et al. 2023"
+      ],
+      "e": [
+        0.099,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract",
+        "Bonomo et al. 2023"
+      ],
+      "r": [
+        0.755,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract",
+        "Bonomo et al. 2023"
+      ],
+      "m": [
+        1.3,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract",
+        "Bonomo et al. 2023"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-37 d": {
+    "n": "Kepler-37 d",
+    "host": "Kepler-37",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-37",
+    "fields": {
+      "a": [
+        0.2109,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract",
+        "Bonomo et al. 2023"
+      ],
+      "p": [
+        39.7922622,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract",
+        "Bonomo et al. 2023"
+      ],
+      "e": [
+        0.1,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract",
+        "Bonomo et al. 2023"
+      ],
+      "r": [
+        2.03,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract",
+        "Bonomo et al. 2023"
+      ],
+      "m": [
+        2.0,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract",
+        "Bonomo et al. 2023"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-37 e": {
+    "n": "Kepler-37 e",
+    "host": "Kepler-37",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-37",
+    "fields": {
+      "a": [
+        0.25,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJS..270....8W/abstract",
+        "Weiss et al. 2024"
+      ],
+      "p": [
+        51.196,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...787...80H/abstract",
+        "Hadden et al. 2014"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJS..270....8W/abstract",
+        "Weiss et al. 2024"
+      ],
+      "r": [
+        0.37,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_KOI_docs.html",
+        "Q1-Q8 KOI Table"
+      ],
+      "m": [
+        8.1,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJS..270....8W/abstract",
+        "Weiss et al. 2024"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "Kepler-1649 b": {
+    "n": "Kepler-1649 b",
+    "host": "Kepler-1649",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-1649",
+    "fields": {
+      "a": [
+        0.0514,
+        "https://ui.adsabs.harvard.edu/abs/2017AJ....153..162A/abstract",
+        "Angelo et al. 2017"
+      ],
+      "p": [
+        8.689099,
+        "https://ui.adsabs.harvard.edu/abs/2020ApJ...893L..27V/abstract",
+        "Vanderburg et al. 2020"
+      ],
+      "e": [
+        0.0,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_KOI_docs.html",
+        "Q1-Q17 DR25 KOI Table"
+      ],
+      "r": [
+        1.017,
+        "https://ui.adsabs.harvard.edu/abs/2020ApJ...893L..27V/abstract",
+        "Vanderburg et al. 2020"
+      ],
+      "m": [
+        1.03,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ]
+    },
+    "mp": "M-R relationship"
+  },
+  "Kepler-1649 c": {
+    "n": "Kepler-1649 c",
+    "host": "Kepler-1649",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-1649",
+    "fields": {
+      "a": [
+        0.0649,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_KOI_docs.html",
+        "Q1-Q17 DR25 KOI Table"
+      ],
+      "p": [
+        19.53527,
+        "https://ui.adsabs.harvard.edu/abs/2020ApJ...893L..27V/abstract",
+        "Vanderburg et al. 2020"
+      ],
+      "e": [
+        0.0,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_KOI_docs.html",
+        "Q1-Q17 DR25 KOI Table"
+      ],
+      "r": [
+        1.06,
+        "https://ui.adsabs.harvard.edu/abs/2020ApJ...893L..27V/abstract",
+        "Vanderburg et al. 2020"
+      ],
+      "m": [
+        1.2,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ]
+    },
+    "mp": "M-R relationship"
+  },
+  "TOI-700 b": {
+    "n": "TOI-700 b",
+    "host": "TOI-700",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TOI-700",
+    "fields": {
+      "a": [
+        0.0678,
+        "https://ui.adsabs.harvard.edu/abs/2026AJ....172..175P/abstract",
+        "Pass et al. 2026"
+      ],
+      "p": [
+        9.97722,
+        "https://ui.adsabs.harvard.edu/abs/2026AJ....172..175P/abstract",
+        "Pass et al. 2026"
+      ],
+      "e": [
+        0.032,
+        "https://ui.adsabs.harvard.edu/abs/2020AJ....160..116G/abstract",
+        "Gilbert et al. 2020"
+      ],
+      "r": [
+        0.963,
+        "https://ui.adsabs.harvard.edu/abs/2026AJ....172..175P/abstract",
+        "Pass et al. 2026"
+      ],
+      "m": [
+        0.849,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ]
+    },
+    "mp": "M-R relationship"
+  },
+  "TOI-700 c": {
+    "n": "TOI-700 c",
+    "host": "TOI-700",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TOI-700",
+    "fields": {
+      "a": [
+        0.0931,
+        "https://ui.adsabs.harvard.edu/abs/2026AJ....172..175P/abstract",
+        "Pass et al. 2026"
+      ],
+      "p": [
+        16.0511039,
+        "https://ui.adsabs.harvard.edu/abs/2026AJ....172..175P/abstract",
+        "Pass et al. 2026"
+      ],
+      "e": [
+        0.033,
+        "https://ui.adsabs.harvard.edu/abs/2020AJ....160..116G/abstract",
+        "Gilbert et al. 2020"
+      ],
+      "r": [
+        2.535,
+        "https://ui.adsabs.harvard.edu/abs/2026AJ....172..175P/abstract",
+        "Pass et al. 2026"
+      ],
+      "m": [
+        6.96,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ]
+    },
+    "mp": "M-R relationship"
+  },
+  "TOI-700 d": {
+    "n": "TOI-700 d",
+    "host": "TOI-700",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TOI-700",
+    "fields": {
+      "a": [
+        0.1642,
+        "https://ui.adsabs.harvard.edu/abs/2026AJ....172..175P/abstract",
+        "Pass et al. 2026"
+      ],
+      "p": [
+        37.423457,
+        "https://ui.adsabs.harvard.edu/abs/2026AJ....172..175P/abstract",
+        "Pass et al. 2026"
+      ],
+      "e": [
+        0.042,
+        "https://ui.adsabs.harvard.edu/abs/2023ApJ...944L..35G/abstract",
+        "Gilbert et al. 2023"
+      ],
+      "r": [
+        1.145,
+        "https://ui.adsabs.harvard.edu/abs/2026AJ....172..175P/abstract",
+        "Pass et al. 2026"
+      ],
+      "m": [
+        1.58,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ]
+    },
+    "mp": "M-R relationship"
+  },
+  "LHS 1140 c": {
+    "n": "LHS 1140 c",
+    "host": "LHS 1140",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/LHS%201140",
+    "fields": {
+      "a": [
+        0.027,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJ...960L...3C/abstract",
+        "Cadieux et al. 2024"
+      ],
+      "p": [
+        3.77794,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJ...960L...3C/abstract",
+        "Cadieux et al. 2024"
+      ],
+      "e": [
+        0.05,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJ...960L...3C/abstract",
+        "Cadieux et al. 2024"
+      ],
+      "r": [
+        1.272,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJ...960L...3C/abstract",
+        "Cadieux et al. 2024"
+      ],
+      "m": [
+        1.91,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJ...960L...3C/abstract",
+        "Cadieux et al. 2024"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "LHS 1140 b": {
+    "n": "LHS 1140 b",
+    "host": "LHS 1140",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/LHS%201140",
+    "fields": {
+      "a": [
+        0.0946,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJ...960L...3C/abstract",
+        "Cadieux et al. 2024"
+      ],
+      "p": [
+        24.73723,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJ...960L...3C/abstract",
+        "Cadieux et al. 2024"
+      ],
+      "e": [
+        0.043,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJ...960L...3C/abstract",
+        "Cadieux et al. 2024"
+      ],
+      "r": [
+        1.73,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJ...960L...3C/abstract",
+        "Cadieux et al. 2024"
+      ],
+      "m": [
+        5.6,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJ...960L...3C/abstract",
+        "Cadieux et al. 2024"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Gliese 581 e": {
+    "n": "GJ 581 e",
+    "host": "GJ 581",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20581",
+    "fields": {
+      "a": [
+        0.02799,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...688A.112V/abstract",
+        "von Stauffenberg et al. 2024"
+      ],
+      "p": [
+        3.1481,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...688A.112V/abstract",
+        "von Stauffenberg et al. 2024"
+      ],
+      "e": [
+        0.012,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...688A.112V/abstract",
+        "von Stauffenberg et al. 2024"
+      ],
+      "r": [
+        1.38,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        2.48,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...688A.112V/abstract",
+        "von Stauffenberg et al. 2024"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Gliese 581 b": {
+    "n": "GJ 581 b",
+    "host": "GJ 581",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20581",
+    "fields": {
+      "a": [
+        0.0399,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...688A.112V/abstract",
+        "von Stauffenberg et al. 2024"
+      ],
+      "p": [
+        5.3686,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...688A.112V/abstract",
+        "von Stauffenberg et al. 2024"
+      ],
+      "e": [
+        0.0342,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...688A.112V/abstract",
+        "von Stauffenberg et al. 2024"
+      ],
+      "r": [
+        4.79,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        20.5,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...688A.112V/abstract",
+        "von Stauffenberg et al. 2024"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Gliese 581 c": {
+    "n": "GJ 581 c",
+    "host": "GJ 581",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20581",
+    "fields": {
+      "a": [
+        0.0718,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...688A.112V/abstract",
+        "von Stauffenberg et al. 2024"
+      ],
+      "p": [
+        12.9211,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...688A.112V/abstract",
+        "von Stauffenberg et al. 2024"
+      ],
+      "e": [
+        0.032,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...688A.112V/abstract",
+        "von Stauffenberg et al. 2024"
+      ],
+      "r": [
+        2.5,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        6.81,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...688A.112V/abstract",
+        "von Stauffenberg et al. 2024"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Gliese 667 C b": {
+    "n": "GJ 667 C b",
+    "host": "GJ 667 C",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20667%20C",
+    "fields": {
+      "a": [
+        0.050431,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...793L..24R/abstract",
+        "Robertson & Mahadevan 2014"
+      ],
+      "p": [
+        7.203,
+        "https://ui.adsabs.harvard.edu/abs/2013A%26A...549A.109B/abstract",
+        "Bonfils et al. 2013"
+      ],
+      "e": [
+        0.2,
+        "https://ui.adsabs.harvard.edu/abs/2013A%26A...549A.109B/abstract",
+        "Bonfils et al. 2013"
+      ],
+      "r": [
+        2.25,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        5.68,
+        "https://ui.adsabs.harvard.edu/abs/2012ApJ...751L..16A/abstract",
+        "Anglada-Escudé et al. 2012"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "Gliese 667 C c": {
+    "n": "GJ 667 C c",
+    "host": "GJ 667 C",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20667%20C",
+    "fields": {
+      "a": [
+        0.125,
+        "https://ui.adsabs.harvard.edu/abs/2013A%26A...556A.126A/abstract",
+        "Anglada-Escude et al. 2013"
+      ],
+      "p": [
+        28.14,
+        "https://ui.adsabs.harvard.edu/abs/2013A%26A...556A.126A/abstract",
+        "Anglada-Escude et al. 2013"
+      ],
+      "e": [
+        0.02,
+        "https://ui.adsabs.harvard.edu/abs/2013A%26A...556A.126A/abstract",
+        "Anglada-Escude et al. 2013"
+      ],
+      "r": [
+        1.77,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        3.8,
+        "https://ui.adsabs.harvard.edu/abs/2013A%26A...556A.126A/abstract",
+        "Anglada-Escude et al. 2013"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "Gliese 876 d": {
+    "n": "GJ 876 d",
+    "host": "GJ 876",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20876",
+    "fields": {
+      "a": [
+        0.02080665,
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...719..890R/abstract",
+        "Rivera et al. 2010"
+      ],
+      "p": [
+        1.93778,
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...719..890R/abstract",
+        "Rivera et al. 2010"
+      ],
+      "e": [
+        0.207,
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...719..890R/abstract",
+        "Rivera et al. 2010"
+      ],
+      "r": [
+        2.51,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        6.83,
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...719..890R/abstract",
+        "Rivera et al. 2010"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Gliese 876 c": {
+    "n": "GJ 876 c",
+    "host": "GJ 876",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20876",
+    "fields": {
+      "a": [
+        0.12959,
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...719..890R/abstract",
+        "Rivera et al. 2010"
+      ],
+      "p": [
+        30.0881,
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...719..890R/abstract",
+        "Rivera et al. 2010"
+      ],
+      "e": [
+        0.25591,
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...719..890R/abstract",
+        "Rivera et al. 2010"
+      ],
+      "r": [
+        14.0,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        226.9846,
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...719..890R/abstract",
+        "Rivera et al. 2010"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Gliese 876 b": {
+    "n": "GJ 876 b",
+    "host": "GJ 876",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20876",
+    "fields": {
+      "a": [
+        0.208317,
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...719..890R/abstract",
+        "Rivera et al. 2010"
+      ],
+      "p": [
+        61.1166,
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...719..890R/abstract",
+        "Rivera et al. 2010"
+      ],
+      "e": [
+        0.0324,
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...719..890R/abstract",
+        "Rivera et al. 2010"
+      ],
+      "r": [
+        13.3,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        723.2235,
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...719..890R/abstract",
+        "Rivera et al. 2010"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Gliese 876 e": {
+    "n": "GJ 876 e",
+    "host": "GJ 876",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20876",
+    "fields": {
+      "a": [
+        0.3343,
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...719..890R/abstract",
+        "Rivera et al. 2010"
+      ],
+      "p": [
+        124.26,
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...719..890R/abstract",
+        "Rivera et al. 2010"
+      ],
+      "e": [
+        0.055,
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...719..890R/abstract",
+        "Rivera et al. 2010"
+      ],
+      "r": [
+        3.92,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        14.6,
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...719..890R/abstract",
+        "Rivera et al. 2010"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Ross 128 b": {
+    "n": "Ross 128 b",
+    "host": "Ross 128",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Ross%20128",
+    "fields": {
+      "a": [
+        0.0496,
+        "https://ui.adsabs.harvard.edu/abs/2018A&A...613A..25B/abstract",
+        "Bonfils et al. 2018"
+      ],
+      "p": [
+        9.8658,
+        "https://ui.adsabs.harvard.edu/abs/2018A&A...613A..25B/abstract",
+        "Bonfils et al. 2018"
+      ],
+      "e": [
+        0.116,
+        "https://ui.adsabs.harvard.edu/abs/2018A&A...613A..25B/abstract",
+        "Bonfils et al. 2018"
+      ],
+      "r": [
+        1.11,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        1.4,
+        "https://ui.adsabs.harvard.edu/abs/2018A&A...613A..25B/abstract",
+        "Bonfils et al. 2018"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "GAT 1370 b": {
+    "n": "Teegarden's Star b",
+    "host": "Teegarden's Star",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Teegarden%27s%20Star",
+    "fields": {
+      "a": [
+        0.0259,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...684A.117D/abstract",
+        "Dreizler et al. 2024"
+      ],
+      "p": [
+        4.90634,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...684A.117D/abstract",
+        "Dreizler et al. 2024"
+      ],
+      "e": [
+        0.03,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...684A.117D/abstract",
+        "Dreizler et al. 2024"
+      ],
+      "r": [
+        1.05,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        1.16,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...684A.117D/abstract",
+        "Dreizler et al. 2024"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "GAT 1370 c": {
+    "n": "Teegarden's Star c",
+    "host": "Teegarden's Star",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Teegarden%27s%20Star",
+    "fields": {
+      "a": [
+        0.0455,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...684A.117D/abstract",
+        "Dreizler et al. 2024"
+      ],
+      "p": [
+        11.416,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...684A.117D/abstract",
+        "Dreizler et al. 2024"
+      ],
+      "e": [
+        0.04,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...684A.117D/abstract",
+        "Dreizler et al. 2024"
+      ],
+      "r": [
+        1.02,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        1.05,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...684A.117D/abstract",
+        "Dreizler et al. 2024"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "HD 209458 b": {
+    "n": "HD 209458 b",
+    "host": "HD 209458",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HD%20209458",
+    "fields": {
+      "a": [
+        0.04707,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A.107B/abstract",
+        "Bonomo et al. 2017"
+      ],
+      "p": [
+        3.52474859,
+        "https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract",
+        "Stassun et al. 2017"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract",
+        "Stassun et al. 2017"
+      ],
+      "r": [
+        15.58051,
+        "https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract",
+        "Stassun et al. 2017"
+      ],
+      "m": [
+        232.0159,
+        "https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract",
+        "Stassun et al. 2017"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "HD 189733 b": {
+    "n": "HD 189733 b",
+    "host": "HD 189733",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HD%20189733",
+    "fields": {
+      "a": [
+        0.03126,
+        "https://ui.adsabs.harvard.edu/abs/2021ApJS..255....8R/abstract",
+        "Rosenthal et al. 2021"
+      ],
+      "p": [
+        2.21857567,
+        "https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract",
+        "Stassun et al. 2017"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract",
+        "Stassun et al. 2017"
+      ],
+      "r": [
+        12.66617,
+        "https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract",
+        "Stassun et al. 2017"
+      ],
+      "m": [
+        359.1479,
+        "https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract",
+        "Stassun et al. 2017"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "WASP-12 b": {
+    "n": "WASP-12 b",
+    "host": "WASP-12",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/WASP-12",
+    "fields": {
+      "a": [
+        0.0234,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...686A..84L/abstract",
+        "Leonardi et al. 2024"
+      ],
+      "p": [
+        1.091418901,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...686A..84L/abstract",
+        "Leonardi et al. 2024"
+      ],
+      "e": [
+        0.0447,
+        "https://ui.adsabs.harvard.edu/abs/2016MNRAS.459..789T/abstract",
+        "Turner et al. 2016"
+      ],
+      "r": [
+        22.02564708,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...686A..84L/abstract",
+        "Leonardi et al. 2024"
+      ],
+      "m": [
+        467.2101,
+        "https://ui.adsabs.harvard.edu/abs/2017AJ....153...78C/abstract",
+        "Collins et al. 2017"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "WASP-17 b": {
+    "n": "WASP-17 b",
+    "host": "WASP-17",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/WASP-17",
+    "fields": {
+      "a": [
+        0.0515,
+        "https://ui.adsabs.harvard.edu/abs/2011MNRAS.416.2108A/abstract",
+        "Anderson et al. 2011"
+      ],
+      "p": [
+        3.73543,
+        "https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract",
+        "Stassun et al. 2017"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract",
+        "Stassun et al. 2017"
+      ],
+      "r": [
+        20.96083,
+        "https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract",
+        "Stassun et al. 2017"
+      ],
+      "m": [
+        247.9074,
+        "https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract",
+        "Stassun et al. 2017"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "WASP-39 b": {
+    "n": "WASP-39 b",
+    "host": "WASP-39",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/WASP-39",
+    "fields": {
+      "a": [
+        0.04828,
+        "https://ui.adsabs.harvard.edu/abs/2018A&A...613A..41M/abstract",
+        "Mancini et al. 2018"
+      ],
+      "p": [
+        4.0552941,
+        "https://ui.adsabs.harvard.edu/abs/2018A&A...613A..41M/abstract",
+        "Mancini et al. 2018"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2024NatAs...8.1008C/abstract",
+        "Carter et al. 2024"
+      ],
+      "r": [
+        14.336311,
+        "https://ui.adsabs.harvard.edu/abs/2018A&A...613A..41M/abstract",
+        "Mancini et al. 2018"
+      ],
+      "m": [
+        89.31023,
+        "https://ui.adsabs.harvard.edu/abs/2018A&A...613A..41M/abstract",
+        "Mancini et al. 2018"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "WASP-76 b": {
+    "n": "WASP-76 b",
+    "host": "WASP-76",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/WASP-76",
+    "fields": {
+      "a": [
+        0.033,
+        "https://ui.adsabs.harvard.edu/abs/2020Natur.580..597E/abstract",
+        "Ehrenreich et al. 2020"
+      ],
+      "p": [
+        1.80988198,
+        "https://ui.adsabs.harvard.edu/abs/2020Natur.580..597E/abstract",
+        "Ehrenreich et al. 2020"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2020Natur.580..597E/abstract",
+        "Ehrenreich et al. 2020"
+      ],
+      "r": [
+        20.78145022,
+        "https://ui.adsabs.harvard.edu/abs/2020Natur.580..597E/abstract",
+        "Ehrenreich et al. 2020"
+      ],
+      "m": [
+        284.13859586,
+        "https://ui.adsabs.harvard.edu/abs/2020Natur.580..597E/abstract",
+        "Ehrenreich et al. 2020"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "51 Eri b": {
+    "n": "51 Eri b",
+    "host": "51 Eri",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/51%20Eri",
+    "fields": {
+      "a": [
+        10.4,
+        "https://ui.adsabs.harvard.edu/abs/2022MNRAS.509.4411D/abstract",
+        "Dupuy et al. 2022"
+      ],
+      "p": [
+        9100.0,
+        "https://ui.adsabs.harvard.edu/abs/2022MNRAS.509.4411D/abstract",
+        "Dupuy et al. 2022"
+      ],
+      "e": [
+        0.57,
+        "https://ui.adsabs.harvard.edu/abs/2022MNRAS.509.4411D/abstract",
+        "Dupuy et al. 2022"
+      ],
+      "m": [
+        3464.3296363,
+        "https://ui.adsabs.harvard.edu/abs/2022MNRAS.509.4411D/abstract",
+        "Dupuy et al. 2022"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Ypsilon Andromedae b": {
+    "n": "ups And b",
+    "host": "ups And",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/ups%20And",
+    "fields": {
+      "a": [
+        0.05922166,
+        "https://ui.adsabs.harvard.edu/abs/2011A&A...525A..78C/abstract",
+        "Curiel et al. 2011"
+      ],
+      "p": [
+        4.617033,
+        "https://ui.adsabs.harvard.edu/abs/2011A&A...525A..78C/abstract",
+        "Curiel et al. 2011"
+      ],
+      "e": [
+        0.0215,
+        "https://ui.adsabs.harvard.edu/abs/2011A&A...525A..78C/abstract",
+        "Curiel et al. 2011"
+      ],
+      "r": [
+        14.0,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        218.531,
+        "https://ui.adsabs.harvard.edu/abs/2011A&A...525A..78C/abstract",
+        "Curiel et al. 2011"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "Ypsilon Andromedae c": {
+    "n": "ups And c",
+    "host": "ups And",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/ups%20And",
+    "fields": {
+      "a": [
+        0.827774,
+        "https://ui.adsabs.harvard.edu/abs/2011A&A...525A..78C/abstract",
+        "Curiel et al. 2011"
+      ],
+      "p": [
+        241.258,
+        "https://ui.adsabs.harvard.edu/abs/2011A&A...525A..78C/abstract",
+        "Curiel et al. 2011"
+      ],
+      "e": [
+        0.2596,
+        "https://ui.adsabs.harvard.edu/abs/2011A&A...525A..78C/abstract",
+        "Curiel et al. 2011"
+      ],
+      "r": [
+        12.3,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        4443.24112986,
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...715.1203M/abstract",
+        "McArthur et al. 2010"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Ypsilon Andromedae d": {
+    "n": "ups And d",
+    "host": "ups And",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/ups%20And",
+    "fields": {
+      "a": [
+        2.51329,
+        "https://ui.adsabs.harvard.edu/abs/2011A&A...525A..78C/abstract",
+        "Curiel et al. 2011"
+      ],
+      "p": [
+        1276.46,
+        "https://ui.adsabs.harvard.edu/abs/2011A&A...525A..78C/abstract",
+        "Curiel et al. 2011"
+      ],
+      "e": [
+        0.2987,
+        "https://ui.adsabs.harvard.edu/abs/2011A&A...525A..78C/abstract",
+        "Curiel et al. 2011"
+      ],
+      "r": [
+        12.5,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        3257.74117175,
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...715.1203M/abstract",
+        "McArthur et al. 2010"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "47 UMa b": {
+    "n": "47 UMa b",
+    "host": "47 UMa",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/47%20UMa",
+    "fields": {
+      "a": [
+        2.1,
+        "https://ui.adsabs.harvard.edu/abs/2010MNRAS.403..731G/abstract",
+        "Gregory & Fischer 2010"
+      ],
+      "p": [
+        1078.0,
+        "https://ui.adsabs.harvard.edu/abs/2010MNRAS.403..731G/abstract",
+        "Gregory & Fischer 2010"
+      ],
+      "e": [
+        0.032,
+        "https://ui.adsabs.harvard.edu/abs/2010MNRAS.403..731G/abstract",
+        "Gregory & Fischer 2010"
+      ],
+      "r": [
+        13.2,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        804.08,
+        "https://ui.adsabs.harvard.edu/abs/2010MNRAS.403..731G/abstract",
+        "Gregory & Fischer 2010"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "47 UMa c": {
+    "n": "47 UMa c",
+    "host": "47 UMa",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/47%20UMa",
+    "fields": {
+      "a": [
+        3.6,
+        "https://ui.adsabs.harvard.edu/abs/2010MNRAS.403..731G/abstract",
+        "Gregory & Fischer 2010"
+      ],
+      "p": [
+        2391.0,
+        "https://ui.adsabs.harvard.edu/abs/2010MNRAS.403..731G/abstract",
+        "Gregory & Fischer 2010"
+      ],
+      "e": [
+        0.098,
+        "https://ui.adsabs.harvard.edu/abs/2010MNRAS.403..731G/abstract",
+        "Gregory & Fischer 2010"
+      ],
+      "r": [
+        14.2,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        171.621,
+        "https://ui.adsabs.harvard.edu/abs/2010MNRAS.403..731G/abstract",
+        "Gregory & Fischer 2010"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "47 UMa d": {
+    "n": "47 UMa d",
+    "host": "47 UMa",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/47%20UMa",
+    "fields": {
+      "a": [
+        11.6,
+        "https://ui.adsabs.harvard.edu/abs/2010MNRAS.403..731G/abstract",
+        "Gregory & Fischer 2010"
+      ],
+      "p": [
+        14002.0,
+        "https://ui.adsabs.harvard.edu/abs/2010MNRAS.403..731G/abstract",
+        "Gregory & Fischer 2010"
+      ],
+      "e": [
+        0.16,
+        "https://ui.adsabs.harvard.edu/abs/2010MNRAS.403..731G/abstract",
+        "Gregory & Fischer 2010"
+      ],
+      "r": [
+        13.5,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        521.22,
+        "https://ui.adsabs.harvard.edu/abs/2010MNRAS.403..731G/abstract",
+        "Gregory & Fischer 2010"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "Gliese 436 b": {
+    "n": "GJ 436 b",
+    "host": "GJ 436",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20436",
+    "fields": {
+      "a": [
+        0.0291,
+        "https://ui.adsabs.harvard.edu/abs/2014AcA....64..323M/abstract",
+        "Maciejewski et al. 2014"
+      ],
+      "p": [
+        2.64388312,
+        "https://ui.adsabs.harvard.edu/abs/2014AcA....64..323M/abstract",
+        "Maciejewski et al. 2014"
+      ],
+      "e": [
+        0.13827,
+        "https://ui.adsabs.harvard.edu/abs/2014AcA....64..323M/abstract",
+        "Maciejewski et al. 2014"
+      ],
+      "r": [
+        4.17,
+        "https://ui.adsabs.harvard.edu/abs/2014AcA....64..323M/abstract",
+        "Maciejewski et al. 2014"
+      ],
+      "m": [
+        22.1,
+        "https://ui.adsabs.harvard.edu/abs/2014AcA....64..323M/abstract",
+        "Maciejewski et al. 2014"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Gliese 1214 b": {
+    "n": "GJ 1214 b",
+    "host": "GJ 1214",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%201214",
+    "fields": {
+      "a": [
+        0.01505,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJ...963L..37M/abstract",
+        "Mahajan et al. 2024"
+      ],
+      "p": [
+        1.580404531,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJ...963L..37M/abstract",
+        "Mahajan et al. 2024"
+      ],
+      "e": [
+        0.0062,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJ...963L..37M/abstract",
+        "Mahajan et al. 2024"
+      ],
+      "r": [
+        2.733,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJ...963L..37M/abstract",
+        "Mahajan et al. 2024"
+      ],
+      "m": [
+        8.41,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJ...963L..37M/abstract",
+        "Mahajan et al. 2024"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "K2-18 c": {
+    "n": "K2-18 c",
+    "host": "K2-18",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/K2-18",
+    "fields": {
+      "a": [
+        0.06,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...608A..35C/abstract",
+        "Cloutier et al. 2017"
+      ],
+      "p": [
+        8.962,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...608A..35C/abstract",
+        "Cloutier et al. 2017"
+      ],
+      "e": [
+        0.47,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...608A..35C/abstract",
+        "Cloutier et al. 2017"
+      ],
+      "r": [
+        2.65,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        7.51,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...608A..35C/abstract",
+        "Cloutier et al. 2017"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "K2-18 b": {
+    "n": "K2-18 b",
+    "host": "K2-18",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/K2-18",
+    "fields": {
+      "a": [
+        0.1429,
+        "https://ui.adsabs.harvard.edu/abs/2018AJ....155..257S/abstract",
+        "Sarkis et al. 2018"
+      ],
+      "p": [
+        32.939623,
+        "https://ui.adsabs.harvard.edu/abs/2018AJ....155..257S/abstract",
+        "Sarkis et al. 2018"
+      ],
+      "e": [
+        0.2,
+        "https://ui.adsabs.harvard.edu/abs/2018AJ....155..257S/abstract",
+        "Sarkis et al. 2018"
+      ],
+      "r": [
+        2.37,
+        "https://ui.adsabs.harvard.edu/abs/2018AJ....155..257S/abstract",
+        "Sarkis et al. 2018"
+      ],
+      "m": [
+        8.92,
+        "https://ui.adsabs.harvard.edu/abs/2018AJ....155..257S/abstract",
+        "Sarkis et al. 2018"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "PSR 1257+12 A": {
+    "n": "PSR B1257+12 b",
+    "host": "PSR B1257+12",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/PSR%20B1257%2B12",
+    "fields": {
+      "a": [
+        0.19,
+        "https://ui.adsabs.harvard.edu/abs/2003ApJ...591L.147K/abstract",
+        "Konacki and Wolszczan 2003"
+      ],
+      "p": [
+        25.262,
+        "https://ui.adsabs.harvard.edu/abs/2003ApJ...591L.147K/abstract",
+        "Konacki and Wolszczan 2003"
+      ],
+      "e": [
+        0.0,
+        "https://ui.adsabs.harvard.edu/abs/2003ApJ...591L.147K/abstract",
+        "Konacki and Wolszczan 2003"
+      ],
+      "r": [
+        0.338,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        0.02,
+        "https://ui.adsabs.harvard.edu/abs/2003ApJ...591L.147K/abstract",
+        "Konacki and Wolszczan 2003"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "PSR 1257+12 B": {
+    "n": "PSR B1257+12 c",
+    "host": "PSR B1257+12",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/PSR%20B1257%2B12",
+    "fields": {
+      "a": [
+        0.36,
+        "https://ui.adsabs.harvard.edu/abs/2003ApJ...591L.147K/abstract",
+        "Konacki and Wolszczan 2003"
+      ],
+      "p": [
+        66.5419,
+        "https://ui.adsabs.harvard.edu/abs/2003ApJ...591L.147K/abstract",
+        "Konacki and Wolszczan 2003"
+      ],
+      "e": [
+        0.0186,
+        "https://ui.adsabs.harvard.edu/abs/2003ApJ...591L.147K/abstract",
+        "Konacki and Wolszczan 2003"
+      ],
+      "r": [
+        1.91,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        4.3,
+        "https://ui.adsabs.harvard.edu/abs/2003ApJ...591L.147K/abstract",
+        "Konacki and Wolszczan 2003"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "PSR 1257+12 C": {
+    "n": "PSR B1257+12 d",
+    "host": "PSR B1257+12",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/PSR%20B1257%2B12",
+    "fields": {
+      "a": [
+        0.46,
+        "https://ui.adsabs.harvard.edu/abs/2003ApJ...591L.147K/abstract",
+        "Konacki and Wolszczan 2003"
+      ],
+      "p": [
+        98.2114,
+        "https://ui.adsabs.harvard.edu/abs/2003ApJ...591L.147K/abstract",
+        "Konacki and Wolszczan 2003"
+      ],
+      "e": [
+        0.0264,
+        "https://ui.adsabs.harvard.edu/abs/1994Sci...264..538W/abstract",
+        "Wolszczan 1994"
+      ],
+      "r": [
+        1.8,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        3.9,
+        "https://ui.adsabs.harvard.edu/abs/2003ApJ...591L.147K/abstract",
+        "Konacki and Wolszczan 2003"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "HD 10180 c": {
+    "n": "HD 10180 c",
+    "host": "HD 10180",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HD%2010180",
+    "fields": {
+      "a": [
+        0.06412,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...792..111K/abstract",
+        "Kane & Gelino 2014"
+      ],
+      "p": [
+        5.75969,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...792..111K/abstract",
+        "Kane & Gelino 2014"
+      ],
+      "e": [
+        0.073,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...792..111K/abstract",
+        "Kane & Gelino 2014"
+      ],
+      "m": [
+        2741.58783878,
+        "https://ui.adsabs.harvard.edu/abs/2021A&A...645A...7K/abstract",
+        "Kiefer et al. 2021"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "HD 10180 d": {
+    "n": "HD 10180 d",
+    "host": "HD 10180",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HD%2010180",
+    "fields": {
+      "a": [
+        0.12859,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...792..111K/abstract",
+        "Kane & Gelino 2014"
+      ],
+      "p": [
+        16.357,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...792..111K/abstract",
+        "Kane & Gelino 2014"
+      ],
+      "e": [
+        0.131,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...792..111K/abstract",
+        "Kane & Gelino 2014"
+      ],
+      "m": [
+        3295.88058059,
+        "https://ui.adsabs.harvard.edu/abs/2021A&A...645A...7K/abstract",
+        "Kiefer et al. 2021"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "HD 10180 e": {
+    "n": "HD 10180 e",
+    "host": "HD 10180",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HD%2010180",
+    "fields": {
+      "a": [
+        0.2699,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...792..111K/abstract",
+        "Kane & Gelino 2014"
+      ],
+      "p": [
+        49.748,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...792..111K/abstract",
+        "Kane & Gelino 2014"
+      ],
+      "e": [
+        0.051,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...792..111K/abstract",
+        "Kane & Gelino 2014"
+      ],
+      "r": [
+        5.39,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        25.1,
+        "https://ui.adsabs.harvard.edu/abs/2011A%26A...528A.112L/abstract",
+        "Lovis et al. 2011"
+      ]
+    },
+    "mp": "Msin(i)/sin(i)"
+  },
+  "HD 10180 f": {
+    "n": "HD 10180 f",
+    "host": "HD 10180",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HD%2010180",
+    "fields": {
+      "a": [
+        0.4929,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...792..111K/abstract",
+        "Kane & Gelino 2014"
+      ],
+      "p": [
+        122.744,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...792..111K/abstract",
+        "Kane & Gelino 2014"
+      ],
+      "e": [
+        0.119,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...792..111K/abstract",
+        "Kane & Gelino 2014"
+      ],
+      "r": [
+        5.24,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        23.9,
+        "https://ui.adsabs.harvard.edu/abs/2011A%26A...528A.112L/abstract",
+        "Lovis et al. 2011"
+      ]
+    },
+    "mp": "Msin(i)/sin(i)"
+  },
+  "HD 10180 g": {
+    "n": "HD 10180 g",
+    "host": "HD 10180",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HD%2010180",
+    "fields": {
+      "a": [
+        1.427,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...792..111K/abstract",
+        "Kane & Gelino 2014"
+      ],
+      "p": [
+        604.67,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...792..111K/abstract",
+        "Kane & Gelino 2014"
+      ],
+      "e": [
+        0.263,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...792..111K/abstract",
+        "Kane & Gelino 2014"
+      ],
+      "m": [
+        3375.33768234,
+        "https://ui.adsabs.harvard.edu/abs/2021A&A...645A...7K/abstract",
+        "Kiefer et al. 2021"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "HD 10180 h": {
+    "n": "HD 10180 h",
+    "host": "HD 10180",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HD%2010180",
+    "fields": {
+      "a": [
+        3.381,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...792..111K/abstract",
+        "Kane & Gelino 2014"
+      ],
+      "p": [
+        2205.0,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...792..111K/abstract",
+        "Kane & Gelino 2014"
+      ],
+      "e": [
+        0.095,
+        "https://ui.adsabs.harvard.edu/abs/2014ApJ...792..111K/abstract",
+        "Kane & Gelino 2014"
+      ],
+      "r": [
+        9.4,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        64.4,
+        "https://ui.adsabs.harvard.edu/abs/2011A%26A...528A.112L/abstract",
+        "Lovis et al. 2011"
+      ]
+    },
+    "mp": "Msin(i)/sin(i)"
+  },
+  "LTT 1445 A b": {
+    "n": "LTT 1445 A b",
+    "host": "LTT 1445 A",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/LTT%201445%20A",
+    "fields": {
+      "a": [
+        0.0381,
+        "https://ui.adsabs.harvard.edu/abs/2023AJ....166..171P/abstract",
+        "Pass et al. 2023"
+      ],
+      "p": [
+        5.3587635,
+        "https://ui.adsabs.harvard.edu/abs/2023AJ....166..171P/abstract",
+        "Pass et al. 2023"
+      ],
+      "e": [
+        0.18,
+        "https://ui.adsabs.harvard.edu/abs/2023A&A...673A..69L/abstract",
+        "Lavie et al. 2023"
+      ],
+      "r": [
+        1.34,
+        "https://ui.adsabs.harvard.edu/abs/2023AJ....166..171P/abstract",
+        "Pass et al. 2023"
+      ],
+      "m": [
+        2.73,
+        "https://ui.adsabs.harvard.edu/abs/2023AJ....166..171P/abstract",
+        "Pass et al. 2023"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "LTT 1445 A c": {
+    "n": "LTT 1445 A c",
+    "host": "LTT 1445 A",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/LTT%201445%20A",
+    "fields": {
+      "a": [
+        0.02661,
+        "https://ui.adsabs.harvard.edu/abs/2022AJ....163..168W/abstract",
+        "Winters et al. 2022"
+      ],
+      "p": [
+        3.1239035,
+        "https://ui.adsabs.harvard.edu/abs/2022AJ....163..168W/abstract",
+        "Winters et al. 2022"
+      ],
+      "e": [
+        0.223,
+        "https://ui.adsabs.harvard.edu/abs/2022AJ....163..168W/abstract",
+        "Winters et al. 2022"
+      ],
+      "r": [
+        1.147,
+        "https://ui.adsabs.harvard.edu/abs/2022AJ....163..168W/abstract",
+        "Winters et al. 2022"
+      ],
+      "m": [
+        1.54,
+        "https://ui.adsabs.harvard.edu/abs/2022AJ....163..168W/abstract",
+        "Winters et al. 2022"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "AU Mic b": {
+    "n": "AU Mic b",
+    "host": "AU Mic",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/AU%20Mic",
+    "fields": {
+      "a": [
+        0.07,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...689A.132M/abstract",
+        "Mallorquín et al. 2024"
+      ],
+      "p": [
+        8.463446,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...689A.132M/abstract",
+        "Mallorquín et al. 2024"
+      ],
+      "e": [
+        0.07,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...689A.132M/abstract",
+        "Mallorquín et al. 2024"
+      ],
+      "r": [
+        4.79,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...689A.132M/abstract",
+        "Mallorquín et al. 2024"
+      ],
+      "m": [
+        8.99,
+        "https://ui.adsabs.harvard.edu/abs/2024A&A...689A.132M/abstract",
+        "Mallorquín et al. 2024"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "TOI-270 b": {
+    "n": "TOI-270 b",
+    "host": "TOI-270",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TOI-270",
+    "fields": {
+      "a": [
+        0.03197,
+        "https://ui.adsabs.harvard.edu/abs/2021MNRAS.507.2154V/abstract",
+        "Van Eylen et al. 2021"
+      ],
+      "p": [
+        3.35992,
+        "https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.5464K/abstract",
+        "Kaye et al. 2022"
+      ],
+      "e": [
+        0.0167,
+        "https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.5464K/abstract",
+        "Kaye et al. 2022"
+      ],
+      "r": [
+        1.28,
+        "https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.5464K/abstract",
+        "Kaye et al. 2022"
+      ],
+      "m": [
+        1.48,
+        "https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.5464K/abstract",
+        "Kaye et al. 2022"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "TOI-270 c": {
+    "n": "TOI-270 c",
+    "host": "TOI-270",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TOI-270",
+    "fields": {
+      "a": [
+        0.04526,
+        "https://ui.adsabs.harvard.edu/abs/2021MNRAS.507.2154V/abstract",
+        "Van Eylen et al. 2021"
+      ],
+      "p": [
+        5.66051,
+        "https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.5464K/abstract",
+        "Kaye et al. 2022"
+      ],
+      "e": [
+        0.0044,
+        "https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.5464K/abstract",
+        "Kaye et al. 2022"
+      ],
+      "r": [
+        2.33,
+        "https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.5464K/abstract",
+        "Kaye et al. 2022"
+      ],
+      "m": [
+        6.2,
+        "https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.5464K/abstract",
+        "Kaye et al. 2022"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "TOI-270 d": {
+    "n": "TOI-270 d",
+    "host": "TOI-270",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TOI-270",
+    "fields": {
+      "a": [
+        0.0721,
+        "https://ui.adsabs.harvard.edu/abs/2021MNRAS.507.2154V/abstract",
+        "Van Eylen et al. 2021"
+      ],
+      "p": [
+        11.38194,
+        "https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.5464K/abstract",
+        "Kaye et al. 2022"
+      ],
+      "e": [
+        0.0066,
+        "https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.5464K/abstract",
+        "Kaye et al. 2022"
+      ],
+      "r": [
+        2.0,
+        "https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.5464K/abstract",
+        "Kaye et al. 2022"
+      ],
+      "m": [
+        4.2,
+        "https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.5464K/abstract",
+        "Kaye et al. 2022"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "14 Her b": {
+    "n": "14 Her b",
+    "host": "14 Her",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/14%20Her",
+    "fields": {
+      "a": [
+        2.839,
+        "https://ui.adsabs.harvard.edu/abs/2025ApJ...988L..18B/abstract",
+        "Bardalez Gagliuffi et al. 2025"
+      ],
+      "p": [
+        1766.41,
+        "https://ui.adsabs.harvard.edu/abs/2021ApJS..255....8R/abstract",
+        "Rosenthal et al. 2021"
+      ],
+      "e": [
+        0.3683,
+        "https://ui.adsabs.harvard.edu/abs/2025ApJ...988L..18B/abstract",
+        "Bardalez Gagliuffi et al. 2025"
+      ],
+      "r": [
+        12.5,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        2828.6728223,
+        "https://ui.adsabs.harvard.edu/abs/2025ApJ...988L..18B/abstract",
+        "Bardalez Gagliuffi et al. 2025"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Wolf 1061 b": {
+    "n": "Wolf 1061 b",
+    "host": "Wolf 1061",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Wolf%201061",
+    "fields": {
+      "a": [
+        0.0375,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A..88A/abstract",
+        "Astudillo-Defru et al. 2017"
+      ],
+      "p": [
+        4.8869,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A..88A/abstract",
+        "Astudillo-Defru et al. 2017"
+      ],
+      "e": [
+        0.15,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A..88A/abstract",
+        "Astudillo-Defru et al. 2017"
+      ],
+      "r": [
+        1.21,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        1.91,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A..88A/abstract",
+        "Astudillo-Defru et al. 2017"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "Wolf 1061 c": {
+    "n": "Wolf 1061 c",
+    "host": "Wolf 1061",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Wolf%201061",
+    "fields": {
+      "a": [
+        0.089,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A..88A/abstract",
+        "Astudillo-Defru et al. 2017"
+      ],
+      "p": [
+        17.8719,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A..88A/abstract",
+        "Astudillo-Defru et al. 2017"
+      ],
+      "e": [
+        0.11,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A..88A/abstract",
+        "Astudillo-Defru et al. 2017"
+      ],
+      "r": [
+        1.66,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        3.41,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A..88A/abstract",
+        "Astudillo-Defru et al. 2017"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "Wolf 1061 d": {
+    "n": "Wolf 1061 d",
+    "host": "Wolf 1061",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Wolf%201061",
+    "fields": {
+      "a": [
+        0.47,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A..88A/abstract",
+        "Astudillo-Defru et al. 2017"
+      ],
+      "p": [
+        217.21,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A..88A/abstract",
+        "Astudillo-Defru et al. 2017"
+      ],
+      "e": [
+        0.55,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A..88A/abstract",
+        "Astudillo-Defru et al. 2017"
+      ],
+      "r": [
+        2.69,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        7.7,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A..88A/abstract",
+        "Astudillo-Defru et al. 2017"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "GJ 273 c": {
+    "n": "GJ 273 c",
+    "host": "GJ 273",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20273",
+    "fields": {
+      "a": [
+        0.036467,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A..88A/abstract",
+        "Astudillo-Defru et al. 2017"
+      ],
+      "p": [
+        4.7234,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A..88A/abstract",
+        "Astudillo-Defru et al. 2017"
+      ],
+      "e": [
+        0.17,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A..88A/abstract",
+        "Astudillo-Defru et al. 2017"
+      ],
+      "r": [
+        1.06,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        1.18,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A..88A/abstract",
+        "Astudillo-Defru et al. 2017"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "GJ 273 b": {
+    "n": "GJ 273 b",
+    "host": "GJ 273",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20273",
+    "fields": {
+      "a": [
+        0.091101,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A..88A/abstract",
+        "Astudillo-Defru et al. 2017"
+      ],
+      "p": [
+        18.6498,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A..88A/abstract",
+        "Astudillo-Defru et al. 2017"
+      ],
+      "e": [
+        0.1,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A..88A/abstract",
+        "Astudillo-Defru et al. 2017"
+      ],
+      "r": [
+        1.51,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        2.89,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...602A..88A/abstract",
+        "Astudillo-Defru et al. 2017"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "GJ 357 b": {
+    "n": "GJ 357 b",
+    "host": "GJ 357",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20357",
+    "fields": {
+      "a": [
+        0.036,
+        "https://ui.adsabs.harvard.edu/abs/2023AJ....165..134O/abstract",
+        "Oddo et al. 2023"
+      ],
+      "p": [
+        3.9306,
+        "https://ui.adsabs.harvard.edu/abs/2023AJ....165..134O/abstract",
+        "Oddo et al. 2023"
+      ],
+      "r": [
+        1.2,
+        "https://ui.adsabs.harvard.edu/abs/2023AJ....165..134O/abstract",
+        "Oddo et al. 2023"
+      ],
+      "m": [
+        1.83,
+        "https://ui.adsabs.harvard.edu/abs/2026A&A...709A.165W/abstract",
+        "Weisserman et al. 2026"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "GJ 357 c": {
+    "n": "GJ 357 c",
+    "host": "GJ 357",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20357",
+    "fields": {
+      "a": [
+        0.061,
+        "https://ui.adsabs.harvard.edu/abs/2019A&A...628A..39L/abstract",
+        "Luque et al. 2019"
+      ],
+      "p": [
+        9.1247,
+        "https://ui.adsabs.harvard.edu/abs/2019A&A...628A..39L/abstract",
+        "Luque et al. 2019"
+      ],
+      "r": [
+        1.66,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        3.4,
+        "https://ui.adsabs.harvard.edu/abs/2019A&A...628A..39L/abstract",
+        "Luque et al. 2019"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "GJ 357 d": {
+    "n": "GJ 357 d",
+    "host": "GJ 357",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20357",
+    "fields": {
+      "a": [
+        0.204,
+        "https://ui.adsabs.harvard.edu/abs/2019A&A...628A..39L/abstract",
+        "Luque et al. 2019"
+      ],
+      "p": [
+        55.661,
+        "https://ui.adsabs.harvard.edu/abs/2019A&A...628A..39L/abstract",
+        "Luque et al. 2019"
+      ],
+      "r": [
+        2.34,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        6.1,
+        "https://ui.adsabs.harvard.edu/abs/2019A&A...628A..39L/abstract",
+        "Luque et al. 2019"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "HD 40307 b": {
+    "n": "HD 40307 b",
+    "host": "HD 40307",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HD%2040307",
+    "fields": {
+      "a": [
+        0.0468,
+        "https://ui.adsabs.harvard.edu/abs/2013A%26A...549A..48T/abstract",
+        "Tuomi et al. 2013"
+      ],
+      "p": [
+        4.3123,
+        "https://ui.adsabs.harvard.edu/abs/2013A%26A...549A..48T/abstract",
+        "Tuomi et al. 2013"
+      ],
+      "e": [
+        0.2,
+        "https://ui.adsabs.harvard.edu/abs/2013A%26A...549A..48T/abstract",
+        "Tuomi et al. 2013"
+      ],
+      "m": [
+        1188.99607059,
+        "https://ui.adsabs.harvard.edu/abs/2021A&A...645A...7K/abstract",
+        "Kiefer et al. 2021"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "HD 40307 c": {
+    "n": "HD 40307 c",
+    "host": "HD 40307",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HD%2040307",
+    "fields": {
+      "a": [
+        0.0799,
+        "https://ui.adsabs.harvard.edu/abs/2013A%26A...549A..48T/abstract",
+        "Tuomi et al. 2013"
+      ],
+      "p": [
+        9.6184,
+        "https://ui.adsabs.harvard.edu/abs/2013A%26A...549A..48T/abstract",
+        "Tuomi et al. 2013"
+      ],
+      "e": [
+        0.06,
+        "https://ui.adsabs.harvard.edu/abs/2013A%26A...549A..48T/abstract",
+        "Tuomi et al. 2013"
+      ],
+      "m": [
+        1868.51320475,
+        "https://ui.adsabs.harvard.edu/abs/2021A&A...645A...7K/abstract",
+        "Kiefer et al. 2021"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "HD 40307 d": {
+    "n": "HD 40307 d",
+    "host": "HD 40307",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HD%2040307",
+    "fields": {
+      "a": [
+        0.1321,
+        "https://ui.adsabs.harvard.edu/abs/2013A%26A...549A..48T/abstract",
+        "Tuomi et al. 2013"
+      ],
+      "p": [
+        20.432,
+        "https://ui.adsabs.harvard.edu/abs/2013A%26A...549A..48T/abstract",
+        "Tuomi et al. 2013"
+      ],
+      "e": [
+        0.07,
+        "https://ui.adsabs.harvard.edu/abs/2013A%26A...549A..48T/abstract",
+        "Tuomi et al. 2013"
+      ],
+      "m": [
+        1775.3894815,
+        "https://ui.adsabs.harvard.edu/abs/2021A&A...645A...7K/abstract",
+        "Kiefer et al. 2021"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "HD 40307 f": {
+    "n": "HD 40307 f",
+    "host": "HD 40307",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HD%2040307",
+    "fields": {
+      "a": [
+        0.247,
+        "https://ui.adsabs.harvard.edu/abs/2013A%26A...549A..48T/abstract",
+        "Tuomi et al. 2013"
+      ],
+      "p": [
+        51.76,
+        "https://ui.adsabs.harvard.edu/abs/2013A%26A...549A..48T/abstract",
+        "Tuomi et al. 2013"
+      ],
+      "e": [
+        0.02,
+        "https://ui.adsabs.harvard.edu/abs/2013A%26A...549A..48T/abstract",
+        "Tuomi et al. 2013"
+      ],
+      "r": [
+        2.13,
+        "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+        "Calculated Value"
+      ],
+      "m": [
+        5.2,
+        "https://ui.adsabs.harvard.edu/abs/2013A%26A...549A..48T/abstract",
+        "Tuomi et al. 2013"
+      ]
+    },
+    "mp": "Msini"
+  },
+  "WASP-121 b": {
+    "n": "WASP-121 b",
+    "host": "WASP-121",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/WASP-121",
+    "fields": {
+      "a": [
+        0.02571,
+        "https://ui.adsabs.harvard.edu/abs/2024AJ....168..231S/abstract",
+        "Sing et al. 2024"
+      ],
+      "p": [
+        1.27492504,
+        "https://ui.adsabs.harvard.edu/abs/2024AJ....168..231S/abstract",
+        "Sing et al. 2024"
+      ],
+      "e": [
+        0.0085,
+        "https://ui.adsabs.harvard.edu/abs/2026A&A...706A...2P/abstract",
+        "Pelletier et al. 2026"
+      ],
+      "r": [
+        19.52604438,
+        "https://ui.adsabs.harvard.edu/abs/2024AJ....168..231S/abstract",
+        "Sing et al. 2024"
+      ],
+      "m": [
+        371.85923619,
+        "https://ui.adsabs.harvard.edu/abs/2024AJ....168..231S/abstract",
+        "Sing et al. 2024"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "HIP 65426 b": {
+    "n": "HIP 65426 b",
+    "host": "HIP 65426",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HIP%2065426",
+    "fields": {
+      "a": [
+        92.0,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...605L...9C/abstract",
+        "Chauvin et al. 2017"
+      ],
+      "r": [
+        16.8135,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...605L...9C/abstract",
+        "Chauvin et al. 2017"
+      ],
+      "m": [
+        2860.47,
+        "https://ui.adsabs.harvard.edu/abs/2017A&A...605L...9C/abstract",
+        "Chauvin et al. 2017"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "Kepler-138 b": {
+    "n": "Kepler-138 b",
+    "host": "Kepler-138",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-138",
+    "fields": {
+      "a": [
+        0.0753,
+        "https://ui.adsabs.harvard.edu/abs/2023NatAs...7..206P/abstract",
+        "Piaulet et al. 2023"
+      ],
+      "p": [
+        10.3134,
+        "https://ui.adsabs.harvard.edu/abs/2023NatAs...7..206P/abstract",
+        "Piaulet et al. 2023"
+      ],
+      "e": [
+        0.02,
+        "https://ui.adsabs.harvard.edu/abs/2023NatAs...7..206P/abstract",
+        "Piaulet et al. 2023"
+      ],
+      "r": [
+        0.64,
+        "https://ui.adsabs.harvard.edu/abs/2023NatAs...7..206P/abstract",
+        "Piaulet et al. 2023"
+      ],
+      "m": [
+        0.07,
+        "https://ui.adsabs.harvard.edu/abs/2023NatAs...7..206P/abstract",
+        "Piaulet et al. 2023"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "KOI-314 b": {
+    "n": "Kepler-138 c",
+    "host": "Kepler-138",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-138",
+    "fields": {
+      "a": [
+        0.0913,
+        "https://ui.adsabs.harvard.edu/abs/2023NatAs...7..206P/abstract",
+        "Piaulet et al. 2023"
+      ],
+      "p": [
+        13.7815,
+        "https://ui.adsabs.harvard.edu/abs/2023NatAs...7..206P/abstract",
+        "Piaulet et al. 2023"
+      ],
+      "e": [
+        0.017,
+        "https://ui.adsabs.harvard.edu/abs/2023NatAs...7..206P/abstract",
+        "Piaulet et al. 2023"
+      ],
+      "r": [
+        1.51,
+        "https://ui.adsabs.harvard.edu/abs/2023NatAs...7..206P/abstract",
+        "Piaulet et al. 2023"
+      ],
+      "m": [
+        2.3,
+        "https://ui.adsabs.harvard.edu/abs/2023NatAs...7..206P/abstract",
+        "Piaulet et al. 2023"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "KOI-314 c": {
+    "n": "Kepler-138 d",
+    "host": "Kepler-138",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-138",
+    "fields": {
+      "a": [
+        0.1288,
+        "https://ui.adsabs.harvard.edu/abs/2023NatAs...7..206P/abstract",
+        "Piaulet et al. 2023"
+      ],
+      "p": [
+        23.0923,
+        "https://ui.adsabs.harvard.edu/abs/2023NatAs...7..206P/abstract",
+        "Piaulet et al. 2023"
+      ],
+      "e": [
+        0.01,
+        "https://ui.adsabs.harvard.edu/abs/2023NatAs...7..206P/abstract",
+        "Piaulet et al. 2023"
+      ],
+      "r": [
+        1.51,
+        "https://ui.adsabs.harvard.edu/abs/2023NatAs...7..206P/abstract",
+        "Piaulet et al. 2023"
+      ],
+      "m": [
+        2.1,
+        "https://ui.adsabs.harvard.edu/abs/2023NatAs...7..206P/abstract",
+        "Piaulet et al. 2023"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "TOI-1338 b": {
+    "n": "TOI-1338 b",
+    "host": "TOI-1338 A",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TOI-1338%20A",
+    "fields": {
+      "a": [
+        0.4607,
+        "https://ui.adsabs.harvard.edu/abs/2020AJ....159..253K/abstract",
+        "Kostov et al. 2020"
+      ],
+      "p": [
+        95.4001,
+        "https://ui.adsabs.harvard.edu/abs/2024AJ....168...31W/abstract",
+        "Wang & Liu 2024"
+      ],
+      "e": [
+        0.0331,
+        "https://ui.adsabs.harvard.edu/abs/2024AJ....168...31W/abstract",
+        "Wang & Liu 2024"
+      ],
+      "r": [
+        7.661,
+        "https://ui.adsabs.harvard.edu/abs/2024AJ....168...31W/abstract",
+        "Wang & Liu 2024"
+      ],
+      "m": [
+        11.3,
+        "https://ui.adsabs.harvard.edu/abs/2024AJ....168...31W/abstract",
+        "Wang & Liu 2024"
+      ]
+    },
+    "mp": "Mass"
+  },
+  "GJ 486 b": {
+    "n": "GJ 486 b",
+    "host": "GJ 486",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20486",
+    "fields": {
+      "a": [
+        0.01714,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJ...975L..22W/abstract",
+        "Weiner Mansfield et al. 2024"
+      ],
+      "p": [
+        1.46712127,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJ...975L..22W/abstract",
+        "Weiner Mansfield et al. 2024"
+      ],
+      "e": [
+        0.00086,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJ...975L..22W/abstract",
+        "Weiner Mansfield et al. 2024"
+      ],
+      "r": [
+        1.289,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJ...975L..22W/abstract",
+        "Weiner Mansfield et al. 2024"
+      ],
+      "m": [
+        2.77,
+        "https://ui.adsabs.harvard.edu/abs/2024ApJ...975L..22W/abstract",
+        "Weiner Mansfield et al. 2024"
+      ]
+    },
+    "mp": "Mass"
+  }
+};
 
 /* Quelle: sternkarte/fakten/02-systeme-planeten.js */
 // Planetensysteme & Begleiter: [Name, große Halbachse AE, Umlauf Tage, Exzentrizität, Radius (R⊕ bei p/c, R☉ bei s/w) oder null, Masse/Text, Art, Farbe]
@@ -387,6 +5923,26 @@ const KL={m:"Mond",p:"Planet",d:"Zwergplanet",c:"Planetenkandidat",s:"Begleitste
 const EXO={"stars":[["Kepler-186",19.9102,43.955,14,492.5,0.472,"K","Schwan"],["Kepler-452",19.7336,44.278,14,1402.5,1.11,"G","Schwan"],["Kepler-22",19.2812,47.884,14,587.1,0.979,"G5","Schwan"],["Kepler-16",19.2717,51.758,14,195.7,0.6489,"K","Schwan"],["Kepler-90",18.9622,49.305,14,2835.9,1.2,"F","Drache"],["Kepler-11",19.8077,41.909,13.7,2000.0,1.053,"G","Schwan"],["Kepler-62",18.8808,45.35,13.8,1200.3,0.63,"K2V","Leier"],["Kepler-442",19.0244,39.28,14,1115.5,0.598,"K","Leier"],["Kepler-10",19.0453,50.241,10.96,564.2,1.065,"G","Drache"],["Kepler-37",18.9373,44.518,9.77,215.3,0.77,"G","Leier"],["Kepler-1649",19.5003,41.83,14,301.5,0.23,"M","Schwan"],["TOI-700",6.4731,-65.579,13.07,101.3,0.42,"M2V","Schwertfisch"],["LHS 1140",0.75,-15.274,14.15,48.9,0.21,"M4.5V","Walfisch"],["Gliese 581",15.3241,-7.722,10.55,20.3,0.3,"M2.5V","Waage"],["Gliese 667 C",17.3158,-34.99,10.22,22.7,0.41,"M1.5V","Skorpion"],["Gliese 876",22.888,-14.264,10.17,15.3,0.3761,"M4 V","Wassermann"],["Ross 128",11.7957,0.805,11.15,11.0,0.1967,"M4V","Jungfrau"],["Teegardens Stern",2.8836,16.881,15.08,12.5,0.107,"M7.0 V","Widder"],["Tau Ceti",1.7345,-15.937,3.5,11.9,0.793,"G8.5 V","Walfisch"],["HD 209458",22.053,18.884,7.63,153.3,1.146,"G0V","Pegasus"],["HD 189733",20.0119,22.711,7.68,62.9,0.788,"K2V","Fuchs"],["WASP-12",6.5092,29.672,11.69,815.4,1.599,"G0","Fuhrmann"],["WASP-17",15.9975,-28.062,11.6,1304.6,1.572,"F4","Skorpion"],["WASP-39",14.4884,-3.445,12.11,750.2,0.895,"G8","Jungfrau"],["WASP-76",1.7755,2.701,9.52,391.4,1.73,"F7","Fische"],["51 Eridani",4.6267,-2.474,5.22,95.9,1,"F0IV","Eridanus"],["Ypsilon Andromedae",1.6133,41.411,4.09,43.9,1.631,"F8 V","Andromeda"],["47 Ursae Majoris",10.9911,40.43,5.04,45.9,1.24,"G0V","Großer Bär"],["Gliese 436",11.7031,26.707,10.59,31.8,0.449,"M3V","Löwe"],["GJ 1214",17.2553,4.964,14.71,42.4,0.216,"M","Schlangenträger"],["K2-18",11.504,7.588,13.5,110.9,0.411,"M2.8","Löwe"],["PSR B1257+12",13.001,12.682,14,2315.7,1.4e-05,"Pulsar","Jungfrau"],["HD 10180",1.6315,-60.512,7.32,126.8,1.109,"G1V","Kleine Wasserschlange"],["LTT 1445 A",3.0308,-16.593,14,22.5,0.27,"M","Eridanus"],["AU Microscopii",20.7526,-31.341,8.81,31.9,0.75,"M1VE","Mikroskop"],["TOI-270",4.5611,-51.956,12.62,73.2,0.38,"M3.0V","Maler"],["14 Herculis",16.1734,43.818,6.67,59.0,0.708,"K0 V","Herkules"],["Wolf 1061",16.505,-12.663,10.07,14.0,0.26,"M3.5","Schlangenträger"],["Luytens Stern",7.4568,5.226,9.87,12.4,0.293,"M3.5","Kleiner Hund"],["GJ 357",9.6005,-21.661,10.92,30.8,0.34,"M2.5V","Wasserschlange"],["HD 40307",5.9012,-60.023,7.17,42.4,1,"K2.5V","Maler"],["WASP-121",7.1734,-39.097,10.51,880.6,1.458,"F6 V","Achterdeck des Schiffs"],["HIP 65426",13.41,-51.496,14,363.3,1.77,"A2V","Zentaur"],["Kepler-138",19.3588,43.293,14,372.0,0.442,"M1V","Leier"],["TOI-1338",6.1422,-59.541,11.72,1316.6,1.33,"F","Maler"],["Gliese 486",12.7991,9.751,11.4,26.3,0.328,"M3.5V","Jungfrau"]],"sys":{"Kepler-186":{"b":[["Kepler-186 b",0.0343,3.8868,0,1.09,"Masse unbekannt · entdeckt 2014","p","#c98a6a"],["Kepler-186 c",0.052,7.2673,0,1.09,"Masse unbekannt · entdeckt 2014","p","#b98d6e"],["Kepler-186 d",0.0781,13.343,0,1.43,"Masse unbekannt · entdeckt 2014","p","#a89a8a"],["Kepler-186 e",0.11,22.4077,0,1.3,"Masse unbekannt · entdeckt 2014","p","#c9a07a"],["Kepler-186 f",0.432,129.9441,0,1.17,"Masse unbekannt · entdeckt 2014","p","#c98a6a"]],"note":"Hier wurde 2014 der erste erdgroße Planet in der habitablen Zone eines anderen Sterns gefunden (Kepler-186 f). Erster Planet entdeckt 2014 (Transitmethode)."},"Kepler-452":{"b":[["Kepler-452 b",1.046,384.843,0,1.67,"Masse unbekannt · entdeckt 2015","p","#c98a6a"]],"note":"Kepler-452 b gilt als »Cousin der Erde«: etwas größer als die Erde, auf einer erdähnlichen Bahn um einen sonnenähnlichen Stern. Erster Planet entdeckt 2015 (Transitmethode)."},"Kepler-22":{"b":[["Kepler-22 b",0.849,290.0,0,2.43,"Masse unbekannt · entdeckt 2011","p","#c98a6a"]],"note":"Kepler-22 b war 2011 der erste von Kepler bestätigte Planet in einer habitablen Zone. Erster Planet entdeckt 2011 (Transitmethode)."},"Kepler-16":{"b":[["Kepler-16 (AB) b",0.7048,228.776,0.007,8.45,"0,33 Jupitermassen · entdeckt 2011","p","#d8b48a"]],"note":"Kepler-16 b umkreist zwei Sonnen zugleich. Erster Planet entdeckt 2011 (Transitmethode)."},"Kepler-90":{"b":[["Kepler-90 b",0.074,7.0082,0,1.31,"Masse unbekannt · entdeckt 2013","p","#c98a6a"],["Kepler-90 c",0.089,8.7194,0,1.19,"Masse unbekannt · entdeckt 2013","p","#b98d6e"],["Kepler-90 i",0.12338,14.4491,0,1.32,"Masse unbekannt · entdeckt 2017","p","#a89a8a"],["Kepler-90 d",0.32,59.7367,0,2.87,"Masse unbekannt · entdeckt 2013","p","#8fb6d8"],["Kepler-90 e",0.42,91.9391,0,2.66,"Masse unbekannt · entdeckt 2013","p","#9fc4e0"],["Kepler-90 f",0.48,124.9144,0,2.88,"Masse unbekannt · entdeckt 2013","p","#7fa8d0"],["Kepler-90 g",0.71,210.607,0,8.1,"Masse unbekannt · entdeckt 2013","p","#e0b080"],["Kepler-90 h",1.01,331.6006,0,11.3,"Masse unbekannt · entdeckt 2013","p","#b89a80"]],"note":"Acht bekannte Planeten – genauso viele wie in unserem Sonnensystem. Erster Planet entdeckt 2013 (Transitmethode)."},"Kepler-11":{"b":[["Kepler-11 b",0.091,10.3039,0.045,1.84,"1,9 Erdmassen · entdeckt 2011","p","#c98a6a"],["Kepler-11 c",0.107,13.0241,0.026,2.93,"2,9 Erdmassen · entdeckt 2011","p","#9fc4e0"],["Kepler-11 d",0.155,22.6845,0.004,3.18,"7,3 Erdmassen · entdeckt 2011","p","#7fa8d0"],["Kepler-11 e",0.195,31.9996,0.012,4.27,"8,0 Erdmassen · entdeckt 2011","p","#8fb6d8"],["Kepler-11 f",0.25,46.6888,0.013,2.53,"2,0 Erdmassen · entdeckt 2011","p","#9fc4e0"],["Kepler-11 g",0.466,118.3807,0,3.4,"Masse unbekannt · entdeckt 2011","p","#7fa8d0"]],"note":"Erster Planet entdeckt 2011 (Transitmethode)."},"Kepler-62":{"b":[["Kepler-62 b",0.0553,5.7149,0,1.34,"Masse unbekannt · entdeckt 2013","p","#c98a6a"],["Kepler-62 c",0.0929,12.4417,0,0.55,"Masse unbekannt · entdeckt 2013","p","#b98d6e"],["Kepler-62 d",0.12,18.1641,0,1.99,"Masse unbekannt · entdeckt 2013","p","#a89a8a"],["Kepler-62 e",0.427,122.3874,0,1.64,"Masse unbekannt · entdeckt 2013","p","#c9a07a"],["Kepler-62 f",0.718,267.291,0,1.44,"Masse unbekannt · entdeckt 2013","p","#c98a6a"]],"note":"Erster Planet entdeckt 2013 (Transitmethode)."},"Kepler-442":{"b":[["Kepler-442 b",0.409,112.3053,0,1.35,"Masse unbekannt · entdeckt 2015","p","#c98a6a"]],"note":"Erster Planet entdeckt 2015 (Transitmethode)."},"Kepler-10":{"b":[["Kepler-10 b",0.01685,0.8375,0,1.5,"3,2 Erdmassen · entdeckt 2011","p","#c98a6a"],["Kepler-10 c",0.241,45.2943,0,2.4,"7,4 Erdmassen · entdeckt 2011","p","#b98d6e"]],"note":"Kepler-10 b war 2011 der erste sicher als Gesteinsplanet erkannte Exoplanet. Erster Planet entdeckt 2011 (Transitmethode)."},"Kepler-37":{"b":[["Kepler-37 b",0.1003,13.3673,0.08,0.3,"Masse unbekannt · entdeckt 2013","p","#c98a6a"],["Kepler-37 c",0.1368,21.3019,0.09,0.74,"Masse unbekannt · entdeckt 2013","p","#b98d6e"],["Kepler-37 d",0.2076,39.7922,0.15,2.03,"Masse unbekannt · entdeckt 2013","p","#a89a8a"],["Kepler-37 e",0.2508,51.196,0,null,"Masse unbekannt · entdeckt 2014","p","#c9a07a"]],"note":"Kepler-37 b ist kaum größer als der Erdmond – einer der kleinsten bekannten Exoplaneten. Erster Planet entdeckt 2013 (Transitmethode)."},"Kepler-1649":{"b":[["Kepler-1649 b",0.04837,8.6891,0,1.02,"Masse unbekannt · entdeckt 2017","p","#c98a6a"],["Kepler-1649 c",0.0649,19.5353,0,1.06,"Masse unbekannt · entdeckt 2020","p","#b98d6e"]],"note":"Erster Planet entdeckt 2017 (Transitmethode)."},"TOI-700":{"b":[["TOI-700 b",0.0677,9.977,0.081,1.04,"Masse unbekannt · entdeckt 2020","p","#c98a6a"],["TOI-700 c",0.0929,16.0511,0.078,2.65,"Masse unbekannt · entdeckt 2020","p","#9fc4e0"],["TOI-700 d",0.1633,37.4248,0.111,1.14,"Masse unbekannt · entdeckt 2020","p","#a89a8a"]],"note":"TOI-700 d ist ein erdgroßer Planet in der habitablen Zone, entdeckt 2020 vom Satelliten TESS. Erster Planet entdeckt 2020 (Transitmethode)."},"LHS 1140":{"b":[["LHS 1140 c",0.02734,3.7779,0.274,1.17,"1,8 Erdmassen · entdeckt 2018","p","#c98a6a"],["LHS 1140 b",0.0957,24.7369,0.096,1.64,"6,4 Erdmassen · entdeckt 2017","p","#b98d6e"]],"note":"LHS 1140 b ist eine Supererde in der habitablen Zone – ein Kandidat für eine Wasserwelt. Erster Planet entdeckt 2017 (Transitmethode)."},"Gliese 581":{"b":[["Gliese 581 e",0.02815,3.149,0,1.2,"≥ 1,9 Erdmassen · entdeckt 2009","p","#c98a6a"],["Gliese 581 b",0.04061,5.3686,0,4.56,"≥ 15,8 Erdmassen · entdeckt 2005","p","#9fc4e0"],["Gliese 581 c",0.0721,12.914,0,2.55,"≥ 5,5 Erdmassen · entdeckt 2007","p","#7fa8d0"]],"note":"Eines der ersten Systeme, in dem Planeten nahe der habitablen Zone eines Roten Zwergs gefunden wurden. Erster Planet entdeckt 2005 (Radialgeschwindigkeit)."},"Gliese 667 C":{"b":[["Gliese 667 C b",0.0505,7.2004,0.13,2.58,"≥ 5,6 Erdmassen · entdeckt 2009","p","#8fb6d8"],["Gliese 667 C c",0.125,28.14,0.02,2.08,"≥ 3,8 Erdmassen · entdeckt 2009","p","#b98d6e"]],"note":"Erster Planet entdeckt 2009 (Radialgeschwindigkeit)."},"Gliese 876":{"b":[["Gliese 876 d",0.02184,1.9379,0.108,2.89,"≥ 6,9 Erdmassen · entdeckt 2005","p","#8fb6d8"],["Gliese 876 c",0.13598,30.0766,0.254,11,"≥ 0,84 Jupitermassen · entdeckt 2000","p","#c8a078"],["Gliese 876 b",0.21859,61.087,0.034,11,"≥ 2,67 Jupitermassen · entdeckt 2000","p","#e0b080"],["Gliese 876 e",0.3343,124.72,0.031,4.77,"≥ 17,2 Erdmassen · entdeckt 2010","p","#8fb6d8"]],"note":"Erster Planet entdeckt 2000 (Radialgeschwindigkeit)."},"Ross 128":{"b":[["Ross 128 b",0.0496,9.8658,0.116,1.1,"≥ 1,4 Erdmassen · entdeckt 2017","p","#c98a6a"]],"note":"Erster Planet entdeckt 2017 (Radialgeschwindigkeit)."},"Teegardens Stern":{"b":[["GAT 1370 b",0.0252,4.91,0,1.01,"≥ 1,0 Erdmassen · entdeckt 2019","p","#c98a6a"],["GAT 1370 c",0.0443,11.409,0,1.03,"≥ 1,1 Erdmassen · entdeckt 2019","p","#b98d6e"]],"note":"Ein sehr kleiner, kühler Nachbarstern mit erdähnlich schweren Planeten; gezeigt sind b und c. Ein dritter Planet (d) wurde 2024 gemeldet. Erster Planet entdeckt 2019 (Radialgeschwindigkeit)."},"Tau Ceti":{"b":[["Tau Ceti g",0.13291,20.0,0.06,1.16,"≥ 1,8 Erdmassen · entdeckt 2017","c","#c98a6a"],["Tau Ceti h",0.243,49.41,0.23,1.18,"≥ 1,8 Erdmassen · entdeckt 2017","c","#b98d6e"],["Tau Ceti e",0.538,162.87,0.18,2.13,"≥ 3,9 Erdmassen · entdeckt 2012","c","#a89a8a"],["Tau Ceti f",1.334,636.13,0.16,2.13,"≥ 3,9 Erdmassen · entdeckt 2012","c","#c9a07a"]],"note":"Einer der nächsten sonnenähnlichen Einzelsterne; seine Planeten sind noch nicht endgültig bestätigt. Erster Planet entdeckt 2012 (Radialgeschwindigkeit)."},"HD 209458":{"b":[["HD 209458 b",0.04747,3.5247,0.0,15.47,"0,71 Jupitermassen · entdeckt 1999","p","#d8b48a"]],"note":"Osiris (HD 209458 b) war 1999 der erste Exoplanet, der beim Vorbeiziehen vor seinem Stern beobachtet wurde. Erster Planet entdeckt 1999 (Transitmethode)."},"HD 189733":{"b":[["HD 189733 b",0.03142,2.2186,0.004,12.76,"1,14 Jupitermassen · entdeckt 2005","p","#d8b48a"]],"note":"HD 189733 b erscheint tiefblau – vermutlich regnet es dort bei Stürmen von Tausenden km/h Glas. Erster Planet entdeckt 2005 (Transitmethode)."},"WASP-12":{"b":[["WASP-12 b",0.02293,1.0914,0,19.46,"1,40 Jupitermassen · entdeckt 2008","p","#d8b48a"]],"note":"WASP-12 b kreist so nah um seinen Stern, dass seine Bahn langsam schrumpft – er wird allmählich verschlungen. Erster Planet entdeckt 2008 (Transitmethode)."},"WASP-17":{"b":[["WASP-17 b",0.0515,3.7354,0.028,22.32,"0,49 Jupitermassen · entdeckt 2009","p","#d8b48a"]],"note":"Erster Planet entdeckt 2009 (Transitmethode)."},"WASP-39":{"b":[["WASP-39 b",0.0486,4.0553,0,14.24,"0,28 Jupitermassen · entdeckt 2011","p","#d8b48a"]],"note":"Bei WASP-39 b wies das James-Webb-Teleskop 2022 erstmals Kohlendioxid in der Atmosphäre eines Exoplaneten nach. Erster Planet entdeckt 2011 (Transitmethode)."},"WASP-76":{"b":[["WASP-76 b",0.033,1.8099,0,20.51,"0,92 Jupitermassen · entdeckt 2013","p","#d8b48a"]],"note":"Auf der Nachtseite von WASP-76 b regnet es vermutlich flüssiges Eisen. Erster Planet entdeckt 2013 (Transitmethode)."},"51 Eridani":{"b":[["51 Eri b",14.0,15000.0,0.21,11.21,"2,00 Jupitermassen · entdeckt 2015","p","#d8b48a"]],"note":"51 Eridani b ist ein junger Gasriese, der direkt fotografiert wurde. Erster Planet entdeckt 2015 (direkte Abbildung)."},"Ypsilon Andromedae":{"b":[["Ypsilon Andromedae b",0.05941,4.6172,0.012,11,"≥ 1,78 Jupitermassen · entdeckt 1996","p","#d8b48a"],["Ypsilon Andromedae c",0.83158,241.02,0.247,11,"≥ 10,78 Jupitermassen · entdeckt 1999","p","#c8a078"],["Ypsilon Andromedae d",2.53354,1282.57,0.249,11,"≥ 8,86 Jupitermassen · entdeckt 1999","p","#e0b080"]],"note":"1999 das erste Mehrplanetensystem, das um einen normalen Stern wie die Sonne entdeckt wurde. Erster Planet entdeckt 1996 (Radialgeschwindigkeit)."},"47 Ursae Majoris":{"b":[["47 UMa b",2.1,1078.0,0.032,11,"≥ 2,53 Jupitermassen · entdeckt 1996","p","#d8b48a"],["47 UMa c",3.6,2391.0,0.098,11,"≥ 0,54 Jupitermassen · entdeckt 2001","p","#c8a078"],["47 UMa d",11.6,14002.0,0.16,11,"≥ 1,64 Jupitermassen · entdeckt 2010","p","#e0b080"]],"note":"Erster Planet entdeckt 1996 (Radialgeschwindigkeit)."},"Gliese 436":{"b":[["Gliese 436 b",0.0286,2.6439,0.162,4.05,"25,4 Erdmassen · entdeckt 2004","p","#8fb6d8"]],"note":"Erster Planet entdeckt 2004 (Transitmethode)."},"GJ 1214":{"b":[["Gliese 1214 b",0.01411,1.5804,0,2.74,"8,2 Erdmassen · entdeckt 2009","p","#8fb6d8"]],"note":"GJ 1214 b ist eine »Mini-Neptun«-Welt mit dichter, dunstiger Atmosphäre. Erster Planet entdeckt 2009 (Transitmethode)."},"K2-18":{"b":[["K2-18 c",0.06,8.962,0,3.03,"≥ 7,5 Erdmassen · entdeckt 2017","p","#8fb6d8"],["K2-18 b",0.143,32.9396,0,2.38,"8,0 Erdmassen · entdeckt 2015","p","#b98d6e"]],"note":"Bei K2-18 b fand das James-Webb-Teleskop Methan und Kohlendioxid in der Atmosphäre. Erster Planet entdeckt 2015 (Transitmethode)."},"PSR B1257+12":{"b":[["PSR 1257+12 A",0.19,25.262,0,0.35,"0,02 Erdmassen · entdeckt 1992","p","#c98a6a"],["PSR 1257+12 B",0.36,66.5419,0.019,2.23,"4,3 Erdmassen · entdeckt 1992","p","#b98d6e"],["PSR 1257+12 C",0.46,98.2114,0.025,2.12,"3,9 Erdmassen · entdeckt 1992","p","#a89a8a"]],"note":"Die ersten je entdeckten Exoplaneten (1992) – sie kreisen um einen Pulsar, den Rest einer Supernova. Erster Planet entdeckt 1992 (Pulsar-Timing)."},"HD 10180":{"b":[["HD 10180 c",0.06412,5.7597,0.073,4.14,"≥ 13,2 Erdmassen · entdeckt 2010","p","#8fb6d8"],["HD 10180 d",0.12859,16.357,0.131,3.92,"≥ 12,0 Erdmassen · entdeckt 2010","p","#9fc4e0"],["HD 10180 e",0.2699,49.748,0.051,5.95,"≥ 25,6 Erdmassen · entdeckt 2010","p","#7fa8d0"],["HD 10180 f",0.4929,122.744,0.119,5.6,"≥ 22,9 Erdmassen · entdeckt 2010","p","#8fb6d8"],["HD 10180 g",1.427,604.67,0.263,5.65,"≥ 23,3 Erdmassen · entdeckt 2010","p","#9fc4e0"],["HD 10180 h",3.381,2205.0,0.095,9.99,"≥ 0,21 Jupitermassen · entdeckt 2010","p","#c8a078"]],"note":"Eines der planetenreichsten bekannten Systeme um einen sonnenähnlichen Stern. Erster Planet entdeckt 2010 (Radialgeschwindigkeit)."},"LTT 1445 A":{"b":[["LTT 1445 A b",0.03813,5.3588,0,1.31,"2,9 Erdmassen · entdeckt 2019","p","#c98a6a"],["LTT 1445 A c",0.02661,3.1239,0,1.15,"1,5 Erdmassen · entdeckt 2022","p","#b98d6e"]],"note":"Erster Planet entdeckt 2019 (Transitmethode)."},"AU Microscopii":{"b":[["AU Mic b",0.066,8.4632,0.1,4.2,"0,18 Jupitermassen · entdeckt 2020","p","#8fb6d8"]],"note":"Ein sehr junger Stern (rund 20 Mio. Jahre) mit Staubscheibe und jungen Planeten. Erster Planet entdeckt 2020 (Transitmethode)."},"TOI-270":{"b":[["TOI-270 b",0.0306,3.3601,0,1.24,"Masse unbekannt · entdeckt 2019","p","#c98a6a"],["TOI-270 c",0.0472,5.6602,0,2.42,"Masse unbekannt · entdeckt 2019","p","#b98d6e"],["TOI-270 d",0.0733,11.3801,0,2.13,"Masse unbekannt · entdeckt 2019","p","#a89a8a"]],"note":"Erster Planet entdeckt 2019 (Transitmethode)."},"14 Herculis":{"b":[["14 Her b",2.864,1766.0,0.359,11,"≥ 4,97 Jupitermassen · entdeckt 2002","p","#d8b48a"]],"note":"Erster Planet entdeckt 2002 (Radialgeschwindigkeit)."},"Wolf 1061":{"b":[["Wolf 1061 b",0.03551,4.8876,0,1.09,"≥ 1,4 Erdmassen · entdeckt 2015","p","#c98a6a"],["Wolf 1061 c",0.08427,17.867,0.19,2.22,"≥ 4,3 Erdmassen · entdeckt 2015","p","#b98d6e"],["Wolf 1061 d",0.47,217.21,0.55,null,"≥ 7,7 Erdmassen · entdeckt 2015","p","#a89a8a"]],"note":"Erster Planet entdeckt 2015 (Radialgeschwindigkeit)."},"Luytens Stern":{"b":[["GJ 273 c",0.03647,4.7234,0.17,1.05,"≥ 1,2 Erdmassen · entdeckt 2017","p","#c98a6a"],["GJ 273 b",0.0911,18.6498,0.1,1.79,"≥ 2,9 Erdmassen · entdeckt 2017","p","#b98d6e"]],"note":"Erster Planet entdeckt 2017 (Radialgeschwindigkeit)."},"GJ 357":{"b":[["GJ 357 b",0.035,3.9307,0,1.22,"1,8 Erdmassen · entdeckt 2019","p","#c98a6a"],["GJ 357 c",0.061,9.1247,0,1.96,"≥ 3,4 Erdmassen · entdeckt 2019","p","#b98d6e"],["GJ 357 d",0.204,55.661,0,2.7,"≥ 6,1 Erdmassen · entdeckt 2019","p","#7fa8d0"]],"note":"Erster Planet entdeckt 2019 (Transitmethode)."},"HD 40307":{"b":[["HD 40307 b",0.0475,4.3115,0,2.09,"≥ 3,8 Erdmassen · entdeckt 2008","p","#c98a6a"],["HD 40307 c",0.0812,9.6207,0,2.78,"≥ 6,4 Erdmassen · entdeckt 2008","p","#9fc4e0"],["HD 40307 d",0.134,20.4185,0,3.29,"≥ 8,7 Erdmassen · entdeckt 2008","p","#7fa8d0"],["HD 40307 f",0.2485,51.56,0,2.03,"≥ 3,6 Erdmassen · entdeckt 2012","p","#c9a07a"]],"note":"Erster Planet entdeckt 2008 (Radialgeschwindigkeit)."},"WASP-121":{"b":[["WASP-121 b",0.02544,1.2749,0,20.26,"1,18 Jupitermassen · entdeckt 2015","p","#d8b48a"]],"note":"Erster Planet entdeckt 2015 (Transitmethode)."},"HIP 65426":{"b":[["HIP 65426 b",92.0,230220.4667,0,16.82,"9,00 Jupitermassen · entdeckt 2017","p","#d8b48a"]],"note":"HIP 65426 b war 2022 der erste Exoplanet, den das James-Webb-Teleskop direkt fotografierte. Erster Planet entdeckt 2017 (direkte Abbildung)."},"Kepler-138":{"b":[["Kepler-138 b",0.075,10.3126,0,0.53,"0,07 Erdmassen · entdeckt 2014","p","#c98a6a"],["KOI-314 b",0.091,13.7813,0.05,1.22,"2,0 Erdmassen · entdeckt 2014","p","#b98d6e"],["KOI-314 c",0.128,23.0881,0,1.24,"0,64 Erdmassen · entdeckt 2014","p","#a89a8a"]],"note":"Erster Planet entdeckt 2014 (Transitmethode)."},"TOI-1338":{"b":[["TOI-1338 b",0.4607,95.174,0.088,6.85,"33,0 Erdmassen · entdeckt 2020","p","#d8b48a"]],"note":"TOI-1338 b umkreist zwei Sonnen; entdeckt 2020 von einem Schüler während eines NASA-Praktikums. Erster Planet entdeckt 2020 (Transitmethode)."},"Gliese 486":{"b":[["GJ 486 b",0.01734,1.4671,0,1.31,"2,8 Erdmassen · entdeckt 2021","p","#c98a6a"]],"note":"Erster Planet entdeckt 2021 (Transitmethode)."}}};
 EXO.stars.forEach(x=>STARS.push(x));Object.assign(SYS,EXO.sys);
 const PLACES=[["Berlin",52.52,13.405],["Hamburg",53.55,9.99],["München",48.14,11.58],["Köln",50.94,6.96],["Wien",48.21,16.37],["Zürich",47.38,8.54],["New York",40.71,-74.01],["Sydney",-33.87,151.21],["Atacama (Chile)",-24.63,-70.4],["Tromsø",69.65,18.96]];
+
+/* Quelle: sternkarte/fakten/03-exoplaneten-abgleich.js */
+/* Quellenwerte für bestätigte Exoplaneten, getrennt von ersatzweisen Modellparametern. */
+const EXO_MASS_TYP={
+  "Mass":"Masse","Msini":"Mindestmasse (M × sin i)","Msin(i)/sin(i)":"Neigungskorrigierte Masse",
+  "M-R relationship":"Modellmasse aus Radius"
+};
+const exoField=(b,k)=>EXOPLANET_QUELLEN[b[0]]?.fields[k];
+const exoAnchor=name=>"exo-"+name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+for(const sys of Object.values(SYS)){
+  for(const b of sys.b||[]){
+    const q=EXOPLANET_QUELLEN[b[0]];
+    if(b[6]!=="p"||!q)continue;
+    // Nur bezifferte Archivfelder übernehmen. Der 3D-Modus kann sonst den bisherigen schematischen Platzhalter verwenden.
+    for(const [k,i] of [["a",1],["p",2],["e",3],["r",4]])if(q.fields[k])b[i]=q.fields[k][0];
+    const mass=q.fields.m;
+    b[5]=mass?new Intl.NumberFormat("de-DE",{maximumSignificantDigits:4}).format(mass[0])+" Erdmassen ("+
+      (EXO_MASS_TYP[q.mp]||"Archivwert")+")":"Im verwendeten Datenstand nicht angegeben";
+  }
+}
 
 /* Quelle: quasare/programm/kosmologie.js */
 /* ---------- Kosmologie (flaches ΛCDM, H0=67,7, Ωm=0,31) ---------- */
@@ -2112,29 +7668,55 @@ bhGet("qLens").onclick=()=>{BC.lens=!BC.lens;bhGet("qLens").setAttribute("aria-p
 b3El.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;BH3[k]=!BH3[k];b.setAttribute("aria-pressed",String(BH3[k]));if(BH3.rendering&&BH3.o)bh3Set(BH3.o)});
 
 /* Quelle: sternkarte/programm/02-planetarium-eingabe.js */
+function sourceHint(label,href){return `<p class="hint"><a href="${esc(href)}">${esc(label)}</a></p>`}
+function objectSourceHint(o){
+ if(o.t==="bh"&&BH_MEASUREMENTS[o.name]){
+  const m=BH_MEASUREMENTS[o.name];
+  return sourceHint("Masse: "+m.mass.text,m.mass.url)+sourceHint("Entfernung: "+m.distance.text,m.distance.url)+sourceHint("Weitere Quellen und Modellgrenzen","./quellen.html#schwarze-loecher");
+ }
+ if(o.t==="qso"&&QSO_PHOTOMETRY[o.name]){
+  const refs=QSO_PHOTOMETRY[o.name].map(m=>sourceHint("Helligkeit: "+m.band,m.url)).join("");
+  return refs+sourceHint("Weitere Quasar-Quellen","./quellen.html#quasare");
+ }
+ const section=o.t==="bh"?"schwarze-loecher":o.t==="qso"?"quasare":"sonnensystem";
+ const label=o.t==="star" && o.rad!=null&&!o.facts?.verifiedRadius?"Quellen und offene Einzelwerte":"Daten- und Modellquellen";
+ return sourceHint(label,"./quellen.html#"+section);
+}
+function bodySourceHint(S,b){
+ if(b[6]==="p"&&EXOPLANET_QUELLEN[b[0]])return sourceHint("Einzelquellen zu Bahn, Radius und Masse","./quellen.html#"+exoAnchor(b[0]));
+ if(b[6]==="c")return sourceHint("Kandidatenstatus und offene Belege","./quellen.html#offen");
+ return sourceHint("Daten- und Modellquellen","./quellen.html#sonnensystem");
+}
+function exoOrbitLabel(S,b,k,display){
+ if(b[6]==="c"&&S!==SYS.Sonne)return "Modellwert: "+display;
+ if(S===SYS.Sonne||b[6]!=="p")return display;
+ return exoField(b,k)?display:"Im Archiv nicht angegeben";
+}
 function showInfo(o){const wasOpen=!info.hidden;info.dataset.objectKind=o.t;let kind,sub,dl=[],txt="",cmp="";const c=col(o);
 if(o.t==="skybody"){const moon=o.name==="Mond";kind=moon?"Mond · am Himmel":"Planet · am Himmel";sub=moon?"Vom Beobachtungsort aus":"Geozentrische Näherung";dl=[[moon?"Entfernung":"Entfernung zur Erde",fkm(o.au*AU_KM)],["Beleuchteter Anteil",nf(o.phase*100)+" %"]];txt=moon?"Mondort nach der Mondtheorie ELP-2000/82 (gekürzt nach J. Meeus) mit Parallaxe für deinen Ort – genau auf wenige Bogensekunden. Hineinzoomen zeigt Phase und echte Größe; Finsternisse erscheinen am Himmel.":"Position aus den Bahnelementen des JPL (gültig 1800–2050), auf Bogenminuten genau. Weit herausgezoomt sind die Planetensymbole vergrößert; vor der Sonne erscheinen Merkur und Venus als dunkle Scheibe.";}
 else if(o.t=="star"&&o.rad==null){kind="Fixstern";sub=o.con?"Sternbild "+o.con:"";dl=[...(o.dist?[["Entfernung",fly(o.dist)],["Licht unterwegs",nf(o.dist,o.dist<10?1:0)+" Jahre"]]:[["Entfernung","nicht genau bekannt"]]),["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"],...(o.alias&&o.alias.length?[["Bezeichnung",o.alias.join(", ")]]:[])];txt="Ein Stern aus dem HYG-Sternkatalog. Seine Größe ist hier nicht hinterlegt."}
 else if(o.t=="star"){kind="Fixstern";sub="Sternbild "+o.con;const km=o.rad*696000;
 const oblate=o.facts?.radEq&&o.facts?.radPol;
+const radiusLabel=o.facts?.radiusModel?"Radius (Modellschätzung)":o.facts?.verifiedRadius?"Radius":"Radius (Einzelbeleg offen)";
 dl=[["Entfernung",(o.facts?.distApprox?"ca. ":"")+fly(o.dist)],["Licht unterwegs",nf(o.dist,o.dist<10?1:0)+" Jahre"],...(oblate?[
  ["Äquatorradius",nf(o.facts.radEq,3)+" × Sonnenradius"],["Polradius",nf(o.facts.radPol,3)+" × Sonnenradius"],
- ["Mittlerer Radius",nf(o.rad,3)+" × Sonnenradius"]
-]:[["Radius",nf(o.rad,o.rad<10?2:0)+" × Sonne"],["Durchmesser",fkm(km*2)]]),["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"]];
+ [o.facts?.equivalentRadius?"Gleichvolumiger Vergleichsradius":"Mittlerer Radius",nf(o.rad,3)+" × Sonnenradius"]
+]:[[radiusLabel,nf(o.rad,o.facts?.radiusDecimals??(o.rad<10?2:0))+" × Sonne"],["Aus Radius berechneter Durchmesser",fkm(km*2)]]),["Spektraltyp",o.sp],["Helligkeit",nf(o.mag,2)+" mag"]];
 const orb=[["Merkurbahn",83],["Venusbahn",155],["Erdbahn",215],["Marsbahn",328],["Jupiterbahn",1118]].filter(x=>o.rad>=x[1]).pop();
 txt=oblate?"Der Stern rotiert schnell. Dadurch ist er am Äquator breiter und an den Polen abgeflacht.":orb?`An die Stelle der Sonne gesetzt, würde ${o.name} über die ${orb[0]} hinausreichen.`:o.rad>=1?`In ${o.name} hätten rund ${nf(o.rad**3)} Sonnen Platz.`:`${o.name} ist kleiner als die Sonne: ihr Durchmesser beträgt ${nf(o.rad*100)} % des Sonnendurchmessers.`;
+if(o.facts?.radiusNote)txt+=" "+o.facts.radiusNote;
 cmp=bars([["Sonne",1],[o.name,o.rad,c]])}
 else if(o.t=="bh"){kind=o.mass>1e5?"Supermassereiches Schwarzes Loch":"Stellares Schwarzes Loch";sub=o.where;const d=2*RS_KM*o.mass;
-dl=[["Entfernung",fly(o.dist)],["Masse",fmass(o.mass)],["Ereignishorizont-Ø",fkm(d)],["Schwarzschildradius",fkm(d/2)]];
+dl=[["Entfernung",fly(o.dist)],["Masse",fmass(o.mass)],["Ereignishorizont-Ø (ohne Rotation)",fkm(d)],["Schwarzschildradius",fkm(d/2)]];
 const ref=[["Berlin",40],["die Erde",12742],["die Sonne",1.39e6],["die Erdbahn",2*AU_KM],["die Neptunbahn",60*AU_KM]].filter(x=>d>=x[1]).pop();
 txt=o.note+" "+(ref?`Sein Ereignishorizont ist größer als ${ref[0]}.`:"Sein Ereignishorizont würde in eine Kleinstadt passen.");
 cmp=bars([["Erde",12742],["Sonne",1.39e6],[o.name,d,c]])}
 else if(o.t=="qso"){kind=["Markarian 421","3C 279","OJ 287"].includes(o.name)?"Blazar (aktiver Galaxienkern)":"Quasar";sub="Rotverschiebung z = "+nf(o.z,3);const d=2*RS_KM*o.mass;
-dl=[["Lichtlaufdistanz",fly(o.lt)],["Heutige Entfernung",fly(o.dist)],["Licht ausgesandt vor",nf(o.lt/1e9,2)+" Mrd. Jahren"],...(o.mass?[["Zentrales Schwarzes Loch",fmass(o.mass)],...(o.msrc?[["Wie die Masse bestimmt wurde",o.msrc]]:[]),["Ereignishorizont-Ø des Schwarzen Lochs",fkm(d)]]:[["Zentrales Schwarzes Loch","Masse hier nicht hinterlegt"]]),...(o.mag!=null?[["Helligkeit",nf(o.mag,1)+" mag"]]:[])];
+dl=[["Lichtlaufdistanz",fly(o.lt)],["Heutige Entfernung",fly(o.dist)],["Licht ausgesandt vor",nf(o.lt/1e9,2)+" Mrd. Jahren"],...(o.mass?[["Zentrales Schwarzes Loch",fmass(o.mass)],...(o.msrc?[["Wie die Masse bestimmt wurde",o.msrc]]:[]),["Ereignishorizont-Ø (ohne Rotation)",fkm(d)]]:[["Zentrales Schwarzes Loch","Masse hier nicht hinterlegt"]]),...((QSO_PHOTOMETRY[o.name]||[]).map(m=>["Helligkeit · "+m.band,nf(m.value,3)+(m.error!=null?" ± "+nf(m.error,3):"")+" mag"]))];
 txt=o.note+` Das Licht, das heute ankommt, startete, als das Universum ${nf((13.8e9-o.lt)/1e9,2)} Mrd. Jahre alt war.`;
 cmp=o.mass?bars([["Sonnensystem",60*AU_KM],[o.name,d,c]]):""}
 else{kind="Stern";sub="Unser Heimatstern";dl=[["Entfernung","8,3 Lichtminuten"],["In km","149,6 Mio. km"],["Radius","696.000 km"],["Spektraltyp","G2V"],["Helligkeit","−26,7 mag"]];txt="Unser nächster Stern. Andere Sterne sind tagsüber in der Regel nicht mit bloßem Auge sichtbar; die Atlasansicht zeigt sie dennoch."}
-info.innerHTML=`<button class="x" id="ix" aria-label="Schließen">×</button><button type="button" class="chip infoMore" id="infoMore" aria-expanded="false"><span>Details</span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button><div class="head" id="ih"><button type="button" class="tog" id="infoToggle" aria-label="Details ein- oder ausklappen" aria-expanded="false"></button><div class="kind" style="color:${c}">${esc(kind)}</div><h2>${esc(o.name)}</h2><div class="sub">${esc(sub+(dl[0]?" · "+dl[0][1]:""))}</div>${o.t==="bh"?'<div class="bhPosition" id="bhPosition"></div>':""}${o.t==="bh"||o.t==="qso"?`<button class="b3btn" id="b3b">${o.t==="qso"?"Quasar-Modell":"◉ 3D-Ansicht"}</button>${o.t==="qso"?'<button class="b3btn" id="qsimB" title="Wie ein Quasar entsteht, live gerechnet">Simulation</button><button type="button" class="b3btn" id="q3dB" title="Wie ein Quasar entsteht, in 6 Phasen erklärt">Erklärungsmodell</button>':""}`:isStellarDetail(o)?'<button type="button" class="b3btn" id="stellarDetailButton">Stern im Detail</button>':o.t==="sun"?'<button type="button" class="b3btn" id="sun3dB" title="Die Sonne in 3D: Oberfläche, Sonnenflecken, Eruptionen und Aufbau">Erklärungsmodell</button>':""}</div><div class="sd" id="sd"></div><div id="infoPrimary" class="factCols"><dl>${dl.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}<dt>Jetzt am Himmel</dt><dd id="now"></dd></dl><div class="factText"><p>${esc(txt)}</p>${o.facts?.source?`<p class="hint">Quelle: <a href="${esc(o.facts.source)}" target="_blank" rel="noopener noreferrer">${esc(o.facts.sourceName)}</a></p>`:""}${cmp}</div></div>${o.t==="skybody"?'<button class="chip" id="bodyOrbit" style="margin-top:14px">Im Sonnensystem ansehen</button>':sysHtml(o)}`;
+info.innerHTML=`<button class="x" id="ix" aria-label="Schließen">×</button><button type="button" class="chip infoMore" id="infoMore" aria-expanded="false"><span>Details</span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button><div class="head" id="ih"><button type="button" class="tog" id="infoToggle" aria-label="Details ein- oder ausklappen" aria-expanded="false"></button><div class="kind" style="color:${c}">${esc(kind)}</div><h2>${esc(o.name)}</h2><div class="sub">${esc(sub+(dl[0]?" · "+dl[0][1]:""))}</div>${o.t==="bh"?'<div class="bhPosition" id="bhPosition"></div>':""}${o.t==="bh"||o.t==="qso"?`<button class="b3btn" id="b3b">${o.t==="qso"?"Quasar-Modell":"◉ 3D-Ansicht"}</button>${o.t==="qso"?'<button class="b3btn" id="qsimB" title="Wie ein Quasar entsteht, live gerechnet">Simulation</button><button type="button" class="b3btn" id="q3dB" title="Wie ein Quasar entsteht, in 6 Phasen erklärt">Erklärungsmodell</button>':""}`:isStellarDetail(o)?'<button type="button" class="b3btn" id="stellarDetailButton">Stern im Detail</button>':o.t==="sun"?'<button type="button" class="b3btn" id="sun3dB" title="Die Sonne in 3D: Oberfläche, Sonnenflecken, Eruptionen und Aufbau">Erklärungsmodell</button>':""}</div><div class="sd" id="sd"></div><div id="infoPrimary" class="factCols"><dl>${dl.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}<dt>Jetzt am Himmel</dt><dd id="now"></dd></dl><div class="factText"><p>${esc(txt)}</p>${o.facts?.source?`<p class="hint">Quelle: <a href="${esc(o.facts.source)}" target="_blank" rel="noopener noreferrer">${esc(o.facts.sourceName)}</a></p>`:""}${o.facts?.extraSource?sourceHint(o.facts.extraSourceName,o.facts.extraSource):""}${objectSourceHint(o)}${cmp}</div></div>${o.t==="skybody"?'<button class="chip" id="bodyOrbit" style="margin-top:14px">Im Sonnensystem ansehen</button>':sysHtml(o)}`;
 if(o.t==="skybody"){const vals=info.querySelectorAll("dl dd");vals[0].id="skyDist";vals[1].id="skyPhase";document.getElementById("bodyOrbit").onclick=()=>{select(SUN);selBody(o.i)}}delete info.dataset.h2;delete info.dataset.kd;info.dataset.sub=sub+(dl[0]?" · "+dl[0][1]:"");info.hidden=false;info.classList.add("min");info.scrollTop=0;infoSwap(wasOpen);document.getElementById("ix").onclick=()=>{info.hidden=true};{const b=document.getElementById("b3b");if(b){b.onclick=()=>bh3Open(o)}const qs=document.getElementById("qsimB");if(qs)qs.onclick=()=>openQsim(false,o);const star=document.getElementById("stellarDetailButton");if(star)star.onclick=()=>stellarDetailOpen(o);const q3=document.getElementById("q3dB");if(q3)q3.onclick=()=>openModel3d("quasar");const s3=document.getElementById("sun3dB");if(s3)s3.onclick=()=>openModel3d("sonne")}nowLine()}
 // Neuer Inhalt in einer schon offenen Karte gleitet herein (CSS #info.swap); beim ersten Öffnen übernimmt das Einblenden der Karte.
 function infoSwap(wasOpen){info.classList.remove("swap");if(!wasOpen||REDUCED.matches)return;void info.offsetWidth;info.classList.add("swap")}
@@ -2736,23 +8318,23 @@ const fau=a=>(a<.1?nf(a,4):a<10?nf(a,2):nf(a))+" AE",fdi=b=>b[6]=="m"?fkm(b[1]*A
 const fP=d=>d<2?nf(d*24,1)+" Std.":d<1000?nf(d,1)+" Tage":nf(d/365.25,d>36500?0:1)+" Jahre";
 function sysHtml(o){const S=SYS[o.name];if(!S)return o.t=="star"?`<p class="hint">In dieser Karte sind keine Planeten oder Begleitsterne erfasst.</p>`:"";
 const rings=(S.r||[]).map(r=>`${r[2]}: ${nf(r[0],1)}–${nf(r[1])} AE`).join(" · ");
-return `<h3 class="sh">${S.b.length?(o===SUN?"Planeten, Zwergplaneten und Monde":hasConfirmedPlanet(o)?"Planeten und Begleiter":S.b.some(b=>b[6]==="c")?"Planetenkandidaten und Begleiter":"Begleiter"):"Umgebung"}</h3>${S.note?`<p class="hint">${esc(S.note)}</p>`:""}<div class="list sys">${(()=>{const o=[];S.b.forEach((b,i)=>{if(!b[8]){o.push(i);S.b.forEach((m,j)=>{if(m[8]===b[0])o.push(j)})}});return o})().map(i=>{const b=S.b[i];return`<button data-i="${i}"${b[8]?' class="moon"':""}><span><span class="dot" style="background:${b[7]}"></span>${esc(b[0])}</span><small>${fdi(b)} · ${fP(b[2])}</small></button>`}).join("")}</div>${rings?`<p class="hint">${esc(rings)}</p>`:""}<p class="hint">Planet antippen öffnet die Nahansicht. Ein Finger dreht ${o===SUN?"das Sonnensystem":"das System"} um ${o===SUN?"die Sonne":"seine Mitte"} und kippt es bis zur Drauf- oder Untersicht (am Computer auch Pfeiltasten); zwei Finger oder das Mausrad zoomen. ${o===SUN?"Unter Ansicht schaltest du zwischen kompakter Übersicht und echten Abständen um; „Bahnneigungen“ zeigt die Bahnen von der Kante der Erdbahnebene.":"Abstände im echten Maßstab; ganz herauszoomen führt zurück zum Himmel."} Positionen und Drehung folgen der eingestellten Zeit – mit dem Zeitraffer (▶ in der Zeitleiste) siehst du sie kreisen.</p>`}
-function bodyHtml(S,b){const lm=b[1]*8.317,pl=PLD[b[0]],profile=PLANET_PROFILES[b[0]],rows=[["Art",profile?.type||KL[b[6]]],["Masse",b[5]]];
-if(S===SYS.Sonne&&(EL[b[0]]||b[0]==="Mond"))rows.push(["Bahnneigung",nf(elems(b[0]).I/D,2)+"° zur Ekliptik"]);else if(S===SYS.Sonne&&b[6]==="d"&&DWARF_ORBITS[b[0]])rows.push(["Bahnneigung",nf(DWARF_ORBITS[b[0]].I,1)+"° zur Ekliptik"]);if(profile)rows.push(...planetInfoRows(b[0]));else if(pl)rows.push(["Durchmesser",pl[0]]);else if(b[4]&&(b[6]=="s"||b[6]=="w"))rows.push(["Durchmesser","≈ "+fkm(b[4]*2*696000)]);else if(b[4]&&(S===SYS["TRAPPIST-1"]||/Janssen/.test(b[0])))rows.push(["Durchmesser",fkm(b[4]*12742)]);
-if(!profile)rows.push([b[8]?"Abstand zur "+b[8]:b[6]==="d"?"Mittlerer Bahnradius":"Abstand",fdi(b)]);rows.push(["Lichtlaufzeit",lm<1?nf(lm*60,1)+" s":lm<60?nf(lm,1)+" Min.":lm<1440?nf(lm/60,1)+" Std.":nf(lm/1440,1)+" Tage"],["Umlaufzeit",fP(b[2])]);
-if(b[3]>.3)rows.push(["Bahnform",`stark elliptisch (e = ${nf(b[3],2)})`]);
+return `<h3 class="sh">${S.b.length?(o===SUN?"Planeten, Zwergplaneten und Monde":hasConfirmedPlanet(o)?"Planeten und Begleiter":S.b.some(b=>b[6]==="c")?"Planetenkandidaten und Begleiter":"Begleiter"):"Umgebung"}</h3>${S.note?`<p class="hint">${esc(S.note)}</p>`:""}<div class="list sys">${(()=>{const o=[];S.b.forEach((b,i)=>{if(!b[8]){o.push(i);S.b.forEach((m,j)=>{if(m[8]===b[0])o.push(j)})}});return o})().map(i=>{const b=S.b[i];return`<button data-i="${i}"${b[8]?' class="moon"':""}><span><span class="dot" style="background:${b[7]}"></span>${esc(b[0])}</span><small>${exoOrbitLabel(S,b,"a",fdi(b))} · ${exoOrbitLabel(S,b,"p",fP(b[2]))}</small></button>`}).join("")}</div>${rings?`<p class="hint">${esc(rings)}</p>`:""}<p class="hint">Planet antippen öffnet die Nahansicht. Ein Finger dreht ${o===SUN?"das Sonnensystem":"das System"} um ${o===SUN?"die Sonne":"seine Mitte"} und kippt es bis zur Drauf- oder Untersicht (am Computer auch Pfeiltasten); zwei Finger oder das Mausrad zoomen. ${o===SUN?"Unter Ansicht schaltest du zwischen kompakter Übersicht und echten Abständen um; „Bahnneigungen“ zeigt die Bahnen von der Kante der Erdbahnebene.":"Abstände im echten Maßstab; ganz herauszoomen führt zurück zum Himmel."} Positionen und Drehung folgen der eingestellten Zeit – mit dem Zeitraffer (▶ in der Zeitleiste) siehst du sie kreisen.</p>`}
+function bodyHtml(S,b){const lm=b[1]*8.317,pl=PLD[b[0]],profile=PLANET_PROFILES[b[0]],rows=[["Art",profile?.type||KL[b[6]]],["Masse",S!==SYS.Sonne&&b[6]==="c"?"Nicht gesichert (Kandidat)":b[5]]];
+if(S===SYS.Sonne&&(EL[b[0]]||b[0]==="Mond"))rows.push(["Bahnneigung",nf(elems(b[0]).I/D,2)+"° zur Ekliptik"]);else if(S===SYS.Sonne&&b[6]==="d"&&DWARF_ORBITS[b[0]])rows.push(["Bahnneigung",nf(DWARF_ORBITS[b[0]].I,1)+"° zur Ekliptik"]);if(profile)rows.push(...planetInfoRows(b[0]));else if(pl)rows.push(["Durchmesser",pl[0]]);else if(b[4]&&(b[6]=="s"||b[6]=="w"))rows.push(["Durchmesser","≈ "+fkm(b[4]*2*696000)]);else if(S!==SYS.Sonne&&b[6]==="p"&&exoField(b,"r"))rows.push(["Radius",nf(exoField(b,"r")[0],3)+" Erdradien"]);
+if(!profile)rows.push([b[8]?"Abstand zur "+b[8]:b[6]==="d"?"Mittlerer Bahnradius":S!==SYS.Sonne&&b[6]==="p"?"Große Halbachse":"Abstand",exoOrbitLabel(S,b,"a",fdi(b))]);rows.push(["Lichtlaufzeit",exoOrbitLabel(S,b,"a",lm<1?nf(lm*60,1)+" s":lm<60?nf(lm,1)+" Min.":lm<1440?nf(lm/60,1)+" Std.":nf(lm/1440,1)+" Tage")],["Umlaufzeit",exoOrbitLabel(S,b,"p",fP(b[2]))]);
+if(b[3]>.3&&(S===SYS.Sonne||b[6]!=="p"||exoField(b,"e")))rows.push(["Bahnform",`stark elliptisch (e = ${nf(b[3],2)})`]);
 if(pl){if(pl[2])rows.push(["Rotationsperiode",pl[2]]);if(!profile&&pl[1])rows.push(["Monde",pl[1]]);if(!profile&&pl[3])rows.push(["Temperatur",pl[3]])}
 // Daten und Beschreibung stehen in .factCols: auf breiten Karten nebeneinander, sonst untereinander (sternhimmel.css)
 const facts=`<dl>${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>`,text=profile?planetFactsBody(b[0]):pl?`<p>${esc(pl[4])}</p>`:"";
-return `${text?`<div class="factCols">${facts}<div class="factText">${text}</div></div>`:facts}${b[0]==="Erde"?'<p class="hint">Tippe die Erde erneut an, um den Sternenhimmel zu öffnen.</p><div class="row"><button type="button" class="chip" id="earthSky">Sternenhimmel von hier ansehen</button><button type="button" class="chip" data-model="live">Satelliten live</button></div>':""}${S!==SYS.Sonne&&externalBodySpec(st.sel,b)?'<button type="button" class="chip" id="outsideBodyDetail" style="margin:10px 6px 0 0">3D-Nahansicht</button>':""}<button class="chip" id="sdBack" style="margin-top:10px">‹ Zurück zum System</button>`}
+return `${text?`<div class="factCols">${facts}<div class="factText">${text}</div></div>`:facts}${bodySourceHint(S,b)}${b[0]==="Erde"?'<p class="hint">Tippe die Erde erneut an, um den Sternenhimmel zu öffnen.</p><div class="row"><button type="button" class="chip" id="earthSky">Sternenhimmel von hier ansehen</button><button type="button" class="chip" data-model="live">Satelliten live</button></div>':""}${S!==SYS.Sonne&&externalBodySpec(st.sel,b)?'<button type="button" class="chip" id="outsideBodyDetail" style="margin:10px 6px 0 0">3D-Nahansicht</button>':""}<button class="chip" id="sdBack" style="margin-top:10px">‹ Zurück zum System</button>`}
 function showStats(){compactInfo(false);const sd=document.getElementById("sd");if(sd){sd.classList.remove("flash");void sd.offsetWidth;sd.classList.add("flash");info.scrollTop=0}if(focus)focus.tip=1}
 function selBody(i){if(!st.sel||!SYS[st.sel.name]?.b[i]||diveSt)return;
 const same=focus&&focus.i===i;
 if(same&&st.sel===SUN&&SYS.Sonne.b[i][0]==="Erde"){dive();return}
 if(info.hidden)showInfo(st.sel);if(same){showStats();return}solarArrival=null;sysSel=i;focus={i,t0:performance.now(),flight:{age:0,z:sysZ,anchor:null,earth:st.sel===SUN&&SYS.Sonne.b[i][0]==="Erde",mix:compactMix},mul:1};
 const S=SYS[st.sel.name],b=S.b[i],sd=document.getElementById("sd");
-if(!REDUCED.matches)focusShow(b[0],KL[b[6]]+" · "+(b[8]||(st.sel===SUN?"Sonnensystem":st.sel.name)),[fdi(b),"Umlauf "+fP(b[2]),b[5]],3400);
-{const sb=info.querySelector(".head .sub"),h2=info.querySelector(".head h2"),kd=info.querySelector(".head .kind");if(h2){info.dataset.h2=info.dataset.h2||h2.textContent;info.dataset.kd=info.dataset.kd||kd.textContent;h2.textContent=b[0];kd.textContent=KL[b[6]]+" · "+(b[8]||st.sel.name)}if(sb)sb.textContent=`${fdi(b)} · Umlauf ${fP(b[2])} · ${b[5]}`}
+if(!REDUCED.matches)focusShow(b[0],KL[b[6]]+" · "+(b[8]||(st.sel===SUN?"Sonnensystem":st.sel.name)),[exoOrbitLabel(S,b,"a",fdi(b)),"Umlauf "+exoOrbitLabel(S,b,"p",fP(b[2])),b[5]],3400);
+{const sb=info.querySelector(".head .sub"),h2=info.querySelector(".head h2"),kd=info.querySelector(".head .kind");if(h2){info.dataset.h2=info.dataset.h2||h2.textContent;info.dataset.kd=info.dataset.kd||kd.textContent;h2.textContent=b[0];kd.textContent=KL[b[6]]+" · "+(b[8]||st.sel.name)}if(sb)sb.textContent=`${exoOrbitLabel(S,b,"a",fdi(b))} · Umlauf ${exoOrbitLabel(S,b,"p",fP(b[2]))} · ${b[5]}`}
 info.querySelectorAll(".sys button").forEach(x=>x.classList.toggle("on",+x.dataset.i===i));info.querySelectorAll("#ih>.b3btn").forEach(x=>x.hidden=true);
 if(sd){sd.innerHTML=bodyHtml(S,b);info.scrollTop=0}const primary=document.getElementById("infoPrimary");if(primary)primary.hidden=true;infoSwap(!info.hidden);sysBack.hidden=false;if(S!==SYS.Sonne)externalBodyOpen(st.sel,b)}
 function tapSun(radius){
@@ -5481,12 +11063,12 @@ const PLANET_PROFILES={
  surface:"Die äußere Atmosphäre enthält Wasserstoff, Helium und Methan. Methan absorbiert einen Teil des roten Lichts. Im Inneren werden heiße, dichte Bestandteile wie Wasser, Ammoniak und Methan erwartet. „Eisriese“ bedeutet nicht, dass er eine feste Eisoberfläche hat.",
  weather:"Etwa −195 °C bei 1 bar nach der NASA-Vergleichstabelle. In anderen Höhen können niedrigere Temperaturen auftreten. Der kälteste Planet ist deshalb ohne Messbezug keine eindeutige Aussage.",
  facts:["Die Achse ist um rund 98° geneigt. Eine Polregion kann rund 42 Jahre im Sonnenlicht verbringen und anschließend etwa 42 Jahre im Dunkeln.","Uranus hat Ringe. Viele seiner Monde tragen Namen aus Werken von Shakespeare und Alexander Pope.","Diamantenbildung im tiefen Inneren ist eine durch Laborexperimente gestützte Hypothese, keine direkte Beobachtung."],
- links:[["NASA: Uranus","https://science.nasa.gov/uranus/facts/"],["Kraus et al.: Diamantbildung im Experiment","https://doi.org/10.1038/s41550-017-0219"]]},
+ links:[["NASA: Uranus","https://science.nasa.gov/uranus/facts/"],["Kraus et al.: Diamantbildung im Experiment","https://doi.org/10.1038/s41550-017-0219-9"]]},
  Neptun:{type:"Eisriese",diam:49528,distance:"4,515 Mrd. km",moons:16,temp:-200,
  surface:"Die Atmosphäre enthält hauptsächlich Wasserstoff und Helium sowie Methan. Darunter werden heiße, dichte Schichten mit Wasser, Ammoniak und anderen Stoffen angenommen. Es gibt keine feste Oberfläche wie auf der Erde.",
  weather:"Etwa −200 °C bei 1 bar. In dieser NASA-Tabelle ist Neptun damit etwas kälter als Uranus; andere Atmosphären-Niveaus sind separat zu vergleichen. Windspitzen können über 2.000 km/h erreichen.",
  facts:["Ein Neptunjahr dauert ungefähr 165 Erdenjahre. Der Planet wurde 1846 nach einer mathematischen Vorhersage beobachtet.","Triton umläuft Neptun rückläufig. Wahrscheinlich wurde er aus der Population jenseits der Neptunbahn eingefangen.","Wie bei Uranus ist Diamantenbildung eine Hypothese für tiefe Schichten, kein beobachteter Regen in den sichtbaren Wolken."],
- links:[["NASA: Neptun","https://science.nasa.gov/neptune/facts/"],["Kraus et al.: Diamantbildung im Experiment","https://doi.org/10.1038/s41550-017-0219"]]}
+ links:[["NASA: Neptun","https://science.nasa.gov/neptune/facts/"],["Kraus et al.: Diamantbildung im Experiment","https://doi.org/10.1038/s41550-017-0219-9"]]}
 };
 
 /* Quelle: sternkarte/programm/planeten-steckbriefe.js */
