@@ -151,7 +151,7 @@
   <button type="button" class="searchbtn" id="searchBtn" data-p="p-search" aria-controls="p-search" aria-expanded="false" aria-keyshortcuts="/" aria-label="Objekt suchen" title="Objekt suchen (Taste /)">
     <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="sl">Objekt suchen …</span><kbd aria-hidden="true">/</kbd>
   </button>
-  <button type="button" class="iconbtn" id="settingsBtn" data-p="p-settings" aria-controls="p-settings" aria-expanded="false" aria-label="Einstellungen und Hilfe" title="Einstellungen und Hilfe: Musik, Anleitung, Tastenkürzel, Quellen"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button>
+  <button type="button" class="iconbtn" id="settingsBtn" data-p="p-settings" aria-controls="p-settings" aria-expanded="false" aria-label="Einstellungen und Hilfe" title="Einstellungen und Hilfe: Credits, Musik, Anleitung, Tastenkürzel, Quellen"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button>
 </header>
 <section id="evCard" class="evCard" hidden aria-label="Ausgewähltes Ereignis" aria-live="polite"></section>
 
@@ -390,6 +390,11 @@
 </div>
 <section class="panel" id="p-settings" aria-labelledby="settingsTitle" hidden>
   <h2 id="settingsTitle">Einstellungen &amp; Hilfe</h2>
+  <button type="button" class="linkRow" data-go="p-credits" aria-controls="p-credits">
+    <svg class="ic" aria-hidden="true"><use href="#i-sky"/></svg>
+    <span><b>Credits</b><small>Wer an Sternhimmel live mitwirkt</small></span>
+    <svg class="ic" aria-hidden="true"><use href="#i-next"/></svg>
+  </button>
   <section class="viewCard" aria-labelledby="setFullscreenTitle">
     <h3 id="setFullscreenTitle">Bildschirm</h3>
     <div class="viewToggles viewToggles1">
@@ -485,6 +490,22 @@
 <section class="panel" id="p-planeten" aria-labelledby="planetProfilesTitle" hidden>
 <button type="button" class="back" data-go="p-menu">‹ Entdecken</button>
 <h2 id="planetProfilesTitle" tabindex="-1">Planeten-Steckbriefe</h2><div id="planetProfilesBody"></div>
+</section>
+<section class="panel" id="p-credits" aria-labelledby="creditsTitle" hidden>
+  <button type="button" class="back" data-go="p-settings">‹ Einstellungen</button>
+  <h2 id="creditsTitle">Credits</h2>
+  <section class="viewCard about">
+    <h3>Mitwirkende auf GitHub</h3>
+    <p><strong>Fredcraft222343</strong><br>Projektstart und Veröffentlichung der ersten Sternkarte</p>
+    <p><strong>Haakon0107</strong><br>Sternkarte, 3D-Ansichten, Satellitenbahnen und Quellenverzeichnis</p>
+    <p><strong>jayden6544</strong><br>Quasar-Simulation und 3D-Modell von Quasaren</p>
+    <p><strong>oire5</strong><br>Erklärungsmodelle für Himmelsmechanik und Horizontsystem sowie Optimierung der Quasar-Simulation</p>
+    <p><strong>schlichtingjohann-bit</strong><br>Bedienung, Himmelsereignisse, Kamerasteuerung und geführte Reisen</p>
+  </section>
+  <section class="viewCard about">
+    <h3>KI-Unterstützung</h3>
+    <p>Claude hat bei der Entwicklung von Sternhimmel live mitgewirkt.</p>
+  </section>
 </section>
 <div class="panel" id="p-about" hidden>
   <button type="button" class="back" data-go="p-settings">‹ Einstellungen</button>
