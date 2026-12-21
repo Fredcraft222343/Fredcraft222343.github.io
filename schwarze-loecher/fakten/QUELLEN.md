@@ -8,6 +8,15 @@
 - [Miller-Jones et al. 2021: Cygnus X-1](https://doi.org/10.1126/science.abb3363) und [Cantrell et al. 2010: A0620–00](https://doi.org/10.1088/0004-637X/710/2/1127): verwendete Schätzwerte für Masse und Entfernung.
 - Ergänzende Einzelmessungen: [Miller-Jones et al. 2009: Parallaxe und Entfernung von V404 Cygni](https://dspace.mit.edu/entities/publication/7e9ec814-7d9f-4490-9a23-98f2f343f720) und getrennt davon [Khargharia et al. 2010: Masse von V404 Cygni](https://arxiv.org/abs/1004.5358) (9,0 Sonnenmassen, +0,2/−0,6, aus der modellierten Bahnneigung), [Bender et al. 2005: dynamische Masse in M31](https://arxiv.org/abs/astro-ph/0509839), [Jardel et al. 2011: dynamische Masse in M104](https://arxiv.org/abs/1107.1238). Diese Publikationen belegen die bezeichneten Messgrößen, nicht alle Felder der Objektkarten.
 
+### Physik der 3D-Ansicht
+- **Lichtwege:** Das Modell verfolgt Lichtstrahlen in der Schwarzschild-Geometrie (ohne Rotation des Schwarzen Lochs). Der Shader integriert die Bahnen numerisch mit dem Velocity-Verlet-Verfahren. [Riccardo Antonelli: Starless](https://github.com/rantonels/starless) erläutert die verwendete Bewegungsgleichung.
+- **Akkretionsscheibe:** Die dünne Scheibe verwendet ein vereinfachtes Temperaturprofil nach [Shakura & Sunyaev (1973)](https://ui.adsabs.harvard.edu/abs/1973A%26A....24..337S/abstract). [Jean-Pierre Luminet (1979)](https://is.muni.cz/el/sci/jaro2019/F9145/um/luminet_1979.pdf) zeigt, wie Lichtablenkung, Rotverschiebung und relativistische Helligkeitsunterschiede das Bild einer solchen Scheibe prägen.
+- **Abgleich mit Messwerten:** Für Sagittarius A* verwendet die Karte rund 27.000 Lichtjahre und 4,3 Millionen Sonnenmassen nach [GRAVITY Collaboration (2022)](https://doi.org/10.1051/0004-6361%2F202142465). Rund 26.700 Lichtjahre entsprechen dem älteren [GRAVITY-Ergebnis von 2019](https://doi.org/10.1051/0004-6361/201935656). Die verwendeten Werte für Cygnus X-1 und Gaia BH1 sind unten direkt bei den Messungen verlinkt.
+
+### Farben und Darstellungsgrenzen
+- **Scheibenfarbe:** [Tanner Helland (2012): Temperatur in RGB umrechnen](https://tannerhelland.com/2012/09/18/convert-temperature-rgb-algorithm-code.html) ist die Grundlage für die Farbnäherung. Das ist keine spektroskopische Messung.
+- **Gestaltung und Software:** Gasstruktur und Glühen sind illustrative Effekte. Die Ansicht ist keine Teleskopaufnahme und bildet nicht für jedes Objekt seine individuelle Scheibe ab. Als 3D-Bibliothek dient [three.js r128 (MIT-Lizenz)](https://github.com/mrdoob/three.js/blob/r128/LICENSE). Die Fachreferenzen zur Physik sind von Software- und Grafik-Credits zu unterscheiden.
+
 ### Messungen in vier Doppelsternsystemen
 - **Cygnus X-1:** [Miller-Jones et al. (2021)](https://arxiv.org/abs/2102.09091) bestimmen aus Radioastrometrie 2,22 kpc (+0,18/−0,17), rund 7.240 Lichtjahre. Zusammen mit optischen Daten ergibt sich 21,2 ± 2,2 Sonnenmassen.
 - **Gaia BH1:** [El-Badry et al.](https://arxiv.org/abs/2209.06833) geben etwa 480 pc an, rund 1.560 Lichtjahre. Aus Astrometrie und Radialgeschwindigkeit folgen 9,62 ± 0,18 Sonnenmassen, statt des älteren Kartenwerts 9,3.
