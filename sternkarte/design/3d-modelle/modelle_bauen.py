@@ -1,4 +1,4 @@
-"""Recreates the original geometry, browser mesh and textured glTF 2.0 models."""
+"""Recreates the original geometry, browser mesh and untextured glTF 2.0 models."""
 from pathlib import Path
 import math as m, json, struct
 from collections import defaultdict
@@ -30,9 +30,9 @@ for s in [-1,1]:
 sat+=cylinder([0,0,1.159],[0,0,1.198],.42,1,5,32)
 sat+=cylinder([0,0,-1.16],[0,0,-1.24],.27,0,1,28)
 sat_colors=[(.065,.085,.12),(.45,.52,.62),(.042,.23,.47),(.07,.31,.60),(.22,.47,.70),(.26,.30,.34)]
-sun_colors=[(1,1,1),(1,.34,.03),(1,.56,.05)]
+sun_colors=[(1,.34,.03),(1,.34,.03),(1,.56,.05)]
 sun=[]
-# z is the reference-facing hemisphere. Texture coordinates preserve the circular portrait without a baked background.
+# Kugelgeometrie ohne Bildtextur.
 def sphere(th,az):return [m.sin(th)*m.cos(az),m.sin(th)*m.sin(az),m.cos(th)]
 for y in range(48):
  t0=m.pi*y/48;t1=m.pi*(y+1)/48
@@ -42,7 +42,7 @@ for y in range(48):
   mat=0 if y<24 else 1
   if y<47:sun.append((mat,[A,B,C]))
   if y>0:sun.append((mat,[A,C,D]))
-# Emissive modelled prominence arches outside the sphere, not part of the photograph.
+# Modellierte, leuchtende Protuberanzen.
 for angle,spread,height,depth in [(0.96,.28,.27,.12),(.04,.22,.11,.08),(2.62,.31,.14,-.07),(-.58,.22,.16,.13),(-2.44,.19,.085,.12)]:
  rings=[]
  for i in range(31):
@@ -54,7 +54,7 @@ for angle,spread,height,depth in [(0.96,.28,.27,.12),(.04,.22,.11,.08),(2.62,.31
   for j in range(8):
    a,b=rings[i][j],rings[i][(j+1)%8];c,d=rings[i+1][(j+1)%8],rings[i+1][j]
    sun.extend([(2,[a,b,c]),(2,[a,c,d])])
-def glb(name,tri,colors,tex=False,smooth=False):
+def glb(name,tri,colors,emissive=False,smooth=False):
  data=bytearray();views=[];access=[];prim=[]
  def add(blob,target=None):
   while len(data)%4:data.append(0)
@@ -70,26 +70,22 @@ def glb(name,tri,colors,tex=False,smooth=False):
   access.append(a);return len(access)-1
  mats=[]
  for i,c in enumerate(colors):
-  q={'baseColorFactor':[*c,1],'metallicFactor':0 if tex else (.65 if i in (0,1,5) else .16),'roughnessFactor':.45 if tex else .47}
+  q={'baseColorFactor':[*c,1],'metallicFactor':0 if emissive else (.65 if i in (0,1,5) else .16),'roughnessFactor':.45 if emissive else .47}
   mm={'name':f'Material {i+1}','pbrMetallicRoughness':q,'doubleSided':True}
-  if tex:
-   if not i:q['baseColorTexture']={'index':0};mm['emissiveTexture']={'index':0}
-   mm['emissiveFactor']=[.55,.55,.55] if not i else [1,.32,.022] if i==2 else [1,.17,.018]
+  if emissive:
+   mm['emissiveFactor']=[1,.32,.022] if i==2 else [1,.17,.018]
   mats.append(mm)
  for k in sorted({i for i,f in tri}):
-  pos=[];nor=[];uv=[]
+  pos=[];nor=[]
   for mat,p in tri:
    if mat!=k:continue
    a,b,c=p;u=[b[i]-a[i] for i in range(3)];v=[c[i]-a[i] for i in range(3)]
    n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];d=m.sqrt(sum(x*x for x in n)) or 1
    for x,y,z in p:
-    pos.append((x,y,z));nor.append((x,y,z) if smooth and k<2 else [f/d for f in n]);uv.append((.508+.323*x,.487-.423*y))
+    pos.append((x,y,z));nor.append((x,y,z) if smooth and k<2 else [f/d for f in n])
   q={'POSITION':acc(pos,'VEC3'),'NORMAL':acc(nor,'VEC3')}
-  if tex and k==0:q['TEXCOORD_0']=acc(uv,'VEC2')
   prim.append({'attributes':q,'material':k,'mode':4})
  g={'asset':{'version':'2.0','generator':'Sternhimmel mesh tools'},'scene':0,'scenes':[{'nodes':[0]}],'nodes':[{'mesh':0,'name':name}],'meshes':[{'primitives':prim}],'materials':mats,'accessors':access,'bufferViews':views}
- if tex:
-  g['images']=[{'bufferView':add((R/'sonne-vorlage.jpg').read_bytes()),'mimeType':'image/jpeg'}];g['textures']=[{'source':0,'sampler':0}];g['samplers']=[{'wrapS':33071,'wrapT':33071}]
  while len(data)%4:data.append(0)
  g['buffers']=[{'byteLength':len(data)}]
  jj=json.dumps(g,separators=(',',':')).encode();jj+=b' '*(-len(jj)%4)

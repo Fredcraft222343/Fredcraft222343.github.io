@@ -579,10 +579,8 @@ if(systemFade>.002&&Math.hypot(x-W/2,y-H/2)-bhRadius*2.6<Math.hypot(W,H)/2){if(o
 // Die Sonne wird wie die Planeten mit WebGL in voller Bildschirmauflösung gezeichnet und steht fest im Raum (Achse nach IAU,
 // Drehung in 25,4 Tagen). Sie dreht sich nur mit der Kamera, also genau mit Bahnen, Planeten und Sternhintergrund.
 const y0=ORBY-.38,p0=(KT-.55)*1.12;
-// Gesichtssonne: dreht von der Lage beim Freischalten aus mit der Kamera und der Eigenrotation
-const face=sunClose&&focus.sunTaps>=10&&modelReferenceSun(x,y,rc,ORBY-focus.faceOrby+solarSpin()-focus.faceSpin,Math.asin(Math.max(-1,Math.min(1,KT)))-focus.faceElev);
 // Ersatzzeichnungen nur, wenn WebGL fehlt: Lädt nur die Sonnenkarte noch, genügt die schon gezeichnete Scheibe (closeup).
-if(!face&&rc>=Math.max(6,Q.glMin)&&!glDraw("Sonne",x,y,rc,[0,0,1],.32+p0,y0,B0)&&GLP.st!==1&&!drawUploadedSkyDesign(cx,"Sonne",x,y,rc,t,-y0-solarSpin(),p0))texSphere("Sonne",x,y,rc,[0,0,1],.32+p0,y0);}}}
+if(rc>=Math.max(6,Q.glMin)&&!glDraw("Sonne",x,y,rc,[0,0,1],.32+p0,y0,B0)&&GLP.st!==1&&!drawUploadedSkyDesign(cx,"Sonne",x,y,rc,t,-y0-solarSpin(),p0))texSphere("Sonne",x,y,rc,[0,0,1],.32+p0,y0);}}}
 const sorted=POS.map((p,i)=>i).sort((a,b)=>POS[b].depth-POS[a].depth),labelRects=o===SUN||!focus&&o.t==="bh"?[[x-bhRadius-3,y-bhRadius-3,x+bhRadius+3,y+bhRadius+3]]:[];
 if(eclipticLabel)labelRects.push(eclipticLabel.rect);
 sorted.forEach(i=>{const b=S.b[i],alpha=earthClose&&i!==focus.i&&b[8]!=="Erde"?systemFade:1;if(alpha<.002||(o===SUN?hideBody(b):gap(b)<4))return;cx.globalAlpha=cl*alpha;const pos=POS[i],{bx,by,br,depth}=pos;
@@ -672,14 +670,10 @@ function tapSun(radius){
   solarArrival=null;
   sysSel=null;
   showInfo(SUN);
-  focus={sun:true,sunTaps:1,mul:1,flight:{age:0,r:Math.max(1,radius),off:[...sysOff]}};
+  focus={sun:true,mul:1,flight:{age:0,r:Math.max(1,radius),off:[...sysOff]}};
   sysBack.hidden=false;
  }else{
   if(info.hidden)showInfo(SUN);
-  if(focus.sunTaps<10&&++focus.sunTaps>=6)modelAssets();
-  if(focus.sunTaps===10&&focus.faceSpin==null){
-   focus.faceSpin=solarSpin();focus.faceOrby=ORBY;focus.faceElev=Math.asin(Math.max(-1,Math.min(1,KT)));
-  }
   // Wie bei den Planeten: Der erste Tipp fliegt hin und lässt die Karte kompakt (Platz zum Drehen), jeder weitere zeigt die Daten.
   compactInfo(false);
  }

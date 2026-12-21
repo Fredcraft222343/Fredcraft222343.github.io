@@ -87,7 +87,7 @@
 (()=>{
  const gate=document.getElementById("startGate");if(!gate)return;
  const KEY="sky-quality",LEVELS=["spar","mittel","hoch"],$=id=>document.getElementById(id);
- const FILES=[["./sternkarte/fakten/sternkatalog.js?v=dd27b4ac","Sternkatalog"],["./sternkarte/fakten/sternbild-katalog.js?v=87ea5766","Sternbilder"],["./sternkarte/design/bildpfade.js?v=293aad7a","Bildpfade"],["./gemeinsam/programm/app.js?v=fcda6a06","Programm"],["./gemeinsam/programm/vollbild.js?v=ce13e471","Bedienung"]];
+ const FILES=[["./sternkarte/fakten/sternkatalog.js?v=dd27b4ac","Sternkatalog"],["./sternkarte/fakten/sternbild-katalog.js?v=87ea5766","Sternbilder"],["./sternkarte/design/bildpfade.js?v=293aad7a","Bildpfade"],["./gemeinsam/programm/app.js?v=fa8e9b1a","Programm"],["./gemeinsam/programm/vollbild.js?v=ce13e471","Bedienung"]];
  let last=null;try{last=localStorage.getItem(KEY)}catch(e){}
  if(!LEVELS.includes(last))last=null;
  const radios=[...gate.querySelectorAll("input[name=gateQuality]")];
@@ -623,7 +623,7 @@
       Die Markierungen sind für die Lesbarkeit vergrößert.</p>
     <ul id="modelOrbitFacts"></ul>
   </details>
-  <div class="modelnav"><a class="chip" href="./sternkarte/design/3d-modelle/satellit.glb" download>Satellit · GLB</a><a class="chip" href="./sternkarte/design/3d-modelle/sonne.glb" download>Sonne · GLB</a></div>
+  <div class="modelnav"><a class="chip" href="./sternkarte/design/3d-modelle/satellit.glb" download>Satellit · GLB</a><a class="chip" href="./sternkarte/design/3d-modelle/sonne.glb?v=1849587c" download>Sonne · GLB</a></div>
 </section>
 <style>
 #earthHistory{box-sizing:border-box;width:min(880px,calc(100% - 24px));max-width:none;max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);padding:clamp(14px,3vw,26px);border:1px solid #44658c;border-radius:20px;background:#121c2d;color:#eef6ff;overflow:auto;overscroll-behavior:contain;color-scheme:dark;box-shadow:0 12px 70px #000b}

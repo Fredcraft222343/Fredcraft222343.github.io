@@ -8249,10 +8249,8 @@ if(systemFade>.002&&Math.hypot(x-W/2,y-H/2)-bhRadius*2.6<Math.hypot(W,H)/2){if(o
 // Die Sonne wird wie die Planeten mit WebGL in voller Bildschirmauflösung gezeichnet und steht fest im Raum (Achse nach IAU,
 // Drehung in 25,4 Tagen). Sie dreht sich nur mit der Kamera, also genau mit Bahnen, Planeten und Sternhintergrund.
 const y0=ORBY-.38,p0=(KT-.55)*1.12;
-// Gesichtssonne: dreht von der Lage beim Freischalten aus mit der Kamera und der Eigenrotation
-const face=sunClose&&focus.sunTaps>=10&&modelReferenceSun(x,y,rc,ORBY-focus.faceOrby+solarSpin()-focus.faceSpin,Math.asin(Math.max(-1,Math.min(1,KT)))-focus.faceElev);
 // Ersatzzeichnungen nur, wenn WebGL fehlt: Lädt nur die Sonnenkarte noch, genügt die schon gezeichnete Scheibe (closeup).
-if(!face&&rc>=Math.max(6,Q.glMin)&&!glDraw("Sonne",x,y,rc,[0,0,1],.32+p0,y0,B0)&&GLP.st!==1&&!drawUploadedSkyDesign(cx,"Sonne",x,y,rc,t,-y0-solarSpin(),p0))texSphere("Sonne",x,y,rc,[0,0,1],.32+p0,y0);}}}
+if(rc>=Math.max(6,Q.glMin)&&!glDraw("Sonne",x,y,rc,[0,0,1],.32+p0,y0,B0)&&GLP.st!==1&&!drawUploadedSkyDesign(cx,"Sonne",x,y,rc,t,-y0-solarSpin(),p0))texSphere("Sonne",x,y,rc,[0,0,1],.32+p0,y0);}}}
 const sorted=POS.map((p,i)=>i).sort((a,b)=>POS[b].depth-POS[a].depth),labelRects=o===SUN||!focus&&o.t==="bh"?[[x-bhRadius-3,y-bhRadius-3,x+bhRadius+3,y+bhRadius+3]]:[];
 if(eclipticLabel)labelRects.push(eclipticLabel.rect);
 sorted.forEach(i=>{const b=S.b[i],alpha=earthClose&&i!==focus.i&&b[8]!=="Erde"?systemFade:1;if(alpha<.002||(o===SUN?hideBody(b):gap(b)<4))return;cx.globalAlpha=cl*alpha;const pos=POS[i],{bx,by,br,depth}=pos;
@@ -8342,14 +8340,10 @@ function tapSun(radius){
   solarArrival=null;
   sysSel=null;
   showInfo(SUN);
-  focus={sun:true,sunTaps:1,mul:1,flight:{age:0,r:Math.max(1,radius),off:[...sysOff]}};
+  focus={sun:true,mul:1,flight:{age:0,r:Math.max(1,radius),off:[...sysOff]}};
   sysBack.hidden=false;
  }else{
   if(info.hidden)showInfo(SUN);
-  if(focus.sunTaps<10&&++focus.sunTaps>=6)modelAssets();
-  if(focus.sunTaps===10&&focus.faceSpin==null){
-   focus.faceSpin=solarSpin();focus.faceOrby=ORBY;focus.faceElev=Math.asin(Math.max(-1,Math.min(1,KT)));
-  }
   // Wie bei den Planeten: Der erste Tipp fliegt hin und lässt die Karte kompakt (Platz zum Drehen), jeder weitere zeigt die Daten.
   compactInfo(false);
  }
@@ -10548,78 +10542,29 @@ musicEl.addEventListener("error",()=>{
 });
 
 /* Quelle: sternkarte/programm/3d-modelle.js */
-/* Reference Sun, original satellite mesh and educational orbital demonstration. */
+/* Eigenes Satellitenmodell und Lernansicht der Erdumlaufbahnen. */
 const MODEL=$("modelView"),MC=$("modelCanvas"),MG=MC.getContext("2d");
 const MS={mode:"orbit",yaw:0,pitch:.42,zoom:1,paused:true,raf:0,time:0,last:0,pointers:new Map(),dirty:true,target:null,fade:null};
-const rawSun=new Image(),rawSunBack=new Image(),rawEarth=new Image();
-let sunTexture=null,sunFrontData=null,sunBackData=null,sunTextureRevision=0,earthData=null,modelBack=null;
-const modelSunCaches=new Map();
+const rawEarth=new Image();
+let earthData=null,modelBack=null;
 const MCL=(v,a,b)=>Math.max(a,Math.min(b,v));
-const sunCrop={x:.508,y:.487,rx:.323,ry:.423};
 const modelDir="./sternkarte/design/3d-modelle/";
 function readModelImage(im){
  const c=document.createElement("canvas"),scale=Math.min(1,768/im.naturalWidth);c.width=Math.round(im.naturalWidth*scale);c.height=Math.round(im.naturalHeight*scale);
  const p=c.getContext("2d",{willReadFrequently:true});p.drawImage(im,0,0,c.width,c.height);return p.getImageData(0,0,c.width,c.height);
 }
-// Aus der frontal aufgenommenen Vorlage entsteht eine einzige Textur in Längen-/Breitengraden.
-function projectSunTexture(im,back){
- const w=768,h=384,d=new Uint8ClampedArray(w*h*3);
- for(let j=0;j<h;j++){
-  const lat=(.5-(j+.5)/h)*Math.PI,C=Math.cos(lat),Y=Math.sin(lat);
-  for(let i=0;i<w;i++){
-   const lon=((i+.5)/w-.5)*Math.PI*2,X=C*Math.sin(lon),Z=C*Math.cos(lon),off=(j*w+i)*3;
-   const f=.5+.22*Math.sin(52*X+Math.cos(29*Y)*2)*Math.cos(47*Y+Math.sin(23*Z)*2)+.18*Math.sin(13*X+19*Y-11*Z);
-   let r=245+10*f,g=77+126*f,b=5+49*f;
-   if(Z>0){
-    const u=MCL(Math.round((sunCrop.x+X*sunCrop.rx)*(im.width-1)),0,im.width-1),v=MCL(Math.round((sunCrop.y-Y*sunCrop.ry)*(im.height-1)),0,im.height-1);
-    const k=(v*im.width+u)*4,t=MCL(Z*5,0,1),blend=t*t*(3-2*t);
-    r+=(im.data[k]-r)*blend;g+=(im.data[k+1]-g)*blend;b+=(im.data[k+2]-b)*blend;
-   }
-   // Only the rear hemisphere changes. Put the map's seam on the unchanged front.
-   if(back&&Z<0){
-    const u=((i+.5)/w+.5)%1,v=(j+.5)/h;
-    const k=(Math.floor(v*back.height)*back.width+Math.floor(u*back.width))*4;
-    const t=MCL(-Z/.28,0,1),blend=t*t*(3-2*t);
-    r+=(back.data[k]-r)*blend;g+=(back.data[k+1]-g)*blend;b+=(back.data[k+2]-b)*blend;
-   }
-   d[off]=r;d[off+1]=g;d[off+2]=b;
-  }
- }
- return {w,h,d};
-}
-function refreshSunTexture(){
- if(!sunFrontData)return;
- sunTexture=projectSunTexture(sunFrontData,sunBackData);
- sunTextureRevision++;
- MS.dirty=true;
-}
-rawSun.onload=()=>{try{sunFrontData=readModelImage(rawSun);refreshSunTexture()}catch(e){}};
-rawSunBack.onload=()=>{try{sunBackData=readModelImage(rawSunBack);refreshSunTexture()}catch(e){}};
 rawEarth.onload=()=>{try{earthData=readModelImage(rawEarth)}catch(e){}MS.dirty=true};
 // Vorlagen und die Satellitengeometrie werden erst geladen, wenn eine 3D-Ansicht sie braucht (nicht beim Start der Karte).
 let modelAssetsAsked=false;
 function modelAssets(){
  if(modelAssetsAsked)return;modelAssetsAsked=true;
- rawSun.src=modelDir+"sonne-vorlage.jpg";
- rawSunBack.src=SKY_IMAGES.tex2["sonne.jpg"];
  rawEarth.src=SKY_IMAGES.tex["erde.jpg"];
  if(typeof SKY_SAT_MESH==="undefined"){const sc=document.createElement("script");sc.src=modelDir+"satellit-geometrie.js";sc.onload=()=>{MS.dirty=true};document.head.append(sc)}
 }
-function modelCorona(g,x,y,r){
- const d=g.createRadialGradient(x,y,r*.76,x,y,r*1.56);d.addColorStop(0,"#ffdf65");d.addColorStop(.33,"#ff9b36b0");d.addColorStop(.66,"#ff471f30");d.addColorStop(1,"#ff3a0000");g.fillStyle=d;g.beginPath();g.arc(x,y,r*1.56,0,2*Math.PI);g.fill();
-}
-function modelReferenceSun(x,y,r,yaw,pitch){
- if(!sunTexture)return false;
- const size=r<40?96:r<72?144:224;
- cx.save();modelCorona(cx,x,y,r);cx.drawImage(modelPixels("sun",size,yaw,pitch),x-r,y-r,2*r,2*r);cx.restore();return true;
-}
 function mrotate(v,a,b){const x=v[0]*Math.cos(a)+v[2]*Math.sin(a),z=v[2]*Math.cos(a)-v[0]*Math.sin(a);return [x,v[1]*Math.cos(b)-z*Math.sin(b),v[1]*Math.sin(b)+z*Math.cos(b)]}
-function modelPixels(kind,size,yaw,pitch){
- const isSun=kind==="sun",im=isSun?null:earthData,texture=isSun?sunTexture:null;
- let cache;
- if(isSun){cache=modelSunCaches.get(size);if(!cache){cache={key:"",layer:null};modelSunCaches.set(size,cache)}}
- else cache=modelBack||(modelBack={key:"",layer:null});
- const key=[kind,size,Math.round(yaw*45),Math.round(pitch*45),isSun?sunTextureRevision:im?1:0].join("|");if(cache.key===key&&cache.layer)return cache.layer;
+function modelEarthPixels(size,yaw,pitch){
+ const im=earthData,cache=modelBack||(modelBack={key:"",layer:null});
+ const key=[size,Math.round(yaw*45),Math.round(pitch*45),im?1:0].join("|");if(cache.key===key&&cache.layer)return cache.layer;
  const c=cache.layer||document.createElement("canvas");if(c.width!==size||c.height!==size){c.width=size;c.height=size}
  const g=c.getContext("2d"),buf=g.createImageData(size,size),data=buf.data;
  const ca=Math.cos(yaw),sa=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),R=size/2;
@@ -10628,21 +10573,9 @@ function modelPixels(kind,size,yaw,pitch){
   const x=(i+.5-R)/R,y=(R-j-.5)/R,zz=1-x*x-y*y;if(zz<=0)continue;
   const z=Math.sqrt(zz),yp=y*cp+z*sp,zp=z*cp-y*sp,X=x*ca-zp*sa,Y=yp,Z=zp*ca+x*sa,off=(j*size+i)*4;
   let r,g0,b;
-  if(isSun){
-    if(texture){
-     const u=((Math.atan2(X,Z)/(2*Math.PI)+.5)%1+1)%1,v=.5-Math.asin(MCL(Y,-1,1))/Math.PI;
-     const k=(Math.min(texture.h-1,Math.floor(v*texture.h))*texture.w+Math.floor(u*texture.w))*3;
-     r=texture.d[k];g0=texture.d[k+1];b=texture.d[k+2];
-    }else{
-     const f=.5+.22*Math.sin(52*X+Math.cos(29*Y)*2)*Math.cos(47*Y+Math.sin(23*Z)*2)+.18*Math.sin(13*X+19*Y-11*Z);
-     r=245+10*f;g0=77+126*f;b=5+49*f;
-    }
-    const lit=.87+.13*z;r*=lit;g0*=lit;b*=lit;
-  }else{
     if(im){const u=((Math.atan2(X,Z)/(2*Math.PI)+.5)%1+1)%1,v=.5-Math.asin(MCL(Y,-1,1))/Math.PI,k=pick(u,v);r=im.data[k];g0=im.data[k+1];b=im.data[k+2]}
     else {const land=Math.sin(6*X+7*Y)+Math.cos(9*Y+2*Z)>1;r=land?83:26;g0=land?135:82;b=land?80:150}
     const lit=.51+.49*Math.max(0,.34*x+.29*y+.88*z);r*=lit;g0*=lit;b*=lit;
-  }
   data[off]=r;data[off+1]=g0;data[off+2]=b;data[off+3]=255;
  }
  g.putImageData(buf,0,0);cache.key=key;cache.layer=c;return c;
@@ -10754,7 +10687,7 @@ function satDraw(g,w,h,x,y,B) {
  drawTracks(false);
  const glow=g.createRadialGradient(x,y,r*.87,x,y,r*1.22);glow.addColorStop(0,"#3168b877");glow.addColorStop(1,"#6dc8ff00");
  g.fillStyle=glow;g.beginPath();g.arc(x,y,r*1.22,0,SAT_TAU);g.fill();
- g.drawImage(modelPixels("earth",176,MS.yaw+satHeading(SAT_START+time*1000),MS.pitch),x-r,y-r,2*r,2*r);
+ g.drawImage(modelEarthPixels(176,MS.yaw+satHeading(SAT_START+time*1000),MS.pitch),x-r,y-r,2*r,2*r);
  drawTracks(true);
 }
 const LIVE={worker:null,rows:[],positions:null,next:null,future:0,freeze:0,track:null,time:0,stamp:0,kind:"",selected:null,busy:false,last:0,requestTime:0,visible:0,checkedAt:0};
@@ -10840,7 +10773,7 @@ function liveDraw(g,w,h,x,y,B){
   if(group===0){const id=Math.floor(py/step)*cols+Math.floor(px/step);if(pixels[id])continue;pixels[id]=1}
   groups[group].push(px,py);
  }
- g.drawImage(modelPixels("earth",176,MS.yaw,MS.pitch),x-r,y-r,2*r,2*r);
+ g.drawImage(modelEarthPixels(176,MS.yaw,MS.pitch),x-r,y-r,2*r,2*r);
  if(LIVE.track&&LIVE.selected!==null){
   let active=false;g.beginPath();
   for(const p of LIVE.track){
