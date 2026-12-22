@@ -14,7 +14,7 @@
 <meta property="og:description" content="Sternenhimmel für deinen Ort, Sonnensystem in 3D, Finsternisse und Himmelsereignisse von 1800 bis 2050 – direkt im Browser.">
 <!-- Lokale Systemschriften: die Sternkarte funktioniert auch ohne Netzwerk. -->
 <link rel="stylesheet" href="./gemeinsam/design/sternhimmel.css?v=fd0ce3f7">
-<link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=3ea9e420">
+<link rel="stylesheet" href="./gemeinsam/design/oberflaeche.css?v=0d70ad54">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -108,12 +108,14 @@
   const fail=t=>{if(failed||!window.skyReady)return;failed=true;gate.removeAttribute("aria-busy");status(t);$("gateStatus").classList.add("gateError");$("gateGo").disabled=false;$("gateGo").textContent="Neu laden";$("gateGo").onclick=()=>location.reload()};
   addEventListener("error",e=>{if(e.error||e.message)fail("Beim Start ist ein Fehler aufgetreten. Bitte neu laden; hilft das nicht, einen aktuellen Browser verwenden.")});
   setTimeout(()=>{if(window.skyReady&&!failed)status("Das dauert ungewöhnlich lange … Bei langsamer Verbindung bitte noch etwas warten.")},30000);
-  for(const [src,name] of FILES){
+  // Erst laden, wenn die ganze Seite gelesen ist: Aus dem Zwischenspeicher sind die Skripte sonst schneller als der Rest der Seite und finden ihre Bedienelemente nicht.
+  const load=()=>{for(const [src,name] of FILES){
    const sc=document.createElement("script");sc.src=src;sc.async=false;
    sc.onload=()=>{if(failed)return;done++;bar(.04+.9*done/FILES.length);status(done<FILES.length?FILES[done][1]+" wird geladen …":"Sternhimmel wird vorbereitet …")};
    sc.onerror=()=>fail(name+" konnte nicht geladen werden. Verbindung prüfen und die Seite neu laden.");
    document.body.append(sc);
-  }
+  }};
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load,{once:true});else load();
  }
  $("gateGo").addEventListener("click",start);
  gate.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.name==="gateQuality"){e.preventDefault();start()}});

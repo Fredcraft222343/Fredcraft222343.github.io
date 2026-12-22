@@ -486,11 +486,14 @@ body.ui-panel-open .evCard,body:has(#info:not([hidden])) .evCard{display:none}
 
 /* ---------- Startbildschirm: Qualität wählen, dann laden ----------
    Erscheint bei jedem Besuch vor allem anderen. Erst nach der Wahl lädt die Seite Kataloge, Programm und Texturen. */
-.startGate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+.startGate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:auto;overscroll-behavior:contain;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
   background:radial-gradient(120% 80% at 50% 0%,#14234a 0%,#070b18 55%,#03050b 100%);transition:opacity .4s ease,visibility .4s}
 .startGate::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
   background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 27% 72%,#cfe0ff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 46% 34%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 63% 12%,#ffe9c4 50%,transparent 51%),radial-gradient(1.2px 1.2px at 78% 58%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 88% 26%,#cfe0ff 50%,transparent 51%),radial-gradient(1px 1px at 8% 86%,#fff 50%,transparent 51%),radial-gradient(1.3px 1.3px at 92% 88%,#ffe9c4 50%,transparent 51%),radial-gradient(1px 1px at 54% 92%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 36% 8%,#cfe0ff 50%,transparent 51%)}
 .startGate.done{opacity:0;visibility:hidden;pointer-events:none}
+/* Klappt am Handy beim Scrollen die Adressleiste ein, rückt die Menüleiste sofort nach, der Startbildschirm wächst aber erst danach mit.
+   Deshalb die Seite dahinter gar nicht zeichnen, bis er ausblendet; ihre Maße bleiben dabei erhalten. */
+.startGate:not([hidden],.done)~*{visibility:hidden}
 .gateCard{position:relative;width:min(560px,100%);padding:clamp(18px,4vw,30px);border:1px solid var(--line2);border-radius:var(--r-l);background:rgba(9,14,29,.9);box-shadow:var(--shadow)}
 .gateBrand{display:flex;align-items:center;gap:14px;margin-bottom:6px}
 .gateMark{width:46px;height:46px;flex:none}
